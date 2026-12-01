@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0f15">
+<meta name="description" content="Centre d'aide WARWORLD : résoudre les problèmes de chargement, d'écran noir, de commandes et de connexion.">
+<link rel="canonical" href="https://dust-siege-control.onrender.com/aide.html">
+<meta name="robots" content="index,follow">
+<title>Centre d'aide — WARWORLD</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0f15;--panel:#151e2a;--panel2:#101821;--line:#2a394b;--text:#f2f5f8;--muted:#a8b5c3;--orange:#ff9b42;--green:#62e0ab;--red:#ff8c83}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(850px 380px at 80% -8%,#26394e,transparent 65%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}
+button,textarea{font:inherit}
+.wrap{width:min(1050px,92%);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0b0f15dd}
+.nav{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.brand{font-weight:950;letter-spacing:.1em;display:flex;align-items:center;gap:10px}
+.mark{width:37px;height:37px;border:1px solid #6c492a;border-radius:11px;display:grid;place-items:center;color:var(--orange);background:linear-gradient(145deg,#32271c,#17212c);font-size:19px}
+.brand span:last-child span{color:var(--orange)}
+.back{color:var(--muted);font-size:14px}
+.back:hover{color:var(--text)}
+.hero{padding:58px 0 32px}
+.eyebrow,.tag{font-size:11px;letter-spacing:.15em;font-weight:900;color:var(--orange);text-transform:uppercase}
+h1{font-size:clamp(38px,7vw,68px);line-height:1;letter-spacing:-.055em;margin:12px 0}
+h1 span{color:var(--orange)}
+.lead{font-size:18px;color:var(--muted);max-width:720px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:1px solid var(--line);border-radius:11px;background:#1a2939;color:var(--text);font-weight:850;cursor:pointer}
+.btn.primary{background:var(--orange);color:#1b130b;border-color:var(--orange)}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+section{padding:24px 0}
+h2{font-size:27px;letter-spacing:-.03em;margin:0 0 8px}
+.section-lead{margin:0 0 18px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:linear-gradient(145deg,#192432,#111923);border:1px solid var(--line);border-radius:17px;padding:19px}
+.card h3{margin:5px 0 7px;font-size:19px}
+.card p{color:var(--muted);margin:0}
+.number{width:29px;height:29px;border-radius:9px;background:#342719;color:var(--orange);display:grid;place-items:center;font-weight:950;margin-bottom:12px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:13px;background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px}
+.step b{display:block}
+.step p{margin:3px 0 0;color:var(--muted)}
+.status-panel{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px;border:1px solid #395342;background:linear-gradient(120deg,#172b25,#121a23);border-radius:16px}
+.status-state{font-weight:900}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:8px;box-shadow:0 0 15px #62e0ab66}
+.note{font-size:13px;color:var(--muted);margin:9px 0 0}
+.warning{border-left:3px solid var(--orange);padding:11px 14px;background:#211c17;border-radius:0 10px 10px 0;color:#e8d7c6}
+details{border-bottom:1px solid var(--line);padding:15px 0}
+summary{cursor:pointer;font-weight:850}
+details p{color:var(--muted);margin:8px 0 0}
+textarea{width:100%;min-height:190px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0a1119;color:var(--text);resize:vertical;line-height:1.55}
+footer{border-top:1px solid var(--line);margin-top:32px;padding:22px 0;color:var(--muted);font-size:13px}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:680px){.grid{grid-template-columns:1fr}.hero{padding:42px 0 24px}.nav{min-height:62px}.back{font-size:12px}.status-panel{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/" aria-label="WARWORLD, accueil"><span class="mark" aria-hidden="true">W</span><span>WAR<span>WORLD</span></span></a>
+    <a class="back" href="/">← Retour au portail</a>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="eyebrow">WARWORLD // ASSISTANCE JOUEUR</div>
+    <h1>ON RÈGLE ÇA.<br><span>ÉTAPE PAR ÉTAPE.</span></h1>
+    <p class="lead">Un écran noir, un bouton qui ne répond plus ou un chargement bloqué ? Commence par les vérifications ci-dessous. Elles ne modifient pas ta sauvegarde et ne touchent pas aux fichiers du jeu.</p>
+    <div class="actions">
+      <a class="btn primary" href="https://dust-siege-game-v9.onrender.com/" target="_blank" rel="noopener">Ouvrir le jeu ↗</a>
+      <a class="btn" href="#diagnostic">Tester la connexion</a>
+      <a class="btn" href="#signaler">Préparer un signalement</a>
+    </div>
+  </section>
+
+  <section id="diagnostic">
+    <h2>Vérification rapide</h2>
+    <p class="section-lead">Ce test regarde uniquement si ton navigateur indique être connecté à Internet. Il ne vérifie pas l'état du serveur WARWORLD.</p>
+    <div class="status-panel">
+      <div>
+        <div class="tag">État de la connexion de l'appareil</div>
+        <div class="status-state" id="network-state" aria-live="polite"><span class="status-dot"></span>Vérification…</div>
+        <p class="note" id="network-note">Aucune information personnelle n'est envoyée.</p>
+      </div>
+      <button class="btn" id="check-network" type="button">Relancer le test</button>
+    </div>
+    <p class="note">Même si le test affiche « connecté », un serveur peut être temporairement indisponible. Ce résultat ne garantit donc pas que le jeu est accessible.</p>
+  </section>
+
+  <section>
+    <h2>Les 4 problèmes les plus courants</h2>
+    <p class="section-lead">Choisis le cas qui ressemble le plus à ce que tu vois à l'écran.</p>
+    <div class="grid">
+      <article class="card">
+        <div class="number">01</div><div class="tag">Écran noir</div>
+        <h3>Le match démarre, puis l'écran devient noir</h3>
+        <p>Reviens au menu si le bouton de retour fonctionne. Recharge la page une seule fois, puis essaie un autre mode. Si le noir revient toujours au même endroit, note le mode et l'action juste avant le problème.</p>
+      </article>
+      <article class="card">
+        <div class="number">02</div><div class="tag">Commandes</div>
+        <h3>Les boutons ne répondent plus</h3>
+        <p>Attends que le chargement soit terminé, puis touche le bouton une seule fois. Vérifie que la page n'est pas zoomée avec un pincement à deux doigts. Recharge une seule fois si rien ne répond.</p>
+      </article>
+      <article class="card">
+        <div class="number">03</div><div class="tag">Chargement</div>
+        <h3>La barre reste bloquée</h3>
+        <p>Vérifie que le Wi-Fi ou les données mobiles fonctionnent. Essaie ensuite l'autre réseau si tu en as un. Évite d'actualiser en boucle : cela ne répare pas un serveur indisponible.</p>
+      </article>
+      <article class="card">
+        <div class="number">04</div><div class="tag">Connexion</div>
+        <h3>Le jeu indique que le serveur est inaccessible</h3>
+        <p>Ferme l'onglet du jeu, rouvre-le depuis le portail et réessaie une fois. Si le message revient, le souci peut venir du service en ligne et pas de ton téléphone.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>Sur Android</h2>
+    <p class="section-lead">Quelques vérifications simples sur téléphone.</p>
+    <div class="steps">
+      <div class="step"><div class="number">1</div><div><b>Vérifie le réseau</b><p>Ouvre une autre page Internet pour voir si la connexion fonctionne.</p></div></div>
+      <div class="step"><div class="number">2</div><div><b>Essaie un navigateur à jour</b><p>Teste Chrome ou Samsung Internet, avec une seule fenêtre du jeu ouverte.</p></div></div>
+      <div class="step"><div class="number">3</div><div><b>Ferme les autres onglets lourds</b><p>Garde le jeu ouvert seul, puis réessaie si le téléphone manque de mémoire.</p></div></div>
+      <div class="step"><div class="number">4</div><div><b>Fais une pause si le téléphone chauffe</b><p>Un appareil très chaud peut ralentir. Laisse-le refroidir avant de relancer une partie.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ce qu'il ne faut pas faire</h2>
+    <div class="warning">
+      Ne supprime pas les données du navigateur, ne désinstalle rien pour tester au hasard et ne partage jamais ton mot de passe, un code de connexion, ton adresse ou ton numéro de téléphone. L'équipe n'a pas besoin de ces informations pour comprendre un bug.
+    </div>
+  </section>
+
+  <section class="faq">
+    <h2>Questions fréquentes</h2>
+    <details><summary>Le test dit « connecté », mais le jeu ne s'ouvre pas. Pourquoi ?</summary><p>Le test vérifie seulement la connexion déclarée par le navigateur. Le serveur du jeu peut être en panne ou ne pas répondre, même si Internet fonctionne.</p></details>
+    <details><summary>Dois-je effacer le cache ou les données du site ?</summary><p>Non, pas pour ce premier diagnostic. Ne supprime pas les données du site : cela pourrait effacer des informations locales utiles.</p></details>
+    <details><summary>Le problème arrive dans tous les modes. Que noter ?</summary><p>Note si le problème apparaît avant le menu, au lancement d'un match ou après une action précise. Indique aussi si les autres boutons du menu répondent.</p></details>
+    <details><summary>Est-ce que ce centre d'aide répare automatiquement le jeu ?</summary><p>Non. Il t'aide à faire les vérifications et à préparer un signalement précis. Les corrections doivent ensuite être faites dans le jeu ou sur le serveur.</p></details>
+  </section>
+
+  <section id="signaler">
+    <h2>Préparer un signalement clair</h2>
+    <p class="section-lead">Remplis le modèle sans mot de passe ni donnée personnelle. Tu peux ensuite le copier pour le transmettre à l'équipe par le canal habituel.</p>
+    <textarea id="bug-template" aria-label="Modèle de signalement de bug" spellcheck="false">BUG WARWORLD
+Page : jeu / portail
+Appareil : téléphone Android / autre
+Navigateur :
+Mode de jeu :
+Problème : écran noir / bouton bloqué / chargement / connexion / autre
+À quel moment le problème apparaît :
+Ce que j'ai déjà essayé :
+Le problème revient-il après une nouvelle ouverture : oui / non
+
+Aucune donnée personnelle, aucun mot de passe.</textarea>
+    <div class="actions">
+      <button class="btn primary" id="copy-template" type="button">Copier le modèle</button>
+      <button class="btn" id="select-template" type="button">Sélectionner le texte</button>
+    </div>
+    <p class="note" id="copy-status" role="status" aria-live="polite">Le modèle reste sur cette page : il n'est pas envoyé automatiquement.</p>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="tag">Retour au jeu</div>
+      <h3>Prêt à réessayer ?</h3>
+      <p>Retourne au jeu depuis le portail officiel. Si le problème revient, garde le signalement préparé ci-dessus.</p>
+      <div class="actions"><a class="btn primary" href="https://dust-siege-game-v9.onrender.com/" target="_blank" rel="noopener">Lancer WARWORLD ↗</a><a class="btn" href="/">Retour au portail ↗</a></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">© WARWORLD · Centre d'aide non officiel intégré au portail du projet · Aucun diagnostic n'est envoyé automatiquement.</div></footer>
+<script>
+(function(){
+  const state=document.getElementById('network-state');
+  const note=document.getElementById('network-note');
+  function refreshNetwork(){
+    if(!state)return;
+    const online=navigator.onLine;
+    state.innerHTML=online?'<span class="status-dot"></span>Le navigateur indique être connecté':'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px"></span>Le navigateur indique être hors ligne';
+    note.textContent=online?'Internet est signalé comme disponible sur cet appareil. Le serveur du jeu reste à vérifier.':'Rétablis le Wi-Fi ou les données mobiles, puis relance le test.';
+  }
+  document.getElementById('check-network').addEventListener('click',refreshNetwork);
+  window.addEventListener('online',refreshNetwork);
+  window.addEventListener('offline',refreshNetwork);
+  refreshNetwork();
+
+  const area=document.getElementById('bug-template');
+  const status=document.getElementById('copy-status');
+  document.getElementById('select-template').addEventListener('click',function(){
+    area.focus();area.select();status.textContent='Texte sélectionné. Utilise Copier dans le menu de ton téléphone.';
+  });
+  document.getElementById('copy-template').addEventListener('click',async function(){
+    try{
+      if(navigator.clipboard&&window.isSecureContext){
+        await navigator.clipboard.writeText(area.value);
+        status.textContent='Modèle copié. Il n’a pas été envoyé.';
+      }else{
+        area.focus();area.select();
+        status.textContent='Sélection effectuée : utilise Copier dans le menu de ton téléphone.';
+      }
+    }catch(error){
+      area.focus();area.select();
+      status.textContent='Sélection effectuée : utilise Copier dans le menu de ton téléphone.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
