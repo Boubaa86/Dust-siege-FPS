@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - admin-site/index.html
+      - .github/workflows/publish-warworld-social-preview.yml
 
 permissions:
   contents: write
@@ -69,8 +70,8 @@ jobs:
                               raise SystemExit("Balise </head> introuvable dans index.html.")
                           html = html[:position] + tags + html[position:]
                       else:
-                          html = re.sub(r'(<meta property="og:image:width" content=")[^"]*(">)', r'\\g<1>400\\g<2>', html)
-                          html = re.sub(r'(<meta property="og:image:height" content=")[^"]*(">)', r'\\g<1>210\\g<2>', html)
+                          html = re.sub(r'(<meta property="og:image:width" content=")[^"]*(">)', lambda m: m.group(1) + "400" + m.group(2), html)
+                          html = re.sub(r'(<meta property="og:image:height" content=")[^"]*(">)', lambda m: m.group(1) + "210" + m.group(2), html)
                       if html != original_html:
                           changed = True
                       data = html.encode("utf-8")
