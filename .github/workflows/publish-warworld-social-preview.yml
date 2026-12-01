@@ -1,0 +1,86 @@
+name: Add WARWORLD social preview to game archive
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - admin-site/index.html
+
+permissions:
+  contents: write
+
+jobs:
+  patch-game-index:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Add social metadata to the game index only
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          import zipfile
+
+          archive = "WARWORLD-V25-Historique-Render-Postgres.zip"
+          temp_archive = archive + ".tmp"
+          image = "https://dust-siege-control.onrender.com/warworld-social-preview.jpg"
+          tags = f"""\n<meta property="og:type" content="website">
+          <meta property="og:site_name" content="WARWORLD">
+          <meta property="og:title" content="WARWORLD – FPS">
+          <meta property="og:description" content="WARWORLD – FPS de guerre urbaine.">
+          <meta property="og:url" content="https://dust-siege-game-v9.onrender.com/">
+          <meta property="og:image" content="{image}">
+          <meta property="og:image:secure_url" content="{image}">
+          <meta property="og:image:type" content="image/jpeg">
+          <meta property="og:image:width" content="400">
+          <meta property="og:image:height" content="210">
+          <meta property="og:image:alt" content="WARWORLD – URBAN SIEGE">
+          <meta name="twitter:card" content="summary_large_image">
+          <meta name="twitter:title" content="WARWORLD – FPS">
+          <meta name="twitter:description" content="WARWORLD – FPS de guerre urbaine.">
+          <meta name="twitter:image" content="{image}">
+          <meta name="twitter:image:alt" content="WARWORLD – URBAN SIEGE">
+          """
+
+          if not os.path.isfile(archive):
+              raise SystemExit(f"Archive introuvable: {archive}")
+
+          changed = False
+          with zipfile.ZipFile(archive, "r") as source, zipfile.ZipFile(temp_archive, "w") as target:
+              names = source.namelist()
+              if names.count("index.html") != 1:
+                  raise SystemExit("L'archive doit contenir exactement un index.html à la racine.")
+              for entry in source.infolist():
+                  data = source.read(entry.filename)
+                  if entry.filename == "index.html":
+                      html = data.decode("utf-8")
+                      if 'property="og:image"' not in html:
+                          marker = "</head>"
+                          position = html.lower().find(marker)
+                          if position < 0:
+                              raise SystemExit("Balise </head> introuvable dans index.html.")
+                          html = html[:position] + tags + html[position:]
+                          changed = True
+                      data = html.encode("utf-8")
+                  target.writestr(entry, data)
+
+          if not changed:
+              os.remove(temp_archive)
+              raise SystemExit("Aucun changement nécessaire : les balises existent déjà.")
+          os.replace(temp_archive, archive)
+          print("OK: seul index.html a été modifié dans l'archive.")
+          PY
+
+      - name: Commit updated game archive
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add WARWORLD-V25-Historique-Render-Postgres.zip
+          git commit -m "Add WARWORLD social preview metadata to game"
+          git push origin HEAD:main
