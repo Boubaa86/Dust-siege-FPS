@@ -25,6 +25,7 @@ jobs:
         run: |
           python - <<'PY'
           import os
+          import re
           import zipfile
 
           archive = "WARWORLD-V25-Historique-Render-Postgres.zip"
@@ -60,21 +61,27 @@ jobs:
                   data = source.read(entry.filename)
                   if entry.filename == "index.html":
                       html = data.decode("utf-8")
+                      original_html = html
                       if 'property="og:image"' not in html:
                           marker = "</head>"
                           position = html.lower().find(marker)
                           if position < 0:
                               raise SystemExit("Balise </head> introuvable dans index.html.")
                           html = html[:position] + tags + html[position:]
+                      else:
+                          html = re.sub(r'(<meta property="og:image:width" content=")[^"]*(">)', r'\\g<1>400\\g<2>', html)
+                          html = re.sub(r'(<meta property="og:image:height" content=")[^"]*(">)', r'\\g<1>210\\g<2>', html)
+                      if html != original_html:
                           changed = True
                       data = html.encode("utf-8")
                   target.writestr(entry, data)
 
-          if not changed:
+          if changed:
+              os.replace(temp_archive, archive)
+              print("OK: seul index.html a été modifié dans l'archive.")
+          else:
               os.remove(temp_archive)
               print("Métadonnées déjà présentes : aucune modification nécessaire.")
-          os.replace(temp_archive, archive)
-          print("OK: seul index.html a été modifié dans l'archive.")
           PY
 
       - name: Commit updated game archive
