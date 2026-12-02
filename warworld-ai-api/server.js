@@ -231,6 +231,7 @@ async function adminOps(req, res, url, admin) {
         if (b.max_players !== undefined) update.max_players = Math.max(2, Math.min(256, Number(b.max_players) || 16));
         if (b.map_name !== undefined) update.map_name = clean(b.map_name, 100);
         if (b.rules !== undefined) update.rules = clean(b.rules, 3000);
+        if (b.results !== undefined) { update.results = clean(b.results, 5000); update.result_published_at = b.results ? new Date().toISOString() : null; }
         if (["draft","open","full","finished","cancelled"].includes(b.status)) update.status = b.status;
         if (!Object.keys(update).length) return send(res, 400, { error: "Aucune modification valide." });
         const rows = await supabaseRequest("ds_community_tournaments?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: update });
@@ -427,7 +428,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/api/public/tournaments") {
     try {
       const [tournaments, entries] = await Promise.all([
-        supabaseRequest("ds_community_tournaments?select=id,title,description,game_mode,starts_at,max_players,status,map_name,rules&status=in.(open,full)&order=starts_at.asc&limit=100"),
+        supabaseRequest("ds_community_tournaments?select=id,title,description,game_mode,starts_at,max_players,status,map_name,rules,results,result_published_at&status=in.(open,full,finished)&order=starts_at.asc&limit=100"),
         supabaseRequest("ds_community_tournament_entries?select=tournament_id&limit=5000")
       ]);
       const counts = {};
