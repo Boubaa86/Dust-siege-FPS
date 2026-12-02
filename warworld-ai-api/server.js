@@ -219,7 +219,7 @@ async function adminOps(req, res, url, admin) {
         const b = await readBody(req);
         const title = clean(b.title, 120), startsAt = new Date(b.starts_at);
         if (title.length < 5 || Number.isNaN(startsAt.getTime())) return send(res, 400, { error: "Titre (5 caractères minimum) et date valides obligatoires." });
-        const row = { title, description: clean(b.description, 1500), game_mode: clean(b.game_mode || "Arène", 60), starts_at: startsAt.toISOString(), max_players: Math.max(2, Math.min(256, Number(b.max_players) || 16)), map_name: clean(b.map_name || "Carte à définir", 100), rules: clean(b.rules, 3000), status: "open" };
+        const row = { title, description: clean(b.description, 1500), game_mode: clean(b.game_mode || "Arène", 60), starts_at: startsAt.toISOString(), max_players: Math.max(2, Math.min(256, Number(b.max_players) || 16)), map_name: clean(b.map_name || "Carte à définir", 100), rules: clean(b.rules, 3000), status: "draft" };
         const rows = await supabaseRequest("ds_community_tournaments", { method: "POST", headers: { Prefer: "return=representation" }, body: row });
         await auditAdmin(admin, "tournament.created", rows?.[0]?.id || "", { title });
         return send(res, 201, { ok: true, tournament: rows?.[0] });
