@@ -1,0 +1,8 @@
+{
+  "name": "warworld-ai-support-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Secure server-side AI bug triage for WARWORLD",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
