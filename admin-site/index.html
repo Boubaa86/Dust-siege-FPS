@@ -321,9 +321,9 @@
 </main>
 <footer><div class="wrap foot"><span>© WARWORLD · Projet en développement</span><span><a href="https://dust-siege-game-v9.onrender.com">Jeu</a> · <a href="#faq">FAQ</a> · <a href="#support">Assistance</a> · <a href="/admin.html">Administration</a></span></div></footer>
 
-<section class="ai-chat-panel" id="warworld-ai-chat" aria-label="Chat avec WARWORLD Assistant">
-  <div class="ai-chat-head"><div><strong>🤖 WARWORLD Assistant</strong><small>Assistant IA du portail</small></div><button class="ai-chat-close" id="ai-chat-close" type="button" aria-label="Fermer">×</button></div>
-  <div class="ai-chat-messages" id="ai-chat-messages" role="log" aria-live="polite"><div class="ai-chat-msg assistant">Salut ! Je suis l'assistant IA de WARWORLD. Pose-moi une question sur le jeu, les modes ou un problème technique.</div></div>
+<section class="ai-chat-panel" id="warworld-ai-chat" aria-label="Chat avec WARWORLD Gemini">
+  <div class="ai-chat-head"><div><strong>🤖 WARWORLD Assistant</strong><small>IA Gemini du portail</small></div><button class="ai-chat-close" id="ai-chat-close" type="button" aria-label="Fermer">×</button></div>
+  <div class="ai-chat-messages" id="ai-chat-messages" role="log" aria-live="polite"><div class="ai-chat-msg assistant">Salut ! Je suis Gemini, l’IA de WARWORLD. Je peux t’aider sur le jeu, ses modes, le portail et les problèmes techniques.</div></div>
   <div class="ai-chat-compose"><textarea id="ai-chat-input" rows="2" maxlength="1200" placeholder="Écris ton message…" aria-label="Ton message"></textarea><button id="ai-chat-send" type="button">Envoyer</button></div>
   <div class="ai-chat-note">Les réponses sont générées par IA et peuvent être imparfaites. Ne partage aucune information privée ni mot de passe.</div>
 </section>
@@ -345,7 +345,7 @@
  async function submit(){
   const message=input.value.trim();if(!message||send.disabled)return;
   bubble('user',message);input.value='';send.disabled=true;send.textContent='…';
-  const pending=bubble('assistant','Je réfléchis…');
+  const pending=bubble('assistant','Gemini prépare une réponse…');
   try{
    const response=await fetch('https://warworld-ai-support.onrender.com/api/chat',{
     method:'POST',headers:{'Content-Type':'application/json'},
@@ -356,7 +356,7 @@
    pending.textContent=result.answer;
    history.push({role:'user',content:message},{role:'assistant',content:result.answer});
    if(history.length>8)history.splice(0,history.length-8);
-  }catch(error){pending.textContent='Je ne peux pas répondre pour le moment : '+error.message+' Vérifie que la clé API est configurée dans Render.';}
+  }catch(error){pending.textContent='Gemini est momentanément indisponible : '+error.message+' Réessaie dans un instant.';}
   finally{send.disabled=false;send.textContent='Envoyer';messages.scrollTop=messages.scrollHeight;input.focus();}
  }
  send.addEventListener('click',submit);
