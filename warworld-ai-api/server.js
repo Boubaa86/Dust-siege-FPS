@@ -137,6 +137,217 @@ async function notifySupportEmail(ticket) {
   return response.ok && data.success !== false;
 }
 
+
+async function validateGameUser(req) {
+  const auth = String(req.headers.authorization || "");
+  if (!auth.startsWith("Bearer ")) return null;
+  const config = supabaseConfig();
+  if (!config) return null;
+  try {
+    const response = await fetch(config.url + "/auth/v1/user", {
+      headers: { apikey: config.key, Authorization: auth },
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) return null;
+    const user = await response.json();
+    return user && user.id ? user : null;
+  } catch { return null; }
+}
+
+async function auditAdmin(admin, action, target, details = {}) {
+  try {
+    await supabaseRequest("ww_admin_audit", {
+      method: "POST",
+      body: { actor: admin.sub, action, target: clean(target, 160), details }
+    });
+  } catch (error) {
+    console.error("Admin audit write failed:", error.message);
+  }
+}
+
+async function adminOps(req, res, url, admin) {
+  const match = url.pathname.match(/^\\/api\\/admin\\/ops\\/([a-z-]+)(?:\\/([0-9a-f-]{36}))?$/i);
+  if (!match) return false;
+  const resource = match[1];
+  const id = match[2];
+  const tables = {
+    "live-ops": "ww_live_ops",
+    "updates": "ww_release_notes",
+    "missions": "ww_missions",
+    "journal": "ww_war_journal"
+  };
+  const getRows = async (table, query = "select=*&order=created_at.desc&limit=500") =>
+    await supabaseRequest(table + "?" + query);
+  try {
+    if (resource === "overview" && req.method === "GET") {
+      const [tournaments, entries, players, scores, presence, matches, tickets, ops, updates, missions, security, economy, journal] = await Promise.all([
+        getRows("ds_community_tournaments", "select=id,title,status,starts_at,max_players&order=starts_at.asc&limit=300"),
+        getRows("ds_community_tournament_entries", "select=tournament_id,user_id,created_at&limit=2000"),
+        getRows("dust_siege_players", "select=player_id,name,score,wave,games,kills,heads,hits,shots,dmg,fav,updated_at&order=score.desc&limit=500"),
+        getRows("game_scores", "select=id,name,score,wave,updated_at&order=score.desc&limit=500"),
+        getRows("ww_game_presence", "select=user_id,nickname,game_mode,server_region,consent_region,last_seen_at,current_match_id&order=last_seen_at.desc&limit=500"),
+        getRows("ww_match_results", "select=id,user_id,nickname,match_id,game_mode,map_name,score,kills,deaths,duration_seconds,completed_at&order=completed_at.desc&limit=500"),
+        getRows("warworld_support_tickets", "select=id,category,status,priority,created_at&order=created_at.desc&limit=500"),
+        getRows("ww_live_ops", "select=id,title,kind,published,starts_at,ends_at,created_at&order=created_at.desc&limit=100"),
+        getRows("ww_release_notes", "select=id,version,title,published,published_at,created_at&order=created_at.desc&limit=100"),
+        getRows("ww_missions", "select=id,title,mode,map_name,status,created_at&order=created_at.desc&limit=100"),
+        getRows("ww_security_events", "select=id,event_type,severity,description,actor,created_at&order=created_at.desc&limit=100"),
+        getRows("ww_economy_events", "select=id,nickname,event_type,currency,amount,reason,created_at&order=created_at.desc&limit=500"),
+        getRows("ww_war_journal", "select=id,title,category,created_at&order=created_at.desc&limit=100")
+      ]);
+      const activeSince = Date.now() - 3 * 60 * 1000;
+      const online = (presence || []).filter(p => new Date(p.last_seen_at).getTime() >= activeSince);
+      return send(res, 200, { ok: true, data: {
+        tournaments: tournaments || [], entries: entries || [], players: players || [], scores: scores || [],
+        presence: presence || [], online, matches: matches || [], tickets: tickets || [], liveOps: ops || [],
+        updates: updates || [], missions: missions || [], security: security || [], economy: economy || [], journal: journal || []
+      }});
+    }
+
+    if (resource === "tournaments") {
+      if (req.method === "GET" && !id) {
+        const [tournaments, entries] = await Promise.all([
+          getRows("ds_community_tournaments", "select=*&order=starts_at.asc&limit=300"),
+          getRows("ds_community_tournament_entries", "select=tournament_id,user_id,created_at&limit=2000")
+        ]);
+        return send(res, 200, { ok: true, tournaments: tournaments || [], entries: entries || [] });
+      }
+      if (req.method === "POST" && !id) {
+        const b = await readBody(req);
+        const title = clean(b.title, 120), startsAt = new Date(b.starts_at);
+        if (title.length < 5 || Number.isNaN(startsAt.getTime())) return send(res, 400, { error: "Titre (5 caractères minimum) et date valides obligatoires." });
+        const row = { title, description: clean(b.description, 1500), game_mode: clean(b.game_mode || "Arène", 60), starts_at: startsAt.toISOString(), max_players: Math.max(2, Math.min(256, Number(b.max_players) || 16)), map_name: clean(b.map_name || "Carte à définir", 100), rules: clean(b.rules, 3000), status: "open" };
+        const rows = await supabaseRequest("ds_community_tournaments", { method: "POST", headers: { Prefer: "return=representation" }, body: row });
+        await auditAdmin(admin, "tournament.created", rows?.[0]?.id || "", { title });
+        return send(res, 201, { ok: true, tournament: rows?.[0] });
+      }
+      if (req.method === "PATCH" && id) {
+        const b = await readBody(req), update = {};
+        if (b.title !== undefined) update.title = clean(b.title, 120);
+        if (b.description !== undefined) update.description = clean(b.description, 1500);
+        if (b.starts_at !== undefined && !Number.isNaN(new Date(b.starts_at).getTime())) update.starts_at = new Date(b.starts_at).toISOString();
+        if (b.max_players !== undefined) update.max_players = Math.max(2, Math.min(256, Number(b.max_players) || 16));
+        if (b.map_name !== undefined) update.map_name = clean(b.map_name, 100);
+        if (b.rules !== undefined) update.rules = clean(b.rules, 3000);
+        if (["draft","open","full","finished","cancelled"].includes(b.status)) update.status = b.status;
+        if (!Object.keys(update).length) return send(res, 400, { error: "Aucune modification valide." });
+        const rows = await supabaseRequest("ds_community_tournaments?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: update });
+        if (!rows?.length) return send(res, 404, { error: "Tournoi introuvable." });
+        await auditAdmin(admin, "tournament.updated", id, update);
+        return send(res, 200, { ok: true, tournament: rows[0] });
+      }
+    }
+
+    if (resource === "tournament-entries" && req.method === "GET") {
+      const tournamentId = clean(url.searchParams.get("tournament_id"), 50);
+      if (!/^[0-9a-f-]{36}$/i.test(tournamentId)) return send(res, 400, { error: "Identifiant de tournoi invalide." });
+      const entries = await getRows("ds_community_tournament_entries", "select=tournament_id,user_id,created_at&tournament_id=eq." + encodeURIComponent(tournamentId) + "&order=created_at.asc&limit=500");
+      const ids = (entries || []).map(x => x.user_id).filter(Boolean);
+      let profiles = [];
+      if (ids.length) profiles = await getRows("ds_profiles", "select=user_id,nickname&user_id=in.(" + ids.join(",") + ")&limit=500");
+      return send(res, 200, { ok: true, entries: (entries || []).map(e => ({ ...e, nickname: (profiles || []).find(p => p.user_id === e.user_id)?.nickname || "Joueur" })) });
+    }
+
+    if (resource === "players" && req.method === "GET") {
+      const [players, scores, profiles] = await Promise.all([
+        getRows("dust_siege_players", "select=*&order=updated_at.desc&limit=500"),
+        getRows("game_scores", "select=*&order=score.desc&limit=500"),
+        getRows("ds_profiles", "select=user_id,nickname,created_at,updated_at&limit=500")
+      ]);
+      return send(res, 200, { ok: true, players: players || [], scores: scores || [], profiles: profiles || [] });
+    }
+    if (resource === "leaderboard" && req.method === "GET") {
+      const rows = await getRows("dust_siege_players", "select=player_id,name,score,wave,games,kills,heads,hits,shots,dmg,fav,updated_at&order=score.desc&limit=100");
+      return send(res, 200, { ok: true, leaderboard: rows || [] });
+    }
+    if (resource === "presence" && req.method === "GET") {
+      const since = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+      const rows = await getRows("ww_game_presence", "select=user_id,nickname,game_mode,server_region,consent_region,last_seen_at,current_match_id&last_seen_at=gte." + encodeURIComponent(since) + "&order=last_seen_at.desc&limit=500");
+      return send(res, 200, { ok: true, presence: rows || [], telemetryConnected: true });
+    }
+    if (resource === "server-radar" && req.method === "GET") {
+      const checks = await Promise.all([
+        ["Support API", "https://warworld-ai-support.onrender.com/health"],
+        ["Jeu WARWORLD", "https://dust-siege-game-v9.onrender.com/"]
+      ].map(async ([name, endpoint]) => {
+        const started = Date.now();
+        try { const r = await fetch(endpoint, { signal: AbortSignal.timeout(9000) }); return { name, ok: r.ok, status: r.status, latencyMs: Date.now() - started }; }
+        catch { return { name, ok: false, status: 0, latencyMs: Date.now() - started }; }
+      }));
+      return send(res, 200, { ok: true, checks: [{ name: "API Command Center", ok: true, status: 200, latencyMs: 0 }, ...checks] });
+    }
+
+    if (resource === "ai-commander" && req.method === "POST") {
+      if (!process.env.OPENAI_API_KEY) return send(res, 503, { error: "Assistant IA non configuré : ajoute OPENAI_API_KEY dans Render." });
+      const [tickets, security, matches] = await Promise.all([
+        getRows("warworld_support_tickets", "select=category,status,priority,subject,details,created_at&order=created_at.desc&limit=40"),
+        getRows("ww_security_events", "select=event_type,severity,description,created_at&order=created_at.desc&limit=20"),
+        getRows("ww_match_results", "select=game_mode,score,kills,deaths,completed_at&order=completed_at.desc&limit=30")
+      ]);
+      const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || "gpt-5.5",
+        instructions: "Tu es WARWORLD AI COMMANDER, analyste du tableau de bord. Analyse uniquement les données fournies. Distingue faits et hypothèses. Donne un bilan, 5 priorités concrètes et les données manquantes. N'invente jamais des joueurs en ligne ni des résultats. Ne déclenche aucune action.",
+        input: JSON.stringify({ tickets, security, matches }), max_output_tokens: 900, store: false
+      }), signal: AbortSignal.timeout(30000) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) return send(res, 502, { error: "Analyse IA indisponible pour le moment." });
+      return send(res, 200, { ok: true, analysis: String(data.output_text || "").trim() });
+    }
+
+    if (tables[resource]) {
+      const table = tables[resource];
+      if (req.method === "GET" && !id) {
+        const rows = await getRows(table);
+        return send(res, 200, { ok: true, items: rows || [] });
+      }
+      if (req.method === "POST" && !id) {
+        const b = await readBody(req);
+        let row;
+        if (resource === "live-ops") row = { title: clean(b.title, 140), body: clean(b.body, 4000), kind: ["announcement","event","maintenance","alert"].includes(b.kind) ? b.kind : "announcement", starts_at: b.starts_at ? new Date(b.starts_at).toISOString() : null, ends_at: b.ends_at ? new Date(b.ends_at).toISOString() : null, published: Boolean(b.published) };
+        if (resource === "updates") row = { version: clean(b.version, 40), title: clean(b.title, 140), body: clean(b.body, 5000), published: Boolean(b.published), published_at: b.published ? new Date().toISOString() : null };
+        if (resource === "missions") row = { title: clean(b.title, 140), description: clean(b.description, 2000), mode: clean(b.mode, 80), map_name: clean(b.map_name, 120), objective: b.objective && typeof b.objective === "object" ? b.objective : {}, config: b.config && typeof b.config === "object" ? b.config : {}, status: ["draft","ready","live","archived"].includes(b.status) ? b.status : "draft" };
+        if (resource === "journal") row = { title: clean(b.title, 140), body: clean(b.body, 5000), category: clean(b.category || "operation", 60) };
+        if (!row?.title || (resource === "updates" && !row.version)) return send(res, 400, { error: "Titre et version requis selon le module." });
+        const rows = await supabaseRequest(table, { method: "POST", headers: { Prefer: "return=representation" }, body: row });
+        await auditAdmin(admin, resource + ".created", rows?.[0]?.id || "", { title: row.title });
+        return send(res, 201, { ok: true, item: rows?.[0] });
+      }
+      if (req.method === "PATCH" && id) {
+        const b = await readBody(req), row = {};
+        for (const k of ["title","body","kind","version","mode","map_name","description","category"]) if (b[k] !== undefined) row[k] = clean(b[k], k === "body" ? 5000 : 2000);
+        if (b.published !== undefined) { row.published = Boolean(b.published); if (resource === "updates") row.published_at = b.published ? new Date().toISOString() : null; }
+        if (b.starts_at !== undefined) row.starts_at = b.starts_at ? new Date(b.starts_at).toISOString() : null;
+        if (b.ends_at !== undefined) row.ends_at = b.ends_at ? new Date(b.ends_at).toISOString() : null;
+        if (b.status !== undefined && ((resource === "missions" && ["draft","ready","live","archived"].includes(b.status)))) row.status = b.status;
+        if (b.objective && typeof b.objective === "object") row.objective = b.objective;
+        if (b.config && typeof b.config === "object") row.config = b.config;
+        if (!Object.keys(row).length) return send(res, 400, { error: "Aucune modification valide." });
+        if (resource === "missions" || resource === "live-ops") row.updated_at = new Date().toISOString();
+        const rows = await supabaseRequest(table + "?id=eq." + encodeURIComponent(id), { method: "PATCH", headers: { Prefer: "return=representation" }, body: row });
+        if (!rows?.length) return send(res, 404, { error: "Élément introuvable." });
+        await auditAdmin(admin, resource + ".updated", id, row);
+        return send(res, 200, { ok: true, item: rows[0] });
+      }
+    }
+
+    if (resource === "security" && req.method === "GET") {
+      const [events, audit] = await Promise.all([
+        getRows("ww_security_events", "select=*&order=created_at.desc&limit=200"),
+        getRows("ww_admin_audit", "select=*&order=created_at.desc&limit=200")
+      ]);
+      return send(res, 200, { ok: true, events: events || [], audit: audit || [] });
+    }
+    if (resource === "economy" && req.method === "GET") {
+      const rows = await getRows("ww_economy_events", "select=*&order=created_at.desc&limit=500");
+      return send(res, 200, { ok: true, events: rows || [] });
+    }
+    return send(res, 404, { error: "Module ou action introuvable." });
+  } catch (error) {
+    console.error("Admin ops error:", resource, error.message);
+    return send(res, 503, { error: "Impossible de charger ou enregistrer ce module. Vérifie la base de données." });
+  }
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
@@ -160,6 +371,31 @@ const server = http.createServer(async (req, res) => {
       supportStorageConfigured: Boolean(supabaseConfig()),
       adminConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD && process.env.ADMIN_SESSION_SECRET)
     });
+  }
+
+
+  if (req.method === "POST" && url.pathname === "/api/game/heartbeat") {
+    const user = await validateGameUser(req);
+    if (!user) return send(res, 401, { error: "Connexion joueur requise." });
+    try {
+      const body = await readBody(req);
+      const nickname = clean(body.nickname || user.user_metadata?.nickname || "Joueur", 30) || "Joueur";
+      const row = { user_id: user.id, nickname, game_mode: clean(body.game_mode, 80), server_region: body.consent_region ? clean(body.server_region, 40) : "", consent_region: Boolean(body.consent_region), last_seen_at: new Date().toISOString(), current_match_id: clean(body.current_match_id, 100) || null };
+      const rows = await supabaseRequest("ww_game_presence?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: row });
+      return send(res, 200, { ok: true, presence: rows?.[0] || null });
+    } catch (error) { return send(res, 503, { error: "Présence non enregistrée." }); }
+  }
+
+  if (req.method === "POST" && url.pathname === "/api/game/match-result") {
+    const user = await validateGameUser(req);
+    if (!user) return send(res, 401, { error: "Connexion joueur requise." });
+    try {
+      const body = await readBody(req);
+      const row = { user_id: user.id, nickname: clean(body.nickname || user.user_metadata?.nickname || "Joueur", 30), match_id: clean(body.match_id, 100), game_mode: clean(body.game_mode, 80), map_name: clean(body.map_name, 120), score: Math.max(0, Math.min(100000000, Number(body.score) || 0)), kills: Math.max(0, Math.min(100000, Number(body.kills) || 0)), deaths: Math.max(0, Math.min(100000, Number(body.deaths) || 0)), duration_seconds: Math.max(0, Math.min(86400, Number(body.duration_seconds) || 0)) };
+      if (!row.match_id) return send(res, 400, { error: "match_id requis." });
+      const rows = await supabaseRequest("ww_match_results", { method: "POST", headers: { Prefer: "return=representation" }, body: row });
+      return send(res, 201, { ok: true, result: rows?.[0] || null });
+    } catch (error) { return send(res, 503, { error: "Résultat non enregistré." }); }
   }
 
   const isBugAnalysis = req.method === "POST" && url.pathname === "/api/analyze-bug";
@@ -221,6 +457,15 @@ const server = http.createServer(async (req, res) => {
     } catch (error) {
       return send(res, 400, { error: "Requête de connexion invalide." });
     }
+  }
+
+
+  if (url.pathname.startsWith("/api/admin/ops/")) {
+    const admin = verifyAdmin(req);
+    if (!admin) return send(res, 401, { error: "Session expirée. Reconnecte-toi." });
+    if (!supabaseConfig()) return send(res, 503, { error: "La base de données n'est pas configurée dans Render." });
+    const handled = await adminOps(req, res, url, admin);
+    if (handled) return;
   }
 
   if (url.pathname.startsWith("/api/admin/")) {
