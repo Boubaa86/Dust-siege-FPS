@@ -90,23 +90,29 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var
 <div class="auth-message" id="shop-message" role="status" aria-live="polite"></div>
 </section>
 
-<section id="atelier"><h2>Atelier de personnalisation des armes</h2><p class="lead">Aperçu des prix prévus pour la prochaine version WARWORLD V26.3. Ils ne sont pas encore actifs sur le serveur de jeu public.</p>
+<section id="atelier"><h2>Atelier de personnalisation des armes</h2><p class="lead">Calculateur indicatif des tarifs WARWORLD V26.4. Le prix varie selon l’arme, les accessoires et chaque niveau d’amélioration.</p>
 <div class="split">
  <div class="panel">
   <div class="tag">Construis ta configuration</div>
   <div class="workshop-controls">
-   <label>Peinture de l’arme<select id="workshop-skin"><option value="0">Acier · Gratuit</option><option value="500">Désert · 500 crédits</option><option value="650">Forêt · 650 crédits</option><option value="750">Noir mat · 750 crédits</option><option value="900">Arctique · 900 crédits</option><option value="850">Rouge tactique · 850 crédits</option><option value="1400">Violet · 1 400 crédits</option><option value="3500">Or · 3 500 crédits</option></select></label>
-   <label>Accessoire<select id="workshop-mod"><option value="0">Sans accessoire · Gratuit</option><option value="600">Porte-bonheur · 600 crédits</option><option value="900">Frein de bouche · 900 crédits</option><option value="1100">Poignée verticale · 1 100 crédits</option><option value="1200">Optique point rouge · 1 200 crédits</option><option value="1800">Chargeur étendu · 1 800 crédits</option><option value="2200">Lunette ×4 · 2 200 crédits</option><option value="2400">Laser tactique · 2 400 crédits</option><option value="3000">Silencieux · 3 000 crédits</option></select></label>
-   <label>Amélioration fonctionnelle<select id="workshop-upgrade"><option value="0">Aucune amélioration · 0</option><optgroup label="Munitions optimisées · dégâts"><option value="1800">Niveau 1 · 1 800 crédits</option><option value="3600">Niveau 2 · 3 600 crédits</option><option value="5400">Niveau 3 · 5 400 crédits</option><option value="7200">Niveau 4 · 7 200 crédits</option><option value="9000">Niveau 5 · 9 000 crédits</option></optgroup><optgroup label="Compensateur avancé · stabilité"><option value="1400">Niveau 1 · 1 400 crédits</option><option value="2800">Niveau 2 · 2 800 crédits</option><option value="4200">Niveau 3 · 4 200 crédits</option><option value="5600">Niveau 4 · 5 600 crédits</option><option value="7000">Niveau 5 · 7 000 crédits</option></optgroup></select></label>
+   <label>Arme<select id="workshop-weapon"><option value="1">AR · standard ×1,00</option><option value="1.25">POMPE · lourd ×1,25</option><option value="1.55">SNIPER · précision ×1,55</option><option value="1.12">MP · compact ×1,12</option><option value="1.7">LMG · soutien ×1,70</option><option value="1.35">REVOLVER · puissant ×1,35</option><option value="2.15">ORION DEV · spécial ×2,15</option></select></label>
+   <label>Peinture<select id="workshop-skin"><option value="0">Acier · Gratuit</option><option value="500">Désert · 500</option><option value="650">Forêt · 650</option><option value="750">Noir mat · 750</option><option value="900">Arctique · 900</option><option value="850">Rouge tactique · 850</option><option value="1400">Violet · 1 400</option><option value="3500">Or · 3 500</option></select></label>
+   <label>Accessoire<select id="workshop-mod"><option value="0">Sans accessoire · Gratuit</option><option value="600">Porte-bonheur · 600</option><option value="900">Frein de bouche · 900</option><option value="1100">Poignée verticale · 1 100</option><option value="1200">Point rouge · 1 200</option><option value="1550">Viseur holographique · 1 550</option><option value="1350">Poignée inclinée · 1 350</option><option value="1250">Lampe tactique · 1 250</option><option value="1800">Chargeur étendu · 1 800</option><option value="1950">Baïonnette décorative · 1 950</option><option value="2100">Canon allongé · 2 100</option><option value="2200">Lunette ×4 · 2 200</option><option value="2400">Laser tactique · 2 400</option><option value="2900">Chargeur tambour · 2 900</option><option value="3000">Silencieux · 3 000</option><option value="3600">Lunette ×8 · 3 600</option></select></label>
+   <label>Amélioration dégâts<select id="workshop-damage"><option value="0">Aucune · 0</option><option value="1800">Niveau 1 · 1 800</option><option value="3600">Niveau 2 · 3 600</option><option value="5400">Niveau 3 · 5 400</option><option value="7200">Niveau 4 · 7 200</option><option value="9000">Niveau 5 · 9 000</option></select></label>
+   <label>Amélioration stabilité<select id="workshop-stability"><option value="0">Aucune · 0</option><option value="1400">Niveau 1 · 1 400</option><option value="2800">Niveau 2 · 2 800</option><option value="4200">Niveau 3 · 4 200</option><option value="5600">Niveau 4 · 5 600</option><option value="7000">Niveau 5 · 7 000</option></select></label>
+   <label>Amélioration précision<select id="workshop-precision"><option value="0">Aucune · 0</option><option value="1500">Niveau 1 · 1 500</option><option value="3000">Niveau 2 · 3 000</option><option value="4500">Niveau 3 · 4 500</option><option value="6000">Niveau 4 · 6 000</option><option value="7500">Niveau 5 · 7 500</option></select></label>
+   <label>Amélioration recharge<select id="workshop-reload"><option value="0">Aucune · 0</option><option value="1700">Niveau 1 · 1 700</option><option value="3400">Niveau 2 · 3 400</option><option value="5100">Niveau 3 · 5 100</option><option value="6800">Niveau 4 · 6 800</option><option value="8500">Niveau 5 · 8 500</option></select></label>
+   <label>Amélioration capacité<select id="workshop-capacity"><option value="0">Aucune · 0</option><option value="2000">Niveau 1 · 2 000</option><option value="4000">Niveau 2 · 4 000</option><option value="6000">Niveau 3 · 6 000</option><option value="8000">Niveau 4 · 8 000</option><option value="10000">Niveau 5 · 10 000</option></select></label>
   </div>
   <button class="btn alt" type="button" id="workshop-reset" style="margin-top:14px">Réinitialiser</button>
  </div>
  <div class="panel">
   <div class="tag">Estimation du coût</div>
   <div class="workshop-total" id="workshop-total">0 crédit</div>
-  <p class="workshop-summary" id="workshop-summary">Acier · Sans accessoire · Aucune amélioration</p>
-  <p class="note">Le prix affiché correspond à un premier déblocage de la peinture et de l’accessoire choisis. Une amélioration fonctionnelle coûte davantage à chaque niveau.</p>
-  <p class="note" style="margin-top:14px">Aperçu seulement : aucun crédit n’est débité depuis le Hub. Les achats seront disponibles dans l’atelier de V26.3 après installation et test de l’archive. Les éléments déjà débloqués seront conservés.</p>
+  <p class="workshop-summary" id="workshop-summary">AR · Acier · Sans accessoire</p>
+  <p class="note">Le multiplicateur dépend de l’arme : AR ×1,00, POMPE ×1,25, SNIPER ×1,55, MP ×1,12, LMG ×1,70, REVOLVER ×1,35 et ORION DEV ×2,15. Chaque élément est arrondi à la dizaine supérieure.</p>
+  <p class="note">Les peintures et accessoires déjà débloqués sur cette arme ne coûtent plus rien. Les améliorations montent de prix à chaque niveau.</p>
+  <p class="note" style="margin-top:14px">Calculateur d’aperçu : aucun crédit n’est débité depuis le Hub. Les achats se font dans l’atelier du jeu, une fois la V26.4 installée et testée. Le serveur public est encore sur une ancienne version.</p>
  </div>
 </div></section>
 
@@ -292,21 +298,18 @@ async function refreshShop(){
 }
 $('shop-refresh').addEventListener('click',refreshShop);
 function updateWorkshopPrice(){
- const keys=['skin','mod','upgrade'];
- const total=keys.reduce((sum,key)=>{
-  const select=$('workshop-'+key);
-  return sum+Number(select.options[select.selectedIndex].value||0);
- },0);
- const labels=keys.map(key=>{
-  const select=$('workshop-'+key);
-  return select.options[select.selectedIndex].text.split(' · ')[0];
- });
+ const multiplier=Number($('workshop-weapon').value||1);
+ const keys=['skin','mod','damage','stability','precision','reload','capacity'];
+ const prices=keys.map(key=>Math.ceil(Number($('workshop-'+key).value||0)*multiplier/10)*10);
+ const total=prices.reduce((sum,price)=>sum+price,0);
+ const labels=keys.map(key=>$('workshop-'+key).options[$('workshop-'+key).selectedIndex].text.split(' · ')[0]);
+ const weapon=$('workshop-weapon').options[$('workshop-weapon').selectedIndex].text.split(' · ')[0];
  $('workshop-total').textContent=total.toLocaleString('fr-FR')+(total===1?' crédit':' crédits');
- $('workshop-summary').textContent=labels.join(' · ')+' · estimation totale : '+total.toLocaleString('fr-FR')+' crédits';
+ $('workshop-summary').textContent=weapon+' · '+labels.filter((x,i)=>i===0||i===1||x!=='Aucune').join(' · ')+' · total estimé : '+total.toLocaleString('fr-FR')+' crédits';
 }
-['skin','mod','upgrade'].forEach(key=>$('workshop-'+key).addEventListener('change',updateWorkshopPrice));
+['weapon','skin','mod','damage','stability','precision','reload','capacity'].forEach(key=>$('workshop-'+key).addEventListener('change',updateWorkshopPrice));
 $('workshop-reset').addEventListener('click',()=>{
- ['skin','mod','upgrade'].forEach(key=>$('workshop-'+key).selectedIndex=0);
+ ['weapon','skin','mod','damage','stability','precision','reload','capacity'].forEach(key=>$('workshop-'+key).selectedIndex=0);
  updateWorkshopPrice();
 });
 updateWorkshopPrice();
