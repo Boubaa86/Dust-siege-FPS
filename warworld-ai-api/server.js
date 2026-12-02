@@ -181,7 +181,7 @@ async function adminOps(req, res, url, admin) {
     await supabaseRequest(table + "?" + query);
   try {
     if (resource === "overview" && req.method === "GET") {
-      const [tournaments, entries, players, scores, presence, matches, tickets, ops, updates, missions, security, economy, journal, audit] = await Promise.all([
+      const [tournaments, entries, players, scores, presence, matches, tickets, ops, updates, missions, security, economy, journal, audit, gameAnalytics] = await Promise.all([
         getRows("ds_community_tournaments", "select=id,title,status,starts_at,max_players&order=starts_at.asc&limit=300"),
         getRows("ds_community_tournament_entries", "select=tournament_id,user_id,created_at&limit=2000"),
         getRows("dust_siege_players", "select=player_id,name,score,wave,games,kills,heads,hits,shots,dmg,fav,updated_at&order=score.desc&limit=500"),
@@ -195,14 +195,15 @@ async function adminOps(req, res, url, admin) {
         getRows("ww_security_events", "select=id,event_type,severity,description,actor,created_at&order=created_at.desc&limit=100"),
         getRows("ww_economy_events", "select=id,nickname,event_type,currency,amount,reason,created_at&order=created_at.desc&limit=500"),
         getRows("ww_war_journal", "select=id,title,category,created_at&order=created_at.desc&limit=100"),
-        getRows("ww_admin_audit", "select=*&order=created_at.desc&limit=100")
+        getRows("ww_admin_audit", "select=*&order=created_at.desc&limit=100"),
+        fetch("https://dust-siege-server-1.onrender.com/api/public/analytics", { signal: AbortSignal.timeout(9000) }).then(async r => r.ok ? await r.json() : null).catch(() => null)
       ]);
       const activeSince = Date.now() - 3 * 60 * 1000;
       const online = (presence || []).filter(p => new Date(p.last_seen_at).getTime() >= activeSince);
       return send(res, 200, { ok: true, data: {
         tournaments: tournaments || [], entries: entries || [], players: players || [], scores: scores || [],
         presence: presence || [], online, matches: matches || [], tickets: tickets || [], liveOps: ops || [],
-        updates: updates || [], missions: missions || [], security: security || [], economy: economy || [], journal: journal || [], audit: audit || []
+        updates: updates || [], missions: missions || [], security: security || [], economy: economy || [], journal: journal || [], audit: audit || [], gameAnalytics
       }});
     }
 
@@ -271,6 +272,7 @@ async function adminOps(req, res, url, admin) {
     if (resource === "server-radar" && req.method === "GET") {
       const checks = await Promise.all([
         ["Support API", "https://warworld-ai-support.onrender.com/health"],
+        ["API multijoueur", "https://dust-siege-server-1.onrender.com/health"],
         ["Jeu WARWORLD", "https://dust-siege-game-v9.onrender.com/"]
       ].map(async ([name, endpoint]) => {
         const started = Date.now();
@@ -444,6 +446,14 @@ const server = http.createServer(async (req, res) => {
       const items = await supabaseRequest("ww_live_ops?select=id,title,body,kind,starts_at,ends_at,created_at&published=eq.true&order=created_at.desc&limit=50");
       return send(res, 200, { ok: true, items: items || [] });
     } catch { return send(res, 503, { error: "Actualités momentanément indisponibles." }); }
+  }
+
+
+  if (req.method === "GET" && url.pathname === "/api/public/missions") {
+    try {
+      const items = await supabaseRequest("ww_missions?select=id,title,description,mode,map_name,objective,config,status,updated_at&status=in.(ready,live)&order=updated_at.desc&limit=100");
+      return send(res, 200, { ok: true, items: items || [] });
+    } catch { return send(res, 503, { error: "Catalogue des missions indisponible." }); }
   }
 
   if (req.method === "GET" && url.pathname === "/api/public/updates") {
