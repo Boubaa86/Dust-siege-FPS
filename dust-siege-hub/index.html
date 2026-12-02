@@ -34,13 +34,15 @@ section{padding:25px 0}h2{font-size:27px;letter-spacing:-.03em;margin:0 0 6px}.l
 @media(max-width:740px){.auth-area{grid-template-columns:1fr}}
 
 .shop-buy{margin-top:13px;width:100%}.shop-buy:disabled{opacity:.55;cursor:not-allowed}.shop-price{color:var(--orange);font-weight:900;font-size:18px}.shop-owned{border-color:#3d5b4e}
+.workshop-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.workshop-controls label{display:grid;gap:5px;font-weight:750}.workshop-controls select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#0b121b;color:var(--txt);font:inherit}.workshop-total{font-size:clamp(28px,5vw,42px);font-weight:1000;color:var(--orange);letter-spacing:-.04em}.workshop-summary{color:var(--muted);font-size:14px;min-height:42px}
+@media(max-width:740px){.workshop-controls{grid-template-columns:1fr}}
 footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:740px){nav{gap:10px;font-size:12px;overflow:auto;max-width:70vw}.hero{grid-template-columns:1fr;padding:42px 0 24px}.hero-art{min-height:180px}.mark{font-size:68px}.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="brand" href="#">DUST <span>SIEGE HUB</span></a><nav><a href="#joueurs">Joueurs</a><a href="#compte">Mon compte</a><a href="#boutique">Boutique</a><a href="#communaute">Communauté</a><a href="#idees">Idées & sondages</a><a href="#tournois">Tournois</a><a id="organizer-link" href="#organisateur" hidden>Organisateur</a><a href="#aide">Aide</a><a href="#liens">Liens</a></nav></header>
+<header class="wrap"><a class="brand" href="#">WAR<span>WORLD HUB</span></a><nav><a href="#joueurs">Joueurs</a><a href="#compte">Mon compte</a><a href="#boutique">Boutique</a><a href="#atelier">Atelier</a><a href="#communaute">Communauté</a><a href="#idees">Idées & sondages</a><a href="#tournois">Tournois</a><a id="organizer-link" href="#organisateur" hidden>Organisateur</a><a href="#aide">Aide</a><a href="#liens">Liens</a></nav></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires WARWORLD depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div></div><div class="hero-art"><div class="mark">WW</div></div></section>
 <section id="joueurs"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
@@ -87,6 +89,29 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var
 <p class="note">Les apparences achetées sont enregistrées dans ton compte. Leur activation dans les parties sera reliée à l’inventaire du jeu dans une prochaine étape. Aucun paiement réel n’est demandé ici.</p>
 <div class="auth-message" id="shop-message" role="status" aria-live="polite"></div>
 </section>
+
+<section id="atelier"><h2>Atelier de personnalisation des armes</h2><p class="lead">Compose une apparence unique : le prix augmente avec les éléments et les finitions choisis.</p>
+<div class="split">
+ <div class="panel">
+  <div class="tag">Configuration</div>
+  <div class="workshop-controls">
+   <label>Plateforme d'arme<select id="workshop-weapon"><option value="assault">Fusil d'assaut · 600 crédits</option><option value="smg">Mitraillette · 500 crédits</option><option value="marksman">Fusil de précision · 900 crédits</option></select></label>
+   <label>Optique<select id="workshop-optic"><option value="standard">Standard · 0</option><option value="red">Point rouge · 300</option><option value="holo">Holographique · 550</option><option value="scope4">Lunette 4× · 1 200</option><option value="scope8">Lunette 8× · 1 800</option></select></label>
+   <label>Embout<select id="workshop-muzzle"><option value="standard">Standard · 0</option><option value="comp">Compensateur décoratif · 650</option><option value="suppressor">Silencieux décoratif · 1 600</option></select></label>
+   <label>Chargeur<select id="workshop-mag"><option value="standard">Standard · 0</option><option value="extended">Étendu · 750</option><option value="drum">Tambour · 1 400</option></select></label>
+   <label>Poignée<select id="workshop-grip"><option value="standard">Standard · 0</option><option value="vertical">Verticale · 500</option><option value="angled">Inclinée · 650</option></select></label>
+   <label>Finition<select id="workshop-finish"><option value="standard">Standard · 0</option><option value="desert">Désert · 500</option><option value="woodland">Forêt · 650</option><option value="digital">Numérique · 900</option><option value="carbon">Carbone · 1 300</option><option value="gold">Or · 2 500</option><option value="legendary">Légendaire · 4 500</option></select></label>
+  </div>
+  <button class="btn alt" type="button" id="workshop-reset" style="margin-top:14px">Réinitialiser</button>
+ </div>
+ <div class="panel">
+  <div class="tag">Estimation du coût</div>
+  <div class="workshop-total" id="workshop-total">600 crédits</div>
+  <p class="workshop-summary" id="workshop-summary">Fusil d'assaut · configuration standard</p>
+  <p class="note">Le prix est recalculé automatiquement selon les options choisies. Ces options sont cosmétiques : elles ne modifient pas les dégâts ni les performances.</p>
+  <p class="note" style="margin-top:14px">Prévisualisation uniquement : aucun crédit n'est débité et la configuration n'est pas encore enregistrée. L'achat et l'activation dans les parties seront reliés après vérification de la version du jeu.</p>
+ </div>
+</div></section>
 
 <section id="communaute"><h2>Communauté & activités</h2><p class="lead">Un espace pour faire vivre le projet avec les joueurs.</p><div class="grid">
 <div class="card"><div class="ico">📣</div><h3>Actualités</h3><p>Consulte les annonces et nouveautés du projet.</p><a class="tag" href="https://dust-siege-control.onrender.com/">Ouvrir le portail ↗</a></div>
@@ -269,6 +294,32 @@ async function refreshShop(){
  }
 }
 $('shop-refresh').addEventListener('click',refreshShop);
+const WORKSHOP_PRICES={
+ weapons:{assault:{name:"Fusil d'assaut",base:600},smg:{name:"Mitraillette",base:500},marksman:{name:"Fusil de précision",base:900}},
+ optic:{standard:0,red:300,holo:550,scope4:1200,scope8:1800},
+ muzzle:{standard:0,comp:650,suppressor:1600},
+ mag:{standard:0,extended:750,drum:1400},
+ grip:{standard:0,vertical:500,angled:650},
+ finish:{standard:0,desert:500,woodland:650,digital:900,carbon:1300,gold:2500,legendary:4500}
+};
+function updateWorkshopPrice(){
+ const weapon=WORKSHOP_PRICES.weapons[$('workshop-weapon').value];
+ const choices=['optic','muzzle','mag','grip','finish'];
+ const extra=choices.reduce((sum,key)=>sum+(WORKSHOP_PRICES[key][$('workshop-'+key).value]||0),0);
+ const total=weapon.base+extra;
+ $('workshop-total').textContent=total.toLocaleString('fr-FR')+' crédits';
+ const labels=choices.map(key=>{
+  const el=$('workshop-'+key);
+  return el.options[el.selectedIndex].text.split(' · ')[0];
+ }).filter(x=>x!=='Standard');
+ $('workshop-summary').textContent=weapon.name+(labels.length?' · '+labels.join(' · '):' · configuration standard')+' · '+total.toLocaleString('fr-FR')+' crédits';
+}
+['weapon','optic','muzzle','mag','grip','finish'].forEach(key=>$('workshop-'+key).addEventListener('change',updateWorkshopPrice));
+$('workshop-reset').addEventListener('click',()=>{
+ ['weapon','optic','muzzle','mag','grip','finish'].forEach(key=>$('workshop-'+key).selectedIndex=0);
+ updateWorkshopPrice();
+});
+updateWorkshopPrice();
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
