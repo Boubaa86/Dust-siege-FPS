@@ -166,7 +166,7 @@ async function auditAdmin(admin, action, target, details = {}) {
 }
 
 async function adminOps(req, res, url, admin) {
-  const match = url.pathname.match(/^\\/api\\/admin\\/ops\\/([a-z-]+)(?:\\/([0-9a-f-]{36}))?$/i);
+  const match = url.pathname.match(/^\/api\/admin\/ops\/([a-z-]+)(?:\/([0-9a-f-]{36}))?$/i);
   if (!match) return false;
   const resource = match[1];
   const id = match[2];
@@ -180,7 +180,7 @@ async function adminOps(req, res, url, admin) {
     await supabaseRequest(table + "?" + query);
   try {
     if (resource === "overview" && req.method === "GET") {
-      const [tournaments, entries, players, scores, presence, matches, tickets, ops, updates, missions, security, economy, journal] = await Promise.all([
+      const [tournaments, entries, players, scores, presence, matches, tickets, ops, updates, missions, security, economy, journal, audit] = await Promise.all([
         getRows("ds_community_tournaments", "select=id,title,status,starts_at,max_players&order=starts_at.asc&limit=300"),
         getRows("ds_community_tournament_entries", "select=tournament_id,user_id,created_at&limit=2000"),
         getRows("dust_siege_players", "select=player_id,name,score,wave,games,kills,heads,hits,shots,dmg,fav,updated_at&order=score.desc&limit=500"),
@@ -193,14 +193,15 @@ async function adminOps(req, res, url, admin) {
         getRows("ww_missions", "select=id,title,mode,map_name,status,created_at&order=created_at.desc&limit=100"),
         getRows("ww_security_events", "select=id,event_type,severity,description,actor,created_at&order=created_at.desc&limit=100"),
         getRows("ww_economy_events", "select=id,nickname,event_type,currency,amount,reason,created_at&order=created_at.desc&limit=500"),
-        getRows("ww_war_journal", "select=id,title,category,created_at&order=created_at.desc&limit=100")
+        getRows("ww_war_journal", "select=id,title,category,created_at&order=created_at.desc&limit=100"),
+        getRows("ww_admin_audit", "select=*&order=created_at.desc&limit=100")
       ]);
       const activeSince = Date.now() - 3 * 60 * 1000;
       const online = (presence || []).filter(p => new Date(p.last_seen_at).getTime() >= activeSince);
       return send(res, 200, { ok: true, data: {
         tournaments: tournaments || [], entries: entries || [], players: players || [], scores: scores || [],
         presence: presence || [], online, matches: matches || [], tickets: tickets || [], liveOps: ops || [],
-        updates: updates || [], missions: missions || [], security: security || [], economy: economy || [], journal: journal || []
+        updates: updates || [], missions: missions || [], security: security || [], economy: economy || [], journal: journal || [], audit: audit || []
       }});
     }
 
@@ -312,6 +313,12 @@ async function adminOps(req, res, url, admin) {
         await auditAdmin(admin, resource + ".created", rows?.[0]?.id || "", { title: row.title });
         return send(res, 201, { ok: true, item: rows?.[0] });
       }
+      if (req.method === "DELETE" && id) {
+        const rows = await supabaseRequest(table + "?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: { Prefer: "return=representation" } });
+        if (!rows?.length) return send(res, 404, { error: "Élément introuvable." });
+        await auditAdmin(admin, resource + ".deleted", id, {});
+        return send(res, 200, { ok: true });
+      }
       if (req.method === "PATCH" && id) {
         const b = await readBody(req), row = {};
         for (const k of ["title","body","kind","version","mode","map_name","description","category"]) if (b[k] !== undefined) row[k] = clean(b[k], k === "body" ? 5000 : 2000);
@@ -384,6 +391,22 @@ const server = http.createServer(async (req, res) => {
       const rows = await supabaseRequest("ww_game_presence?on_conflict=user_id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: row });
       return send(res, 200, { ok: true, presence: rows?.[0] || null });
     } catch (error) { return send(res, 503, { error: "Présence non enregistrée." }); }
+  }
+
+
+  if (req.method === "POST" && url.pathname === "/api/game/economy-event") {
+    const user = await validateGameUser(req);
+    if (!user) return send(res, 401, { error: "Connexion joueur requise." });
+    try {
+      const body = await readBody(req);
+      const eventType = ["earned","spent","reward","purchase"].includes(body.event_type) ? body.event_type : "";
+      if (!eventType) return send(res, 400, { error: "Type d'événement économique invalide." });
+      const rawAmount = Math.max(0, Math.min(1000000000, Math.abs(Number(body.amount) || 0)));
+      const amount = ["spent","purchase"].includes(eventType) ? -rawAmount : rawAmount;
+      const row = { user_id: user.id, nickname: clean(body.nickname || user.user_metadata?.nickname || "Joueur", 30), event_type: eventType, currency: clean(body.currency || "credits", 24), amount, reason: clean(body.reason, 180) };
+      const rows = await supabaseRequest("ww_economy_events", { method: "POST", headers: { Prefer: "return=representation" }, body: row });
+      return send(res, 201, { ok: true, event: rows?.[0] || null });
+    } catch (error) { return send(res, 503, { error: "Événement économique non enregistré." }); }
   }
 
   if (req.method === "POST" && url.pathname === "/api/game/match-result") {
@@ -464,8 +487,8 @@ const server = http.createServer(async (req, res) => {
     const admin = verifyAdmin(req);
     if (!admin) return send(res, 401, { error: "Session expirée. Reconnecte-toi." });
     if (!supabaseConfig()) return send(res, 503, { error: "La base de données n'est pas configurée dans Render." });
-    const handled = await adminOps(req, res, url, admin);
-    if (handled) return;
+    await adminOps(req, res, url, admin);
+    return;
   }
 
   if (url.pathname.startsWith("/api/admin/")) {
