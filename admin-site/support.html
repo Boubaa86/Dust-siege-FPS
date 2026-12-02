@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1018">
+<meta name="description" content="Centre de support officiel WARWORLD : questions, demandes, suggestions et signalements de bugs.">
+<title>WARWORLD — Support joueurs</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1018;--panel:#141e2a;--line:#29394b;--text:#f4f7fb;--muted:#a4b1c1;--orange:#ff9b42;--green:#62dfaa;--red:#ff7782}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(850px 460px at 80% -10%,#2b3d51,transparent 65%),var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1040px,92%);margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}.brand{font-weight:950;letter-spacing:.1em}.brand span{color:var(--orange)}.back{color:var(--muted);font-size:14px}.hero{padding:55px 0 28px}.eyebrow{color:var(--orange);font-size:12px;font-weight:900;letter-spacing:.17em}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.05em;margin:12px 0}.hero p{max-width:680px;color:var(--muted);font-size:17px}.layout{display:grid;grid-template-columns:.75fr 1.25fr;gap:16px;align-items:start;padding:18px 0 55px}.side,.form-card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#192636,#111923);padding:22px}.side h2,.form-card h2{margin:0 0 8px;font-size:21px}.side p{color:var(--muted);font-size:14px}.item{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #293747}.item:last-child{border:0}.ico{width:36px;height:36px;flex:none;border-radius:11px;background:#ff9b4218;color:var(--orange);display:grid;place-items:center;font-weight:900}.item b{display:block}.item small{color:var(--muted)}.notice{margin-top:16px;padding:13px;border:1px solid #5b442b;border-radius:12px;background:#2b2118;color:#f0c99e;font-size:13px}
+form{display:grid;gap:13px;margin-top:18px}label{display:grid;gap:6px;font-size:13px;font-weight:750;color:#dce5ef}input,select,textarea{width:100%;border:1px solid #34465a;border-radius:11px;background:#0b131d;color:var(--text);padding:13px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff9b4220}textarea{min-height:125px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:12px;background:var(--orange);color:#1b130b;padding:14px 18px;font-weight:900;font-size:15px;cursor:pointer;justify-self:start}.btn:disabled{opacity:.6;cursor:wait}.status{min-height:24px;color:var(--green);font-weight:750;font-size:14px}.hint{color:var(--muted);font-size:12px;margin:0}.required{color:var(--orange)}footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:13px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{padding-top:38px}.side,.form-card{padding:18px}.row{grid-template-columns:1fr}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header class="wrap top"><a class="brand" href="/">WAR<span>WORLD</span></a><a class="back" href="/">← Retour au portail</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">WARWORLD // CENTRE D'ASSISTANCE</div><h1>On est là pour<br><span style="color:var(--orange)">t'aider.</span></h1><p>Une question, une idée ou un bug ? Envoie un message à l'équipe WARWORLD. Chaque demande est transmise à l'adresse de support du projet.</p></section>
+<div class="layout">
+<aside class="side"><h2>Comment ça marche ?</h2><p>Choisis le type de message et donne assez de détails pour que l'équipe puisse comprendre ta demande.</p>
+<div class="item"><span class="ico">?</span><div><b>Question joueur</b><small>Une question sur le jeu, les modes ou ton compte.</small></div></div>
+<div class="item"><span class="ico">!</span><div><b>Signalement de bug</b><small>Écran noir, bouton bloqué, carte ou connexion.</small></div></div>
+<div class="item"><span class="ico">✦</span><div><b>Suggestion</b><small>Une idée pour améliorer WARWORLD.</small></div></div>
+<div class="item"><span class="ico">⚑</span><div><b>Signalement joueur</b><small>Comportement abusif ou triche présumée. Reste factuel.</small></div></div>
+<div class="notice"><b>Protection :</b> ne partage jamais ton mot de passe, un code de connexion, ton adresse personnelle ou des informations privées. N'envoie pas de données sensibles.</div>
+</aside>
+<section class="form-card"><h2>Envoyer une demande</h2><p class="hint">Les champs avec <span class="required">*</span> sont obligatoires.</p>
+<form id="supportForm">
+<div class="row">
+<label>Pseudo joueur <span class="required">*</span><input name="pseudo" maxlength="30" required placeholder="Ton pseudo WARWORLD" autocomplete="nickname"></label>
+<label>Ton e-mail <span class="required">*</span><input name="email" type="email" maxlength="120" required placeholder="Pour recevoir une réponse" autocomplete="email"></label>
+</div>
+<label>Type de demande <span class="required">*</span><select name="type" required><option value="">Choisir…</option><option>Question joueur</option><option>Signalement de bug</option><option>Suggestion / idée</option><option>Signalement d'un joueur</option><option>Autre demande</option></select></label>
+<div class="row">
+<label>Mode concerné<input name="mode" maxlength="80" placeholder="Ex. Arène, Créatif…"></label>
+<label>Appareil / navigateur<input name="device" maxlength="120" placeholder="Ex. Android, Chrome…"></label>
+</div>
+<label>Sujet <span class="required">*</span><input name="subject" maxlength="100" required placeholder="Résume ta demande en quelques mots"></label>
+<label>Message et détails <span class="required">*</span><textarea name="details" maxlength="3500" required placeholder="Explique ce qui s'est passé, ce que tu as essayé et ce que tu attends…"></textarea></label>
+<label>Étapes pour reproduire (facultatif)<textarea name="steps" maxlength="1500" placeholder="1. J'ouvre le jeu…&#10;2. Je choisis…&#10;3. Le problème apparaît…"></textarea></label>
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+<button class="btn" id="sendBtn" type="submit">Envoyer à l'équipe WARWORLD ↗</button>
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<p class="hint">Après l'envoi, un message de confirmation s'affichera. L'équipe pourra te répondre à l'adresse e-mail indiquée. N'envoie pas plusieurs fois le même message.</p>
+</form>
+</section>
+</div>
+</main>
+<footer><div class="wrap">© WARWORLD · Support joueurs · <a href="/">Portail officiel</a></div></footer>
+<script>
+(function(){
+ const form=document.getElementById('supportForm'),btn=document.getElementById('sendBtn'),status=document.getElementById('status');
+ form.addEventListener('submit',async function(e){
+  e.preventDefault();if(!form.reportValidity())return;
+  btn.disabled=true;btn.textContent='Envoi en cours…';status.textContent='';
+  const data=new FormData(form);
+  data.append('_subject','[WARWORLD] '+data.get('type')+' — '+data.get('subject'));
+  data.append('_template','table');
+  data.append('_autoresponse',"Bonjour ! Ta demande a bien été transmise à l'équipe WARWORLD. Ce message confirme sa réception, pas encore sa résolution. L'équipe pourra te répondre à l'adresse indiquée.");
+  try{
+   const response=await fetch('https://formsubmit.co/ajax/contact.dustsiege@gmail.com',{method:'POST',headers:{'Accept':'application/json'},body:data});
+   const result=await response.json();
+   if(!response.ok||result.success===false)throw new Error('Envoi refusé');
+   status.textContent='✓ Demande envoyée ! Un e-mail de confirmation devrait arriver si cette adresse est correctement activée.';
+   form.reset();
+  }catch(err){status.textContent="L'envoi a échoué. Vérifie ta connexion et réessaie dans quelques instants.";}
+  finally{btn.disabled=false;btn.textContent="Envoyer à l'équipe WARWORLD ↗";}
+ });
+})();
+</script>
+</body>
+</html>
