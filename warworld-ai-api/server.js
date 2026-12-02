@@ -341,6 +341,20 @@ async function adminOps(req, res, url, admin) {
       }
     }
 
+
+    if (resource === "security" && req.method === "POST") {
+      const b = await readBody(req);
+      const event = {
+        event_type: clean(b.event_type || "manual_review", 60),
+        severity: ["info","warning","critical"].includes(b.severity) ? b.severity : "info",
+        description: clean(b.description, 1200),
+        actor: admin.sub
+      };
+      if (!event.description) return send(res, 400, { error: "Description de l'incident obligatoire." });
+      const rows = await supabaseRequest("ww_security_events", { method: "POST", headers: { Prefer: "return=representation" }, body: event });
+      await auditAdmin(admin, "security.event_logged", rows?.[0]?.id || "", { severity: event.severity, event_type: event.event_type });
+      return send(res, 201, { ok: true, event: rows?.[0] });
+    }
     if (resource === "security" && req.method === "GET") {
       const [events, audit] = await Promise.all([
         getRows("ww_security_events", "select=*&order=created_at.desc&limit=200"),
