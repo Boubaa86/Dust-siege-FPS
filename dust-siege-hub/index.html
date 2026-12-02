@@ -39,10 +39,63 @@ section{padding:25px 0}h2{font-size:27px;letter-spacing:-.03em;margin:0 0 6px}.l
 footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:740px){nav{gap:10px;font-size:12px;overflow:auto;max-width:70vw}.hero{grid-template-columns:1fr;padding:42px 0 24px}.hero-art{min-height:180px}.mark{font-size:68px}.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
+
+/* Menu latéral WARWORLD */
+.hub-header{display:flex;align-items:center;justify-content:flex-start;gap:16px;min-height:76px}
+.menu-toggle{width:44px;height:44px;display:grid;align-content:center;justify-items:center;gap:5px;border:1px solid var(--line);border-radius:12px;background:#172433;cursor:pointer;flex:0 0 auto}
+.menu-toggle span{display:block;width:19px;height:2px;border-radius:4px;background:var(--txt);transition:transform .2s,opacity .2s}
+.menu-toggle:hover{border-color:var(--orange)}
+.header-status{margin-left:auto;color:var(--muted);font-size:10px;font-weight:900;letter-spacing:.16em}
+.drawer-backdrop{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.68);backdrop-filter:blur(3px)}
+.hub-drawer{position:fixed;z-index:91;inset:0 auto 0 0;width:min(340px,88vw);padding:20px 17px 14px;background:linear-gradient(180deg,#172535,#0b121b 75%);border-right:1px solid #34485e;box-shadow:18px 0 55px #0009;transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;display:flex;flex-direction:column}
+.hub-drawer.open{transform:translateX(0)}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;padding:3px 2px 18px;border-bottom:1px solid var(--line)}
+.drawer-kicker{font-size:10px;color:var(--orange);font-weight:1000;letter-spacing:.2em}
+.drawer-head strong{font-size:24px;letter-spacing:-.04em}
+.drawer-close{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#202e3d;color:var(--txt);font-size:26px;cursor:pointer}
+.drawer-account{display:flex;align-items:center;gap:12px;padding:17px 10px;margin:14px 0;background:#ffffff08;border:1px solid #ffffff12;border-radius:13px}
+.drawer-avatar{display:grid;place-items:center;width:39px;height:39px;border-radius:11px;background:#ff9b4220;color:var(--orange);font-size:22px}
+.drawer-account strong,.drawer-account small{display:block}.drawer-account strong{font-size:11px;letter-spacing:.1em}.drawer-account small{color:var(--muted);font-size:12px;margin-top:2px}
+.drawer-nav{display:grid;gap:5px}
+.drawer-nav a{display:grid;grid-template-columns:30px 1fr;align-items:center;column-gap:9px;padding:10px 11px;border:1px solid transparent;border-radius:11px;font-size:14px;font-weight:850;transition:background .15s,border-color .15s}
+.drawer-nav a>span{grid-row:span 2;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#263748;color:var(--orange);font-size:16px}
+.drawer-nav a small{grid-column:2;color:var(--muted);font-size:11px;font-weight:500;margin-top:-1px}
+.drawer-nav a:hover,.drawer-nav a:focus-visible{background:#ff9b4212;border-color:#ff9b4255;outline:none}
+.drawer-play{display:block;text-align:center;margin-top:18px;padding:13px;border-radius:11px;background:var(--orange);color:#20150b;font-size:13px;font-weight:1000;letter-spacing:.06em}
+.drawer-footer{margin-top:auto;padding-top:20px;text-align:center;color:#718197;font-size:9px;letter-spacing:.13em;font-weight:900}
+.drawer-footer span{color:var(--orange);padding:0 5px}
+body.drawer-open{overflow:hidden}
+@media(max-width:740px){.hub-header{padding:13px 0}.header-status{font-size:8px;letter-spacing:.08em}.hub-drawer{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.hub-drawer,.menu-toggle span{transition:none}}
+
 </style>
 </head>
 <body>
-<header class="wrap"><a class="brand" href="#">WAR<span>WORLD HUB</span></a><nav><a href="#joueurs">Joueurs</a><a href="#compte">Mon compte</a><a href="#boutique">Boutique</a><a href="#credits-euros">Crédits €</a><a href="#atelier">Atelier</a><a href="#communaute">Communauté</a><a href="#idees">Idées & sondages</a><a href="#tournois">Tournois</a><a id="organizer-link" href="#organisateur" hidden>Organisateur</a><a href="#aide">Aide</a><a href="#liens">Liens</a></nav></header>
+<header class="wrap hub-header">
+  <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="hub-drawer"><span></span><span></span><span></span></button>
+  <a class="brand" href="#">WAR<span>WORLD HUB</span></a>
+  <span class="header-status">CENTRE DE COMMANDEMENT</span>
+</header>
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="hub-drawer" id="hub-drawer" aria-label="Menu principal" aria-hidden="true">
+  <div class="drawer-head"><div><div class="drawer-kicker">WARWORLD</div><strong>Navigation</strong></div><button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu">×</button></div>
+  <div class="drawer-account"><span class="drawer-avatar">◉</span><div><strong>ESPACE JOUEUR</strong><small>Connecte-toi à ton compte</small></div></div>
+  <nav class="drawer-nav">
+    <a href="#compte"><span>◉</span> Connexion <small>Compte joueur</small></a>
+    <a href="#joueurs"><span>♙</span> Joueurs <small>Profil et classement</small></a>
+    <a href="#boutique"><span>▣</span> Boutique <small>Articles et collection</small></a>
+    <a href="#credits-euros"><span>€</span> Crédits € <small>Packs disponibles bientôt</small></a>
+    <a href="#atelier"><span>⚙</span> Atelier <small>Personnalisation des armes</small></a>
+    <a href="#communaute"><span>♧</span> Communauté <small>Actualités et activités</small></a>
+    <a href="#idees"><span>✦</span> Idées & sondages <small>Propositions des joueurs</small></a>
+    <a href="#tournois"><span>♜</span> Tournois <small>Événements et défis</small></a>
+    <a href="#aide"><span>?</span> Aide <small>Assistance et informations</small></a>
+    <a href="#liens"><span>↗</span> Liens utiles <small>Accès aux plateformes</small></a>
+    <a href="#organisateur" id="drawer-organizer" hidden><span>◆</span> Organisateur <small>Gestion communautaire</small></a>
+  </nav>
+  <a class="drawer-play" href="https://dust-siege-game-v9.onrender.com">▶ &nbsp; JOUER À WARWORLD</a>
+  <div class="drawer-footer">WARWORLD HUB <span>•</span> MENU PRINCIPAL</div>
+</aside>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires WARWORLD depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div></div><div class="hero-art"><div class="mark">WW</div></div></section>
 <section id="joueurs"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
@@ -496,6 +549,36 @@ async function loadOrganizerData(){
 }
 
 refreshCommunity();
+
+/* Navigation latérale : ouverture, fermeture et navigation mobile */
+(()=>{
+ const drawer=document.getElementById('hub-drawer');
+ const toggle=document.getElementById('menu-toggle');
+ const close=document.getElementById('drawer-close');
+ const backdrop=document.getElementById('drawer-backdrop');
+ if(!drawer||!toggle||!close||!backdrop)return;
+ const open=()=>{
+  drawer.classList.add('open');backdrop.hidden=false;document.body.classList.add('drawer-open');
+  drawer.setAttribute('aria-hidden','false');toggle.setAttribute('aria-expanded','true');
+  toggle.setAttribute('aria-label','Fermer le menu');close.focus();
+ };
+ const shut=()=>{
+  drawer.classList.remove('open');backdrop.hidden=true;document.body.classList.remove('drawer-open');
+  drawer.setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded','false');
+  toggle.setAttribute('aria-label','Ouvrir le menu');
+ };
+ toggle.addEventListener('click',()=>drawer.classList.contains('open')?shut():open());
+ close.addEventListener('click',shut);backdrop.addEventListener('click',shut);
+ drawer.querySelectorAll('a[href^="#"]').forEach(link=>link.addEventListener('click',shut));
+ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&drawer.classList.contains('open')){shut();toggle.focus();}});
+ const organizerLink=document.getElementById('organizer-link');
+ const drawerOrganizer=document.getElementById('drawer-organizer');
+ if(organizerLink&&drawerOrganizer){
+  const sync=()=>{drawerOrganizer.hidden=organizerLink.hidden;};
+  sync();new MutationObserver(sync).observe(organizerLink,{attributes:true,attributeFilter:['hidden']});
+ }
+})();
+
 </script>
 
 </body></html>
