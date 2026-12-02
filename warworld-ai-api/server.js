@@ -182,16 +182,29 @@ async function callAIProvider(provider, prompt) {
   let response, data;
   if (provider === "gemini") {
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
-    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST",
-      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: AI_INSTRUCTIONS }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1100, temperature: 0.2 } }),
-      signal: timeout
-    });
-    data = await response.json().catch(() => ({}));
-    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-    if (!response.ok || !text) throw new Error("Gemini indisponible (HTTP " + response.status + ").");
-    return text;
+    const requestBody = JSON.stringify({ system_instruction: { parts: [{ text: AI_INSTRUCTIONS }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1100, temperature: 0.2 } });
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST",
+          headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
+          body: requestBody,
+          signal: AbortSignal.timeout(30000)
+        });
+        data = await response.json().catch(() => ({}));
+        if (response.ok) break;
+        if (![429, 500, 502, 503, 504].includes(response.status) || attempt === 2) {
+          const apiMessage = clean(data.error?.message || data.error?.status || "", 180);
+          throw new Error("Gemini indisponible (HTTP " + response.status + ")" + (apiMessage ? ": " + apiMessage : "") + ".");
+        }
+      } catch (error) {
+        if (attempt === 2 || !/fetch failed|timeout|aborted|HTTP (429|500|502|503|504)/i.test(error.message)) throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, 700 * (attempt + 1)));
+    }
+    const generatedText = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+    if (!response?.ok || !generatedText) throw new Error("Gemini n'a renvoyé aucune réponse exploitable.");
+    return generatedText;
   }
   if (provider === "groq" || provider === "mistral") {
     const isGroq = provider === "groq";
