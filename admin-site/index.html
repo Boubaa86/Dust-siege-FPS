@@ -87,7 +87,7 @@
 </head>
 <body>
 <a class="skip-link" href="#main-content">Aller au contenu</a>
-<header class="wrap nav"><a class="brand" href="#" aria-label="WARWORLD, accueil"><span class="brand-mark" aria-hidden="true">W</span><span class="brand-name">WAR<span>WORLD</span></span></a><nav class="links" aria-label="Navigation principale"><a href="#modes">Modes</a><a href="#news">Actus</a><a href="#community">Communauté</a><a href="#univers">Univers</a><a href="#guide">Guide</a><a href="/aide.html">Aide</a><a href="/support.html">Support joueurs</a><a href="#report-problem">Signaler un bug</a><a href="#ask-question">Question</a><a href="#warworld-ai-chat">Chat IA</a><a href="/admin.html">Admin</a></nav></header>
+<header class="wrap nav"><a class="brand" href="#" aria-label="WARWORLD, accueil"><span class="brand-mark" aria-hidden="true">W</span><span class="brand-name">WAR<span>WORLD</span></span></a><nav class="links" aria-label="Navigation principale"><a href="#modes">Modes</a><a href="#news">Actus</a><a href="#community">Communauté</a><a href="/tournaments.html">Tournois</a><a href="#univers">Univers</a><a href="#guide">Guide</a><a href="/aide.html">Aide</a><a href="/support.html">Support joueurs</a><a href="#report-problem">Signaler un bug</a><a href="#ask-question">Question</a><a href="#warworld-ai-chat">Chat IA</a><a href="/admin.html">Admin</a></nav></header>
 <main class="wrap" id="main-content">
 <section class="hero"><div><div class="eyebrow">WARWORLD // PORTAIL OFFICIEL</div><h1>WAR<span class="hero-title-light">WORLD</span><br><span style="color:var(--orange)">URBAN SIEGE.</span></h1><p>Bienvenue sur le portail officiel de WARWORLD. Lance le jeu, découvre les modes, retrouve les guides et suis les nouveautés du projet.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a><a class="btn alt" href="#news">Explorer le portail</a></div></div><div class="visual hero-art" role="img" aria-label="WARWORLD — URBAN SIEGE"><div class="visual-caption"><span class="tag">WARWORLD</span><strong>URBAN SIEGE</strong></div></div></section>
 <section class="section" id="modes"><h2>Le champ de bataille</h2><p class="lead">Les expériences de l'univers WARWORLD. Leur disponibilité dépend de la version actuelle du jeu.</p><div class="grid">
@@ -95,14 +95,10 @@
 <article class="card"><div class="tag">Coopération</div><h3>Coop & escouades</h3><p>Joue avec tes amis et progresse en équipe lorsque le mode en ligne est disponible.</p></article>
 <article class="card"><div class="tag">Création</div><h3>Parcours & créatif</h3><p>Entraînement, déplacements et espaces pour imaginer des défis.</p></article>
 </div></section>
-<section class="section" id="news"><h2>Actualités du projet</h2><p class="lead">Les informations publiques importantes de WARWORLD.</p><div class="grid">
-<article class="card"><div class="tag">Portail</div><h3>Le portail évolue</h3><p>De nouvelles rubriques sont ajoutées pour retrouver plus facilement les informations du projet.</p></article>
-<article class="card"><div class="tag">Développement</div><h3>Stabilité & mobile</h3><p>Les priorités restent le chargement des cartes, l'affichage et les commandes sur téléphone.</p></article>
-<article class="card"><div class="tag">À venir</div><h3>Suivi des nouveautés</h3><p>Cette rubrique accueillera les annonces confirmées au fur et à mesure de leur publication.</p></article>
-</div></section>
+<section class="section" id="news"><h2>Actualités & opérations en direct</h2><p class="lead">Annonces officielles et notes de version publiées par l’équipe WARWORLD.</p><div class="grid" id="publicLiveOpsFeed"><article class="card"><p>Chargement des annonces…</p></article></div><h3 style="margin-top:24px">Notes de version</h3><div class="grid" id="publicReleaseFeed"><article class="card"><p>Chargement des versions…</p></article></div></section>
 <section class="section" id="community"><h2>Espace communauté</h2><p class="lead">Les fonctionnalités communautaires prévues pour rassembler les joueurs.</p><div class="grid">
 <article class="card"><div class="tag">Joueurs</div><h3>Amis & escouades</h3><p>Retrouver ses amis, créer une équipe et jouer ensemble : fonctions en cours d'évolution.</p></article>
-<article class="card"><div class="tag">Défis</div><h3>Événements</h3><p>Des événements et défis pourront être annoncés ici lorsqu'ils seront prêts.</p></article>
+<article class="card"><div class="tag">Défis</div><h3>Tournois officiels</h3><p>Consulte le calendrier, inscris-toi et suis les compétitions WARWORLD.</p><a class="btn alt" style="margin-top:12px" href="/tournaments.html">Voir les tournois ↗</a></article>
 <article class="card"><div class="tag">Classements</div><h3>Progression</h3><p>Un espace pour suivre les objectifs, les statistiques et les classements lorsqu'ils seront actifs.</p></article>
 </div></section>
 <section class="section" id="guide"><h2>Guide du joueur</h2><p class="lead">Quelques repères pour commencer.</p><div class="roadmap">
@@ -365,6 +361,24 @@
  }
  send.addEventListener('click',submit);
  input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submit();}});
+})();
+</script>
+
+
+<script>
+(function(){
+ const API='https://warworld-ai-support.onrender.com';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const fmt=s=>s?new Date(s).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'}):'';
+ async function feed(path,id,kind){
+  const root=document.getElementById(id);if(!root)return;
+  try{const r=await fetch(API+path,{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'Indisponible');
+   const items=d.items||[];
+   root.innerHTML=items.length?items.map(x=>'<article class="card"><div class="tag">'+esc(kind==='ops'?(x.kind||'ANNONCE'):'VERSION '+x.version)+'</div><h3>'+esc(x.title)+'</h3><p style="white-space:pre-wrap">'+esc(x.body||'')+'</p><small style="color:var(--muted)">'+fmt(x.starts_at||x.published_at||x.created_at)+'</small></article>').join(''):'<article class="card"><p>Aucune publication pour le moment.</p></article>';
+  }catch(e){root.innerHTML='<article class="card"><p>Les publications sont momentanément indisponibles.</p></article>'}
+ }
+ feed('/api/public/live-ops','publicLiveOpsFeed','ops');
+ feed('/api/public/updates','publicReleaseFeed','updates');
 })();
 </script>
 
