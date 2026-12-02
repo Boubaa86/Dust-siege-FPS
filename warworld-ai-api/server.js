@@ -3,6 +3,7 @@ const crypto = require("node:crypto");
 
 const PORT = process.env.PORT || 10000;
 const SITE_ORIGIN = process.env.SITE_ORIGIN || "https://dust-siege-control.onrender.com";
+const ALLOWED_ORIGINS = new Set([SITE_ORIGIN, "https://dust-siege-game-v9.onrender.com"]);
 const MAX_BODY = 12000;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS = 8;
@@ -13,7 +14,7 @@ const loginHits = new Map();
 function send(res, status, payload) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": SITE_ORIGIN,
+    "Access-Control-Allow-Origin": res.__allowedOrigin || SITE_ORIGIN,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Cache-Control": "no-store",
@@ -356,18 +357,19 @@ async function adminOps(req, res, url, admin) {
 }
 
 const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return send(res, 403, { error: "Origin not allowed" });
+  res.__allowedOrigin = origin || SITE_ORIGIN;
+
   if (req.method === "OPTIONS") {
     res.writeHead(204, {
-      "Access-Control-Allow-Origin": SITE_ORIGIN,
+      "Access-Control-Allow-Origin": res.__allowedOrigin,
       "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin"
     });
     return res.end();
   }
-
-  const origin = req.headers.origin;
-  if (origin && origin !== SITE_ORIGIN) return send(res, 403, { error: "Origin not allowed" });
 
   const url = new URL(req.url, "http://localhost");
   if (req.method === "GET" && url.pathname === "/health") {
