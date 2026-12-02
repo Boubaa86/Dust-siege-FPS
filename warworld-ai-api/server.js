@@ -284,15 +284,16 @@ async function adminOps(req, res, url, admin) {
 
     if (resource === "ai-commander" && req.method === "POST") {
       if (!process.env.OPENAI_API_KEY) return send(res, 503, { error: "Assistant IA non configuré : ajoute OPENAI_API_KEY dans Render." });
-      const [tickets, security, matches] = await Promise.all([
+      const [tickets, security, matches, gameAnalytics] = await Promise.all([
         getRows("warworld_support_tickets", "select=category,status,priority,subject,details,created_at&order=created_at.desc&limit=40"),
         getRows("ww_security_events", "select=event_type,severity,description,created_at&order=created_at.desc&limit=20"),
-        getRows("ww_match_results", "select=game_mode,score,kills,deaths,completed_at&order=completed_at.desc&limit=30")
+        getRows("ww_match_results", "select=game_mode,score,kills,deaths,completed_at&order=completed_at.desc&limit=30"),
+        fetch("https://dust-siege-server-1.onrender.com/api/public/analytics", { signal: AbortSignal.timeout(9000) }).then(async r => r.ok ? await r.json() : null).catch(() => null)
       ]);
       const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({
         model: process.env.OPENAI_MODEL || "gpt-5.5",
         instructions: "Tu es WARWORLD AI COMMANDER, analyste du tableau de bord. Analyse uniquement les données fournies. Distingue faits et hypothèses. Donne un bilan, 5 priorités concrètes et les données manquantes. N'invente jamais des joueurs en ligne ni des résultats. Ne déclenche aucune action.",
-        input: JSON.stringify({ tickets, security, matches }), max_output_tokens: 900, store: false
+        input: JSON.stringify({ tickets, security, matches, gameAnalytics }), max_output_tokens: 900, store: false
       }), signal: AbortSignal.timeout(30000) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) return send(res, 502, { error: "Analyse IA indisponible pour le moment." });
