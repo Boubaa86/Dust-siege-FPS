@@ -423,6 +423,35 @@ const server = http.createServer(async (req, res) => {
     } catch (error) { return send(res, 503, { error: "Résultat non enregistré." }); }
   }
 
+
+  if (req.method === "GET" && url.pathname === "/api/public/tournaments") {
+    try {
+      const [tournaments, entries] = await Promise.all([
+        supabaseRequest("ds_community_tournaments?select=id,title,description,game_mode,starts_at,max_players,status,map_name,rules&status=in.(open,full)&order=starts_at.asc&limit=100"),
+        supabaseRequest("ds_community_tournament_entries?select=tournament_id&limit=5000")
+      ]);
+      const counts = {};
+      (entries || []).forEach(entry => { counts[entry.tournament_id] = (counts[entry.tournament_id] || 0) + 1; });
+      return send(res, 200, { ok: true, tournaments: (tournaments || []).map(t => ({ ...t, registered_count: counts[t.id] || 0 })) });
+    } catch (error) {
+      return send(res, 503, { error: "Liste des tournois momentanément indisponible." });
+    }
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/public/live-ops") {
+    try {
+      const items = await supabaseRequest("ww_live_ops?select=id,title,body,kind,starts_at,ends_at,created_at&published=eq.true&order=created_at.desc&limit=50");
+      return send(res, 200, { ok: true, items: items || [] });
+    } catch { return send(res, 503, { error: "Actualités momentanément indisponibles." }); }
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/public/updates") {
+    try {
+      const items = await supabaseRequest("ww_release_notes?select=id,version,title,body,published_at&published=eq.true&order=published_at.desc&limit=50");
+      return send(res, 200, { ok: true, items: items || [] });
+    } catch { return send(res, 503, { error: "Notes de version momentanément indisponibles." }); }
+  }
+
   const isBugAnalysis = req.method === "POST" && url.pathname === "/api/analyze-bug";
   const isChat = req.method === "POST" && url.pathname === "/api/chat";
 
