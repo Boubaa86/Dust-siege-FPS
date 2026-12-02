@@ -166,6 +166,65 @@ async function auditAdmin(admin, action, target, details = {}) {
   }
 }
 
+
+function aiProviderStatus() {
+  return {
+    gemini: Boolean(process.env.GEMINI_API_KEY),
+    groq: Boolean(process.env.GROQ_API_KEY),
+    mistral: Boolean(process.env.MISTRAL_API_KEY),
+    openai: Boolean(process.env.OPENAI_API_KEY)
+  };
+}
+
+const AI_INSTRUCTIONS = "Tu es WARWORLD AI COMMANDER, analyste du tableau de bord. Analyse uniquement les données fournies. Distingue clairement faits et hypothèses. Donne un bilan, 5 priorités concrètes et les données manquantes. N'invente jamais des joueurs en ligne ni des résultats. Ne déclenche aucune action et ne prétends pas avoir modifié le jeu.";
+
+async function callAIProvider(provider, prompt) {
+  const timeout = AbortSignal.timeout(30000);
+  let response, data;
+  if (provider === "gemini") {
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash-lite";
+    response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST",
+      headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ system_instruction: { parts: [{ text: AI_INSTRUCTIONS }] }, contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { maxOutputTokens: 1100, temperature: 0.2 } }),
+      signal: timeout
+    });
+    data = await response.json().catch(() => ({}));
+    const text = data.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+    if (!response.ok || !text) throw new Error("Gemini indisponible (HTTP " + response.status + ").");
+    return text;
+  }
+  if (provider === "groq" || provider === "mistral") {
+    const isGroq = provider === "groq";
+    const key = isGroq ? process.env.GROQ_API_KEY : process.env.MISTRAL_API_KEY;
+    const endpoint = isGroq ? "https://api.groq.com/openai/v1/chat/completions" : "https://api.mistral.ai/v1/chat/completions";
+    const model = isGroq ? (process.env.GROQ_MODEL || "llama-3.3-70b-versatile") : (process.env.MISTRAL_MODEL || "mistral-small-latest");
+    response = await fetch(endpoint, {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: [{ role: "system", content: AI_INSTRUCTIONS }, { role: "user", content: prompt }], temperature: 0.2, max_tokens: 1100, stream: false }),
+      signal: timeout
+    });
+    data = await response.json().catch(() => ({}));
+    const text = data.choices?.[0]?.message?.content;
+    if (!response.ok || typeof text !== "string" || !text.trim()) throw new Error((isGroq ? "Groq" : "Mistral") + " indisponible (HTTP " + response.status + ").");
+    return text.trim();
+  }
+  if (provider === "openai") {
+    response = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: process.env.OPENAI_MODEL || "gpt-5.5", instructions: AI_INSTRUCTIONS, input: prompt, max_output_tokens: 1100, store: false }),
+      signal: timeout
+    });
+    data = await response.json().catch(() => ({}));
+    const text = String(data.output_text || "").trim();
+    if (!response.ok || !text) throw new Error("OpenAI indisponible (HTTP " + response.status + ").");
+    return text;
+  }
+  throw new Error("Fournisseur IA inconnu.");
+}
+
 async function adminOps(req, res, url, admin) {
   const match = url.pathname.match(/^\/api\/admin\/ops\/([a-z-]+)(?:\/([0-9a-f-]{36}))?$/i);
   if (!match) return false;
@@ -282,22 +341,38 @@ async function adminOps(req, res, url, admin) {
       return send(res, 200, { ok: true, checks: [{ name: "API Command Center", ok: true, status: 200, latencyMs: 0 }, ...checks] });
     }
 
+    if (resource === "ai-providers" && req.method === "GET") {
+      const configured = aiProviderStatus();
+      return send(res, 200, { ok: true, providers: configured, available: Object.keys(configured).filter(k => configured[k]) });
+    }
+
     if (resource === "ai-commander" && req.method === "POST") {
-      if (!process.env.OPENAI_API_KEY) return send(res, 503, { error: "Assistant IA non configuré : ajoute OPENAI_API_KEY dans Render." });
+      const configured = aiProviderStatus();
+      const body = await readBody(req);
+      const requested = ["auto", "gemini", "groq", "mistral", "openai"].includes(body.provider) ? body.provider : "auto";
+      const order = requested === "auto" ? ["gemini", "groq", "mistral", "openai"] : [requested];
+      const candidates = order.filter(name => configured[name]);
+      if (!candidates.length) return send(res, 503, { error: "Aucune IA configurée. Ajoute les clés dans Render > Environment (GEMINI_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY). Les clés ne doivent jamais être mises dans le site." });
       const [tickets, security, matches, gameAnalytics] = await Promise.all([
         getRows("warworld_support_tickets", "select=category,status,priority,subject,details,created_at&order=created_at.desc&limit=40"),
         getRows("ww_security_events", "select=event_type,severity,description,created_at&order=created_at.desc&limit=20"),
         getRows("ww_match_results", "select=game_mode,score,kills,deaths,completed_at&order=completed_at.desc&limit=30"),
         fetch("https://dust-siege-server-1.onrender.com/api/public/analytics", { signal: AbortSignal.timeout(9000) }).then(async r => r.ok ? await r.json() : null).catch(() => null)
       ]);
-      const response = await fetch("https://api.openai.com/v1/responses", { method: "POST", headers: { Authorization: "Bearer " + process.env.OPENAI_API_KEY, "Content-Type": "application/json" }, body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-5.5",
-        instructions: "Tu es WARWORLD AI COMMANDER, analyste du tableau de bord. Analyse uniquement les données fournies. Distingue faits et hypothèses. Donne un bilan, 5 priorités concrètes et les données manquantes. N'invente jamais des joueurs en ligne ni des résultats. Ne déclenche aucune action.",
-        input: JSON.stringify({ tickets, security, matches, gameAnalytics }), max_output_tokens: 900, store: false
-      }), signal: AbortSignal.timeout(30000) });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) return send(res, 502, { error: "Analyse IA indisponible pour le moment." });
-      return send(res, 200, { ok: true, analysis: String(data.output_text || "").trim() });
+      const prompt = JSON.stringify({ tickets, security, matches, gameAnalytics });
+      const failures = [];
+      for (const provider of candidates) {
+        try {
+          const analysis = await callAIProvider(provider, prompt);
+          await auditAdmin(admin, "ai.analysis", provider, { provider, fallbackUsed: failures.length > 0 });
+          return send(res, 200, { ok: true, provider, fallbackUsed: failures.length > 0, failures, analysis });
+        } catch (error) {
+          failures.push({ provider, error: clean(error.message, 180) });
+          console.error("AI provider failed:", provider, error.message);
+          if (requested !== "auto") break;
+        }
+      }
+      return send(res, 502, { error: "Les fournisseurs IA sélectionnés n'ont pas répondu. Vérifie les clés, quotas et modèles dans Render.", failures });
     }
 
     if (tables[resource]) {
