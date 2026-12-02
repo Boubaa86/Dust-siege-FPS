@@ -33,13 +33,14 @@ section{padding:25px 0}h2{font-size:27px;letter-spacing:-.03em;margin:0 0 6px}.l
 .auth-actions button{background:#1b2938;color:var(--txt);border:1px solid var(--line);padding:10px 13px;border-radius:9px;font-weight:800;cursor:pointer}
 @media(max-width:740px){.auth-area{grid-template-columns:1fr}}
 
+.shop-buy{margin-top:13px;width:100%}.shop-buy:disabled{opacity:.55;cursor:not-allowed}.shop-price{color:var(--orange);font-weight:900;font-size:18px}.shop-owned{border-color:#3d5b4e}
 footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:740px){nav{gap:10px;font-size:12px;overflow:auto;max-width:70vw}.hero{grid-template-columns:1fr;padding:42px 0 24px}.hero-art{min-height:180px}.mark{font-size:68px}.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
 @media(max-width:430px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header class="wrap"><a class="brand" href="#">DUST <span>SIEGE HUB</span></a><nav><a href="#joueurs">Joueurs</a><a href="#compte">Mon compte</a><a href="#communaute">Communauté</a><a href="#idees">Idées & sondages</a><a href="#tournois">Tournois</a><a id="organizer-link" href="#organisateur" hidden>Organisateur</a><a href="#aide">Aide</a><a href="#liens">Liens</a></nav></header>
+<header class="wrap"><a class="brand" href="#">DUST <span>SIEGE HUB</span></a><nav><a href="#joueurs">Joueurs</a><a href="#compte">Mon compte</a><a href="#boutique">Boutique</a><a href="#communaute">Communauté</a><a href="#idees">Idées & sondages</a><a href="#tournois">Tournois</a><a id="organizer-link" href="#organisateur" hidden>Organisateur</a><a href="#aide">Aide</a><a href="#liens">Liens</a></nav></header>
 <main class="wrap">
 <section class="hero"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires Dust Siege depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div></div><div class="hero-art"><div class="mark">DS</div></div></section>
 <section id="joueurs"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
@@ -72,6 +73,20 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var
 <p class="muted">Connecte-toi pour accéder à ton espace joueur. Les profils, amis et classements seront reliés progressivement.</p>
 </div>
 </div></section>
+
+<section id="boutique">
+<h2>Boutique WARWORLD</h2>
+<p class="lead">Échange tes crédits du jeu contre des apparences cosmétiques. Les achats en euros ne sont pas activés.</p>
+<div class="panel" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+ <div><div class="tag">Ton portefeuille</div><strong id="shop-balance" style="font-size:25px">— crédits</strong><p class="note" id="shop-account-note">Connecte-toi pour voir ton solde et acheter.</p></div>
+ <button class="btn alt" type="button" id="shop-refresh">Actualiser</button>
+</div>
+<div class="grid" id="shop-items"><div class="panel">Chargement de la boutique…</div></div>
+<h3 style="margin-top:22px">Ma collection</h3>
+<div class="grid" id="shop-owned"><div class="panel">Connecte-toi pour voir tes articles.</div></div>
+<p class="note">Les apparences achetées sont enregistrées dans ton compte. Leur activation dans les parties sera reliée à l’inventaire du jeu dans une prochaine étape. Aucun paiement réel n’est demandé ici.</p>
+<div class="auth-message" id="shop-message" role="status" aria-live="polite"></div>
+</section>
 
 <section id="communaute"><h2>Communauté & activités</h2><p class="lead">Un espace pour faire vivre le projet avec les joueurs.</p><div class="grid">
 <div class="card"><div class="ico">📣</div><h3>Actualités</h3><p>Consulte les annonces et nouveautés du projet.</p><a class="tag" href="https://dust-siege-control.onrender.com/">Ouvrir le portail ↗</a></div>
@@ -196,9 +211,64 @@ $('forgot-password').addEventListener('click',async()=>{
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
-const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
-supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();});
+const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();await refreshShop();
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();});
 
+const SHOP_API='https://dust-siege-server-1.onrender.com';
+async function shopFetch(path,options={}){
+ const {data:{session}}=await supabase.auth.getSession();
+ const headers={'Content-Type':'application/json',...(options.headers||{})};
+ if(session?.access_token)headers.Authorization='Bearer '+session.access_token;
+ const response=await fetch(SHOP_API+path,{...options,headers});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||'Le serveur de la boutique ne répond pas.');
+ return payload;
+}
+function shopSay(text,error=false){const el=$('shop-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
+async function refreshShop(){
+ const itemsHost=$('shop-items'),ownedHost=$('shop-owned');if(!itemsHost||!ownedHost)return;
+ itemsHost.textContent='Chargement de la boutique…';
+ try{
+  const catalog=await shopFetch('/shop');
+  const offers=Array.isArray(catalog.offers)?catalog.offers:[];
+  itemsHost.replaceChildren();
+  if(!offers.length){itemsHost.textContent='Aucun article disponible pour le moment.';}
+  for(const item of offers){
+   const box=node('article','card');
+   box.append(node('span','tag',String(item.category||'cosmétique').toUpperCase()),node('h3','',item.name),node('p','',item.description||'Article WARWORLD'));
+   const price=node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits');
+   const buy=node('button','btn shop-buy',currentUser?'Acheter':'Connecte-toi pour acheter');
+   buy.type='button';buy.disabled=!currentUser;
+   buy.addEventListener('click',async()=>{
+    buy.disabled=true;buy.textContent='Achat…';shopSay('');
+    try{const result=await shopFetch('/api/shop/purchase',{method:'POST',body:JSON.stringify({itemId:item.id})});
+     shopSay('Article ajouté à ta collection ! Nouveau solde : '+Number(result.balance||0).toLocaleString('fr-FR')+' crédits.');
+     await refreshShop();
+    }catch(error){shopSay(error.message,true);buy.disabled=false;buy.textContent='Acheter';}
+   });
+   box.append(price,buy);itemsHost.append(box);
+  }
+  if(!currentUser){
+   $('shop-balance').textContent='— crédits';$('shop-account-note').textContent='Connecte-toi pour voir ton solde et acheter.';
+   ownedHost.textContent='Connecte-toi pour voir tes articles.';return;
+  }
+  const [save,purchases]=await Promise.all([shopFetch('/api/sauvegarde'),shopFetch('/api/shop/purchases')]);
+  const bank=Number(save?.data?.bank||0);
+  $('shop-balance').textContent=bank.toLocaleString('fr-FR')+' crédits';
+  $('shop-account-note').textContent='Solde de ton compte connecté.';
+  ownedHost.replaceChildren();
+  const owned=Array.isArray(purchases.items)?purchases.items:[];
+  if(!owned.length){ownedHost.textContent='Tu n’as pas encore acheté d’article.';}
+  for(const item of owned){
+   const box=node('article','card shop-owned');box.append(node('span','status','Dans ta collection'),node('h3','',item.name),node('p','note','Acheté pour '+Number(item.price||0).toLocaleString('fr-FR')+' crédits'));ownedHost.append(box);
+  }
+ }catch(error){
+  itemsHost.textContent='Impossible de charger la boutique : '+error.message;
+  if(!currentUser){$('shop-balance').textContent='— crédits';ownedHost.textContent='Connecte-toi pour voir tes articles.';}
+  else shopSay(error.message,true);
+ }
+}
+$('shop-refresh').addEventListener('click',refreshShop);
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
