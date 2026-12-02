@@ -469,7 +469,8 @@ const server = http.createServer(async (req, res) => {
     return send(res, 200, {
       ok: true,
       service: "WARWORLD AI + Player Support",
-      aiConfigured: Boolean(process.env.OPENAI_API_KEY),
+      aiConfigured: Object.values(aiProviderStatus()).some(Boolean),
+      aiProviders: aiProviderStatus(),
       supportStorageConfigured: Boolean(supabaseConfig()),
       adminConfigured: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD && process.env.ADMIN_SESSION_SECRET)
     });
