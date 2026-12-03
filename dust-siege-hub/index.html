@@ -1206,7 +1206,7 @@ import { clone as cloneSkeleton } from 'https://esm.sh/three@0.180.0/examples/js
   const floor=part(scene,new THREE.CircleGeometry(2.1,48),mat('#18232d',.25,.85),0,-.02,0);floor.rotation.x=-Math.PI/2;
   const ring=part(scene,new THREE.TorusGeometry(1.25,.018,8,64),mat('#ff9b42',.5,.4),0,.015,0);ring.rotation.x=Math.PI/2;
   buildOperator();resize();new ResizeObserver(resize).observe(canvas.parentElement);window.addEventListener('resize',resize);
-  ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>byId(id)?.addEventListener('change',update));
+  ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame','avatar-combat-model','avatar-combat-animation'].forEach(id=>byId(id)?.addEventListener('change',update));
   window.addEventListener('warworld-avatar-updated',update);
   byId('avatar-random')?.addEventListener('click',()=>requestAnimationFrame(update));ready=true;update();animate();
  }catch(err){console.error('WARWORLD 3D avatar:',err);const hint=byId('avatar-live-preview')?.querySelector('.avatar-3d-hint');if(hint)hint.textContent='Aperçu 3D indisponible sur ce navigateur. Essaie Chrome ou active WebGL.';}
