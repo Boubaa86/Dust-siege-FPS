@@ -65,6 +65,15 @@
 .ai-chat-note{padding:0 13px 10px;color:var(--muted);font-size:11px}
 @media(max-width:500px){.ai-chat-launch{right:12px;bottom:12px}.ai-chat-panel{right:8px;bottom:70px;width:calc(100vw - 16px);height:min(620px,calc(100dvh - 90px))}}
 
+
+/* Accès rapide mobile et indicateur de lecture */
+.ww-reading-progress{position:fixed;z-index:1200;inset:0 auto auto 0;height:3px;width:0;background:linear-gradient(90deg,var(--orange),#ffe0b8);box-shadow:0 0 12px #ff9b4280;pointer-events:none}
+.ww-mobile-play{display:none}
+@media(max-width:760px){
+ .ww-mobile-play{display:inline-flex;position:fixed;z-index:950;left:12px;bottom:14px;align-items:center;gap:8px;padding:12px 15px;border-radius:999px;background:var(--orange);color:#1b130b;font-size:13px;font-weight:950;box-shadow:0 8px 28px #0009;border:1px solid #ffc07d}
+ body{padding-bottom:68px}
+}
+@media(prefers-reduced-motion:no-preference){.ww-mobile-play{animation:ww-pulse 3.2s ease-in-out infinite}@keyframes ww-pulse{0%,100%{box-shadow:0 8px 28px #0009}50%{box-shadow:0 8px 32px #ff9b4240}}}
 </style>
 
 <meta property="og:type" content="website">
@@ -86,6 +95,7 @@
 
 </head>
 <body>
+<div class="ww-reading-progress" id="ww-reading-progress" aria-hidden="true"></div>
 <a class="skip-link" href="#main-content">Aller au contenu</a>
 <header class="wrap nav"><a class="brand" href="#" aria-label="WARWORLD, accueil"><span class="brand-mark" aria-hidden="true">W</span><span class="brand-name">WAR<span>WORLD</span></span></a><nav class="links" aria-label="Navigation principale"><a href="#modes">Modes</a><a href="#news">Actus</a><a href="#community">Communauté</a><a href="https://dust-siege-hub.onrender.com/">Hub joueurs</a><a href="/tournaments.html">Tournois</a><a href="#univers">Univers</a><a href="#guide">Guide</a><a href="/aide.html">Aide</a><a href="/support.html">Support joueurs</a><a href="#report-problem">Signaler un bug</a><a href="#ask-question">Question</a><a href="#warworld-ai-chat">Chat IA</a><a href="/admin.html">Admin</a></nav></header>
 <main class="wrap" id="main-content">
@@ -382,4 +392,6 @@
 })();
 </script>
 
+<a class="ww-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer WARWORLD">▶ JOUER</a>
+<script>(function(){const bar=document.getElementById("ww-reading-progress");if(!bar)return;let ticking=false;function update(){const doc=document.documentElement;const max=doc.scrollHeight-window.innerHeight;const pct=max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0;bar.style.width=pct+"%";ticking=false;}window.addEventListener("scroll",function(){if(!ticking){window.requestAnimationFrame(update);ticking=true;}},{passive:true});window.addEventListener("resize",update,{passive:true});update();})();</script>
 </body></html>
