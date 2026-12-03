@@ -74,6 +74,16 @@
  body{padding-bottom:68px}
 }
 @media(prefers-reduced-motion:no-preference){.ww-mobile-play{animation:ww-pulse 3.2s ease-in-out infinite}@keyframes ww-pulse{0%,100%{box-shadow:0 8px 28px #0009}50%{box-shadow:0 8px 32px #ff9b4240}}}
+
+/* WARWORLD TITAN: recherche rapide, partage et navigation */
+.ww-explore-tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.ww-explore-tools input{flex:1;min-width:190px;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:#0d141d;color:var(--text);font:inherit}
+.ww-explore-tools button,.ww-top-button{border:1px solid var(--line);border-radius:12px;background:#172230;color:var(--text);font:inherit;font-weight:800;padding:12px 15px;cursor:pointer}
+.ww-explore-tools button:hover,.ww-top-button:hover{border-color:var(--orange);color:var(--orange)}
+.ww-menu-empty{display:none;color:var(--muted);padding:14px}
+.ww-top-button{position:fixed;right:14px;bottom:14px;z-index:90;display:none;border-color:#80532e;background:#171c22eF;box-shadow:0 8px 26px #0008}
+.ww-top-button.visible{display:block}
+@media(max-width:740px){.ww-top-button{bottom:76px;right:12px;padding:10px 12px}}
 </style>
 
 <meta property="og:type" content="website">
@@ -129,7 +139,7 @@
 <article class="card"><h3>Où trouver les outils admin ?</h3><p>L'espace administrateur est séparé et réservé aux comptes autorisés.</p></article>
 </div></section>
 
-<section class="section" id="sommaire"><h2>Explorer WARWORLD</h2><p class="lead">Accès rapide aux différentes rubriques du portail.</p><div class="menu-grid">
+<section class="section" id="sommaire"><h2>Explorer WARWORLD</h2><p class="lead">Accès rapide aux différentes rubriques du portail.</p><div class="ww-explore-tools"><input id="ww-menu-search" type="search" placeholder="Rechercher une rubrique : boutique, tournois, aide…" aria-label="Rechercher une rubrique"><button id="ww-share" type="button">Partager WARWORLD ↗</button></div><p class="ww-menu-empty" id="ww-menu-empty" role="status">Aucune rubrique trouvée. Essaie un autre mot.</p><div class="menu-grid">
 <a class="menu-tile" href="#news">📰 <b>Actualités</b><small>Annonces et nouvelles</small></a>
 <a class="menu-tile" href="#modes">🎮 <b>Modes de jeu</b><small>Découvrir les expériences</small></a>
 <a class="menu-tile" href="#univers">🗺️ <b>Univers & cartes</b><small>Les environnements</small></a>
@@ -394,4 +404,6 @@
 
 <a class="ww-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer WARWORLD">▶ JOUER</a>
 <script>(function(){const bar=document.getElementById("ww-reading-progress");if(!bar)return;let ticking=false;function update(){const doc=document.documentElement;const max=doc.scrollHeight-window.innerHeight;const pct=max>0?Math.min(100,Math.max(0,window.scrollY/max*100)):0;bar.style.width=pct+"%";ticking=false;}window.addEventListener("scroll",function(){if(!ticking){window.requestAnimationFrame(update);ticking=true;}},{passive:true});window.addEventListener("resize",update,{passive:true});update();})();</script>
+<button class="ww-top-button" id="ww-top-button" type="button" aria-label="Revenir en haut de page">↑ Haut</button>
+<script>(function(){const search=document.getElementById("ww-menu-search"),grid=document.querySelector("#sommaire .menu-grid"),empty=document.getElementById("ww-menu-empty"),share=document.getElementById("ww-share"),topBtn=document.getElementById("ww-top-button");if(search&&grid){const tiles=[...grid.querySelectorAll(".menu-tile")];search.addEventListener("input",()=>{const q=search.value.trim().toLocaleLowerCase("fr");let shown=0;tiles.forEach(tile=>{const match=tile.textContent.toLocaleLowerCase("fr").includes(q);tile.hidden=!match;if(match)shown++;});if(empty)empty.style.display=shown?"none":"block";});}if(share){share.addEventListener("click",async()=>{const data={title:"WARWORLD — portail officiel",text:"Découvre WARWORLD et lance le jeu !",url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard){await navigator.clipboard.writeText(location.href);share.textContent="Lien copié ✓";setTimeout(()=>share.textContent="Partager WARWORLD ↗",2200);}else{share.textContent="Copie ce lien : "+location.href;}}catch(e){if(e.name!=="AbortError")share.textContent="Partage indisponible";}});}if(topBtn){const update=()=>topBtn.classList.toggle("visible",window.scrollY>420);window.addEventListener("scroll",update,{passive:true});topBtn.addEventListener("click",()=>window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));update();}})();</script>
 </body></html>
