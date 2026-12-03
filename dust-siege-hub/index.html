@@ -1112,6 +1112,7 @@ import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GL
  function capsule(parent,material,x,y,z,r,len){return part(parent,new THREE.CapsuleGeometry(r,len,5,10),material,x,y,z);}
  function emojiSprite(emoji){const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='90px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji||' ',64,66);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(.34,.34,1);return sp;}
  function buildOperator(){
+  mixer=null;
   if(operator){scene.remove(operator);if(!operator.userData.externalAsset)operator.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}
   operator=new THREE.Group();scene.add(operator);
   const base=color('player-profile-avatar')||'🎖️',main=palette[base]||'#647b54';
