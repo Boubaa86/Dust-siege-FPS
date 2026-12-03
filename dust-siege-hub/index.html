@@ -103,6 +103,7 @@ body.drawer-open{overflow:hidden}
 .hub-mobile-play{display:none}
 @media(max-width:740px){.hub-mobile-play{display:inline-flex;position:fixed;z-index:80;left:12px;bottom:14px;align-items:center;gap:8px;padding:12px 15px;border-radius:999px;background:var(--orange);color:#20150b;font-size:13px;font-weight:950;box-shadow:0 8px 28px #0009;border:1px solid #ffc07d}.hub-mobile-play:focus-visible{outline:3px solid #fff;outline-offset:3px}body{padding-bottom:68px}}
 
+.social-person{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#0b121b}.social-person strong{display:block}.social-person small{color:var(--muted)}.social-person button{flex:0 0 auto}.social-bubble{max-width:85%;padding:9px 12px;border-radius:12px;background:#1b2938;align-self:flex-start;overflow-wrap:anywhere}.social-bubble.mine{align-self:flex-end;background:#4b321e}.social-bubble time{display:block;color:var(--muted);font-size:10px;margin-top:4px}.social-divider{height:1px;background:var(--line);margin:14px 0}
 /* Recherche rapide dans le menu WARWORLD */
 .drawer-search{width:100%;margin:12px 0 10px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0b121b;color:var(--txt);font:inherit}
 .drawer-search:focus{outline:2px solid var(--orange);outline-offset:2px}
@@ -124,6 +125,7 @@ body.drawer-open{overflow:hidden}
   <nav class="drawer-nav">
     <a href="#compte"><span>◉</span> Connexion <small>Compte joueur</small></a>
     <a href="#joueurs"><span>♙</span> Joueurs <small>Profil et classement</small></a>
+    <a href="#amis"><span>💬</span> Amis & messages <small>Ajouter des amis et discuter</small></a>
     <a href="#boutique"><span>▣</span> Boutique <small>Articles et collection</small></a>
     <a href="#credits-euros"><span>€</span> Crédits € <small>Packs disponibles bientôt</small></a>
     <a href="#atelier"><span>⚙</span> Atelier <small>Personnalisation des armes</small></a>
@@ -144,6 +146,33 @@ body.drawer-open{overflow:hidden}
 <div class="card"><div class="ico">👥</div><div class="tag">Social</div><h3>Amis & escouades</h3><p>Retrouver ses amis, former un groupe et préparer des invitations.</p><span class="status">À connecter</span></div>
 <div class="card"><div class="ico">🏅</div><div class="tag">Compétition</div><h3>Classements</h3><p>Afficher les scores et les performances quand les données du jeu seront reliées.</p><span class="status">À connecter</span></div>
 </div></section>
+
+<section id="amis" class="hub-page">
+<h2>Amis & messagerie</h2><p class="lead">Trouve les joueurs WARWORLD, envoie des demandes d’ami et discute en privé avec tes amis acceptés.</p>
+<div class="split">
+ <div class="panel">
+  <h3>🔎 Ajouter un joueur</h3>
+  <div class="form"><label>Rechercher par pseudo<input id="social-search" maxlength="20" placeholder="Ex. ShadowWolf"></label><button class="btn" type="button" id="social-search-btn">Rechercher</button><div id="social-search-results" class="form" aria-live="polite"></div></div>
+  <div class="divider" style="height:1px;background:var(--line);margin:18px 0"></div>
+  <h3>📨 Demandes reçues</h3><div id="social-incoming" class="form"><p class="muted">Connecte-toi pour voir tes demandes.</p></div>
+ </div>
+ <div class="panel">
+  <h3>👥 Mes amis</h3><div id="social-friends" class="form"><p class="muted">Connecte-toi pour voir tes amis.</p></div>
+  <h3 style="margin-top:20px">⏳ Demandes envoyées</h3><div id="social-outgoing" class="form"><p class="muted">Aucune demande affichée.</p></div>
+ </div>
+</div>
+<div class="panel" style="margin-top:14px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">💬 Messages privés</h3><span class="status" id="social-chat-status">Hors ligne</span></div>
+ <p class="note">Sélectionne un ami pour ouvrir la conversation. Les messages sont privés entre les deux comptes.</p>
+ <div id="social-chat-empty" class="muted" style="padding:18px 0">Choisis un ami pour commencer à discuter.</div>
+ <div id="social-chat" hidden>
+  <div id="social-chat-title" style="font-weight:900;margin:10px 0"></div>
+  <div id="social-chat-messages" aria-live="polite" style="height:280px;overflow:auto;background:#0b121b;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
+  <form id="social-chat-form" class="form" style="margin-top:10px"><label class="note">Ton message<textarea id="social-chat-input" rows="2" maxlength="1000" placeholder="Écris un message respectueux…" required></textarea></label><button class="btn" id="social-chat-send" type="submit">Envoyer</button></form>
+ </div>
+ <div class="auth-message" id="social-message" role="status" aria-live="polite"></div>
+</div>
+</section>
 
 <section id="compte" class="hub-page"><h2>Compte WARWORLD</h2><p class="lead">Crée ton compte ou connecte-toi pour retrouver ton espace joueur.</p>
 <div class="auth-area">
@@ -377,8 +406,8 @@ $('forgot-password').addEventListener('click',async()=>{
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
-const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
-supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();});
+const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();await refreshSocial();
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
 async function shopFetch(path,options={}){
@@ -577,6 +606,84 @@ $('workshop-reset').addEventListener('click',()=>{
  updateWorkshopPrice();
 });
 updateWorkshopPrice();
+const SOCIAL_API='https://dust-siege-server-1.onrender.com';
+let socialFriends=[],activeChat=null,socialPollTimer=null;
+async function socialFetch(path,options={}){
+ const {data:{session}}=await supabase.auth.getSession();
+ if(!session?.access_token)throw new Error('Connecte-toi pour utiliser la messagerie.');
+ const headers={'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,...(options.headers||{})};
+ const response=await fetch(SOCIAL_API+path,{...options,headers});
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||'Service social indisponible.');
+ return payload;
+}
+function socialSay(text,error=false){const el=$('social-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
+function socialPerson(name,subtitle,actions=[]){
+ const box=node('div','social-person'),info=node('div','', '');
+ info.append(node('strong','',name),node('small','',subtitle||''));box.append(info);
+ for(const action of actions){const b=node('button','btn alt',action.label);b.type='button';b.addEventListener('click',action.onClick);box.append(b);}
+ return box;
+}
+async function refreshSocial(){
+ const hosts=['social-friends','social-incoming','social-outgoing'];
+ if(!currentUser){hosts.forEach(id=>$(id).textContent='Connecte-toi pour accéder à cet espace.');$('social-search-results').textContent='';$('social-chat-status').textContent='Hors ligne';return;}
+ try{
+  const {data:{user}}=await supabase.auth.getUser();
+  const nickname=String(user?.user_metadata?.display_name||user?.email?.split('@')[0]||'Joueur').slice(0,20);
+  await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});
+  const data=await socialFetch('/api/social');
+  socialFriends=data.friends||[];
+  const friends=$('social-friends');friends.replaceChildren();
+  if(!socialFriends.length)friends.textContent='Pas encore d’ami. Recherche un joueur pour commencer !';
+  socialFriends.forEach(friend=>friends.append(socialPerson(friend.nickname,'Ami WARWORLD',[{label:'Discuter',onClick:()=>openSocialChat(friend)}])));
+  const incoming=$('social-incoming');incoming.replaceChildren();
+  if(!(data.incoming||[]).length)incoming.textContent='Aucune demande reçue.';
+  (data.incoming||[]).forEach(item=>incoming.append(socialPerson(item.nickname,'Souhaite devenir ton ami',[
+   {label:'Accepter',onClick:async()=>{try{await socialFetch('/api/social/friends/respond',{method:'POST',body:JSON.stringify({requestId:item.id,accept:true})});socialSay('Demande acceptée !');await refreshSocial();}catch(e){socialSay(e.message,true);}}},
+   {label:'Refuser',onClick:async()=>{try{await socialFetch('/api/social/friends/respond',{method:'POST',body:JSON.stringify({requestId:item.id,accept:false})});await refreshSocial();}catch(e){socialSay(e.message,true);}}}
+  ])));
+  const outgoing=$('social-outgoing');outgoing.replaceChildren();
+  if(!(data.outgoing||[]).length)outgoing.textContent='Aucune demande en attente.';
+  (data.outgoing||[]).forEach(item=>outgoing.append(socialPerson('Demande envoyée','En attente de réponse')));
+  $('social-chat-status').textContent='Connecté';
+ }catch(e){socialSay(e.message,true);}
+}
+$('social-search-btn').addEventListener('click',async()=>{
+ const q=$('social-search').value.trim(),host=$('social-search-results');host.replaceChildren();
+ if(q.length<2){host.textContent='Entre au moins 2 caractères.';return;}
+ try{
+  const data=await socialFetch('/api/social/search?q='+encodeURIComponent(q));
+  if(!data.players?.length){host.textContent='Aucun joueur trouvé. Le joueur doit avoir créé son profil Hub.';return;}
+  data.players.forEach(player=>host.append(socialPerson(player.nickname,'Joueur WARWORLD',[{label:'Ajouter',onClick:async ev=>{try{await socialFetch('/api/social/friends/request',{method:'POST',body:JSON.stringify({targetUserId:player.user_id})});socialSay('Demande envoyée à '+player.nickname+' !');ev.currentTarget.disabled=true;ev.currentTarget.textContent='Envoyée';await refreshSocial();}catch(e){socialSay(e.message,true);}}}])));
+ }catch(e){socialSay(e.message,true);}
+});
+async function openSocialChat(friend){
+ activeChat=friend;$('social-chat-empty').hidden=true;$('social-chat').hidden=false;$('social-chat-title').textContent='Conversation avec '+friend.nickname;
+ await loadSocialMessages();
+ if(socialPollTimer)clearInterval(socialPollTimer);
+ socialPollTimer=setInterval(()=>{if(activeChat)loadSocialMessages();},5000);
+}
+async function loadSocialMessages(){
+ if(!activeChat)return;
+ try{
+  const data=await socialFetch('/api/social/messages?with='+encodeURIComponent(activeChat.id));
+  const host=$('social-chat-messages');host.replaceChildren();
+  (data.messages||[]).forEach(msg=>{
+   const bubble=node('div','social-bubble'+(msg.sender_id===currentUser.id?' mine':''));
+   bubble.append(node('span','',msg.body),node('time','',new Date(msg.created_at).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})));
+   host.append(bubble);
+  });
+  host.scrollTop=host.scrollHeight;
+ }catch(e){socialSay(e.message,true);}
+}
+$('social-chat-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!activeChat)return;
+ const btn=$('social-chat-send'),body=$('social-chat-input').value.trim();if(!body)return;
+ btn.disabled=true;
+ try{await socialFetch('/api/social/messages',{method:'POST',body:JSON.stringify({to:activeChat.id,body})});$('social-chat-input').value='';await loadSocialMessages();}
+ catch(error){socialSay(error.message,true);}
+ finally{btn.disabled=false;}
+});
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
