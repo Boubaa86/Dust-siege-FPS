@@ -786,6 +786,7 @@ $('player-profile-form').addEventListener('submit',async e=>{
   currentUser=data.user||currentUser;updatePlayerCard(currentUser);
   message.textContent='Profil WARWORLD enregistré !';
   await refreshPlayerSpace();
+  if (window.parent !== window) window.parent.postMessage({ type: 'WARWORLD_HUB_PROFILE_SAVED' }, 'https://dust-siege-game-v9.onrender.com');
  }catch(error){message.textContent='Enregistrement impossible : '+error.message;}
  finally{button.disabled=false;button.textContent='Enregistrer mon profil';}
 });
@@ -1268,6 +1269,22 @@ import { clone as cloneSkeleton } from 'https://esm.sh/three@0.180.0/examples/js
   byId('avatar-random')?.addEventListener('click',()=>requestAnimationFrame(update));ready=true;update();animate();
  }catch(err){console.error('WARWORLD 3D avatar:',err);const hint=byId('avatar-live-preview')?.querySelector('.avatar-3d-hint');if(hint)hint.textContent='Aperçu 3D indisponible sur ce navigateur. Essaie Chrome ou active WebGL.';}
 })();
+
+window.addEventListener('message', async (event) => {
+  if (event.origin !== 'https://dust-siege-game-v9.onrender.com') return;
+  if (event.data?.type !== 'WARWORLD_GAME_AUTH') return;
+  const session = event.data.session || {};
+  if (!session.access_token || !session.refresh_token) return;
+  try {
+    const { error } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token
+    });
+    if (error) throw error;
+  } catch (error) {
+    console.warn('Connexion WARWORLD Hub depuis le jeu impossible :', error?.message || error);
+  }
+});
 </script>
 <a class="hub-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer le jeu WARWORLD">▶ JOUER</a>
 </body></html>
