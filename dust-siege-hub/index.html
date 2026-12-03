@@ -146,18 +146,18 @@ body.drawer-open{overflow:hidden}
 
 <section id="credits-euros">
 <h2>Crédits WARWORLD — Packs en euros</h2>
-<p class="lead">Choisis un pack pour connaître son tarif. Les paiements PayPal et la livraison automatique des crédits ne sont pas encore activés.</p>
+<p class="lead">Choisis un pack, règle-le avec PayPal et les crédits seront ajoutés automatiquement au compte WARWORLD connecté après confirmation du paiement.</p>
 <div class="grid">
- <article class="card"><div class="tag">Pack recrue</div><h3>500 crédits</h3><p class="shop-price">0,99 €</p><p>Pour commencer dans WARWORLD.</p><span class="status">Bientôt disponible</span></article>
- <article class="card"><div class="tag">Pack soldat</div><h3>1 200 crédits</h3><p class="shop-price">1,99 €</p><p>Un petit stock de crédits pour la boutique.</p><span class="status">Bientôt disponible</span></article>
- <article class="card"><div class="tag">Pack commando</div><h3>3 000 crédits</h3><p class="shop-price">4,99 €</p><p>Pour débloquer plusieurs articles.</p><span class="status">Bientôt disponible</span></article>
- <article class="card"><div class="tag">Pack élite</div><h3>7 000 crédits</h3><p class="shop-price">9,99 €</p><p>Un pack pour les joueurs réguliers.</p><span class="status">Bientôt disponible</span></article>
- <article class="card"><div class="tag">Pack légende</div><h3>15 000 crédits</h3><p class="shop-price">19,99 €</p><p>Le plus gros pack proposé.</p><span class="status">Bientôt disponible</span></article>
+ <article class="card"><div class="tag">Pack recrue</div><h3>500 crédits</h3><p class="shop-price">0,99 €</p><p>Pour commencer dans WARWORLD.</p><button class="btn paypal-buy" type="button" data-pack-id="starter-500">Acheter avec PayPal</button></article>
+ <article class="card"><div class="tag">Pack soldat</div><h3>1 200 crédits</h3><p class="shop-price">1,99 €</p><p>Un petit stock de crédits pour la boutique.</p><button class="btn paypal-buy" type="button" data-pack-id="soldier-1200">Acheter avec PayPal</button></article>
+ <article class="card"><div class="tag">Pack commando</div><h3>3 000 crédits</h3><p class="shop-price">4,99 €</p><p>Pour débloquer plusieurs articles.</p><button class="btn paypal-buy" type="button" data-pack-id="commando-3000">Acheter avec PayPal</button></article>
+ <article class="card"><div class="tag">Pack élite</div><h3>7 000 crédits</h3><p class="shop-price">9,99 €</p><p>Un pack pour les joueurs réguliers.</p><button class="btn paypal-buy" type="button" data-pack-id="elite-7000">Acheter avec PayPal</button></article>
+ <article class="card"><div class="tag">Pack légende</div><h3>15 000 crédits</h3><p class="shop-price">19,99 €</p><p>Le plus gros pack proposé.</p><button class="btn paypal-buy" type="button" data-pack-id="legend-15000">Acheter avec PayPal</button></article>
 </div>
 <div class="panel" style="margin-top:14px">
  <h3>Équipements achetables séparément</h3>
  <p class="muted">Les armes, skins, accessoires et améliorations pourront aussi être proposés à l’unité en euros, sans achat obligatoire de crédits. Les tarifs et le paiement seront ajoutés après validation de la configuration de paiement.</p>
- <p class="note">Aucun débit n’est possible depuis cette page pour le moment. Ne communique jamais ton mot de passe PayPal ni un code de validation.</p>
+ <p class="note">Le paiement réel reste désactivé tant que le responsable adulte du compte n’a pas configuré et validé PayPal Live sur le serveur. Ne communique jamais ton mot de passe PayPal ni un code de validation.</p>
 </div>
 </section>
 
@@ -368,6 +368,40 @@ async function refreshShop(){
  }
 }
 $('shop-refresh').addEventListener('click',refreshShop);
+
+async function startPaypalCheckout(packId,button){
+ if(!currentUser){shopSay('Connecte-toi avant de choisir un pack.',true);return;}
+ button.disabled=true;const old=button.textContent;button.textContent='Préparation…';shopSay('');
+ try{
+  const order=await shopFetch('/api/paypal/create-order',{method:'POST',body:JSON.stringify({packId})});
+  if(!order.approvalUrl)throw new Error('Lien PayPal manquant.');
+  window.location.assign(order.approvalUrl);
+ }catch(error){shopSay(error.message,true);button.disabled=false;button.textContent=old;}
+}
+document.querySelectorAll('.paypal-buy').forEach(button=>{
+ button.addEventListener('click',()=>startPaypalCheckout(button.dataset.packId,button));
+});
+async function completePaypalReturn(){
+ const params=new URLSearchParams(window.location.search);
+ const paypalState=params.get('paypal'),orderId=params.get('token');
+ if(paypalState==='cancel'){
+  shopSay('Paiement annulé : aucun crédit n’a été débité.');
+  history.replaceState({},'',window.location.pathname+window.location.hash);
+  return;
+ }
+ if(paypalState!=='return'||!orderId)return;
+ if(!currentUser){shopSay('Reconnecte-toi au compte WARWORLD qui a lancé le paiement pour recevoir les crédits.',true);return;}
+ shopSay('PayPal confirme le paiement…');
+ try{
+  const result=await shopFetch('/api/paypal/capture-order',{method:'POST',body:JSON.stringify({orderId})});
+  if(!result.delivered)throw new Error('Paiement en attente de vérification. Contacte le support si les crédits n’arrivent pas.');
+  shopSay((result.alreadyDelivered?'Paiement déjà livré. ':'Paiement confirmé ! ')+Number(result.credits||0).toLocaleString('fr-FR')+' crédits ajoutés à ton compte.');
+  await refreshShop();
+  history.replaceState({},'',window.location.pathname+window.location.hash);
+ }catch(error){shopSay(error.message,true);}
+}
+completePaypalReturn();
+
 function updateWorkshopPrice(){
  const multiplier=Number($('workshop-weapon').value||1);
  const keys=['skin','mod','damage','stability','precision','reload','capacity'];
