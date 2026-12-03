@@ -145,7 +145,16 @@ body.drawer-open{overflow:hidden}
 <section id="joueurs" class="hub-page"><h2>Espace joueurs</h2><p class="lead">Gère ton profil WARWORLD, retrouve ton activité communautaire et prépare tes prochaines escouades.</p>
 <div class="split">
  <div class="panel"><div class="tag">Ma fiche joueur</div><div style="display:flex;align-items:center;gap:14px;margin:12px 0"><div id="player-avatar" style="width:62px;height:62px;border-radius:16px;background:#263748;display:grid;place-items:center;font-size:34px">🎖️</div><div><h3 id="player-nickname" style="margin:0">Joueur WARWORLD</h3><p class="note" id="player-email">Connecte-toi pour personnaliser ton profil.</p></div></div>
- <form id="player-profile-form" class="form"><label>Ton pseudo<input id="player-profile-name" maxlength="20" minlength="3" required placeholder="Ton pseudo WARWORLD"></label><button class="btn" id="player-profile-save" type="submit">Enregistrer mon profil</button><p class="note">Ton pseudo sera visible par les autres joueurs dans la recherche d’amis.</p><div class="auth-message" id="player-profile-message" role="status" aria-live="polite"></div></form>
+ <form id="player-profile-form" class="form">
+ <label>Ton pseudo<input id="player-profile-name" maxlength="20" minlength="3" required placeholder="Ton pseudo WARWORLD"></label>
+ <label>Ton avatar
+  <select id="player-profile-avatar"><option value="🎖️">🎖️ Soldat</option><option value="🪖">🪖 Casque</option><option value="🦅">🦅 Aigle</option><option value="🐺">🐺 Loup</option><option value="🦂">🦂 Scorpion</option><option value="🎯">🎯 Tireur</option><option value="🛡️">🛡️ Défenseur</option><option value="⚡">⚡ Éclaireur</option></select>
+ </label>
+ <label>Ma devise <input id="player-profile-bio" maxlength="80" placeholder="Une courte phrase (facultatif)"></label>
+ <button class="btn" id="player-profile-save" type="submit">Enregistrer mon profil</button>
+ <p class="note">Le pseudo est visible dans la recherche d’amis. L’avatar et la devise sont enregistrés dans ton compte.</p>
+ <div class="auth-message" id="player-profile-message" role="status" aria-live="polite"></div>
+ </form>
  </div>
  <div class="panel"><div class="tag">Mon activité communautaire</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><div class="card"><div class="tag">Amis</div><strong id="player-friend-count" style="font-size:28px">—</strong></div><div class="card"><div class="tag">Demandes reçues</div><strong id="player-request-count" style="font-size:28px">—</strong></div><div class="card"><div class="tag">Équipe</div><strong id="player-team-name" style="font-size:16px">—</strong></div><div class="card"><div class="tag">Membres</div><strong id="player-team-count" style="font-size:28px">—</strong></div></div><p class="note" id="player-activity-note">Les statistiques de combat seront affichées lorsque le jeu sera relié au profil.</p></div>
 </div>
@@ -429,7 +438,7 @@ $('forgot-password').addEventListener('click',async()=>{
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
 const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
-supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);startSocialPresence();refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();loadEmailPreferences();});
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);startSocialPresence();refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();loadEmailPreferences();refreshPlayerSpace();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
 async function shopFetch(path,options={}){
@@ -639,6 +648,48 @@ async function socialFetch(path,options={}){
  if(!response.ok)throw new Error(payload.error||'Service social indisponible.');
  return payload;
 }
+function updatePlayerCard(user){
+ const avatar=$('player-avatar'),name=$('player-nickname'),email=$('player-email');
+ if(!user){avatar.textContent='🎖️';name.textContent='Joueur WARWORLD';email.textContent='Connecte-toi pour personnaliser ton profil.';$('player-profile-name').value='';$('player-profile-avatar').value='🎖️';$('player-profile-bio').value='';return;}
+ const meta=user.user_metadata||{};
+ avatar.textContent=meta.warworld_avatar||'🎖️';
+ name.textContent=meta.display_name||user.email?.split('@')[0]||'Joueur WARWORLD';
+ email.textContent=meta.warworld_bio||user.email||'Compte WARWORLD';
+ $('player-profile-name').value=meta.display_name||'';
+ $('player-profile-avatar').value=meta.warworld_avatar||'🎖️';
+ $('player-profile-bio').value=meta.warworld_bio||'';
+}
+async function refreshPlayerSpace(){
+ updatePlayerCard(currentUser);
+ const ids=['player-friend-count','player-request-count','player-team-name','player-team-count'];
+ if(!currentUser){ids.forEach(id=>$(id).textContent='—');$('player-activity-note').textContent='Connecte-toi pour afficher ton activité communautaire.';return;}
+ try{
+  const data=await socialFetch('/api/social');
+  $('player-friend-count').textContent=(data.friends||[]).length;
+  $('player-request-count').textContent=(data.incoming||[]).length;
+  $('player-team-name').textContent=data.team?.name||'Aucune';
+  $('player-team-count').textContent=data.team?(data.members||[]).length+'/4':'—';
+  $('player-activity-note').textContent='Activité du Hub uniquement. Les statistiques de combat seront ajoutées quand le jeu sera relié au profil.';
+ }catch(e){$('player-activity-note').textContent='Activité indisponible pour le moment. Réessaie dans quelques instants.';}
+}
+$('player-profile-avatar').addEventListener('change',()=>{$('player-avatar').textContent=$('player-profile-avatar').value;});
+$('player-profile-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const message=$('player-profile-message'),button=$('player-profile-save');
+ if(!currentUser){message.textContent='Connecte-toi pour modifier ton profil.';return;}
+ const nickname=$('player-profile-name').value.trim(),avatar=$('player-profile-avatar').value,bio=$('player-profile-bio').value.trim();
+ if(nickname.length<3||nickname.length>20){message.textContent='Le pseudo doit contenir entre 3 et 20 caractères.';return;}
+ button.disabled=true;button.textContent='Enregistrement…';message.textContent='';
+ try{
+  await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});
+  const {data,error}=await supabase.auth.updateUser({data:{display_name:nickname,warworld_avatar:avatar,warworld_bio:bio}});
+  if(error)throw error;
+  currentUser=data.user||currentUser;updatePlayerCard(currentUser);
+  message.textContent='Profil WARWORLD enregistré !';
+  await refreshPlayerSpace();
+ }catch(error){message.textContent='Enregistrement impossible : '+error.message;}
+ finally{button.disabled=false;button.textContent='Enregistrer mon profil';}
+});
 async function loadEmailPreferences(){
  if(!currentUser)return;
  try{
@@ -768,7 +819,7 @@ $('social-chat-form').addEventListener('submit',async e=>{
  catch(error){socialSay(error.message,true);}
  finally{btn.disabled=false;}
 });
-if(currentUser){ startSocialPresence();refreshSocial();loadEmailPreferences(); }
+if(currentUser){ startSocialPresence();refreshSocial();loadEmailPreferences();refreshPlayerSpace(); }else{refreshPlayerSpace();}
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
