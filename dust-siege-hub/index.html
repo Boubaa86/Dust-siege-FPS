@@ -406,7 +406,7 @@ $('forgot-password').addEventListener('click',async()=>{
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
-const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();await refreshSocial();
+const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
 supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
@@ -684,6 +684,7 @@ $('social-chat-form').addEventListener('submit',async e=>{
  catch(error){socialSay(error.message,true);}
  finally{btn.disabled=false;}
 });
+if(currentUser) refreshSocial();
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
