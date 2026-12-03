@@ -102,6 +102,11 @@ body.drawer-open{overflow:hidden}
 /* Lancement rapide mobile */
 .hub-mobile-play{display:none}
 @media(max-width:740px){.hub-mobile-play{display:inline-flex;position:fixed;z-index:80;left:12px;bottom:14px;align-items:center;gap:8px;padding:12px 15px;border-radius:999px;background:var(--orange);color:#20150b;font-size:13px;font-weight:950;box-shadow:0 8px 28px #0009;border:1px solid #ffc07d}.hub-mobile-play:focus-visible{outline:3px solid #fff;outline-offset:3px}body{padding-bottom:68px}}
+
+/* Recherche rapide dans le menu WARWORLD */
+.drawer-search{width:100%;margin:12px 0 10px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0b121b;color:var(--txt);font:inherit}
+.drawer-search:focus{outline:2px solid var(--orange);outline-offset:2px}
+.drawer-no-results{display:none;color:var(--muted);font-size:12px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -114,6 +119,8 @@ body.drawer-open{overflow:hidden}
 <aside class="hub-drawer" id="hub-drawer" aria-label="Menu principal" aria-hidden="true">
   <div class="drawer-head"><div><div class="drawer-kicker">WARWORLD</div><strong>Navigation</strong></div><button class="drawer-close" id="drawer-close" type="button" aria-label="Fermer le menu">×</button></div>
   <div class="drawer-account"><span class="drawer-avatar">◉</span><div><strong>ESPACE JOUEUR</strong><small>Connecte-toi à ton compte</small></div></div>
+  <input class="drawer-search" id="drawer-search" type="search" placeholder="Rechercher une rubrique…" aria-label="Rechercher dans le menu">
+  <p class="drawer-no-results" id="drawer-no-results" role="status">Aucune rubrique trouvée.</p>
   <nav class="drawer-nav">
     <a href="#compte"><span>◉</span> Connexion <small>Compte joueur</small></a>
     <a href="#joueurs"><span>♙</span> Joueurs <small>Profil et classement</small></a>
@@ -735,6 +742,9 @@ async function loadOrganizerData(){
 }
 
 refreshCommunity();
+
+/* Recherche dans le menu latéral */
+(()=>{const input=document.getElementById('drawer-search'),nav=document.querySelector('.drawer-nav'),empty=document.getElementById('drawer-no-results');if(!input||!nav)return;const links=[...nav.querySelectorAll('a')];input.addEventListener('input',()=>{const q=input.value.trim().toLocaleLowerCase('fr');let count=0;links.forEach(link=>{const match=link.textContent.toLocaleLowerCase('fr').includes(q);link.hidden=!match;if(match)count++;});if(empty)empty.style.display=count?'none':'block';});})();
 
 /* Navigation latérale : ouverture, fermeture et navigation mobile */
 (()=>{
