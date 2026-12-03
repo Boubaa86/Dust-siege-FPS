@@ -706,7 +706,7 @@ function renderAvatarPreview(){
 function setAvatarConfig(config){
  const c={...avatarDefaults,...(config||{})};
  $('player-profile-avatar').value=c.base;$('avatar-helmet').value=c.helmet;$('avatar-mask').value=c.mask;$('avatar-badge').value=c.badge;$('avatar-background').value=c.background;$('avatar-frame').value=c.frame;
- renderAvatarPreview();
+ renderAvatarPreview();window.dispatchEvent(new Event('warworld-avatar-updated'));
 }
 ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>$(id).addEventListener('change',renderAvatarPreview));
 $('avatar-random').addEventListener('click',()=>{
@@ -1160,6 +1160,7 @@ import { OrbitControls } from 'https://esm.sh/three@0.180.0/examples/jsm/control
   const ring=part(scene,new THREE.TorusGeometry(1.25,.018,8,64),mat('#ff9b42',.5,.4),0,.015,0);ring.rotation.x=Math.PI/2;
   buildOperator();resize();new ResizeObserver(resize).observe(canvas.parentElement);window.addEventListener('resize',resize);
   ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>byId(id)?.addEventListener('change',update));
+  window.addEventListener('warworld-avatar-updated',update);
   byId('avatar-random')?.addEventListener('click',()=>requestAnimationFrame(update));ready=true;update();animate();
  }catch(err){console.error('WARWORLD 3D avatar:',err);const hint=byId('avatar-live-preview')?.querySelector('.avatar-3d-hint');if(hint)hint.textContent='Aperçu 3D indisponible sur ce navigateur. Essaie Chrome ou active WebGL.';}
 })();
