@@ -59,6 +59,7 @@ footer{margin-top:40px;border-top:1px solid var(--line);padding:24px 0;color:var
 .drawer-nav{display:grid;gap:5px}
 .drawer-nav a{display:grid;grid-template-columns:30px 1fr;align-items:center;column-gap:9px;padding:10px 11px;border:1px solid transparent;border-radius:11px;font-size:14px;font-weight:850;transition:background .15s,border-color .15s}
 .drawer-nav a>span{grid-row:span 2;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#263748;color:var(--orange);font-size:16px}
+.social-nav-count{grid-column:3;grid-row:1;align-self:center;justify-self:end;min-width:21px;height:21px;padding:0 6px;display:inline-grid;place-items:center;border-radius:999px;background:var(--orange);color:#20150b;font-size:11px;font-weight:1000}.social-nav-count[hidden]{display:none}
 .drawer-nav a small{grid-column:2;color:var(--muted);font-size:11px;font-weight:500;margin-top:-1px}
 .drawer-nav a:hover,.drawer-nav a:focus-visible{background:#ff9b4212;border-color:#ff9b4255;outline:none}
 .drawer-play{display:block;text-align:center;margin-top:18px;padding:13px;border-radius:11px;background:var(--orange);color:#20150b;font-size:13px;font-weight:1000;letter-spacing:.06em}
@@ -125,7 +126,7 @@ body.drawer-open{overflow:hidden}
   <nav class="drawer-nav">
     <a href="#compte"><span>◉</span> Connexion <small>Compte joueur</small></a>
     <a href="#joueurs"><span>♙</span> Joueurs <small>Profil et classement</small></a>
-    <a href="#amis"><span>💬</span> Amis & messages <small>Ajouter des amis et discuter</small></a>
+    <a href="#amis"><span>💬</span> Amis & messages <b class="social-nav-count" id="social-nav-count" hidden>0</b><small>Ajouter des amis et discuter</small></a>
     <a href="#boutique"><span>▣</span> Boutique <small>Articles et collection</small></a>
     <a href="#credits-euros"><span>€</span> Crédits € <small>Packs disponibles bientôt</small></a>
     <a href="#atelier"><span>⚙</span> Atelier <small>Personnalisation des armes</small></a>
@@ -674,6 +675,8 @@ async function refreshSocial(){
   await sendSocialPresence();
   const data=await socialFetch('/api/social');
   socialFriends=data.friends||[];
+  const pendingSocial=(data.incoming||[]).length+(data.invites||[]).length;
+  const socialBadge=$('social-nav-count');if(socialBadge){socialBadge.textContent=pendingSocial>99?'99+':String(pendingSocial);socialBadge.hidden=pendingSocial===0;socialBadge.setAttribute('aria-label',pendingSocial+' invitation(s) en attente');}
   const friends=$('social-friends');friends.replaceChildren();
   if(!socialFriends.length)friends.textContent='Pas encore d’ami. Recherche un joueur pour commencer !';
   socialFriends.forEach(friend=>friends.append(socialPerson(friend.nickname,friend.online?'🟢 En ligne':'⚫ Hors ligne',[{label:'Discuter',onClick:()=>openSocialChat(friend)}])));
