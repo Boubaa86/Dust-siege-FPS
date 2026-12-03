@@ -276,6 +276,23 @@ body.drawer-open{overflow:hidden}
 <section id="aide" class="hub-page"><h2>Centre d'aide</h2><p class="lead">Une question ou un bug ? Envoie un message à l'équipe WARWORLD.</p><div class="split"><div class="panel"><h3>Contacter l'équipe</h3><form class="form" id="help"><label>Pseudo *<input name="pseudo" required maxlength="30" placeholder="Ton pseudo"></label><label>E-mail (facultatif)<input name="email" type="email" maxlength="120" placeholder="Pour recevoir une réponse"></label><label>Message *<textarea name="message" required maxlength="3000" placeholder="Décris ta question ou ton problème…"></textarea></label><input name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px"><button class="btn" type="submit" id="send">Envoyer</button><div id="msg" role="status" aria-live="polite"></div></form><p class="note">Ne communique jamais ton mot de passe, ton adresse personnelle ou tes codes de connexion.</p></div><div class="panel"><h3>Liens utiles</h3><p class="muted">Le Hub est séparé du portail actuel. Tu peux toujours utiliser les deux.</p><p><a class="tag" href="https://dust-siege-control.onrender.com/">Centre de jeux / Portail ↗</a></p><p><a class="tag" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a></p><p><a class="tag" href="https://dust-siege-control.onrender.com/admin.html">Console d'administration ↗</a></p></div></div></section>
 <section id="liens" class="hub-page"><h2>Accès rapides</h2><div class="grid"><a class="card" href="https://dust-siege-game-v9.onrender.com"><div class="ico">🎮</div><h3>Le jeu</h3><p>Ouvrir WARWORLD.</p></a><a class="card" href="https://dust-siege-control.onrender.com"><div class="ico">🌐</div><h3>Centre de jeux</h3><p>Actualités, guide et informations.</p></a><a class="card" href="https://dust-siege-control.onrender.com/admin.html"><div class="ico">⚙️</div><h3>Administration</h3><p>Accéder à la console existante.</p></a></div></section>
 </main>
+<!-- Accès rapide mobile : le jeu reste accessible depuis toutes les rubriques -->
+<nav id="mobile-play-bar" class="mobile-play-bar" aria-label="Actions rapides WARWORLD">
+ <a class="mobile-play-primary" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer le jeu WARWORLD">▶ JOUER</a>
+ <a class="mobile-play-secondary" href="#communaute" aria-label="Ouvrir la communauté WARWORLD">COMMUNAUTÉ</a>
+</nav>
+<style>
+.mobile-play-bar{display:none}
+@media(max-width:740px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .mobile-play-bar{position:fixed;z-index:80;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1.15fr 1fr;gap:8px;padding:8px;background:rgba(10,15,22,.95);border:1px solid #52657a;border-radius:15px;box-shadow:0 12px 36px #000b;backdrop-filter:blur(12px)}
+ .mobile-play-bar a{display:flex;align-items:center;justify-content:center;min-height:43px;padding:9px 10px;border-radius:10px;font-size:12px;font-weight:950;letter-spacing:.04em;text-align:center}
+ .mobile-play-primary{background:var(--orange);color:#20150b}
+ .mobile-play-secondary{background:#1b2938;color:var(--txt);border:1px solid var(--line)}
+ .mobile-play-bar a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){.mobile-play-bar{backdrop-filter:none}}
+</style>
 <div class="shop-description-modal" id="shop-description-modal" aria-hidden="true">
  <div class="shop-description-dialog" role="dialog" aria-modal="true" aria-labelledby="shop-description-title">
   <div class="shop-description-head"><strong id="shop-description-title">Descriptif de l'article</strong><button class="shop-description-close" id="shop-description-close" type="button" aria-label="Fermer">×</button></div>
