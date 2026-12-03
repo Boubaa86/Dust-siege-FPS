@@ -160,9 +160,11 @@ body.drawer-open{overflow:hidden}
     <span id="avatar-live-base" hidden>🎖️</span><span id="avatar-live-helmet" hidden>🪖</span><span id="avatar-live-mask" hidden>😎</span><span id="avatar-live-badge" hidden>⚡</span>
     <span class="avatar-3d-hint">Modèles 3D CC0 · Fais glisser pour tourner · Pince pour zoomer</span>
    </div>
-   <div><strong id="avatar-live-title">Ton opérateur</strong><p class="note">9 modèles 3D externes : Soldat, Défenseur, Robot, Mécha, Ninja, Mage, Viking, Chevalier et Astronaute. Les autres styles gardent leur aperçu personnalisé.</p><button class="btn alt" type="button" id="avatar-random">🎲 Avatar aléatoire</button></div>
+   <div><strong id="avatar-live-title">Ton opérateur</strong><p class="note">9 modèles 3D externes + 4 soldats riggés animés (repos, marche, course, attaque). Ces aperçus ne remplacent pas encore le personnage jouable du FPS.</p><button class="btn alt" type="button" id="avatar-random">🎲 Avatar aléatoire</button></div>
   </div>
   <div class="avatar-options">
+   <label>Soldat animé (aperçu 3D)<select id="avatar-combat-model"><option value="">Garder mon avatar actuel</option><option value="assault">Chef d’assaut</option><option value="blackops">Opérateur forces spéciales</option><option value="rifleman">Fantassin</option><option value="sniper">Sniper camouflage</option></select></label>
+   <label>Animation<select id="avatar-combat-animation"><option value="Idle">Repos</option><option value="Walk">Marche</option><option value="Run">Course</option><option value="Attack">Attaque</option><option value="Hit">Touché</option><option value="Special">Mouvement spécial</option></select></label>
    <label>Opérateur<select id="player-profile-avatar">
     <option value="🎖️">🎖️ Soldat</option><option value="🪖">🪖 Fantassin</option><option value="🦅">🦅 Aigle</option><option value="🐺">🐺 Loup</option><option value="🦂">🦂 Scorpion</option><option value="🎯">🎯 Tireur d’élite</option><option value="🛡️">🛡️ Défenseur</option><option value="⚡">⚡ Éclaireur</option><option value="🦊">🦊 Renard</option><option value="🐻">🐻 Ours</option><option value="🐉">🐉 Dragon</option><option value="👽">👽 Explorateur</option><option value="🤖">🤖 Robot</option><option value="🦾">🦾 Mécha de combat</option><option value="🥷">🥷 Ninja</option><option value="🧑‍🚀">🧑‍🚀 Astronaute</option><option value="🧙">🧙 Mystique</option><option value="🦈">🦈 Requin</option><option value="🐲">🐲 Draconoïde</option><option value="🦁">🦁 Lion</option><option value="👻">👻 Fantôme</option>
    </select></label>
@@ -708,7 +710,7 @@ function setAvatarConfig(config){
  $('player-profile-avatar').value=c.base;$('avatar-helmet').value=c.helmet;$('avatar-mask').value=c.mask;$('avatar-badge').value=c.badge;$('avatar-background').value=c.background;$('avatar-frame').value=c.frame;
  renderAvatarPreview();window.dispatchEvent(new Event('warworld-avatar-updated'));
 }
-['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>$(id).addEventListener('change',renderAvatarPreview));
+['player-profile-avatar','avatar-combat-model','avatar-combat-animation','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>$(id).addEventListener('change',renderAvatarPreview));
 $('avatar-random').addEventListener('click',()=>{
  const pick=id=>{const el=$(id);el.selectedIndex=Math.floor(Math.random()*el.options.length);};
  ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(pick);renderAvatarPreview();
@@ -1087,13 +1089,20 @@ refreshCommunity();
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.180.0';
 import { OrbitControls } from 'https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';\nimport { clone as cloneSkeleton } from 'https://esm.sh/three@0.180.0/examples/jsm/utils/SkeletonUtils.js';
 (()=>{
  const canvas=document.getElementById('avatar-3d-canvas');if(!canvas)return;
  const byId=id=>document.getElementById(id);
- let renderer,scene,camera,controls,operator,frame=0,ready=false;
+ let renderer,scene,camera,controls,operator,mixer=null,frame=0,ready=false;\n const clock=new THREE.Clock();
  const gltfLoader=new GLTFLoader();
  const externalModels={soldier:'https://cdn.mint.gg/owned-artifacts/1afe19cacd0a333a388fd45e1f1b75c1416935eeb98c1f1ec3a2ce1e836c2b7b',guard:'https://cdn.mint.gg/owned-artifacts/10730bb717d995d0bd083470745f954527fa23192d38e2669adb6c7629dd7b9e',cyborg:'https://cdn.mint.gg/owned-artifacts/5634572869f7f5bc10576db80ce7a68c53bcb9d9d442a9b8b3bb6d684a7d1fe4',ninja:'https://cdn.mint.gg/owned-artifacts/562409cacf6215f96d3422e2f2245f108906acba3af84956b24506c53d4e52a4',wizard:'https://cdn.mint.gg/owned-artifacts/cc5e5a63b3066224485f1bf07597b9dcbaf2dc961d1c26f668b1999c48d1eef1',viking:'https://cdn.mint.gg/owned-artifacts/b620be247503e2a931464a6ec13e9c2397ef6bd4ec9eb4e93e997a581430734c',knight:'https://cdn.mint.gg/owned-artifacts/bcfa31038a66492e3cbd908593c0b716e3d4926311cc451123cd08557e3b4461',astronaut:'https://cdn.mint.gg/owned-artifacts/83fbba243491c469bb5ded281c677455aefdd18ea0dff774d53cb458aa6c9dac',mech:'https://cdn.mint.gg/owned-artifacts/e27c18677ae3d7c2ac0c690ed92ed2f3b8a07e1856ebc2369e197010b8f11251'};
+
+ const combatModels={
+  assault:'https://gobkit.com/freebies/human022/AssaultTeamLeader.glb',
+  blackops:'https://gobkit.com/freebies/human022/BlackOpsOperator.glb',
+  rifleman:'https://gobkit.com/freebies/human022/FrontlineRifleman.glb',
+  sniper:'https://gobkit.com/freebies/human022/GhillieSniper.glb'
+ };
  const modelCache=new Map();
  let requestedExternalModel='';
  const palette={'🎖️':'#647b54','🪖':'#63765b','🦅':'#425d80','🐺':'#59616d','🦂':'#303b42','🎯':'#465b49','🛡️':'#78818a','⚡':'#3e6e75','🦊':'#9a633d','🐻':'#66513d','🐉':'#416d54','👽':'#638b85','🤖':'#77818d','🦾':'#69785a','🥷':'#252b36','🧑‍🚀':'#647d91','🧙':'#65517c','🦈':'#527181','🐲':'#46745c','🦁':'#9b793c','👻':'#9ba6b0'};
@@ -1154,28 +1163,37 @@ import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GL
  function readSettings(){return {background:color('avatar-background')||'#263748',frame:color('avatar-frame')||'#ff9b42'};}
  function installExternalModel(url){
   const source=modelCache.get(url);if(!source)return;
-  if(operator){scene.remove(operator);if(!operator.userData.externalAsset)operator.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}
+  if(operator)scene.remove(operator);
+  mixer=null;
   operator=new THREE.Group();operator.userData.externalAsset=true;
-  const model=source.clone(true);model.updateMatrixWorld(true);
+  const model=cloneSkeleton(source.scene);model.updateMatrixWorld(true);
   const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());
   const scale=2.55/Math.max(size.y,.001);model.scale.setScalar(scale);
   model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
   operator.add(model);scene.add(operator);
+  if(source.animations&&source.animations.length){
+   mixer=new THREE.AnimationMixer(model);
+   const wanted=(color('avatar-combat-animation')||'Idle').toLowerCase();
+   const clip=source.animations.find(a=>a.name.toLowerCase()===wanted)||source.animations.find(a=>a.name.toLowerCase()==='idle')||source.animations[0];
+   if(clip)mixer.clipAction(clip).reset().play();
+  }
  }
  function loadExternalModel(){
+  const combatKey=color('avatar-combat-model');
   const base=color('player-profile-avatar')||'🎖️';
-  const url=base==='🤖'?externalModels.cyborg:base==='🛡️'?externalModels.guard:base==='🥷'?externalModels.ninja:base==='🧙'?externalModels.wizard:base==='🐻'?externalModels.viking:base==='🦁'?externalModels.knight:base==='🧑‍🚀'?externalModels.astronaut:base==='🦾'?externalModels.mech:(base==='🎖️'||base==='🪖')?externalModels.soldier:'';
+  const normalUrl=base==='🤖'?externalModels.cyborg:base==='🛡️'?externalModels.guard:base==='🥷'?externalModels.ninja:base==='🧙'?externalModels.wizard:base==='🐻'?externalModels.viking:base==='🦁'?externalModels.knight:base==='🧑‍🚀'?externalModels.astronaut:base==='🦾'?externalModels.mech:(base==='🎖️'||base==='🪖')?externalModels.soldier:'';
+  const url=combatModels[combatKey]||normalUrl;
   requestedExternalModel=url;
   if(!url)return;
   if(modelCache.has(url)){installExternalModel(url);return;}
   gltfLoader.load(url,gltf=>{
-   modelCache.set(url,gltf.scene);
+   modelCache.set(url,gltf);
    if(requestedExternalModel===url)installExternalModel(url);
   },undefined,error=>{console.warn('WARWORLD: modèle 3D externe indisponible, conservation du modèle de secours.',error);});
  }
  function update(){if(!ready)return;const cfg=readSettings();scene.background=new THREE.Color(cfg.background);scene.fog.color.set(cfg.background);byId('avatar-live-preview').style.borderColor=cfg.frame;buildOperator();loadExternalModel();}
  function resize(){if(!renderer)return;const w=Math.max(280,canvas.clientWidth),h=Math.max(220,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
- function animate(){frame=requestAnimationFrame(animate);if(controls)controls.update();renderer.render(scene,camera);}
+ function animate(){frame=requestAnimationFrame(animate);if(controls)controls.update();if(mixer)mixer.update(Math.min(clock.getDelta(),.05));renderer.render(scene,camera);}
  try{
   renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   scene=new THREE.Scene();scene.background=new THREE.Color('#263748');scene.fog=new THREE.Fog('#263748',8,18);
