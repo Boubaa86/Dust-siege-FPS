@@ -170,7 +170,18 @@ body.drawer-open{overflow:hidden}
   <div id="social-chat-messages" aria-live="polite" style="height:280px;overflow:auto;background:#0b121b;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px"></div>
   <form id="social-chat-form" class="form" style="margin-top:10px"><label class="note">Ton message<textarea id="social-chat-input" rows="2" maxlength="1000" placeholder="Écris un message respectueux…" required></textarea></label><button class="btn" id="social-chat-send" type="submit">Envoyer</button></form>
  </div>
- <div class="auth-message" id="social-message" role="status" aria-live="polite"></div>
+ <div class="social-divider"></div>
+ <h3>✉️ Notifications par e-mail</h3>
+ <p class="note">Active les alertes que tu souhaites recevoir à l’adresse de ton compte. Le contenu des messages privés ne sera jamais envoyé par e-mail.</p>
+ <div id="social-email-settings" class="form">
+  <label><span><input type="checkbox" id="email-enabled"> Activer les e-mails WARWORLD</span></label>
+  <label><span><input type="checkbox" id="email-friends"> Demandes d’amis et acceptations</span></label>
+  <label><span><input type="checkbox" id="email-teams"> Invitations d’équipe</span></label>
+  <label><span><input type="checkbox" id="email-messages"> Alerte lorsqu’un ami m’écrit (maximum une alerte toutes les 10 minutes)</span></label>
+  <button class="btn" type="button" id="email-save">Enregistrer mes préférences</button>
+  <p class="note" id="email-settings-status" role="status" aria-live="polite"></p>
+ </div>
+<div class="auth-message" id="social-message" role="status" aria-live="polite"></div>
 </div>
 </section>
 
@@ -407,7 +418,7 @@ $('forgot-password').addEventListener('click',async()=>{
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
 const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
-supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();});
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();loadEmailPreferences();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
 async function shopFetch(path,options={}){
@@ -617,6 +628,23 @@ async function socialFetch(path,options={}){
  if(!response.ok)throw new Error(payload.error||'Service social indisponible.');
  return payload;
 }
+async function loadEmailPreferences(){
+ if(!currentUser)return;
+ try{
+  const {preferences:p}=await socialFetch('/api/social/email-preferences');
+  $('email-enabled').checked=!!p.email_enabled;$('email-friends').checked=p.friend_requests!==false;$('email-teams').checked=p.team_invites!==false;$('email-messages').checked=!!p.new_messages;
+  $('email-settings-status').textContent='Préférences chargées.';
+ }catch(e){$('email-settings-status').textContent=e.message;}
+}
+$('email-save').addEventListener('click',async()=>{
+ if(!currentUser){$('email-settings-status').textContent='Connecte-toi pour enregistrer tes préférences.';return;}
+ const btn=$('email-save');btn.disabled=true;
+ try{
+  await socialFetch('/api/social/email-preferences',{method:'POST',body:JSON.stringify({email_enabled:$('email-enabled').checked,friend_requests:$('email-friends').checked,team_invites:$('email-teams').checked,new_messages:$('email-messages').checked})});
+  $('email-settings-status').textContent='Préférences enregistrées !';
+ }catch(e){$('email-settings-status').textContent=e.message;}
+ finally{btn.disabled=false;}
+});
 function socialSay(text,error=false){const el=$('social-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
 function socialPerson(name,subtitle,actions=[]){
  const box=node('div','social-person'),info=node('div','', '');
@@ -684,7 +712,7 @@ $('social-chat-form').addEventListener('submit',async e=>{
  catch(error){socialSay(error.message,true);}
  finally{btn.disabled=false;}
 });
-if(currentUser) refreshSocial();
+if(currentUser){ refreshSocial(); loadEmailPreferences(); }
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
