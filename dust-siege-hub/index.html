@@ -95,6 +95,9 @@ body.drawer-open{overflow:hidden}
 .shop-description-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 .shop-description-close{border:1px solid var(--line);border-radius:10px;background:#202e3d;color:var(--txt);font-size:24px;width:40px;height:40px;cursor:pointer}
 .shop-description-dialog .shop-buy{width:100%}
+.shop-detail-image{display:block;width:100%;height:230px;object-fit:contain;object-position:center;background:linear-gradient(145deg,#26394b,#0b121b);border:1px solid var(--line);border-radius:13px;margin:12px 0 5px}
+.shop-image-credit{display:inline-block;color:var(--muted);font-size:11px;text-decoration:underline;margin:0 0 12px}
+.shop-image-credit:hover{color:var(--orange)}
 </style>
 </head>
 <body>
@@ -414,7 +417,22 @@ async function refreshShop(){
   function showItem(item,target=detailHost){
    target.replaceChildren();
    target.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
-   target.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
+   const referenceImages={
+    weapon:{src:'https://res.cloudinary.com/rzm8mhup/image/upload/v1796312984/warworld/shop/rifles.jpg',alt:'Photographie de plusieurs fusils réels — image de référence',source:'https://commons.wikimedia.org/wiki/File:Modern-Rifles.JPG'},
+    avatar:{src:'https://res.cloudinary.com/rzm8mhup/image/upload/v1796312975/warworld/shop/soldier.jpg',alt:'Photographie d’un soldat en tenue de camouflage — image de référence',source:'https://commons.wikimedia.org/wiki/File:ArmyacuOCP.jpg'},
+    skin:{src:'https://res.cloudinary.com/rzm8mhup/image/upload/v1796312975/warworld/shop/soldier.jpg',alt:'Photographie d’une tenue militaire de camouflage — image de référence',source:'https://commons.wikimedia.org/wiki/File:ArmyacuOCP.jpg'}
+   };
+   const reference=referenceImages[item.category];
+   if(reference){
+    const image=node('img','shop-detail-image');
+    image.src=reference.src;image.alt=reference.alt;image.loading='lazy';image.decoding='async';
+    target.append(image);
+    const credit=node('a','shop-image-credit','Photo réelle de référence · voir la source');
+    credit.href=reference.source;credit.target='_blank';credit.rel='noopener noreferrer';
+    target.append(credit);
+   }else{
+    target.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
+   }
    target.append(node('h3','',item.name));
    target.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
    const data=item.itemData||{};
