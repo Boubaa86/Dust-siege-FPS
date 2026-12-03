@@ -77,6 +77,7 @@ body.drawer-open{overflow:hidden}
 .shop-item-card .shop-price{margin-top:auto;font-weight:800;color:var(--orange)}
 .shop-item-card .btn{width:100%}
 @media(max-width:760px){.shop-layout{grid-template-columns:1fr}.shop-detail{position:static;order:-1}}
+.shop-item-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.shop-item-stats .note{padding:8px;background:rgba(255,255,255,.05);border-radius:8px;text-align:center}
 </style>
 </head>
 <body>
@@ -392,7 +393,16 @@ async function refreshShop(){
    detailHost.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
    detailHost.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
    detailHost.append(node('h3','',item.name));
-   detailHost.append(node('p','',item.description||'Article cosmétique WARWORLD à collectionner.'));
+   detailHost.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
+   const data=item.itemData||{};
+   if(item.category==='weapon'){
+    const stats=node('div','shop-item-stats');
+    const rows=[['Dégâts',data.damage],['Précision',data.accuracy],['Cadence',data.fireRate]];
+    for(const [label,value] of rows){if(value!==undefined)stats.append(node('p','note',label+' : '+value+(label==='Précision'?' / 100':label==='Cadence'?' tirs/s':'')));}
+    detailHost.append(stats);
+   }else if(item.category==='avatar'){
+    detailHost.append(node('p','note','Type de personnage : '+(data.role||'opérateur').toString().replace(/-/g,' ')+'. Apparence cosmétique.'));
+   }
    detailHost.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
    const note=node('p','note',ownedIds.has(item.id)?'Cet article est déjà dans ta collection.':'Achat avec les crédits de ton compte WARWORLD.');
    detailHost.append(note);
