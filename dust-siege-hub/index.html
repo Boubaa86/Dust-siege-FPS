@@ -324,17 +324,21 @@ async function shopFetch(path,options={}){
  return payload;
 }
 function shopSay(text,error=false){const el=$('shop-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
-async function refreshPaypalButtons(){
- try{
-  const response=await fetch(SHOP_API+'/api/paypal/status',{cache:'no-store'});
-  const status=await response.json();
-  document.querySelectorAll('.paypal-buy').forEach(button=>{
-   button.disabled=!currentUser||!status.available;
-   button.textContent=!status.available?'Paiement en attente de configuration':(currentUser?'Acheter avec PayPal':'Connecte-toi pour acheter');
-  });
- }catch(_){
-  document.querySelectorAll('.paypal-buy').forEach(button=>{button.disabled=true;button.textContent='Paiement temporairement indisponible';});
- }
+// PayPal Payment Links (liens publics de paiement créés par le parent responsable).
+// Ajouter un lien de paiement PayPal par pack ici. Aucun identifiant/API secret n'est stocké dans la page.
+const WARWORLD_PAYPAL_PAYMENT_LINKS={
+ 'starter-500':'',
+ 'soldier-1200':'',
+ 'commando-3000':'',
+ 'elite-7000':'',
+ 'legend-15000':''
+};
+function refreshPaypalButtons(){
+ document.querySelectorAll('.paypal-buy').forEach(button=>{
+  const link=WARWORLD_PAYPAL_PAYMENT_LINKS[button.dataset.packId];
+  button.disabled=!currentUser||!link;
+  button.textContent=!currentUser?'Connecte-toi pour acheter':(link?'Payer avec PayPal':'Lien PayPal à configurer');
+ });
 }
 async function refreshShop(){
  await refreshPaypalButtons();
@@ -382,14 +386,13 @@ async function refreshShop(){
 }
 $('shop-refresh').addEventListener('click',refreshShop);
 
-async function startPaypalCheckout(packId,button){
+function startPaypalCheckout(packId,button){
  if(!currentUser){shopSay('Connecte-toi avant de choisir un pack.',true);return;}
- button.disabled=true;const old=button.textContent;button.textContent='Préparation…';shopSay('');
- try{
-  const order=await shopFetch('/api/paypal/create-order',{method:'POST',body:JSON.stringify({packId})});
-  if(!order.approvalUrl)throw new Error('Lien PayPal manquant.');
-  window.location.assign(order.approvalUrl);
- }catch(error){shopSay(error.message,true);button.disabled=false;button.textContent=old;}
+ const link=WARWORLD_PAYPAL_PAYMENT_LINKS[packId];
+ if(!link){shopSay('Le lien PayPal de ce pack doit être ajouté par le responsable adulte.',true);return;}
+ // Les Payment Links ne vérifient pas automatiquement le compte WARWORLD acheteur:
+ // crédits à attribuer manuellement par un adulte après vérification du paiement.
+ window.location.assign(link);
 }
 document.querySelectorAll('.paypal-buy').forEach(button=>{
  button.addEventListener('click',()=>startPaypalCheckout(button.dataset.packId,button));
