@@ -162,6 +162,12 @@ body.drawer-open{overflow:hidden}
  </div>
 </div>
 <div class="panel" style="margin-top:14px">
+ <h3>🛡️ Équipes WARWORLD</h3>
+ <p class="note">Crée une escouade ou invite tes amis. Une équipe peut compter jusqu’à 4 joueurs.</p>
+ <div id="social-team" class="form"><p class="muted">Connecte-toi pour gérer ton équipe.</p></div>
+ <div id="social-team-invites" class="form"></div>
+</div>
+<div class="panel" style="margin-top:14px">
  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">💬 Messages privés</h3><span class="status" id="social-chat-status">Hors ligne</span></div>
  <p class="note">Sélectionne un ami pour ouvrir la conversation. Les messages sont privés entre les deux comptes.</p>
  <div id="social-chat-empty" class="muted" style="padding:18px 0">Choisis un ami pour commencer à discuter.</div>
@@ -418,7 +424,7 @@ $('forgot-password').addEventListener('click',async()=>{
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
 const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
-supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();loadEmailPreferences();});
+supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);startSocialPresence();refreshCommunity();refreshOrganizer();refreshShop();refreshSocial();loadEmailPreferences();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
 async function shopFetch(path,options={}){
@@ -652,6 +658,12 @@ function socialPerson(name,subtitle,actions=[]){
  for(const action of actions){const b=node('button','btn alt',action.label);b.type='button';b.addEventListener('click',action.onClick);box.append(b);}
  return box;
 }
+let socialPresenceTimer=null;
+async function sendSocialPresence(){if(!currentUser)return;try{await socialFetch('/api/social/presence',{method:'POST',body:'{}'});}catch(e){}}
+function startSocialPresence(){
+ if(!currentUser){if(socialPresenceTimer)clearInterval(socialPresenceTimer);socialPresenceTimer=null;return;}
+ sendSocialPresence();if(!socialPresenceTimer)socialPresenceTimer=setInterval(sendSocialPresence,30000);
+}
 async function refreshSocial(){
  const hosts=['social-friends','social-incoming','social-outgoing'];
  if(!currentUser){hosts.forEach(id=>$(id).textContent='Connecte-toi pour accéder à cet espace.');$('social-search-results').textContent='';$('social-chat-status').textContent='Hors ligne';return;}
@@ -659,11 +671,12 @@ async function refreshSocial(){
   const {data:{user}}=await supabase.auth.getUser();
   const nickname=String(user?.user_metadata?.display_name||user?.email?.split('@')[0]||'Joueur').slice(0,20);
   await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});
+  await sendSocialPresence();
   const data=await socialFetch('/api/social');
   socialFriends=data.friends||[];
   const friends=$('social-friends');friends.replaceChildren();
   if(!socialFriends.length)friends.textContent='Pas encore d’ami. Recherche un joueur pour commencer !';
-  socialFriends.forEach(friend=>friends.append(socialPerson(friend.nickname,'Ami WARWORLD',[{label:'Discuter',onClick:()=>openSocialChat(friend)}])));
+  socialFriends.forEach(friend=>friends.append(socialPerson(friend.nickname,friend.online?'🟢 En ligne':'⚫ Hors ligne',[{label:'Discuter',onClick:()=>openSocialChat(friend)}])));
   const incoming=$('social-incoming');incoming.replaceChildren();
   if(!(data.incoming||[]).length)incoming.textContent='Aucune demande reçue.';
   (data.incoming||[]).forEach(item=>incoming.append(socialPerson(item.nickname,'Souhaite devenir ton ami',[
@@ -673,6 +686,24 @@ async function refreshSocial(){
   const outgoing=$('social-outgoing');outgoing.replaceChildren();
   if(!(data.outgoing||[]).length)outgoing.textContent='Aucune demande en attente.';
   (data.outgoing||[]).forEach(item=>outgoing.append(socialPerson('Demande envoyée','En attente de réponse')));
+  const teamHost=$('social-team');teamHost.replaceChildren();
+  if(data.team){
+   teamHost.append(node('h4','',data.team.name+' · '+(data.members||[]).length+'/4 joueurs'));
+   (data.members||[]).forEach(member=>teamHost.append(node('div','social-person',member.nickname+' · '+member.role)));
+   if((data.members||[]).length<4&&socialFriends.length){
+    const select=node('select','');select.append(node('option','','Choisir un ami à inviter'));select.options[0].value='';
+    socialFriends.forEach(friend=>{const option=node('option','',friend.nickname);option.value=friend.id;select.append(option);});
+    const invite=node('button','btn alt','Inviter dans mon équipe');invite.type='button';invite.addEventListener('click',async()=>{if(!select.value){socialSay('Choisis un ami.',true);return;}invite.disabled=true;try{await socialFetch('/api/social/team/invite',{method:'POST',body:JSON.stringify({targetUserId:select.value})});socialSay('Invitation envoyée !');}catch(e){socialSay(e.message,true);}finally{invite.disabled=false;}});
+    teamHost.append(select,invite);
+   }
+  }else{
+   const name=node('input','');name.id='social-team-name';name.maxLength=20;name.placeholder='Nom de ton escouade';
+   const create=node('button','btn','Créer une équipe');create.type='button';create.addEventListener('click',async()=>{create.disabled=true;try{await socialFetch('/api/social/team/create',{method:'POST',body:JSON.stringify({name:name.value.trim()})});socialSay('Équipe créée !');await refreshSocial();}catch(e){socialSay(e.message,true);}finally{create.disabled=false;}});
+   teamHost.append(name,create);
+  }
+  const invitesHost=$('social-team-invites');invitesHost.replaceChildren();
+  if(!(data.invites||[]).length)invitesHost.textContent='Aucune invitation d’équipe reçue.';
+  (data.invites||[]).forEach(invite=>invitesHost.append(socialPerson('Invitation : '+invite.teamName,'Rejoins cette escouade',[{label:'Accepter',onClick:async()=>{try{await socialFetch('/api/social/team/respond',{method:'POST',body:JSON.stringify({inviteId:invite.id,accept:true})});socialSay('Tu as rejoint l’équipe !');await refreshSocial();}catch(e){socialSay(e.message,true);}}},{label:'Refuser',onClick:async()=>{try{await socialFetch('/api/social/team/respond',{method:'POST',body:JSON.stringify({inviteId:invite.id,accept:false})});await refreshSocial();}catch(e){socialSay(e.message,true);}}}])));
   $('social-chat-status').textContent='Connecté';
  }catch(e){socialSay(e.message,true);}
 }
@@ -712,7 +743,7 @@ $('social-chat-form').addEventListener('submit',async e=>{
  catch(error){socialSay(error.message,true);}
  finally{btn.disabled=false;}
 });
-if(currentUser){ refreshSocial(); loadEmailPreferences(); }
+if(currentUser){ startSocialPresence();refreshSocial();loadEmailPreferences(); }
 async function refreshCommunity(){ await Promise.all([loadPolls(),loadIdeas(),loadTournaments()]); }
 function node(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;}
 async function loadPolls(){
