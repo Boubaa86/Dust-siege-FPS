@@ -324,20 +324,23 @@ async function shopFetch(path,options={}){
  return payload;
 }
 function shopSay(text,error=false){const el=$('shop-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
-// PayPal Payment Links (liens publics de paiement créés par le parent responsable).
-// Ajouter un lien de paiement PayPal par pack ici. Aucun identifiant/API secret n'est stocké dans la page.
-const WARWORLD_PAYPAL_PAYMENT_LINKS={
- 'starter-500':'',
- 'soldier-1200':'',
- 'commando-3000':'',
- 'elite-7000':'',
- 'legend-15000':''
-};
-function refreshPaypalButtons(){
- document.querySelectorAll('.paypal-buy').forEach(button=>{
-  const link=WARWORLD_PAYPAL_PAYMENT_LINKS[button.dataset.packId];
-  button.disabled=!currentUser||!link;
-  button.textContent=!currentUser?'Connecte-toi pour acheter':(link?'Payer avec PayPal':'Lien PayPal à configurer');
+// Paiement PayPal Checkout côté serveur : aucun identifiant PayPal n'est exposé dans le navigateur.
+const PAYPAL_API='https://dust-siege-server-1.onrender.com';
+let paypalAvailable=false;
+async function refreshPaypalButtons(){
+ const buttons=[...document.querySelectorAll('.paypal-buy')];
+ buttons.forEach(button=>{
+  button.disabled=true;
+  button.textContent=!currentUser?'Connecte-toi pour acheter':'Vérification PayPal…';
+ });
+ try{
+  const response=await fetch(PAYPAL_API+'/api/paypal/status',{cache:'no-store'});
+  const status=await response.json().catch(()=>({}));
+  paypalAvailable=response.ok&&status.available===true;
+ }catch(_){paypalAvailable=false;}
+ buttons.forEach(button=>{
+  button.disabled=!currentUser||!paypalAvailable;
+  button.textContent=!currentUser?'Connecte-toi pour acheter':(paypalAvailable?'Acheter avec PayPal':'Paiement temporairement indisponible');
  });
 }
 async function refreshShop(){
@@ -386,13 +389,19 @@ async function refreshShop(){
 }
 $('shop-refresh').addEventListener('click',refreshShop);
 
-function startPaypalCheckout(packId,button){
+async function startPaypalCheckout(packId,button){
  if(!currentUser){shopSay('Connecte-toi avant de choisir un pack.',true);return;}
- const link=WARWORLD_PAYPAL_PAYMENT_LINKS[packId];
- if(!link){shopSay('Le lien PayPal de ce pack doit être ajouté par le responsable adulte.',true);return;}
- // Les Payment Links ne vérifient pas automatiquement le compte WARWORLD acheteur:
- // crédits à attribuer manuellement par un adulte après vérification du paiement.
- window.location.assign(link);
+ if(!paypalAvailable){shopSay('Le paiement PayPal est indisponible pour le moment.',true);return;}
+ const original=button.textContent;
+ button.disabled=true;button.textContent='Préparation du paiement…';shopSay('');
+ try{
+  const result=await shopFetch('/api/paypal/create-order',{method:'POST',body:JSON.stringify({packId})});
+  if(!result.approvalUrl)throw new Error('PayPal n’a pas fourni de lien de validation.');
+  window.location.assign(result.approvalUrl);
+ }catch(error){
+  shopSay(error.message||'Impossible de préparer le paiement PayPal.',true);
+  button.disabled=false;button.textContent=original;
+ }
 }
 document.querySelectorAll('.paypal-buy').forEach(button=>{
  button.addEventListener('click',()=>startPaypalCheckout(button.dataset.packId,button));
