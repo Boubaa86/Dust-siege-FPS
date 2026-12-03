@@ -109,6 +109,8 @@ body.drawer-open{overflow:hidden}
 .drawer-search{width:100%;margin:12px 0 10px;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#0b121b;color:var(--txt);font:inherit}
 .drawer-search:focus{outline:2px solid var(--orange);outline-offset:2px}
 .drawer-no-results{display:none;color:var(--muted);font-size:12px;padding:8px 10px}
+
+.avatar-studio{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px;background:#0d1621}.avatar-preview-wrap{display:flex;align-items:center;gap:16px;margin:12px 0 16px}.avatar-live-preview{position:relative;display:grid;place-items:center;flex:0 0 116px;width:116px;height:116px;border:5px solid #ff9b42;border-radius:26px;background:#263748;box-shadow:0 8px 26px #0007;overflow:hidden}.avatar-layer{position:absolute;line-height:1}.avatar-base{font-size:62px;transform:translateY(8px)}.avatar-helmet{font-size:31px;top:7px;left:40px}.avatar-mask{font-size:24px;top:55px;right:9px}.avatar-badge{font-size:24px;bottom:5px;left:7px}.avatar-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.avatar-options label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted)}.avatar-options select{width:100%;min-width:0;padding:10px;border:1px solid var(--line);border-radius:10px;background:#172333;color:var(--txt)}@media(max-width:520px){.avatar-options{grid-template-columns:1fr}.avatar-preview-wrap{align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -147,9 +149,28 @@ body.drawer-open{overflow:hidden}
  <div class="panel"><div class="tag">Ma fiche joueur</div><div style="display:flex;align-items:center;gap:14px;margin:12px 0"><div id="player-avatar" style="width:62px;height:62px;border-radius:16px;background:#263748;display:grid;place-items:center;font-size:34px">🎖️</div><div><h3 id="player-nickname" style="margin:0">Joueur WARWORLD</h3><p class="note" id="player-email">Connecte-toi pour personnaliser ton profil.</p></div></div>
  <form id="player-profile-form" class="form">
  <label>Ton pseudo<input id="player-profile-name" maxlength="20" minlength="3" required placeholder="Ton pseudo WARWORLD"></label>
- <label>Ton avatar
-  <select id="player-profile-avatar"><option value="🎖️">🎖️ Soldat</option><option value="🪖">🪖 Casque</option><option value="🦅">🦅 Aigle</option><option value="🐺">🐺 Loup</option><option value="🦂">🦂 Scorpion</option><option value="🎯">🎯 Tireur</option><option value="🛡️">🛡️ Défenseur</option><option value="⚡">⚡ Éclaireur</option></select>
- </label>
+ <div class="avatar-studio">
+  <div class="tag">Atelier avatar — aperçu en direct</div>
+  <div class="avatar-preview-wrap">
+   <div id="avatar-live-preview" class="avatar-live-preview" aria-label="Aperçu de ton avatar">
+    <span id="avatar-live-base" class="avatar-layer avatar-base">🎖️</span>
+    <span id="avatar-live-helmet" class="avatar-layer avatar-helmet">🪖</span>
+    <span id="avatar-live-mask" class="avatar-layer avatar-mask">😎</span>
+    <span id="avatar-live-badge" class="avatar-layer avatar-badge">⚡</span>
+   </div>
+   <div><strong id="avatar-live-title">Ton opérateur</strong><p class="note">Chaque changement apparaît immédiatement.</p><button class="btn alt" type="button" id="avatar-random">🎲 Avatar aléatoire</button></div>
+  </div>
+  <div class="avatar-options">
+   <label>Opérateur<select id="player-profile-avatar">
+    <option value="🎖️">🎖️ Soldat</option><option value="🪖">🪖 Fantassin</option><option value="🦅">🦅 Aigle</option><option value="🐺">🐺 Loup</option><option value="🦂">🦂 Scorpion</option><option value="🎯">🎯 Tireur d’élite</option><option value="🛡️">🛡️ Défenseur</option><option value="⚡">⚡ Éclaireur</option><option value="🦊">🦊 Renard</option><option value="🐻">🐻 Ours</option><option value="🐉">🐉 Dragon</option><option value="👽">👽 Explorateur</option><option value="🤖">🤖 Robot</option><option value="🥷">🥷 Ninja</option><option value="🧑‍🚀">🧑‍🚀 Astronaute</option><option value="🧙">🧙 Mystique</option><option value="🦈">🦈 Requin</option><option value="🐲">🐲 Draconoïde</option><option value="🦁">🦁 Lion</option><option value="👻">👻 Fantôme</option>
+   </select></label>
+   <label>Casque<select id="avatar-helmet"><option value="">Aucun</option><option>🪖</option><option>🎩</option><option>👑</option><option>⛑️</option><option>🤠</option><option>🥷</option><option>⛑️</option><option>🧢</option><option>🎓</option><option>👒</option><option>🪖</option><option>🛡️</option></select></label>
+   <label>Visage / équipement<select id="avatar-mask"><option value="">Aucun</option><option>😎</option><option>🥽</option><option>😷</option><option>🕶️</option><option>🎭</option><option>🤿</option><option>👓</option><option>🥸</option><option>🧣</option><option>⚙️</option><option>🔧</option><option>💀</option></select></label>
+   <label>Insigne<select id="avatar-badge"><option value="">Aucun</option><option>⚡</option><option>🎯</option><option>🔥</option><option>❄️</option><option>☢️</option><option>☠️</option><option>⭐</option><option>💎</option><option>🦅</option><option>🐺</option><option>🦂</option><option>🏆</option></select></label>
+   <label>Fond<select id="avatar-background"><option value="#263748">Bleu militaire</option><option value="#344b38">Forêt</option><option value="#725331">Désert</option><option value="#35445f">Nuit</option><option value="#4a3b61">Violet</option><option value="#713f43">Rouge combat</option><option value="#245a5a">Arctique</option><option value="#4c5360">Acier</option><option value="#171c26">Noir furtif</option><option value="#705b2d">Or</option></select></label>
+   <label>Cadre<select id="avatar-frame"><option value="#ff9b42">Orange WARWORLD</option><option value="#5de0a8">Vert tactique</option><option value="#62b8ff">Bleu</option><option value="#c28cff">Violet</option><option value="#f4f6fa">Blanc</option><option value="#ff5c67">Rouge</option><option value="#e7cf65">Or</option><option value="#111820">Noir</option></select></label>
+  </div>
+ </div>
  <label>Ma devise <input id="player-profile-bio" maxlength="80" placeholder="Une courte phrase (facultatif)"></label>
  <button class="btn" id="player-profile-save" type="submit">Enregistrer mon profil</button>
  <p class="note">Le pseudo est visible dans la recherche d’amis. L’avatar et la devise sont enregistrés dans ton compte.</p>
@@ -650,14 +671,14 @@ async function socialFetch(path,options={}){
 }
 function updatePlayerCard(user){
  const avatar=$('player-avatar'),name=$('player-nickname'),email=$('player-email');
- if(!user){avatar.textContent='🎖️';name.textContent='Joueur WARWORLD';email.textContent='Connecte-toi pour personnaliser ton profil.';$('player-profile-name').value='';$('player-profile-avatar').value='🎖️';$('player-profile-bio').value='';return;}
+ if(!user){avatar.textContent='🎖️';name.textContent='Joueur WARWORLD';email.textContent='Connecte-toi pour personnaliser ton profil.';$('player-profile-name').value='';$('player-profile-bio').value='';setAvatarConfig(avatarDefaults);return;}
  const meta=user.user_metadata||{};
  avatar.textContent=meta.warworld_avatar||'🎖️';
  name.textContent=meta.display_name||user.email?.split('@')[0]||'Joueur WARWORLD';
  email.textContent=meta.warworld_bio||user.email||'Compte WARWORLD';
  $('player-profile-name').value=meta.display_name||'';
- $('player-profile-avatar').value=meta.warworld_avatar||'🎖️';
  $('player-profile-bio').value=meta.warworld_bio||'';
+ setAvatarConfig(meta.warworld_avatar_custom||{base:meta.warworld_avatar||'🎖️'});
 }
 async function refreshPlayerSpace(){
  updatePlayerCard(currentUser);
@@ -672,17 +693,34 @@ async function refreshPlayerSpace(){
   $('player-activity-note').textContent='Activité du Hub uniquement. Les statistiques de combat seront ajoutées quand le jeu sera relié au profil.';
  }catch(e){$('player-activity-note').textContent='Activité indisponible pour le moment. Réessaie dans quelques instants.';}
 }
-$('player-profile-avatar').addEventListener('change',()=>{$('player-avatar').textContent=$('player-profile-avatar').value;});
+const avatarDefaults={base:'🎖️',helmet:'🪖',mask:'😎',badge:'⚡',background:'#263748',frame:'#ff9b42'};
+function avatarConfig(){return {base:$('player-profile-avatar').value,helmet:$('avatar-helmet').value,mask:$('avatar-mask').value,badge:$('avatar-badge').value,background:$('avatar-background').value,frame:$('avatar-frame').value};}
+function renderAvatarPreview(){
+ const c=avatarConfig();
+ $('avatar-live-base').textContent=c.base;$('avatar-live-helmet').textContent=c.helmet;$('avatar-live-mask').textContent=c.mask;$('avatar-live-badge').textContent=c.badge;
+ $('avatar-live-preview').style.background=c.background;$('avatar-live-preview').style.borderColor=c.frame;
+ $('player-avatar').textContent=c.base;$('avatar-live-title').textContent=({ '🎖️':'Soldat','🪖':'Fantassin','🦅':'Aigle','🐺':'Loup','🦂':'Scorpion','🎯':'Tireur d’élite','🛡️':'Défenseur','⚡':'Éclaireur','🦊':'Renard','🐻':'Ours','🐉':'Dragon','👽':'Explorateur','🤖':'Robot','🥷':'Ninja','🧑‍🚀':'Astronaute','🧙':'Mystique','🦈':'Requin','🐲':'Draconoïde','🦁':'Lion','👻':'Fantôme'})[c.base]||'Ton opérateur';
+}
+function setAvatarConfig(config){
+ const c={...avatarDefaults,...(config||{})};
+ $('player-profile-avatar').value=c.base;$('avatar-helmet').value=c.helmet;$('avatar-mask').value=c.mask;$('avatar-badge').value=c.badge;$('avatar-background').value=c.background;$('avatar-frame').value=c.frame;
+ renderAvatarPreview();
+}
+['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(id=>$(id).addEventListener('change',renderAvatarPreview));
+$('avatar-random').addEventListener('click',()=>{
+ const pick=id=>{const el=$(id);el.selectedIndex=Math.floor(Math.random()*el.options.length);};
+ ['player-profile-avatar','avatar-helmet','avatar-mask','avatar-badge','avatar-background','avatar-frame'].forEach(pick);renderAvatarPreview();
+});
 $('player-profile-form').addEventListener('submit',async e=>{
  e.preventDefault();
  const message=$('player-profile-message'),button=$('player-profile-save');
  if(!currentUser){message.textContent='Connecte-toi pour modifier ton profil.';return;}
- const nickname=$('player-profile-name').value.trim(),avatar=$('player-profile-avatar').value,bio=$('player-profile-bio').value.trim();
+ const nickname=$('player-profile-name').value.trim(),avatar=$('player-profile-avatar').value,bio=$('player-profile-bio').value.trim(),avatarCustom=avatarConfig();
  if(nickname.length<3||nickname.length>20){message.textContent='Le pseudo doit contenir entre 3 et 20 caractères.';return;}
  button.disabled=true;button.textContent='Enregistrement…';message.textContent='';
  try{
   await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});
-  const {data,error}=await supabase.auth.updateUser({data:{display_name:nickname,warworld_avatar:avatar,warworld_bio:bio}});
+  const {data,error}=await supabase.auth.updateUser({data:{display_name:nickname,warworld_avatar:avatar,warworld_avatar_custom:avatarCustom,warworld_bio:bio}});
   if(error)throw error;
   currentUser=data.user||currentUser;updatePlayerCard(currentUser);
   message.textContent='Profil WARWORLD enregistré !';
