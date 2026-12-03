@@ -158,9 +158,9 @@ body.drawer-open{overflow:hidden}
    <div id="avatar-live-preview" class="avatar-live-preview" aria-label="Aperçu 3D interactif de ton opérateur">
     <canvas id="avatar-3d-canvas"></canvas>
     <span id="avatar-live-base" hidden>🎖️</span><span id="avatar-live-helmet" hidden>🪖</span><span id="avatar-live-mask" hidden>😎</span><span id="avatar-live-badge" hidden>⚡</span>
-    <span class="avatar-3d-hint">Fais glisser pour tourner · Pince pour zoomer</span>
+    <span class="avatar-3d-hint">Modèles 3D · Fais glisser pour tourner · Pince pour zoomer</span>
    </div>
-   <div><strong id="avatar-live-title">Ton opérateur</strong><p class="note">Chaque changement apparaît immédiatement.</p><button class="btn alt" type="button" id="avatar-random">🎲 Avatar aléatoire</button></div>
+   <div><strong id="avatar-live-title">Ton opérateur</strong><p class="note">Modèles 3D réels pour Soldat, Défenseur et Robot ; les autres styles gardent leur aperçu personnalisé.</p><button class="btn alt" type="button" id="avatar-random">🎲 Avatar aléatoire</button></div>
   </div>
   <div class="avatar-options">
    <label>Opérateur<select id="player-profile-avatar">
@@ -1087,10 +1087,15 @@ refreshCommunity();
 <script type="module">
 import * as THREE from 'https://esm.sh/three@0.180.0';
 import { OrbitControls } from 'https://esm.sh/three@0.180.0/examples/jsm/controls/OrbitControls.js';
+import { GLTFLoader } from 'https://esm.sh/three@0.180.0/examples/jsm/loaders/GLTFLoader.js';
 (()=>{
  const canvas=document.getElementById('avatar-3d-canvas');if(!canvas)return;
  const byId=id=>document.getElementById(id);
  let renderer,scene,camera,controls,operator,frame=0,ready=false;
+ const gltfLoader=new GLTFLoader();
+ const externalModels={soldier:'https://cdn.mint.gg/owned-artifacts/1afe19cacd0a333a388fd45e1f1b75c1416935eeb98c1f1ec3a2ce1e836c2b7b',guard:'https://cdn.mint.gg/owned-artifacts/10730bb717d995d0bd083470745f954527fa23192d38e2669adb6c7629dd7b9e',cyborg:'https://cdn.mint.gg/owned-artifacts/5634572869f7f5bc10576db80ce7a68c53bcb9d9d442a9b8b3bb6d684a7d1fe4'};
+ const modelCache=new Map();
+ let requestedExternalModel='';
  const palette={'🎖️':'#647b54','🪖':'#63765b','🦅':'#425d80','🐺':'#59616d','🦂':'#303b42','🎯':'#465b49','🛡️':'#78818a','⚡':'#3e6e75','🦊':'#9a633d','🐻':'#66513d','🐉':'#416d54','👽':'#638b85','🤖':'#77818d','🥷':'#252b36','🧑‍🚀':'#647d91','🧙':'#65517c','🦈':'#527181','🐲':'#46745c','🦁':'#9b793c','👻':'#9ba6b0'};
  const color=id=>byId(id)?.value||'';
  function mat(hex,metalness=.12,roughness=.68){return new THREE.MeshStandardMaterial({color:hex,metalness,roughness});}
@@ -1098,7 +1103,7 @@ import { OrbitControls } from 'https://esm.sh/three@0.180.0/examples/jsm/control
  function capsule(parent,material,x,y,z,r,len){return part(parent,new THREE.CapsuleGeometry(r,len,5,10),material,x,y,z);}
  function emojiSprite(emoji){const c=document.createElement('canvas');c.width=128;c.height=128;const ctx=c.getContext('2d');ctx.clearRect(0,0,128,128);ctx.font='90px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(emoji||' ',64,66);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));sp.scale.set(.34,.34,1);return sp;}
  function buildOperator(){
-  if(operator){scene.remove(operator);operator.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}
+  if(operator){scene.remove(operator);if(!operator.userData.externalAsset)operator.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}
   operator=new THREE.Group();scene.add(operator);
   const base=color('player-profile-avatar')||'🎖️',main=palette[base]||'#647b54';
   const armor=mat(main,.28,.58),dark=mat('#202a32',.18,.76),metal=mat('#8c9ba5',.72,.3),skin=mat(base==='🤖'?'#8998a5':base==='👽'?'#78a99b':'#b98261',.05,.8),visor=mat('#172c3c',.75,.2),trim=mat(color('avatar-frame')||'#ff9b42',.4,.35);
@@ -1147,7 +1152,28 @@ import { OrbitControls } from 'https://esm.sh/three@0.180.0/examples/jsm/control
   operator.position.y=-.12;
  }
  function readSettings(){return {background:color('avatar-background')||'#263748',frame:color('avatar-frame')||'#ff9b42'};}
- function update(){if(!ready)return;const cfg=readSettings();scene.background=new THREE.Color(cfg.background);scene.fog.color.set(cfg.background);byId('avatar-live-preview').style.borderColor=cfg.frame;buildOperator();}
+ function installExternalModel(url){
+  const source=modelCache.get(url);if(!source)return;
+  if(operator){scene.remove(operator);if(!operator.userData.externalAsset)operator.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});}
+  operator=new THREE.Group();operator.userData.externalAsset=true;
+  const model=source.clone(true);model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model);const size=bounds.getSize(new THREE.Vector3());const center=bounds.getCenter(new THREE.Vector3());
+  const scale=2.55/Math.max(size.y,.001);model.scale.setScalar(scale);
+  model.position.set(-center.x*scale,-bounds.min.y*scale,-center.z*scale);
+  operator.add(model);scene.add(operator);
+ }
+ function loadExternalModel(){
+  const base=color('player-profile-avatar')||'🎖️';
+  const url=base==='🤖'?externalModels.cyborg:base==='🛡️'?externalModels.guard:(base==='🎖️'||base==='🪖')?externalModels.soldier:'';
+  requestedExternalModel=url;
+  if(!url)return;
+  if(modelCache.has(url)){installExternalModel(url);return;}
+  gltfLoader.load(url,gltf=>{
+   modelCache.set(url,gltf.scene);
+   if(requestedExternalModel===url)installExternalModel(url);
+  },undefined,error=>{console.warn('WARWORLD: modèle 3D externe indisponible, conservation du modèle de secours.',error);});
+ }
+ function update(){if(!ready)return;const cfg=readSettings();scene.background=new THREE.Color(cfg.background);scene.fog.color.set(cfg.background);byId('avatar-live-preview').style.borderColor=cfg.frame;buildOperator();loadExternalModel();}
  function resize(){if(!renderer)return;const w=Math.max(280,canvas.clientWidth),h=Math.max(220,canvas.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  function animate(){frame=requestAnimationFrame(animate);if(controls)controls.update();renderer.render(scene,camera);}
  try{
