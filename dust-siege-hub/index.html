@@ -142,11 +142,15 @@ body.drawer-open{overflow:hidden}
 </aside>
 <main class="wrap">
 <section id="accueil" class="hero hub-page"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires WARWORLD depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div><div class="hero-proof"><span><b>●</b> Accès au jeu</span><span><b>●</b> Actualités WARWORLD</span><span><b>●</b> Espace joueurs</span></div></div><div class="hero-art"><div class="mark">WW</div></div></section>
-<section id="joueurs" class="hub-page"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
-<div class="card"><div class="ico">🪪</div><div class="tag">Profil</div><h3>Mon profil</h3><p>Préparer une fiche joueur avec pseudo, avatar et progression.</p><span class="status">À connecter</span></div>
-<div class="card"><div class="ico">👥</div><div class="tag">Social</div><h3>Amis & escouades</h3><p>Retrouver ses amis, former un groupe et préparer des invitations.</p><span class="status">À connecter</span></div>
-<div class="card"><div class="ico">🏅</div><div class="tag">Compétition</div><h3>Classements</h3><p>Afficher les scores et les performances quand les données du jeu seront reliées.</p><span class="status">À connecter</span></div>
-</div></section>
+<section id="joueurs" class="hub-page"><h2>Espace joueurs</h2><p class="lead">Gère ton profil WARWORLD, retrouve ton activité communautaire et prépare tes prochaines escouades.</p>
+<div class="split">
+ <div class="panel"><div class="tag">Ma fiche joueur</div><div style="display:flex;align-items:center;gap:14px;margin:12px 0"><div id="player-avatar" style="width:62px;height:62px;border-radius:16px;background:#263748;display:grid;place-items:center;font-size:34px">🎖️</div><div><h3 id="player-nickname" style="margin:0">Joueur WARWORLD</h3><p class="note" id="player-email">Connecte-toi pour personnaliser ton profil.</p></div></div>
+ <form id="player-profile-form" class="form"><label>Ton pseudo<input id="player-profile-name" maxlength="20" minlength="3" required placeholder="Ton pseudo WARWORLD"></label><button class="btn" id="player-profile-save" type="submit">Enregistrer mon profil</button><p class="note">Ton pseudo sera visible par les autres joueurs dans la recherche d’amis.</p><div class="auth-message" id="player-profile-message" role="status" aria-live="polite"></div></form>
+ </div>
+ <div class="panel"><div class="tag">Mon activité communautaire</div><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><div class="card"><div class="tag">Amis</div><strong id="player-friend-count" style="font-size:28px">—</strong></div><div class="card"><div class="tag">Demandes reçues</div><strong id="player-request-count" style="font-size:28px">—</strong></div><div class="card"><div class="tag">Équipe</div><strong id="player-team-name" style="font-size:16px">—</strong></div><div class="card"><div class="tag">Membres</div><strong id="player-team-count" style="font-size:28px">—</strong></div></div><p class="note" id="player-activity-note">Les statistiques de combat seront affichées lorsque le jeu sera relié au profil.</p></div>
+</div>
+<div class="panel" style="margin-top:14px"><h3>Raccourcis joueur</h3><div class="actions"><a class="btn alt" href="#amis">👥 Mes amis & équipes</a><a class="btn alt" href="#boutique">▣ Ma collection</a><a class="btn alt" href="#tournois">🏆 Tournois</a></div></div>
+</section>
 
 <section id="amis" class="hub-page">
 <h2>Amis & messagerie</h2><p class="lead">Trouve les joueurs WARWORLD, envoie des demandes d’ami et discute en privé avec tes amis acceptés.</p>
@@ -671,9 +675,17 @@ async function refreshSocial(){
  try{
   const {data:{user}}=await supabase.auth.getUser();
   const nickname=String(user?.user_metadata?.display_name||user?.email?.split('@')[0]||'Joueur').slice(0,20);
-  await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});
+  let data=await socialFetch('/api/social');
+  if(!data.nickname){await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});data=await socialFetch('/api/social');}
   await sendSocialPresence();
-  const data=await socialFetch('/api/social');
+  const playerName=data.nickname||nickname;
+  if($('player-nickname'))$('player-nickname').textContent=playerName;
+  if($('player-profile-name')&&!$('player-profile-name').matches(':focus'))$('player-profile-name').value=playerName;
+  if($('player-email'))$('player-email').textContent=user?.email||'Compte WARWORLD';
+  if($('player-friend-count'))$('player-friend-count').textContent=(data.friends||[]).length;
+  if($('player-request-count'))$('player-request-count').textContent=(data.incoming||[]).length;
+  if($('player-team-name'))$('player-team-name').textContent=data.team?.name||'Aucune';
+  if($('player-team-count'))$('player-team-count').textContent=data.team?(data.members||[]).length+'/4':'—';
   socialFriends=data.friends||[];
   const pendingSocial=(data.incoming||[]).length+(data.invites||[]).length;
   const socialBadge=$('social-nav-count');if(socialBadge){socialBadge.textContent=pendingSocial>99?'99+':String(pendingSocial);socialBadge.hidden=pendingSocial===0;socialBadge.setAttribute('aria-label',pendingSocial+' invitation(s) en attente');}
@@ -710,6 +722,16 @@ async function refreshSocial(){
   $('social-chat-status').textContent='Connecté';
  }catch(e){socialSay(e.message,true);}
 }
+if($('player-profile-form'))$('player-profile-form').addEventListener('submit',async e=>{
+ e.preventDefault();const msg=$('player-profile-message'),btn=$('player-profile-save');
+ if(!currentUser){msg.textContent='Connecte-toi pour modifier ton profil.';return;}
+ const nickname=$('player-profile-name').value.trim();if(nickname.length<3){msg.textContent='Le pseudo doit contenir au moins 3 caractères.';return;}
+ btn.disabled=true;btn.textContent='Enregistrement…';
+ try{await socialFetch('/api/social/profile',{method:'POST',body:JSON.stringify({nickname})});msg.textContent='Profil enregistré !';$('player-nickname').textContent=nickname;await refreshSocial();}
+ catch(error){msg.textContent=error.message;}
+ finally{btn.disabled=false;btn.textContent='Enregistrer mon profil';}
+});
+
 $('social-search-btn').addEventListener('click',async()=>{
  const q=$('social-search').value.trim(),host=$('social-search-results');host.replaceChildren();
  if(q.length<2){host.textContent='Entre au moins 2 caractères.';return;}
