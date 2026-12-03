@@ -78,13 +78,22 @@ body.drawer-open{overflow:hidden}
 .shop-item-card .btn{width:100%}
 @media(max-width:760px){.shop-layout{grid-template-columns:1fr}.shop-detail{position:static;order:-1}}
 .shop-item-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.shop-item-stats .note{padding:8px;background:rgba(255,255,255,.05);border-radius:8px;text-align:center}
+
+/* Navigation en pages dédiées : une rubrique visible à la fois */
+.hub-page{display:none!important;min-height:55vh}
+.hub-page.is-active{display:block!important}
+.hub-page.hero.is-active{display:grid!important}
+.page-home-link{margin-left:auto;color:var(--orange);font-size:13px;font-weight:900;white-space:nowrap}
+.page-home-link[hidden]{display:none}
+.drawer-nav a[aria-current="page"]{background:#ff9b4218;border-color:#ff9b4270}
+@media(max-width:740px){.page-home-link{font-size:12px}.hub-page{min-height:60vh}}
 </style>
 </head>
 <body>
 <header class="wrap hub-header">
   <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="hub-drawer"><span></span><span></span><span></span></button>
   <a class="brand" href="#">WAR<span>WORLD HUB</span></a>
-  <span class="header-status">CENTRE DE COMMANDEMENT</span>
+  <a class="page-home-link" id="page-home-link" href="#accueil" hidden>← Accueil</a><span class="header-status" id="page-status">CENTRE DE COMMANDEMENT</span>
 </header>
 <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
 <aside class="hub-drawer" id="hub-drawer" aria-label="Menu principal" aria-hidden="true">
@@ -107,14 +116,14 @@ body.drawer-open{overflow:hidden}
   <div class="drawer-footer">WARWORLD HUB <span>•</span> MENU PRINCIPAL</div>
 </aside>
 <main class="wrap">
-<section class="hero"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires WARWORLD depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div></div><div class="hero-art"><div class="mark">WW</div></div></section>
-<section id="joueurs"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
+ id="accueil" class="hero hub-page"><div><div class="eyebrow">Le centre communautaire officiel</div><h1>UN SEUL HUB.<br><span style="color:var(--orange)">TOUTE LA ZONE.</span></h1><p>Retrouve les accès au jeu, les informations du projet et les outils communautaires WARWORLD depuis un espace unique.</p><div class="actions"><a class="btn" href="https://dust-siege-game-v9.onrender.com">Jouer maintenant ↗</a><a class="btn alt" href="#communaute">Explorer le Hub</a></div></div><div class="hero-art"><div class="mark">WW</div></div></section>
+ class="hub-page" id="joueurs"><h2>Espace joueurs</h2><p class="lead">Les services communautaires à retrouver ici. Les fonctions nécessitant un compte ou un serveur seront activées séparément.</p><div class="grid">
 <div class="card"><div class="ico">🪪</div><div class="tag">Profil</div><h3>Mon profil</h3><p>Préparer une fiche joueur avec pseudo, avatar et progression.</p><span class="status">À connecter</span></div>
 <div class="card"><div class="ico">👥</div><div class="tag">Social</div><h3>Amis & escouades</h3><p>Retrouver ses amis, former un groupe et préparer des invitations.</p><span class="status">À connecter</span></div>
 <div class="card"><div class="ico">🏅</div><div class="tag">Compétition</div><h3>Classements</h3><p>Afficher les scores et les performances quand les données du jeu seront reliées.</p><span class="status">À connecter</span></div>
 </div></section>
 
-<section id="compte"><h2>Compte WARWORLD</h2><p class="lead">Crée ton compte ou connecte-toi pour retrouver ton espace joueur.</p>
+ class="hub-page" id="compte"><h2>Compte WARWORLD</h2><p class="lead">Crée ton compte ou connecte-toi pour retrouver ton espace joueur.</p>
 <div class="auth-area">
 <div class="panel">
 <div class="auth-tabs"><button type="button" id="tab-login" class="active">Connexion</button><button type="button" id="tab-signup">Créer un compte</button></div>
@@ -139,7 +148,7 @@ body.drawer-open{overflow:hidden}
 </div>
 </div></section>
 
-<section id="boutique">
+ class="hub-page" id="boutique">
 <h2>Boutique WARWORLD</h2>
 <p class="lead">Échange tes crédits du jeu contre des apparences cosmétiques. Les achats en euros ne sont pas activés.</p>
 <div class="panel" style="margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
@@ -157,7 +166,7 @@ body.drawer-open{overflow:hidden}
 </section>
 
 
-<section id="credits-euros">
+ class="hub-page" id="credits-euros">
 <h2>Crédits WARWORLD — Packs en euros</h2>
 <p class="lead">Choisis un pack, règle-le avec PayPal et les crédits seront ajoutés automatiquement au compte WARWORLD connecté après confirmation du paiement.</p>
 <div class="grid">
@@ -174,7 +183,7 @@ body.drawer-open{overflow:hidden}
 </div>
 </section>
 
-<section id="atelier"><h2>Atelier de personnalisation des armes</h2><p class="lead">Calculateur indicatif des tarifs WARWORLD V26.5. Huit modèles d’armes, huit peintures, quinze accessoires et cinq améliorations à niveaux.</p>
+ class="hub-page" id="atelier"><h2>Atelier de personnalisation des armes</h2><p class="lead">Calculateur indicatif des tarifs WARWORLD V26.5. Huit modèles d’armes, huit peintures, quinze accessoires et cinq améliorations à niveaux.</p>
 <div class="split">
  <div class="panel">
   <div class="tag">Construis ta configuration</div>
@@ -200,7 +209,7 @@ body.drawer-open{overflow:hidden}
  </div>
 </div></section>
 
-<section id="communaute"><h2>Communauté & activités</h2><p class="lead">Un espace pour faire vivre le projet avec les joueurs.</p><div class="grid">
+ class="hub-page" id="communaute"><h2>Communauté & activités</h2><p class="lead">Un espace pour faire vivre le projet avec les joueurs.</p><div class="grid">
 <div class="card"><div class="ico">📣</div><h3>Actualités</h3><p>Consulte les annonces et nouveautés du projet.</p><a class="tag" href="https://dust-siege-control.onrender.com/">Ouvrir le portail ↗</a></div>
 <a class="card" href="#idees"><div class="ico">💡</div><h3>Idées & sondages</h3><p>Propose tes idées et vote pour les prochaines évolutions.</p><span class="status">Participer</span></a>
 <a class="card" href="#tournois"><div class="ico">🏆</div><h3>Tournois & défis</h3><p>Découvre les événements et inscris ton équipe.</p><span class="status">Voir les tournois</span></a>
@@ -209,7 +218,7 @@ body.drawer-open{overflow:hidden}
 <div class="card"><div class="ico">🛡️</div><h3>Règles & sécurité</h3><p>Respect, fair-play et protection des informations personnelles.</p><a class="tag" href="https://dust-siege-control.onrender.com/#fairplay">Consulter les règles ↗</a></div>
 </div></section>
 
-<section id="idees"><h2>Idées & sondages communautaires</h2><p class="lead">Les joueurs proposent, la communauté vote. Une seule voix par compte et par sondage.</p>
+ class="hub-page" id="idees"><h2>Idées & sondages communautaires</h2><p class="lead">Les joueurs proposent, la communauté vote. Une seule voix par compte et par sondage.</p>
 <div class="split">
 <div class="panel"><h3>📊 Sondages ouverts</h3><div id="poll-list" class="form"><p class="muted">Chargement des sondages…</p></div></div>
 <div class="panel"><h3>💡 Proposer une idée</h3><form class="form" id="idea-form">
@@ -221,12 +230,12 @@ body.drawer-open{overflow:hidden}
 </div>
 <div class="panel" style="margin-top:14px"><h3>🔥 Idées de la communauté</h3><div id="idea-list" class="grid"><p class="muted">Chargement des idées…</p></div></div>
 </section>
-<section id="tournois"><h2>Tournois WARWORLD</h2><p class="lead">Consulte les événements et réserve ta place avec ton compte WARWORLD.</p>
+ class="hub-page" id="tournois"><h2>Tournois WARWORLD</h2><p class="lead">Consulte les événements et réserve ta place avec ton compte WARWORLD.</p>
 <div id="tournament-list" class="grid"><div class="panel"><p class="muted">Chargement des tournois…</p></div></div>
 <p class="note">Les inscriptions sont personnelles. Les dates et règles détaillées seront affichées sur chaque événement dès leur publication.</p>
 </section>
 
-<section id="organisateur" hidden>
+ class="hub-page" id="organisateur" hidden>
 <h2>Console organisateur</h2><p class="lead">Espace privé WARWORLD : tournois, inscriptions, sondages et modération.</p>
 <div class="split">
 <div class="panel"><h3>🏆 Créer un tournoi</h3><form class="form" id="admin-tournament-form">
@@ -253,8 +262,8 @@ body.drawer-open{overflow:hidden}
 <div class="panel"><h3>💡 Modérer les idées</h3><div id="admin-idea-list" class="form"></div></div>
 </div>
 </section>
-<section id="aide"><h2>Centre d'aide</h2><p class="lead">Une question ou un bug ? Envoie un message à l'équipe WARWORLD.</p><div class="split"><div class="panel"><h3>Contacter l'équipe</h3><form class="form" id="help"><label>Pseudo *<input name="pseudo" required maxlength="30" placeholder="Ton pseudo"></label><label>E-mail (facultatif)<input name="email" type="email" maxlength="120" placeholder="Pour recevoir une réponse"></label><label>Message *<textarea name="message" required maxlength="3000" placeholder="Décris ta question ou ton problème…"></textarea></label><input name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px"><button class="btn" type="submit" id="send">Envoyer</button><div id="msg" role="status" aria-live="polite"></div></form><p class="note">Ne communique jamais ton mot de passe, ton adresse personnelle ou tes codes de connexion.</p></div><div class="panel"><h3>Liens utiles</h3><p class="muted">Le Hub est séparé du portail actuel. Tu peux toujours utiliser les deux.</p><p><a class="tag" href="https://dust-siege-control.onrender.com/">Centre de jeux / Portail ↗</a></p><p><a class="tag" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a></p><p><a class="tag" href="https://dust-siege-control.onrender.com/admin.html">Console d'administration ↗</a></p></div></div></section>
-<section id="liens"><h2>Accès rapides</h2><div class="grid"><a class="card" href="https://dust-siege-game-v9.onrender.com"><div class="ico">🎮</div><h3>Le jeu</h3><p>Ouvrir WARWORLD.</p></a><a class="card" href="https://dust-siege-control.onrender.com"><div class="ico">🌐</div><h3>Centre de jeux</h3><p>Actualités, guide et informations.</p></a><a class="card" href="https://dust-siege-control.onrender.com/admin.html"><div class="ico">⚙️</div><h3>Administration</h3><p>Accéder à la console existante.</p></a></div></section>
+ class="hub-page" id="aide"><h2>Centre d'aide</h2><p class="lead">Une question ou un bug ? Envoie un message à l'équipe WARWORLD.</p><div class="split"><div class="panel"><h3>Contacter l'équipe</h3><form class="form" id="help"><label>Pseudo *<input name="pseudo" required maxlength="30" placeholder="Ton pseudo"></label><label>E-mail (facultatif)<input name="email" type="email" maxlength="120" placeholder="Pour recevoir une réponse"></label><label>Message *<textarea name="message" required maxlength="3000" placeholder="Décris ta question ou ton problème…"></textarea></label><input name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px"><button class="btn" type="submit" id="send">Envoyer</button><div id="msg" role="status" aria-live="polite"></div></form><p class="note">Ne communique jamais ton mot de passe, ton adresse personnelle ou tes codes de connexion.</p></div><div class="panel"><h3>Liens utiles</h3><p class="muted">Le Hub est séparé du portail actuel. Tu peux toujours utiliser les deux.</p><p><a class="tag" href="https://dust-siege-control.onrender.com/">Centre de jeux / Portail ↗</a></p><p><a class="tag" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a></p><p><a class="tag" href="https://dust-siege-control.onrender.com/admin.html">Console d'administration ↗</a></p></div></div></section>
+ class="hub-page" id="liens"><h2>Accès rapides</h2><div class="grid"><a class="card" href="https://dust-siege-game-v9.onrender.com"><div class="ico">🎮</div><h3>Le jeu</h3><p>Ouvrir WARWORLD.</p></a><a class="card" href="https://dust-siege-control.onrender.com"><div class="ico">🌐</div><h3>Centre de jeux</h3><p>Actualités, guide et informations.</p></a><a class="card" href="https://dust-siege-control.onrender.com/admin.html"><div class="ico">⚙️</div><h3>Administration</h3><p>Accéder à la console existante.</p></a></div></section>
 </main>
 <footer><div class="wrap foot"><span>© WARWORLD Hub · Projet en développement</span><span>Hub communautaire indépendant du serveur de jeu</span></div></footer>
 <script>
@@ -692,4 +701,28 @@ refreshCommunity();
 
 </script>
 
+<script>
+/* Routeur du Hub : chaque rubrique est un écran séparé, sans long défilement */
+(()=>{
+ const pages=[...document.querySelectorAll('main > section.hub-page')];
+ const links=[...document.querySelectorAll('.drawer-nav a[href^="#"]')];
+ const titles={accueil:'ACCUEIL WARWORLD',joueurs:'ESPACE JOUEURS',compte:'COMPTE WARWORLD',boutique:'BOUTIQUE WARWORLD','credits-euros':'CRÉDITS WARWORLD',atelier:'ATELIER DE PERSONNALISATION',communaute:'COMMUNAUTÉ',idees:'IDÉES & SONDAGES',tournois:'TOURNOIS',organisateur:'ESPACE ORGANISATEUR',aide:'CENTRE D’AIDE',liens:'ACCÈS RAPIDES'};
+ const home=document.getElementById('page-home-link'),status=document.getElementById('page-status');
+ function showPage(){
+  let id=(location.hash||'#accueil').slice(1);
+  if(!pages.some(p=>p.id===id)||document.getElementById(id)?.hidden)id='accueil';
+  pages.forEach(p=>p.classList.toggle('is-active',p.id===id));
+  links.forEach(a=>{if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(home)home.hidden=id==='accueil';
+  if(status)status.textContent=titles[id]||'WARWORLD HUB';
+  window.scrollTo({top:0,behavior:'instant'});
+ }
+ window.addEventListener('hashchange',showPage);
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{
+  const target=a.getAttribute('href');
+  if(target&&target.length>1&&location.hash===target)showPage();
+ }));
+ showPage();
+})();
+</script>
 </body></html>
