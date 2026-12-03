@@ -310,7 +310,7 @@ $('forgot-password').addEventListener('click',async()=>{
  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
  if(error)say('Envoi impossible : '+error.message,true);else say('Lien de réinitialisation envoyé si cette adresse possède un compte.');
 });
-const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();await refreshShop();
+const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);await refreshOrganizer();
 supabase.auth.onAuthStateChange((_event,session)=>{showUser(session?.user||null);refreshCommunity();refreshOrganizer();refreshShop();});
 
 const SHOP_API='https://dust-siege-server-1.onrender.com';
@@ -324,7 +324,20 @@ async function shopFetch(path,options={}){
  return payload;
 }
 function shopSay(text,error=false){const el=$('shop-message');if(el){el.textContent=text;el.style.color=error?'#ff9b9b':'var(--green)';}}
+async function refreshPaypalButtons(){
+ try{
+  const response=await fetch(SHOP_API+'/api/paypal/status',{cache:'no-store'});
+  const status=await response.json();
+  document.querySelectorAll('.paypal-buy').forEach(button=>{
+   button.disabled=!currentUser||!status.available;
+   button.textContent=!status.available?'Paiement en attente de configuration':(currentUser?'Acheter avec PayPal':'Connecte-toi pour acheter');
+  });
+ }catch(_){
+  document.querySelectorAll('.paypal-buy').forEach(button=>{button.disabled=true;button.textContent='Paiement temporairement indisponible';});
+ }
+}
 async function refreshShop(){
+ await refreshPaypalButtons();
  const itemsHost=$('shop-items'),ownedHost=$('shop-owned');if(!itemsHost||!ownedHost)return;
  itemsHost.textContent='Chargement de la boutique…';
  try{
@@ -402,6 +415,7 @@ async function completePaypalReturn(){
 }
 completePaypalReturn();
 
+refreshShop();
 function updateWorkshopPrice(){
  const multiplier=Number($('workshop-weapon').value||1);
  const keys=['skin','mod','damage','stability','precision','reload','capacity'];
