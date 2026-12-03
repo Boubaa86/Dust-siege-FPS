@@ -68,6 +68,15 @@ body.drawer-open{overflow:hidden}
 @media(max-width:740px){.hub-header{padding:13px 0}.header-status{font-size:8px;letter-spacing:.08em}.hub-drawer{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.hub-drawer,.menu-toggle span{transition:none}}
 
+
+.shop-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.85fr);gap:16px;align-items:start}
+.shop-detail{position:sticky;top:18px;min-height:260px}
+.shop-detail .shop-detail-icon{font-size:48px;line-height:1.2;margin:8px 0 16px}
+.shop-detail .shop-price{font-size:22px;font-weight:800;color:var(--orange)}
+.shop-item-card{display:flex;flex-direction:column;gap:8px}
+.shop-item-card .shop-price{margin-top:auto;font-weight:800;color:var(--orange)}
+.shop-item-card .btn{width:100%}
+@media(max-width:760px){.shop-layout{grid-template-columns:1fr}.shop-detail{position:static;order:-1}}
 </style>
 </head>
 <body>
@@ -136,7 +145,10 @@ body.drawer-open{overflow:hidden}
  <div><div class="tag">Ton portefeuille</div><strong id="shop-balance" style="font-size:25px">— crédits</strong><p class="note" id="shop-account-note">Connecte-toi pour voir ton solde et acheter.</p></div>
  <button class="btn alt" type="button" id="shop-refresh">Actualiser</button>
 </div>
-<div class="grid" id="shop-items"><div class="panel">Chargement de la boutique…</div></div>
+<div class="shop-layout">
+ <div class="grid" id="shop-items"><div class="panel">Chargement de la boutique…</div></div>
+ <aside class="panel shop-detail" id="shop-detail" aria-live="polite"><div class="tag">Fiche article</div><h3>Choisis un objet</h3><p class="muted">Sélectionne un article pour voir son descriptif complet et son prix.</p></aside>
+</div>
 <h3 style="margin-top:22px">Ma collection</h3>
 <div class="grid" id="shop-owned"><div class="panel">Connecte-toi pour voir tes articles.</div></div>
 <p class="note">Les apparences achetées sont enregistrées dans ton compte. Leur activation dans les parties sera reliée à l’inventaire du jeu dans une prochaine étape. Aucun paiement réel n’est demandé ici.</p>
@@ -345,44 +357,73 @@ async function refreshPaypalButtons(){
 }
 async function refreshShop(){
  await refreshPaypalButtons();
- const itemsHost=$('shop-items'),ownedHost=$('shop-owned');if(!itemsHost||!ownedHost)return;
+ const itemsHost=$('shop-items'),ownedHost=$('shop-owned'),detailHost=$('shop-detail');
+ if(!itemsHost||!ownedHost||!detailHost)return;
  itemsHost.textContent='Chargement de la boutique…';
  try{
   const catalog=await shopFetch('/shop');
   const offers=Array.isArray(catalog.offers)?catalog.offers:[];
+  let owned=[];
+  if(currentUser){
+   const [save,purchases]=await Promise.all([shopFetch('/api/sauvegarde'),shopFetch('/api/shop/purchases')]);
+   const bank=Number(save?.data?.bank||0);
+   $('shop-balance').textContent=bank.toLocaleString('fr-FR')+' crédits';
+   $('shop-account-note').textContent='Solde de ton compte connecté.';
+   owned=Array.isArray(purchases.items)?purchases.items:[];
+   ownedHost.replaceChildren();
+   if(!owned.length)ownedHost.textContent='Tu n’as pas encore acheté d’article.';
+   for(const item of owned){
+    const box=node('article','card shop-owned');
+    box.append(node('span','status','Dans ta collection'),node('h3','',item.name),node('p','note','Acheté pour '+Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
+    ownedHost.append(box);
+   }
+  }else{
+   $('shop-balance').textContent='— crédits';
+   $('shop-account-note').textContent='Connecte-toi pour voir ton solde et acheter.';
+   ownedHost.textContent='Connecte-toi pour voir tes articles.';
+  }
+  const ownedIds=new Set(owned.map(x=>x.id));
   itemsHost.replaceChildren();
-  if(!offers.length){itemsHost.textContent='Aucun article disponible pour le moment.';}
-  for(const item of offers){
-   const box=node('article','card');
-   box.append(node('span','tag',String(item.category||'cosmétique').toUpperCase()),node('h3','',item.name),node('p','',item.description||'Article WARWORLD'));
-   const price=node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits');
-   const buy=node('button','btn shop-buy',currentUser?'Acheter':'Connecte-toi pour acheter');
-   buy.type='button';buy.disabled=!currentUser;
+  if(!offers.length){itemsHost.textContent='Aucun article disponible pour le moment.';detailHost.textContent='Aucun article disponible.';return;}
+  const icons={skin:'🪖',banner:'🚩',emblem:'🛡️',title:'🏷️',weapon:'🔫',accessory:'⚙️'};
+  const categoryNames={skin:'Apparence',banner:'Bannière',emblem:'Insigne',title:'Titre',weapon:'Arme',accessory:'Accessoire'};
+  function showItem(item){
+   detailHost.replaceChildren();
+   detailHost.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
+   detailHost.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
+   detailHost.append(node('h3','',item.name));
+   detailHost.append(node('p','',item.description||'Article cosmétique WARWORLD à collectionner.'));
+   detailHost.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
+   const note=node('p','note',ownedIds.has(item.id)?'Cet article est déjà dans ta collection.':'Achat avec les crédits de ton compte WARWORLD.');
+   detailHost.append(note);
+   const buy=node('button','btn shop-buy',ownedIds.has(item.id)?'Déjà acheté':(currentUser?'Acheter':'Connecte-toi pour acheter'));
+   buy.type='button';buy.disabled=!currentUser||ownedIds.has(item.id);
    buy.addEventListener('click',async()=>{
     buy.disabled=true;buy.textContent='Achat…';shopSay('');
-    try{const result=await shopFetch('/api/shop/purchase',{method:'POST',body:JSON.stringify({itemId:item.id})});
+    try{
+     const result=await shopFetch('/api/shop/purchase',{method:'POST',body:JSON.stringify({itemId:item.id})});
      shopSay('Article ajouté à ta collection ! Nouveau solde : '+Number(result.balance||0).toLocaleString('fr-FR')+' crédits.');
      await refreshShop();
     }catch(error){shopSay(error.message,true);buy.disabled=false;buy.textContent='Acheter';}
    });
-   box.append(price,buy);itemsHost.append(box);
+   detailHost.append(buy);
   }
-  if(!currentUser){
-   $('shop-balance').textContent='— crédits';$('shop-account-note').textContent='Connecte-toi pour voir ton solde et acheter.';
-   ownedHost.textContent='Connecte-toi pour voir tes articles.';return;
+  for(const item of offers){
+   const box=node('article','card shop-item-card');
+   box.append(node('span','tag',categoryNames[item.category]||String(item.category||'cosmétique').toUpperCase()));
+   box.append(node('h3','',item.name));
+   box.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
+   box.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
+   const view=node('button','btn alt','Voir le descriptif');
+   view.type='button';view.addEventListener('click',()=>showItem(item));
+   box.append(view);itemsHost.append(box);
   }
-  const [save,purchases]=await Promise.all([shopFetch('/api/sauvegarde'),shopFetch('/api/shop/purchases')]);
-  const bank=Number(save?.data?.bank||0);
-  $('shop-balance').textContent=bank.toLocaleString('fr-FR')+' crédits';
-  $('shop-account-note').textContent='Solde de ton compte connecté.';
-  ownedHost.replaceChildren();
-  const owned=Array.isArray(purchases.items)?purchases.items:[];
-  if(!owned.length){ownedHost.textContent='Tu n’as pas encore acheté d’article.';}
-  for(const item of owned){
-   const box=node('article','card shop-owned');box.append(node('span','status','Dans ta collection'),node('h3','',item.name),node('p','note','Acheté pour '+Number(item.price||0).toLocaleString('fr-FR')+' crédits'));ownedHost.append(box);
-  }
+  const selected=offers.find(item=>item.id===window.warworldSelectedShopItem)||offers[0];
+  window.warworldSelectedShopItem=selected.id;
+  showItem(selected);
  }catch(error){
   itemsHost.textContent='Impossible de charger la boutique : '+error.message;
+  detailHost.textContent='Impossible de charger la fiche article.';
   if(!currentUser){$('shop-balance').textContent='— crédits';ownedHost.textContent='Connecte-toi pour voir tes articles.';}
   else shopSay(error.message,true);
  }
