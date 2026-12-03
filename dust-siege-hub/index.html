@@ -385,8 +385,8 @@ async function refreshShop(){
   const ownedIds=new Set(owned.map(x=>x.id));
   itemsHost.replaceChildren();
   if(!offers.length){itemsHost.textContent='Aucun article disponible pour le moment.';detailHost.textContent='Aucun article disponible.';return;}
-  const icons={skin:'🪖',banner:'🚩',emblem:'🛡️',title:'🏷️',weapon:'🔫',accessory:'⚙️'};
-  const categoryNames={skin:'Apparence',banner:'Bannière',emblem:'Insigne',title:'Titre',weapon:'Arme',accessory:'Accessoire'};
+  const icons={skin:'🪖',banner:'🚩',emblem:'🛡️',title:'🏷️',weapon:'🔫',avatar:'🧑‍🚀',accessory:'⚙️'};
+  const categoryNames={skin:'Camouflage',banner:'Bannière',emblem:'Insigne',title:'Titre',weapon:'Arme',avatar:'Avatar',accessory:'Accessoire'};
   function showItem(item){
    detailHost.replaceChildren();
    detailHost.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
