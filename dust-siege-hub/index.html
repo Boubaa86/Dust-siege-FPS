@@ -88,6 +88,13 @@ body.drawer-open{overflow:hidden}
 .page-home-link[hidden]{display:none}
 .drawer-nav a[aria-current="page"]{background:#ff9b4218;border-color:#ff9b4270}
 @media(max-width:740px){.page-home-link{font-size:12px}.hub-page{min-height:60vh}}
+
+.shop-description-modal{position:fixed;inset:0;z-index:150;background:#050a10ed;display:none;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.shop-description-modal.open{display:flex}
+.shop-description-dialog{width:min(620px,100%);max-height:90vh;overflow:auto;background:#111a24;border:1px solid #53677d;border-radius:18px;padding:20px;box-shadow:0 25px 80px #000b}
+.shop-description-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.shop-description-close{border:1px solid var(--line);border-radius:10px;background:#202e3d;color:var(--txt);font-size:24px;width:40px;height:40px;cursor:pointer}
+.shop-description-dialog .shop-buy{width:100%}
 </style>
 </head>
 <body>
@@ -266,6 +273,12 @@ body.drawer-open{overflow:hidden}
 <section id="aide" class="hub-page"><h2>Centre d'aide</h2><p class="lead">Une question ou un bug ? Envoie un message à l'équipe WARWORLD.</p><div class="split"><div class="panel"><h3>Contacter l'équipe</h3><form class="form" id="help"><label>Pseudo *<input name="pseudo" required maxlength="30" placeholder="Ton pseudo"></label><label>E-mail (facultatif)<input name="email" type="email" maxlength="120" placeholder="Pour recevoir une réponse"></label><label>Message *<textarea name="message" required maxlength="3000" placeholder="Décris ta question ou ton problème…"></textarea></label><input name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px"><button class="btn" type="submit" id="send">Envoyer</button><div id="msg" role="status" aria-live="polite"></div></form><p class="note">Ne communique jamais ton mot de passe, ton adresse personnelle ou tes codes de connexion.</p></div><div class="panel"><h3>Liens utiles</h3><p class="muted">Le Hub est séparé du portail actuel. Tu peux toujours utiliser les deux.</p><p><a class="tag" href="https://dust-siege-control.onrender.com/">Centre de jeux / Portail ↗</a></p><p><a class="tag" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a></p><p><a class="tag" href="https://dust-siege-control.onrender.com/admin.html">Console d'administration ↗</a></p></div></div></section>
 <section id="liens" class="hub-page"><h2>Accès rapides</h2><div class="grid"><a class="card" href="https://dust-siege-game-v9.onrender.com"><div class="ico">🎮</div><h3>Le jeu</h3><p>Ouvrir WARWORLD.</p></a><a class="card" href="https://dust-siege-control.onrender.com"><div class="ico">🌐</div><h3>Centre de jeux</h3><p>Actualités, guide et informations.</p></a><a class="card" href="https://dust-siege-control.onrender.com/admin.html"><div class="ico">⚙️</div><h3>Administration</h3><p>Accéder à la console existante.</p></a></div></section>
 </main>
+<div class="shop-description-modal" id="shop-description-modal" aria-hidden="true">
+ <div class="shop-description-dialog" role="dialog" aria-modal="true" aria-labelledby="shop-description-title">
+  <div class="shop-description-head"><strong id="shop-description-title">Descriptif de l'article</strong><button class="shop-description-close" id="shop-description-close" type="button" aria-label="Fermer">×</button></div>
+  <div id="shop-description-content"></div>
+ </div>
+</div>
 <footer><div class="wrap foot"><span>© WARWORLD Hub · Projet en développement</span><span>Hub communautaire indépendant du serveur de jeu</span></div></footer>
 <script>
 document.getElementById('help').addEventListener('submit',async function(e){
@@ -398,24 +411,24 @@ async function refreshShop(){
   if(!offers.length){itemsHost.textContent='Aucun article disponible pour le moment.';detailHost.textContent='Aucun article disponible.';return;}
   const icons={skin:'🪖',banner:'🚩',emblem:'🛡️',title:'🏷️',weapon:'🔫',avatar:'🧑‍🚀',accessory:'⚙️'};
   const categoryNames={skin:'Camouflage',banner:'Bannière',emblem:'Insigne',title:'Titre',weapon:'Arme',avatar:'Avatar',accessory:'Accessoire'};
-  function showItem(item){
-   detailHost.replaceChildren();
-   detailHost.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
-   detailHost.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
-   detailHost.append(node('h3','',item.name));
-   detailHost.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
+  function showItem(item,target=detailHost){
+   target.replaceChildren();
+   target.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
+   target.append(node('div','shop-detail-icon',icons[item.category]||'🎖️'));
+   target.append(node('h3','',item.name));
+   target.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
    const data=item.itemData||{};
    if(item.category==='weapon'){
     const stats=node('div','shop-item-stats');
     const rows=[['Dégâts',data.damage],['Précision',data.accuracy],['Cadence',data.fireRate]];
     for(const [label,value] of rows){if(value!==undefined)stats.append(node('p','note',label+' : '+value+(label==='Précision'?' / 100':label==='Cadence'?' tirs/s':'')));}
-    detailHost.append(stats);
+    target.append(stats);
    }else if(item.category==='avatar'){
-    detailHost.append(node('p','note','Type de personnage : '+(data.role||'opérateur').toString().replace(/-/g,' ')+'. Apparence cosmétique.'));
+    target.append(node('p','note','Type de personnage : '+(data.role||'opérateur').toString().replace(/-/g,' ')+'. Apparence cosmétique.'));
    }
-   detailHost.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
+   target.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
    const note=node('p','note',ownedIds.has(item.id)?'Cet article est déjà dans ta collection.':'Achat avec les crédits de ton compte WARWORLD.');
-   detailHost.append(note);
+   target.append(note);
    const buy=node('button','btn shop-buy',ownedIds.has(item.id)?'Déjà acheté':(currentUser?'Acheter':'Connecte-toi pour acheter'));
    buy.type='button';buy.disabled=!currentUser||ownedIds.has(item.id);
    buy.addEventListener('click',async()=>{
@@ -426,7 +439,7 @@ async function refreshShop(){
      await refreshShop();
     }catch(error){shopSay(error.message,true);buy.disabled=false;buy.textContent='Acheter';}
    });
-   detailHost.append(buy);
+   target.append(buy);
   }
   for(const item of offers){
    const box=node('article','card shop-item-card');
@@ -435,7 +448,10 @@ async function refreshShop(){
    box.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
    box.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
    const view=node('button','btn alt','Voir le descriptif');
-   view.type='button';view.addEventListener('click',()=>showItem(item));
+   view.type='button';view.addEventListener('click',()=>{
+    showItem(item,$('shop-description-content'));
+    const modal=$('shop-description-modal');modal.classList.add('open');modal.setAttribute('aria-hidden','false');
+   });
    box.append(view);itemsHost.append(box);
   }
   const selected=offers.find(item=>item.id===window.warworldSelectedShopItem)||offers[0];
@@ -449,6 +465,16 @@ async function refreshShop(){
  }
 }
 $('shop-refresh').addEventListener('click',refreshShop);
+
+
+(()=>{
+ const modal=$('shop-description-modal'),close=$('shop-description-close');
+ if(!modal||!close)return;
+ const shut=()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true');};
+ close.addEventListener('click',shut);
+ modal.addEventListener('click',e=>{if(e.target===modal)shut();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')shut();});
+})();
 
 async function startPaypalCheckout(packId,button){
  if(!currentUser){shopSay('Connecte-toi avant de choisir un pack.',true);return;}
