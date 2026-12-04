@@ -1,67 +1,51 @@
 # Warworld GPU Host Agent
 
-An authenticated adapter for a machine that already has an NVIDIA GPU and a separately installed Warworld streaming runtime.
+An authenticated adapter for a machine that already has an NVIDIA GPU and a supported desktop browser.
 
-## Safety and scope
+## What is included
 
-- It does not install GPU drivers, create cloud instances, encode the game, or provide WebRTC by itself.
-- It detects NVIDIA hardware with `nvidia-smi`.
-- It verifies the player's Supabase access token against Auth before allocating a session. The raw access token is never passed to the GPU runner.
-- It requests a short-lived signaling session from the private signaling service using a provider key. The browser receives only the signed player token; the runner receives only the separate signed host token.
-- It calls fixed executable paths configured by the operator. Commands run without a shell and receive one JSON document on stdin.
-- It reserves capacity before asynchronous GPU/session startup to prevent parallel requests exceeding the configured limit.
-- Keep the agent on a private network or behind HTTPS. Never expose its bearer token or signaling provider key to browser code.
+- Supabase Auth verification before a session is allocated.
+- Private signaling session creation with separate short-lived player and host tokens.
+- A local browser host runner. It serves a private host page at `http://127.0.0.1:3210`, embeds the Warworld game, captures the tab after a user click, creates the host WebRTC peer, and forwards remote keyboard/mouse inputs into the game.
+- A Host Agent API that starts/stops the browser host runner, detects NVIDIA hardware with `nvidia-smi`, enforces session capacity and verifies session ownership on teardown.
+- A private HTTPS tunnel option for the Host Agent API. The local host page port is never exposed publicly.
 
-## Setup
+The browser uses the GPU only if its driver/browser selects hardware video encoding. This has not yet been benchmarked on the target PC.
 
-1. Install Node.js 20+ and NVIDIA drivers; confirm `nvidia-smi` works.
-2. Install a real Warworld GPU streaming runtime and create trusted start/stop runner executables.
-3. Configure Supabase URL + publishable key, the host-agent token, the private signaling endpoint/key and absolute runner paths.
-4. Run `npm test`, `npm run check`, then `npm start`.
-5. Configure the provider manager with this agent's HTTPS URL and the same private host-agent token.
+## Setup on a Windows or Linux PC
 
-The start runner is intentionally external: the exact game capture/encoder/WebRTC stack depends on the GPU host and must be validated before this agent can create playable sessions.
+1. Install the latest NVIDIA driver and Node.js 20+. Confirm `nvidia-smi` works in a terminal.
+2. Use Chrome or Edge with WebRTC and tab screen-sharing support.
+3. Copy `.env.example` to `.env` and set Supabase URL + publishable key, host-agent token, private signaling URL/key, and the game URL. Never share secrets in chat or commit `.env`.
+4. Keep the runner commands as JSON arrays from the example. They run Node scripts without a shell.
+5. In a terminal, open this folder and run `npm install` (no third-party dependencies), `npm test`, then `npm start`.
+6. Expose only the Host Agent API on port 3200 through a trusted HTTPS tunnel if the provider manager is not on the same machine. Do not expose port 3210.
+7. When a remote player requests a cloud session, open `http://127.0.0.1:3210` on the GPU PC, press **DÉMARRER LE STREAM**, and choose **this tab** in the browser's screen-sharing prompt. Leave the tab open during the session.
 
-## Run on a PC with an NVIDIA GPU
+The Host Agent is intentionally not exposed directly to the internet. Use the private bearer token and HTTPS tunnel for the manager-to-agent connection.
 
-This is a self-hosted GPU option, not a free remote cloud GPU. The PC must stay powered on and connected to the internet while a player uses it.
+## Docker option
 
-1. Install NVIDIA drivers and Docker Desktop/Compose with GPU support. Confirm the host can run `nvidia-smi`.
-2. Copy `.env.example` to `.env` and fill it in locally. Never send secrets in chat or commit the file.
-3. Put real `start-session` and `stop-session` executables in `runners/`. The contract is documented in [runners/README.md](runners/README.md). No pretend runner is included because it would create a black screen.
-4. Start the private agent with `docker compose up -d --build`. The API is bound to localhost only.
-5. For remote access, a parent/guardian can configure a Cloudflare Tunnel and route a dedicated HTTPS hostname to `http://warworld-gpu-host-agent:3200`. Add the tunnel token to the local `.env`, then run `docker compose --profile tunnel up -d`.
-6. Add that HTTPS hostname and the host-agent token to the provider manager's private `WARWORLD_GPU_PROVIDERS` configuration.
+The included `compose.yaml` uses an NVIDIA CUDA runtime, maps the Host Agent API and local host UI to localhost only, and optionally runs Cloudflare Tunnel for port 3200. The host UI is available on the PC at `http://127.0.0.1:3210`; it is not routed through Cloudflare.
 
-Do not expose port 3200 directly to the internet. Use HTTPS through a trusted tunnel/reverse proxy and keep the host-agent token private. Cloudflare account setup and any third-party terms should be handled with a parent/guardian.
-
-This PC-hosted path is free of GPU rental charges, but it uses the PC's electricity, internet upload bandwidth and GPU. It is not an always-on cloud server.
-
+For a Windows desktop browser, running the Node Host Agent natively is generally simpler than running the host UI inside a container. Docker is intended for a Linux NVIDIA host with the required browser/display environment.
 
 ## Runner contract
 
-The start executable receives one JSON object on stdin:
+The included `runners/start-session.mjs` starts the local host page with the short-lived host token and ICE server configuration. `runners/stop-session.mjs` stops that local host page. The token is passed to the local daemon in process memory/environment and is served once over loopback; it is never put in a URL or returned to the player.
 
-`{ "game":"warworld-web", "userId":"<verified UUID>", "signalingSessionId":"<UUID>", "signalingUrl":"wss://...", "hostToken":"<private short-lived token>", "client":"web|android", "quality":"auto|1080p60" }`
-
-It must print one JSON object to stdout:
-
-`{ "sessionId":"provider-runtime-id", "status":"starting" }`
-
-The stop executable receives:
-
-`{ "sessionId":"provider-runtime-id", "userId":"<verified UUID>" }`
-
-Never log or return the host token. The host runner uses it to authenticate as the host peer on the signaling WebSocket.
+The host page uses `getDisplayMedia` after a user gesture, then sends video via WebRTC. The remote browser sends `key`, `look`, `move`, and `button` messages through a data channel. The game accepts them only from the parent frame on the local host origin and after a random per-session handshake.
 
 ## API
 
 - `GET /health` (authenticated): GPU detection, active/pending session count and capacity.
-- `POST /v1/sessions` (authenticated): verifies `x-warworld-player-token` with Supabase, requests distinct player/host signaling tokens, then starts the runner.
-- `DELETE /v1/sessions/:sessionId` (authenticated): stops the matching runner and revokes its signaling room.
+- `POST /v1/sessions` (authenticated): verifies `x-warworld-player-token`, requests peer credentials and starts the host runner.
+- `DELETE /v1/sessions/:sessionId` (authenticated): verifies the same signed-in player owns the session, stops the runner and revokes signaling.
 
-## Tests
+## Limitations
 
-`npm test` includes helper tests and a local end-to-end test with fake Supabase Auth, fake NVIDIA detection and fake runner executables. It checks login validation, player/host token separation, capacity, start/stop and signaling-session revocation. These tests do not prove that a real GPU encoder or video stream works.
-
-No live Warworld deployment is changed by this service.
+- This is a self-hosted PC GPU option, not a free remote cloud GPU. The PC must stay powered on and connected; it uses the PC's electricity and upload bandwidth.
+- The browser host page requires a person at the PC to click the screen-share prompt for each session.
+- The stream has not yet been tested end-to-end on the actual PC or Samsung A53. Hardware encoding, latency, mobile network ICE traversal and synthetic input compatibility still need real-device testing.
+- STUN is provided by default. Some networks require a separately hosted TURN relay.
+- Free control-plane hosts may sleep/restart. No always-on cloud availability is promised.
