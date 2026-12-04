@@ -2279,4 +2279,149 @@ setUi();
 })();
 </script>
 
+
+<script>
+/* WARWORLD V30 — CENTRE DE NOTIFICATIONS ET ABONNEMENT AUX NOUVEAUTÉS */
+(() => {
+  const style = document.createElement('style');
+  style.textContent = `
+    #wwNewsBell{position:fixed;z-index:9000;left:12px;top:12px;border:1px solid #68cfff88;border-radius:12px;background:#101b2aee;color:#eaf7ff;padding:10px 13px;font:700 13px Arial,sans-serif;letter-spacing:1px;box-shadow:0 4px 18px #0008}
+    #wwNewsBadge{display:inline-flex;min-width:18px;height:18px;border-radius:20px;align-items:center;justify-content:center;background:#e44;color:#fff;font-size:11px;margin-left:6px}
+    #wwNewsPanel{position:fixed;inset:0;z-index:12000;background:#050a12ee;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+    #wwNewsCard{width:min(560px,96vw);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#142235,#080e18);border:1px solid #68cfff88;border-radius:18px;padding:18px;color:#eaf4ff;box-shadow:0 15px 50px #000b;font-family:Arial,sans-serif}
+    #wwNewsCard h2{color:#7dd3fc;letter-spacing:2px;margin:0 0 8px}
+    #wwNewsRows article{border:1px solid #42627c88;background:#0b1522;border-radius:12px;padding:12px;margin:9px 0}
+    #wwNewsRows article.unread{border-color:#62cfff}
+    #wwNewsRows p{white-space:pre-wrap;line-height:1.45;margin:7px 0}
+    #wwNewsCard button{background:#17334b;color:#eaf7ff;border:1px solid #69cfff88;border-radius:9px;padding:9px 12px;font-weight:bold}
+    #wwNewsCard .wwNewsMuted{color:#9bb2c6;font-size:12px}
+    #wwNewsCard label{display:flex;gap:10px;align-items:flex-start;margin:14px 0;padding:12px;background:#0b1522;border-radius:10px}
+    #wwNewsCard input{accent-color:#38bdf8;width:18px;height:18px}
+  `;
+  document.head.appendChild(style);
+  document.body.insertAdjacentHTML('beforeend', `
+    <button id="wwNewsBell" type="button" aria-label="Ouvrir les notifications WARWORLD">📣 ACTUS <span id="wwNewsBadge" style="display:none">0</span></button>
+    <div id="wwNewsPanel" role="dialog" aria-modal="true" aria-label="Notifications WARWORLD">
+      <section id="wwNewsCard">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div><h2>WARWORLD INTEL</h2><div class="wwNewsMuted">ACTUALITÉS • ÉVÉNEMENTS • MISES À JOUR</div></div>
+          <button id="wwNewsClose" type="button">FERMER ✕</button>
+        </div>
+        <div id="wwNewsStatus" class="wwNewsMuted" style="margin:14px 0">Chargement…</div>
+        <div id="wwNewsRows"></div>
+        <hr style="border-color:#34506a;margin:16px 0">
+        <h3 style="margin:0;color:#7dd3fc">E-MAILS DE NOUVEAUTÉS</h3>
+        <div class="wwNewsMuted">Reçois un e-mail lors des grandes nouveautés WARWORLD. Désactivé par défaut, modifiable à tout moment.</div>
+        <label><input id="wwNewsEmailOpt" type="checkbox"><span>J’accepte de recevoir les annonces et nouveautés WARWORLD par e-mail.</span></label>
+        <div id="wwNewsPrefStatus" class="wwNewsMuted"></div>
+        <div id="wwNewsAdmin" style="display:none;border-top:1px solid #34506a;margin-top:16px;padding-top:14px">
+          <h3 style="margin:0 0 10px;color:#fbbf24">CONSOLE DÉVELOPPEUR — PUBLIER UNE NOUVEAUTÉ</h3>
+          <input id="wwNewsAdminTitle" maxlength="120" placeholder="Titre de l’annonce" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px">
+          <select id="wwNewsAdminKind" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px">
+            <option value="news">Nouveauté</option><option value="update">Mise à jour</option><option value="event">Événement</option><option value="maintenance">Maintenance</option><option value="alert">Alerte</option>
+          </select>
+          <textarea id="wwNewsAdminBody" maxlength="2000" rows="4" placeholder="Message destiné aux joueurs…" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px"></textarea>
+          <label><input id="wwNewsAdminEmail" type="checkbox"><span>Envoyer aussi un e-mail aux joueurs abonnés</span></label>
+          <button id="wwNewsAdminPublish" type="button">PUBLIER L’ANNONCE</button>
+          <div id="wwNewsAdminStatus" class="wwNewsMuted" style="margin-top:8px"></div>
+        </div>
+      </section>
+    </div>`);
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let items = [], prefsReady = false, lastLoad = 0, busy = false;
+  const token = () => (typeof cloudSession !== 'undefined' ? cloudSession?.access_token : null);
+  const request = async (path, options = {}) => {
+    const access = token();
+    if (!access) throw new Error('Connecte-toi à ton compte WARWORLD pour utiliser les notifications.');
+    const response = await fetch(GAME_API + path, {
+      ...options, headers: { authorization: 'Bearer ' + access, ...(options.headers || {}) }, cache: 'no-store'
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Erreur de connexion.');
+    return data;
+  };
+  async function load() {
+    if (busy) return;
+    if (!token()) { $('wwNewsStatus').textContent = 'Connecte-toi à ton compte WARWORLD pour voir les annonces.'; return; }
+    busy = true;
+    $('wwNewsStatus').textContent = 'Synchronisation des actualités…';
+    try {
+      const [news, pref] = await Promise.all([
+        request('/api/player/notifications'),
+        request('/api/player/notification-preferences')
+      ]);
+      items = Array.isArray(news.items) ? news.items : [];
+      $('wwNewsBadge').textContent = String(news.unread || 0);
+      $('wwNewsBadge').style.display = news.unread ? 'inline-flex' : 'none';
+      $('wwNewsStatus').textContent = items.length ? items.length + ' annonce(s) récente(s)' : 'Aucune nouveauté pour le moment.';
+      $('wwNewsRows').innerHTML = items.map(item =>
+        '<article class="' + (item.read ? '' : 'unread') + '">' +
+        '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>' + esc(item.title) + '</b><span class="wwNewsMuted">' + esc(String(item.kind || 'news').toUpperCase()) + '</span></div>' +
+        '<p>' + esc(item.body) + '</p><div class="wwNewsMuted">' + esc(item.published_at ? new Date(item.published_at).toLocaleString() : '') + '</div>' +
+        (item.read ? '' : '<button type="button" data-read="' + esc(item.id) + '" style="margin-top:8px">MARQUER COMME LU</button>') +
+        '</article>'
+      ).join('');
+      $('wwNewsEmailOpt').checked = !!pref.emailNews;
+      $('wwNewsAdmin').style.display = (typeof dsIsDeveloper !== 'undefined' && dsIsDeveloper) ? 'block' : 'none';
+      $('wwNewsPrefStatus').textContent = 'Tu peux changer ce choix à tout moment.';
+      prefsReady = true;
+      lastLoad = Date.now();
+    } catch (error) {
+      $('wwNewsStatus').textContent = error.message || 'Impossible de charger les actualités.';
+    } finally { busy = false; }
+  }
+  $('wwNewsBell').addEventListener('click', () => { $('wwNewsPanel').style.display = 'flex'; load(); });
+  $('wwNewsClose').addEventListener('click', () => { $('wwNewsPanel').style.display = 'none'; });
+  $('wwNewsPanel').addEventListener('click', event => { if (event.target === $('wwNewsPanel')) $('wwNewsPanel').style.display = 'none'; });
+  $('wwNewsRows').addEventListener('click', async event => {
+    const button = event.target.closest('[data-read]');
+    if (!button) return;
+    button.disabled = true;
+    try { await request('/api/player/notifications/' + encodeURIComponent(button.dataset.read) + '/read', {method:'POST'}); await load(); }
+    catch (error) { $('wwNewsStatus').textContent = error.message; button.disabled = false; }
+  });
+  $('wwNewsEmailOpt').addEventListener('change', async event => {
+    const checkbox = event.target;
+    checkbox.disabled = true;
+    $('wwNewsPrefStatus').textContent = 'Enregistrement…';
+    try {
+      const result = await request('/api/player/notification-preferences', {
+        method:'PUT', headers:{'content-type':'application/json'}, body:JSON.stringify({emailNews:checkbox.checked})
+      });
+      $('wwNewsPrefStatus').textContent = result.emailNews ? 'Abonnement activé. Tu recevras les grandes nouveautés.' : 'Abonnement désactivé.';
+    } catch (error) {
+      checkbox.checked = !checkbox.checked;
+      $('wwNewsPrefStatus').textContent = error.message || 'Impossible d’enregistrer ce choix.';
+    } finally { checkbox.disabled = false; }
+  });
+
+  $('wwNewsAdminPublish').addEventListener('click', async () => {
+    const button = $('wwNewsAdminPublish');
+    const title = $('wwNewsAdminTitle').value.trim();
+    const body = $('wwNewsAdminBody').value.trim();
+    if (title.length < 3 || !body) { $('wwNewsAdminStatus').textContent = 'Ajoute un titre et un message.'; return; }
+    button.disabled = true;
+    $('wwNewsAdminStatus').textContent = 'Publication…';
+    try {
+      const result = await request('/api/admin/notifications', {
+        method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({title,body,kind:$('wwNewsAdminKind').value,publish:true,sendEmail:$('wwNewsAdminEmail').checked})
+      });
+      $('wwNewsAdminStatus').textContent = 'Annonce publiée. E-mails : ' + (result.email?.status || 'non demandés') + ' · envoyés : ' + (result.email?.sent || 0) + ' · échecs : ' + (result.email?.failed || 0);
+      $('wwNewsAdminTitle').value = ''; $('wwNewsAdminBody').value = '';
+      $('wwNewsAdminEmail').checked = false;
+      await load();
+    } catch (error) {
+      $('wwNewsAdminStatus').textContent = error.message || 'Publication impossible.';
+    } finally { button.disabled = false; }
+  });
+  setInterval(() => {
+    const inMatch = typeof playing !== 'undefined' && playing;
+    $('wwNewsBell').style.display = inMatch ? 'none' : 'block';
+    if (token() && !inMatch && Date.now() - lastLoad > 120000) load();
+  }, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && Date.now() - lastLoad > 30000) load(); });
+})();
+</script>
 </body></html>
