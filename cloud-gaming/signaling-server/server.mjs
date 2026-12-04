@@ -1,9 +1,17 @@
 import http from "node:http";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { verifySupabaseUser, issueSessionTokens, isProviderKeyValid } from "./session-auth.mjs";
 import { WebSocketServer, WebSocket } from "ws";
 
 const PORT = Number(process.env.PORT || 8787);
 const SECRET = process.env.WARWORLD_SIGNALING_SECRET || "";
+const PROVIDER_KEY = process.env.WARWORLD_PROVIDER_KEY || "";
+const SUPABASE_URL = process.env.SUPABASE_URL || "";
+const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
+const PUBLIC_SIGNALING_URL = (process.env.WARWORLD_PUBLIC_SIGNALING_URL || "").replace(/\/$/, "");
+const TURN_URLS = (process.env.WARWORLD_TURN_URLS || "").split(",").map(x=>x.trim()).filter(Boolean);
+const TURN_SECRET = process.env.WARWORLD_TURN_SHARED_SECRET || "";
+const TURN_TTL = Math.min(3600, Math.max(300, Number(process.env.WARWORLD_TURN_TTL_SECONDS || 900)));
 const ORIGINS = new Set((process.env.WARWORLD_SIGNALING_ORIGINS || "").split(",").map(x=>x.trim()).filter(Boolean));
 const MAX_BYTES = 16 * 1024;
 const MAX_PEERS = 2;
@@ -37,12 +45,62 @@ function rateOk(key) {
   if (!item || now-item.start>60000) { counters.set(key,{start:now,count:1}); return true; }
   item.count++; return item.count<=90;
 }
-const server=http.createServer((req,res)=>{
-  if (req.method==="GET" && req.url==="/health") {
-    res.writeHead(200,{"content-type":"application/json","cache-control":"no-store"});
-    return res.end(JSON.stringify({ok:true,service:"warworld-signaling",rooms:rooms.size}));
+function sendHttp(res,status,data,origin) {
+  const headers={"content-type":"application/json","cache-control":"no-store","x-content-type-options":"nosniff"};
+  if(origin && ORIGINS.has(origin)) { headers["access-control-allow-origin"]=origin; headers.vary="Origin"; }
+  res.writeHead(status,headers); res.end(JSON.stringify(data));
+}
+function bearer(req) {
+  const value=String(req.headers.authorization||"");
+  return /^Bearer\s+/i.test(value) ? value.replace(/^Bearer\s+/i,"").trim() : "";
+}
+function makeIceServers(claims) {
+  const servers=[{urls:["stun:stun.l.google.com:19302"]}];
+  if(TURN_URLS.length && TURN_SECRET) {
+    const expires=Math.floor(Date.now()/1000)+TURN_TTL;
+    const username=expires+":"+claims.sessionId;
+    const credential=createHmac("sha1",TURN_SECRET).update(username).digest("base64");
+    servers.push({urls:TURN_URLS,username,credential});
   }
-  res.writeHead(404,{"content-type":"application/json"}); res.end(JSON.stringify({error:"Not found"}));
+  return {iceServers:servers,turnAvailable:TURN_URLS.length>0 && Boolean(TURN_SECRET),expiresInSeconds:TURN_TTL};
+}
+const server=http.createServer(async(req,res)=>{
+  const origin=req.headers.origin;
+  if(origin && !allowedOrigin(origin)) return sendHttp(res,403,{error:"Origin not allowed"});
+  if(req.method==="OPTIONS") {
+    if(origin) res.setHeader("access-control-allow-origin",origin);
+    res.setHeader("access-control-allow-methods","GET, POST, OPTIONS");
+    res.setHeader("access-control-allow-headers","authorization, content-type, x-warworld-provider-key");
+    res.setHeader("access-control-max-age","600");
+    res.writeHead(204,{"cache-control":"no-store"}); return res.end();
+  }
+  if(req.method==="GET" && req.url==="/health") {
+    return sendHttp(res,200,{ok:true,service:"warworld-signaling",rooms:rooms.size},origin);
+  }
+  if(req.method==="POST" && req.url==="/v1/sessions") {
+    if(!isProviderKeyValid(req.headers["x-warworld-provider-key"],PROVIDER_KEY)) {
+      return sendHttp(res,401,{error:"Provider authentication required"},origin);
+    }
+    const accessToken=bearer(req);
+    const user=await verifySupabaseUser(accessToken,{url:SUPABASE_URL,publishableKey:SUPABASE_PUBLISHABLE_KEY});
+    if(!user) return sendHttp(res,401,{error:"Invalid or expired Warworld login"},origin);
+    if(!SECRET || !PUBLIC_SIGNALING_URL) return sendHttp(res,503,{error:"Session signing or public signaling URL is not configured"},origin);
+    const tokens=issueSessionTokens({userId:user.id,secret:SECRET,ttlSeconds:900});
+    return sendHttp(res,201,{
+      sessionId:tokens.sessionId,
+      signalingUrl:PUBLIC_SIGNALING_URL+"/signal",
+      playerToken:tokens.playerToken,
+      hostToken:tokens.hostToken,
+      expiresAt:tokens.expiresAt,
+      userId:user.id
+    },origin);
+  }
+  if(req.method==="GET" && req.url==="/v1/ice-config") {
+    const claims=verifyToken(bearer(req));
+    if(!claims) return sendHttp(res,401,{error:"Valid cloud session token required"},origin);
+    return sendHttp(res,200,makeIceServers(claims),origin);
+  }
+  return sendHttp(res,404,{error:"Not found"},origin);
 });
 const wss=new WebSocketServer({noServer:true,maxPayload:MAX_BYTES,perMessageDeflate:false});
 server.on("upgrade",(req,socket,head)=>{
