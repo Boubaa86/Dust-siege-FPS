@@ -32,6 +32,7 @@ function verifyToken(token) {
     if (!claims || typeof claims.sessionId !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(claims.sessionId)) return null;
     if (!["player", "host"].includes(claims.peerId)) return null;
     if (!Number.isInteger(claims.exp) || claims.exp <= Math.floor(Date.now()/1000) || claims.exp > Math.floor(Date.now()/1000)+3600) return null;
+    if (!sessionTimers.has(claims.sessionId)) return null;
     return claims;
   } catch { return null; }
 }
