@@ -1720,16 +1720,9 @@ dsCreativePlace=function(kind){
    }
    $('wwStoreItems').innerHTML=storeOffers.length?storeOffers.map(item=>{
     const owned=storeOwned.some(x=>x.id===item.id);
-    const card=document.createElement('article');card.className='ww-v27-card';
-    const title=document.createElement('strong');title.textContent=item.name||'Article WARWORLD';
-    const desc=document.createElement('p');desc.textContent=item.description||'Équipement officiel WARWORLD.';
-    const price=document.createElement('div');price.className='ww-v27-price';price.textContent=Number(item.price||0).toLocaleString('fr-FR')+' crédits';
-    const button=document.createElement('button');button.className=owned?'ww-v27-secondary':'ww-v27-primary';button.textContent=owned?'DÉJÀ POSSÉDÉ':'ACHETER';
-    button.disabled=owned||!cloudSession?.access_token;
-    button.addEventListener('click',()=>buyItem(item,button));
-    card.append(title,desc,price,button);
-    return card.outerHTML;
+    return '<article class="ww-v27-card"><strong>'+esc(item.name||'Article WARWORLD')+'</strong><p>'+esc(item.description||'Équipement officiel WARWORLD.')+'</p><div class="ww-v27-price">'+Number(item.price||0).toLocaleString('fr-FR')+' crédits</div><button class="'+(owned?'ww-v27-secondary':'ww-v27-primary')+'" data-buy="'+esc(item.id)+'" '+(owned||!cloudSession?.access_token?'disabled':'')+'>'+(owned?'DÉJÀ POSSÉDÉ':'ACHETER')+'</button></article>';
    }).join(''):'<div class="ww-v27-muted">Aucun article disponible actuellement.</div>';
+   $('wwStoreItems').querySelectorAll('[data-buy]').forEach(button=>button.addEventListener('click',()=>{const item=storeOffers.find(x=>String(x.id)===button.dataset.buy);if(item)buyItem(item,button)}));
    $('wwStoreOwned').innerHTML=storeOwned.length?storeOwned.map(item=>'<article class="ww-v27-card"><strong>'+esc(item.name)+'</strong><p>Ajouté le '+(item.purchasedAt?new Date(item.purchasedAt).toLocaleDateString('fr-FR'):'—')+'</p><span class="ww-v27-price">POSSÉDÉ</span></article>').join(''):'<div class="ww-v27-muted">Ta collection synchronisée apparaîtra ici.</div>';
   }catch(e){storeMessage(e.message,true);$('wwStoreItems').textContent='Impossible de charger la boutique.'}
  }
