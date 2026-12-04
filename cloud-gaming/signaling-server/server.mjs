@@ -40,7 +40,7 @@ function send(ws, data) {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(data));
 }
 function allowedOrigin(origin) {
-  return !origin || ORIGINS.has(origin);
+  return !origin || ORIGINS.has(origin) || /^http:\/\/(127\.0\.0\.1|localhost):3210$/.test(origin);
 }
 function rateOk(key) {
   const now=Date.now(), item=counters.get(key);
