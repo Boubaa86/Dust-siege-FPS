@@ -5,7 +5,7 @@ on:
       - 'cloud-gaming/**'
       - '.github/workflows/warworld-cloud-checks.yml'
   push:
-    branches: [main]
+    branches: ['**']
     paths:
       - 'cloud-gaming/**'
 jobs:
