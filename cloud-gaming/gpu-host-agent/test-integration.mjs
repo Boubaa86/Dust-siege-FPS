@@ -178,8 +178,15 @@ process.stdin.on("end", () => {
     });
     assert.equal(atCapacity.status, 429);
 
+    const deniedRemove = await fetch(base + "/v1/sessions/" + session.sessionId, {
+      method: "DELETE",
+      headers: { ...authHeaders, "x-warworld-player-token": "invalid-player-token-value" }
+    });
+    assert.equal(deniedRemove.status, 401);
+
     const removed = await fetch(base + "/v1/sessions/" + session.sessionId, {
-      method: "DELETE", headers: authHeaders
+      method: "DELETE",
+      headers: { ...authHeaders, "x-warworld-player-token": PLAYER_TOKEN }
     });
     assert.equal(removed.status, 200);
 
