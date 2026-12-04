@@ -167,7 +167,7 @@ const server=http.createServer(async(req,res)=>{
     if(!session) return sendHttp(res,503,{error:"Session signing or public signaling URL is not configured"},origin);
     return sendHttp(res,201,session,origin);
   }
-  const revokeMatch=req.url?.match(/^\\/v1\\/provider-sessions\\/([0-9a-f-]{36})$/i);
+  const revokeMatch=req.url?.match(/^\/v1\/provider-sessions\/([0-9a-f-]{36})$/i);
   if(req.method==="DELETE" && revokeMatch) {
     if(!isProviderKeyValid(req.headers["x-warworld-provider-key"],PROVIDER_KEY)) {
       return sendHttp(res,401,{error:"Provider authentication required"},origin);
