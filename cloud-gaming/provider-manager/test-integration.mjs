@@ -19,7 +19,7 @@ async function freePort() {
   return port;
 }
 
-async function startProvider(name) {
+async function startProvider(name, createDelayMs = 0) {
   const deleted = [];
   const receivedPlayerTokens = [];
   const server = http.createServer(async (req, res) => {
@@ -39,6 +39,7 @@ async function startProvider(name) {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
       const input = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+      if (createDelayMs) await new Promise(resolve => setTimeout(resolve, createDelayMs));
       res.writeHead(201).end(JSON.stringify({
         sessionId: name + "-session-" + receivedPlayerTokens.length,
         signalingUrl: "wss://signal.example.test/" + name,
@@ -61,7 +62,7 @@ async function startProvider(name) {
 }
 
 test("manager authenticates, selects providers by priority/capacity, and routes teardown", async () => {
-  const primary = await startProvider("primary");
+  const primary = await startProvider("primary", 150);
   const backup = await startProvider("backup");
   const managerPort = await freePort();
   const providers = [
@@ -104,19 +105,22 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
       "x-warworld-player-token": PLAYER_TOKEN,
       "content-type": "application/json"
     };
-    const first = await fetch(base + "/v1/sessions", {
-      method: "POST", headers, body: JSON.stringify({ client: "web", quality: "auto" })
-    });
+    // Start both requests together while the primary deliberately responds slowly.
+    // The manager must reserve its only primary slot and route the other request to backup.
+    const [first, second] = await Promise.all([
+      fetch(base + "/v1/sessions", {
+        method: "POST", headers, body: JSON.stringify({ client: "web", quality: "auto" })
+      }),
+      fetch(base + "/v1/sessions", {
+        method: "POST", headers, body: JSON.stringify({ client: "android", quality: "1080p60" })
+      })
+    ]);
     assert.equal(first.status, 201);
-    const firstData = await first.json();
-    assert.equal(firstData.provider, "gpu-primary");
-
-    const second = await fetch(base + "/v1/sessions", {
-      method: "POST", headers, body: JSON.stringify({ client: "android", quality: "1080p60" })
-    });
     assert.equal(second.status, 201);
-    const secondData = await second.json();
-    assert.equal(secondData.provider, "gpu-backup");
+    const [firstData, secondData] = await Promise.all([first.json(), second.json()]);
+    assert.deepEqual([firstData.provider, secondData.provider].sort(), ["gpu-backup", "gpu-primary"]);
+    const primaryData = firstData.provider === "gpu-primary" ? firstData : secondData;
+    const backupData = firstData.provider === "gpu-backup" ? firstData : secondData;
 
     const third = await fetch(base + "/v1/sessions", {
       method: "POST", headers, body: JSON.stringify({ client: "web" })
@@ -127,13 +131,13 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
     assert.deepEqual(primary.receivedPlayerTokens, [PLAYER_TOKEN]);
     assert.deepEqual(backup.receivedPlayerTokens, [PLAYER_TOKEN]);
 
-    const removeFirst = await fetch(base + "/v1/sessions/" + firstData.sessionId, {
+    const removeFirst = await fetch(base + "/v1/sessions/" + primaryData.sessionId, {
       method: "DELETE", headers: { authorization: headers.authorization }
     });
     assert.equal(removeFirst.status, 200);
     assert.deepEqual(primary.deleted, ["primary-session-1"]);
 
-    const removeSecond = await fetch(base + "/v1/sessions/" + secondData.sessionId, {
+    const removeSecond = await fetch(base + "/v1/sessions/" + backupData.sessionId, {
       method: "DELETE", headers: { authorization: headers.authorization }
     });
     assert.equal(removeSecond.status, 200);
