@@ -538,7 +538,7 @@ function makeAvatarGear(parent,preview=false){
  parent.add(g);return g;
 }
 let gameAvatarGear=null;
-function applyAvatarColor(){const key=(saveD&&saveD.avatarColor)||localStorage.getItem('dsavatar')||'desert',color=AVATAR_COLORS[key]?.hex||AVATAR_COLORS.desert.hex;pl.g.traverse(o=>{if(!o.isMesh)return;const wasArray=Array.isArray(o.material);if(!o.userData._avatarBase){const mats=wasArray?o.material:[o.material];o.userData._avatarBase=mats.map(m=>m?.clone?.()||m)}const changed=o.userData._avatarBase.map(m=>{if(!m?.clone)return m;const c=m.clone();if(c.color)c.color.setHex(color);return c});o.material=wasArray?changed:changed[0]})}
+function applyAvatarColor(){const key=(saveD&&saveD.avatarColor)||localStorage.getItem('dsavatar')||'desert',color=AVATAR_COLORS[key]?.hex||AVATAR_COLORS.desert.hex;pl.g.traverse(o=>{if(!o.isMesh)return;let parent=o;while(parent&&parent!==pl.g){if(parent===gameAvatarGear)return;parent=parent.parent}const wasArray=Array.isArray(o.material);if(!o.userData._avatarBase){const mats=wasArray?o.material:[o.material];o.userData._avatarBase=mats.map(m=>m?.clone?.()||m)}const changed=o.userData._avatarBase.map(m=>{if(!m?.clone)return m;const c=m.clone();if(c.color)c.color.setHex(color);return c});o.material=wasArray?changed:changed[0]})}
 
 function unlock(id){if(!has(id)){own2.push(id);try{localStorage.setItem('dsp',JSON.stringify(own2))}catch(e){}}applyPrem();drawPM();saveAcct()}
 const mkOv=h=>{const d=document.createElement('div');d.className='ov';d.style.cssText='display:none;overflow-y:auto;justify-content:flex-start;touch-action:pan-y';d.innerHTML=h;document.body.appendChild(d);return d};
