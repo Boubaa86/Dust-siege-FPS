@@ -90,7 +90,7 @@ const server=http.createServer(async(req,res)=>{
       const publicUrl=new URL(PUBLIC_SIGNALING_URL);
       if(publicUrl.protocol!=="https:") throw new Error("HTTPS required");
       publicUrl.protocol="wss:";
-      signalingUrl=publicUrl.toString().replace(/\\/$/,"")+"/signal";
+      signalingUrl=publicUrl.origin+"/signal";
     } catch { return sendHttp(res,503,{error:"Public signaling URL must be a valid HTTPS URL"},origin); }
     const tokens=issueSessionTokens({userId:user.id,secret:SECRET,ttlSeconds:900});
     return sendHttp(res,201,{
