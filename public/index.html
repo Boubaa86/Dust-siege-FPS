@@ -496,7 +496,7 @@ const rg=(mn,mx,v,f)=>{const i=document.createElement('input');i.type='range';i.
 const sel=(o,f)=>{const s=document.createElement('select');o.forEach((t,i)=>s.add(new Option(t,i)));s.onchange=()=>f(+s.value);return s};
 mkRow('Sensibilité',rg(30,250,100,v=>sn=v/100));mkRow('Champ de vision',rg(60,100,75,v=>bf=v));mkRow('Volume',rg(0,100,100,v=>vol=v/100));
 mkRow('Difficulté',sel(['Facile','Normal','Difficile'],i=>{dif=[.6,1,1.5][i];dh=[.7,1,1.4][i]})).value=1;
-mkRow('Qualité',sel(['Auto (recommandé)','Haute','Basse (mobile)'],i=>quality(['auto','hi','lo'][i])));mkRow('Voix radio',sel(['Activée','Désactivée'],i=>vc=!i));
+const qsel=mkRow('Qualité',sel(['Auto (recommandé)','Haute','Basse (mobile)'],i=>quality(['auto','hi','lo'][i])));qsel.value=0;quality('auto');mkRow('Voix radio',sel(['Activée','Désactivée'],i=>vc=!i));
 mkRow('Carte',sel(['Prairie','Désert','Neige','Ville','Base militaire'],i=>setMap(i)));mkRow('Musique',sel(['Activée','Désactivée'],i=>mus=!i));
 mkRow('Moment',sel(['Crépuscule','Nuit'],i=>setNight(i)));
 $('stx').onclick=()=>$('st').style.display='none';$('stb').onclick=()=>$('st').style.display='flex';
