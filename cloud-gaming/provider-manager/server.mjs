@@ -191,10 +191,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "DELETE" && match) {
       const session = sessions.get(match[1]);
       if (!session) return send(res, 404, { error: "Session not found" });
+      const playerToken = String(req.headers["x-warworld-player-token"] || "");
+      if (playerToken.length < 12 || playerToken.length > 4096) return send(res, 401, { error: "Valid player login required to stop this session" });
       const provider = providers.find((p) => p.id === session.providerId);
       if (!provider) return send(res, 503, { error: "Session provider is unavailable" });
       try {
-        const result = await requestProvider(provider, "/v1/sessions/" + encodeURIComponent(session.upstreamSessionId), { method: "DELETE" });
+        const result = await requestProvider(provider, "/v1/sessions/" + encodeURIComponent(session.upstreamSessionId), {
+          method: "DELETE",
+          playerToken
+        });
         if (result.status < 200 || result.status >= 300) return send(res, 502, { error: "Provider could not stop the session" });
         sessions.delete(match[1]);
         return send(res, 200, { ok: true, sessionId: match[1] });
