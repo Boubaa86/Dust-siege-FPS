@@ -190,6 +190,55 @@ button:focus-visible{outline:3px solid #f1c77f;outline-offset:3px}
  #hp,.mc,button{transition:none!important;animation:none!important}
 }
 </style>
+<style id="warworld-v30-modal-polish">
+/* WARWORLD V30 — style commun des panneaux et commandes */
+.ov:not(#menu) button{
+ border:1px solid rgba(228,173,85,.42);
+ border-radius:9px;
+ background:linear-gradient(145deg,rgba(42,56,68,.98),rgba(15,22,29,.98));
+ color:#f3e6cf;
+ box-shadow:0 5px 14px rgba(0,0,0,.32);
+ padding:10px 16px;
+ transform:none;
+ transition:background .15s ease,border-color .15s ease,transform .15s ease;
+}
+.ov:not(#menu) button:active{
+ background:linear-gradient(145deg,#d9a441,#a66a2c);
+ color:#17120c;
+ border-color:#f1c77f;
+ transform:scale(.985);
+}
+.ov:not(#menu) h1{
+ color:#edbd70;
+ text-shadow:0 2px 0 #69421c,0 6px 20px #000;
+}
+#stc select,#stc input[type=range]{
+ accent-color:#d9a441;
+}
+#stc select{
+ width:min(190px,48vw);
+ color:#f3e6cf;
+ background:#121a22;
+ border:1px solid rgba(228,173,85,.42);
+ border-radius:8px;
+ padding:8px;
+ font:14px Arial,sans-serif;
+}
+#avColors button,#avGear button{
+ min-height:44px;
+ font-size:14px!important;
+ letter-spacing:.4px;
+}
+#dsShopItems>div{
+ background:linear-gradient(145deg,rgba(30,41,50,.96),rgba(11,16,21,.96))!important;
+ border-color:rgba(228,173,85,.3)!important;
+ box-shadow:0 5px 12px rgba(0,0,0,.2);
+}
+@media(max-width:600px){
+ .ov:not(#menu) button{padding:10px 13px;font-size:15px}
+ #stc select{width:min(170px,45vw)}
+}
+</style>
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
