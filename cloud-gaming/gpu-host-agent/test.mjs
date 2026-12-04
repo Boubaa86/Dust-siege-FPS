@@ -21,4 +21,8 @@ test("host agent requires secure WebRTC signaling from the runner", () => {
   assert.match(source, /wss:/);
   assert.match(source, /sessionToken/);
   assert.match(source, /WARWORLD_GPU_START_COMMAND/);
+  assert.match(source, /createSignalingSession/);
+  assert.match(source, /hostToken: signaling\.hostToken/);
+  assert.match(source, /sessionToken: signaling\.playerToken/);
+  assert.match(source, /revokeSignalingSession/);
 });
