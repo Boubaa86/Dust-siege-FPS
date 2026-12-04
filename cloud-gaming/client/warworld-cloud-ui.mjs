@@ -170,7 +170,8 @@ if (menu && !document.getElementById("ww-cloud-play")) {
         onState: state => setStatus(state === "connected" ? "Connecté au serveur de jeu." : "État cloud : " + state),
         onError: error => setStatus(error.message || "Erreur de connexion cloud.")
       });
-      await cloud.start({ client: "android", quality: "auto" });
+      const client = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) ? "android" : "web";
+      await cloud.start({ client, quality: "auto" });
       attachInput();
       setStatus("Connecté. PC : ZQSD/WASD, souris, R, G. Mobile : glisse pour viser, boutons pour agir.");
     } catch (error) {
