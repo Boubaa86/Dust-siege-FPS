@@ -27,7 +27,7 @@ cloud.sendInput({ kind: "key", key: "w", pressed: true });
 await cloud.stop();
 ```
 
-The game must provide the gateway URL and an authenticated Supabase session. Guest mode remains local WebGL. Do not put provider keys, host tokens or signaling signing secrets in this client.
+The game must provide `window.WARWORLD_CLOUD_GATEWAY_URL` and an authenticated Supabase session. The Render build copies `warworld-v26.2-index.html` into `public/index.html`; both entries include the optional launcher. Guest mode remains local WebGL. Do not put provider keys, host tokens or signaling signing secrets in this client.
 
 ## Tests
 
