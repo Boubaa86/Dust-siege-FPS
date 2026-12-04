@@ -180,9 +180,11 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
    <div class="download-actions">
     <a class="btn" href="./warworld-download.html" download="WARWORLD.html">⬇ Télécharger le jeu (.html)</a>
     <a class="btn alt" href="https://dust-siege-game-v9.onrender.com/">▶ Jouer dans le navigateur</a>
+    <button class="btn alt" id="warworld-share-download" type="button">↗ Partager le téléchargement</button>
    </div>
    <p class="download-note"><strong>Android :</strong> pour jouer tout de suite, ouvre le jeu dans Chrome. Dans le menu ⋮, choisis « Ajouter à l'écran d'accueil » pour créer un raccourci. Ce n'est pas un APK.</p>
    <p class="download-note"><strong>Important :</strong> aucun fichier APK Android officiel n'est encore publié. Ne télécharge pas d'APK WARWORLD depuis un site tiers.</p>
+   <p class="download-note" id="warworld-share-status" role="status" aria-live="polite"></p>
   </div>
   <div class="download-mark" aria-hidden="true">⬇<span>WARWORLD</span><small>V26.2 · BROWSER</small></div>
  </div>
@@ -1303,6 +1305,9 @@ window.addEventListener('message', async (event) => {
     console.warn('Connexion WARWORLD Hub depuis le jeu impossible :', error?.message || error);
   }
 });
+</script>
+<script>
+(()=>{const btn=document.getElementById('warworld-share-download');const status=document.getElementById('warworld-share-status');if(!btn)return;const url=new URL('./warworld-download.html',location.href).href;btn.addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'Télécharger WARWORLD',text:'Télécharge la version navigateur de WARWORLD depuis le Hub officiel.',url});if(status)status.textContent='Lien de partage ouvert.';}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);if(status)status.textContent='Lien de téléchargement copié !';}else{const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(status)status.textContent=ok?'Lien de téléchargement copié !':'Copie impossible sur ce navigateur.';}}catch(err){if(status)status.textContent=err?.name==='AbortError'?'Partage annulé.':'Impossible de partager le lien pour le moment.';}});})();
 </script>
 <a class="hub-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer le jeu WARWORLD">▶ JOUER</a>
 </body></html>
