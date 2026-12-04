@@ -6,6 +6,8 @@ on:
       - "cloud-gaming/gpu-host-agent/**"
       - "cloud-gaming/signaling-server/**"
       - "cloud-gaming/client/**"
+      - "public/cloud-gaming/client/**"
+      - "public/index.html"
       - ".github/workflows/warworld-provider-manager.yml"
   push:
     branches: [main, feature/warworld-multi-gpu-manager]
