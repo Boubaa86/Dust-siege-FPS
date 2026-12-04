@@ -2,6 +2,7 @@ name: Warworld cloud GPU checks
 on:
   pull_request:
     paths:
+      - "cloud-gaming/gateway/**"
       - "cloud-gaming/provider-manager/**"
       - "cloud-gaming/gpu-host-agent/**"
       - "cloud-gaming/signaling-server/**"
@@ -23,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: [provider-manager, gpu-host-agent, signaling-server, client]
+        component: [gateway, provider-manager, gpu-host-agent, signaling-server, client]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
