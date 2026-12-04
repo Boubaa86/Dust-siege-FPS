@@ -37,7 +37,7 @@ export async function verifySupabaseUser(accessToken, { url, publishableKey }) {
 export function issueSessionTokens({ userId, secret, ttlSeconds = 900 }) {
   if (!secret || typeof userId !== "string") throw new Error("Session signing is not configured");
   const sessionId = randomUUID();
-  const exp = Math.floor(Date.now() / 1000) + Math.min(900, Math.max(60, Number(ttlSeconds) || 900));
+  const exp = Math.floor(Date.now() / 1000) + Math.min(3600, Math.max(60, Number(ttlSeconds) || 1800));
   const make = (peerId) => {
     const payload = Buffer.from(JSON.stringify({ sessionId, peerId, userId, exp })).toString("base64url");
     const signature = createHmac("sha256", secret).update(payload).digest("base64url");
