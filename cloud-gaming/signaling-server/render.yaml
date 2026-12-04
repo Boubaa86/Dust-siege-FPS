@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: warworld-signaling
+    runtime: docker
+    plan: free
+    rootDir: cloud-gaming/signaling-server
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: WARWORLD_SIGNALING_SECRET
+        generateValue: true
+      - key: WARWORLD_SIGNALING_ORIGINS
+        sync: false
