@@ -43,11 +43,25 @@ function readJson(req) {
     req.on("error", reject);
   });
 }
-function runCommand(executable, payload) {
+function parseRunnerCommand(value) {
+  const raw = String(value || "").trim();
+  if (!raw) throw new Error("GPU runner command is not configured");
+  try {
+    const parts = JSON.parse(raw);
+    if (Array.isArray(parts) && parts.length > 0 && parts.length <= 16 &&
+        parts.every(part => typeof part === "string" && part.length > 0 && part.length <= 2048)) {
+      return { executable: parts[0], args: parts.slice(1) };
+    }
+  } catch {}
+  return { executable: raw, args: [] };
+}
+function runCommand(commandValue, payload) {
   return new Promise((resolve, reject) => {
-    if (!executable) return reject(new Error("GPU runner command is not configured"));
+    let command;
+    try { command = parseRunnerCommand(commandValue); }
+    catch (error) { return reject(error); }
     // No shell is used: environment values cannot inject shell syntax.
-    const child = spawn(executable, [], { stdio: ["pipe", "pipe", "pipe"], shell: false });
+    const child = spawn(command.executable, command.args, { stdio: ["pipe", "pipe", "pipe"], shell: false });
     let stdout = "";
     let stderr = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), TIMEOUT_MS);
@@ -94,6 +108,24 @@ async function createSignalingSession(userId) {
   }
   return data;
 }
+async function fetchSignalingIce(signalingUrl, hostToken) {
+  const derivedOrigin = new URL(signalingUrl.replace(/^wss:/i, "https:")).origin;
+  const endpoint = process.env.WARWORLD_SIGNALING_ICE_URL
+    ? new URL(process.env.WARWORLD_SIGNALING_ICE_URL)
+    : new URL("/v1/ice-config", derivedOrigin);
+  if (endpoint.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(endpoint.hostname)) {
+    throw new Error("Signaling ICE endpoint must use HTTPS");
+  }
+  const response = await fetch(endpoint, {
+    headers: { authorization: "Bearer " + hostToken, accept: "application/json" },
+    signal: AbortSignal.timeout(6000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok || !Array.isArray(data.iceServers)) {
+    throw new Error("Signaling ICE configuration is unavailable");
+  }
+  return data.iceServers;
+}
 async function revokeSignalingSession(sessionId) {
   const base = new URL(SIGNALING_PROVIDER_URL);
   if (base.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(base.hostname)) {
@@ -138,12 +170,14 @@ async function createGpuSession(req, res) {
     const gpu = await gpuInfo();
     if (!gpu.available) return send(res, 503, { error: "NVIDIA GPU is not detected" });
     signaling = await createSignalingSession(identity.userId);
+    const iceServers = await fetchSignalingIce(signaling.signalingUrl, signaling.hostToken);
     const result = await runCommand(START_COMMAND, {
       game: "warworld-web",
       userId: identity.userId,
       signalingSessionId: signaling.sessionId,
       signalingUrl: signaling.signalingUrl,
       hostToken: signaling.hostToken,
+      iceServers,
       client: input.client === "android" ? "android" : "web",
       quality: ["auto", "1080p60"].includes(input.quality) ? input.quality : "auto"
     });
