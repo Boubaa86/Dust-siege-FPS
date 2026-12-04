@@ -22,6 +22,7 @@ async function freePort() {
 async function startProvider(name, createDelayMs = 0) {
   const deleted = [];
   const receivedPlayerTokens = [];
+  const receivedDeletePlayerTokens = [];
   const server = http.createServer(async (req, res) => {
     const auth = req.headers.authorization || "";
     if (auth !== "Bearer " + PROVIDER_TOKEN) {
@@ -50,6 +51,7 @@ async function startProvider(name, createDelayMs = 0) {
       return;
     }
     if (req.method === "DELETE" && url.pathname.startsWith("/v1/sessions/")) {
+      receivedDeletePlayerTokens.push(req.headers["x-warworld-player-token"]);
       deleted.push(url.pathname.split("/").pop());
       res.end(JSON.stringify({ ok: true }));
       return;
@@ -58,7 +60,7 @@ async function startProvider(name, createDelayMs = 0) {
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  return { server, url: "http://127.0.0.1:" + server.address().port, deleted, receivedPlayerTokens };
+  return { server, url: "http://127.0.0.1:" + server.address().port, deleted, receivedPlayerTokens, receivedDeletePlayerTokens };
 }
 
 test("manager authenticates, selects providers by priority/capacity, and routes teardown", async () => {
@@ -132,7 +134,7 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
     assert.deepEqual(backup.receivedPlayerTokens, [PLAYER_TOKEN]);
 
     const removeFirst = await fetch(base + "/v1/sessions/" + primaryData.sessionId, {
-      method: "DELETE", headers: { authorization: headers.authorization }
+      method: "DELETE", headers: { authorization: headers.authorization, "x-warworld-player-token": PLAYER_TOKEN }
     });
     assert.equal(removeFirst.status, 200);
     assert.deepEqual(primary.deleted, ["primary-session-1"]);
@@ -142,6 +144,8 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
     });
     assert.equal(removeSecond.status, 200);
     assert.deepEqual(backup.deleted, ["backup-session-1"]);
+    assert.deepEqual(primary.receivedDeletePlayerTokens, [PLAYER_TOKEN]);
+    assert.deepEqual(backup.receivedDeletePlayerTokens, [PLAYER_TOKEN]);
   } finally {
     child.kill("SIGTERM");
     await Promise.all([primary.server, backup.server].map(server => new Promise(resolve => server.close(resolve))));
