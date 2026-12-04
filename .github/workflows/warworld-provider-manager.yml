@@ -1,0 +1,48 @@
+name: Warworld cloud GPU checks
+on:
+  pull_request:
+    paths:
+      - "cloud-gaming/gateway/**"
+      - "cloud-gaming/provider-manager/**"
+      - "cloud-gaming/gpu-host-agent/**"
+      - "cloud-gaming/signaling-server/**"
+      - "cloud-gaming/providers/**"
+      - "cloud-gaming/client/**"
+      - "public/cloud-gaming/client/**"
+      - "public/index.html"
+      - ".github/workflows/warworld-provider-manager.yml"
+  push:
+    branches: [main, feature/warworld-multi-gpu-manager]
+    paths:
+      - "cloud-gaming/gateway/**"
+      - "cloud-gaming/provider-manager/**"
+      - "cloud-gaming/gpu-host-agent/**"
+      - "cloud-gaming/signaling-server/**"
+      - "cloud-gaming/providers/**"
+      - "cloud-gaming/client/**"
+      - "public/cloud-gaming/client/**"
+      - "public/index.html"
+      - "warworld-v26.2-index.html"
+      - ".github/workflows/warworld-provider-manager.yml"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [gateway, provider-manager, gpu-host-agent, signaling-server, client]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install signaling dependencies
+        if: matrix.component == 'signaling-server'
+        working-directory: cloud-gaming/signaling-server
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Syntax check
+        working-directory: cloud-gaming/${{ matrix.component }}
+        run: npm run check
+      - name: Unit and integration checks
+        working-directory: cloud-gaming/${{ matrix.component }}
+        run: npm test

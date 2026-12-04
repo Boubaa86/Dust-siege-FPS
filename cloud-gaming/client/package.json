@@ -1,0 +1,11 @@
+{
+  "name": "warworld-cloud-browser-client",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node --check webrtc-player.mjs && node --check websocket-signaling.mjs && node --check warworld-cloud-controller.mjs && node --check warworld-cloud-ui.mjs && node --check test-webrtc-player.mjs && node --check test-websocket-signaling.mjs && node --check test-cloud-controller.mjs && node --check test-public-sync.mjs",
+    "test": "node test-webrtc-player.mjs && node test-websocket-signaling.mjs && node test-cloud-controller.mjs && node test-public-sync.mjs"
+  }
+}

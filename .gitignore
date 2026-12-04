@@ -1,0 +1,14 @@
+# Local secrets and runtime artifacts
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules/
+**/*.log
+**/.DS_Store
+
+# Private GPU runner executables and host-only credentials
+cloud-gaming/gpu-host-agent/runners/start-session
+cloud-gaming/gpu-host-agent/runners/stop-session

@@ -1,0 +1,12 @@
+{
+  "name": "warworld-gpu-host-agent",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check supabase-auth.mjs && node --check test.mjs && node --check test-auth.mjs && node --check test-integration.mjs && node --check test-runner.mjs && node --check runners/start-session.mjs && node --check runners/stop-session.mjs && node --check runners/host-daemon.mjs && node --check runners/host-ui/host.mjs",
+    "test": "node --test test.mjs test-auth.mjs test-integration.mjs test-runner.mjs"
+  }
+}

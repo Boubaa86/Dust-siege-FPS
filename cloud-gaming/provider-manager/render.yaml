@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: warworld-cloud-provider-manager
+    runtime: docker
+    plan: free
+    rootDir: cloud-gaming/provider-manager
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    envVars:
+      - key: WARWORLD_MANAGER_TOKEN
+        generateValue: true
+      - key: WARWORLD_GPU_PROVIDERS
+        value: "[]"
+      - key: WARWORLD_PROVIDER_TIMEOUT_MS
+        value: "3500"
