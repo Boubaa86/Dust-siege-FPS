@@ -2314,6 +2314,17 @@ setUi();
         <div class="wwNewsMuted">Reçois un e-mail lors des grandes nouveautés WARWORLD. Désactivé par défaut, modifiable à tout moment.</div>
         <label><input id="wwNewsEmailOpt" type="checkbox"><span>J’accepte de recevoir les annonces et nouveautés WARWORLD par e-mail.</span></label>
         <div id="wwNewsPrefStatus" class="wwNewsMuted"></div>
+        <div id="wwNewsAdmin" style="display:none;border-top:1px solid #34506a;margin-top:16px;padding-top:14px">
+          <h3 style="margin:0 0 10px;color:#fbbf24">CONSOLE DÉVELOPPEUR — PUBLIER UNE NOUVEAUTÉ</h3>
+          <input id="wwNewsAdminTitle" maxlength="120" placeholder="Titre de l’annonce" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px">
+          <select id="wwNewsAdminKind" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px">
+            <option value="news">Nouveauté</option><option value="update">Mise à jour</option><option value="event">Événement</option><option value="maintenance">Maintenance</option><option value="alert">Alerte</option>
+          </select>
+          <textarea id="wwNewsAdminBody" maxlength="2000" rows="4" placeholder="Message destiné aux joueurs…" style="box-sizing:border-box;width:100%;padding:10px;margin:5px 0;background:#091321;color:#fff;border:1px solid #42627c;border-radius:8px"></textarea>
+          <label><input id="wwNewsAdminEmail" type="checkbox"><span>Envoyer aussi un e-mail aux joueurs abonnés</span></label>
+          <button id="wwNewsAdminPublish" type="button">PUBLIER L’ANNONCE</button>
+          <div id="wwNewsAdminStatus" class="wwNewsMuted" style="margin-top:8px"></div>
+        </div>
       </section>
     </div>`);
   const $ = id => document.getElementById(id);
@@ -2352,6 +2363,7 @@ setUi();
         '</article>'
       ).join('');
       $('wwNewsEmailOpt').checked = !!pref.emailNews;
+      $('wwNewsAdmin').style.display = (typeof dsIsDeveloper !== 'undefined' && dsIsDeveloper) ? 'block' : 'none';
       $('wwNewsPrefStatus').textContent = 'Tu peux changer ce choix à tout moment.';
       prefsReady = true;
       lastLoad = Date.now();
@@ -2382,6 +2394,27 @@ setUi();
       checkbox.checked = !checkbox.checked;
       $('wwNewsPrefStatus').textContent = error.message || 'Impossible d’enregistrer ce choix.';
     } finally { checkbox.disabled = false; }
+  });
+
+  $('wwNewsAdminPublish').addEventListener('click', async () => {
+    const button = $('wwNewsAdminPublish');
+    const title = $('wwNewsAdminTitle').value.trim();
+    const body = $('wwNewsAdminBody').value.trim();
+    if (title.length < 3 || !body) { $('wwNewsAdminStatus').textContent = 'Ajoute un titre et un message.'; return; }
+    button.disabled = true;
+    $('wwNewsAdminStatus').textContent = 'Publication…';
+    try {
+      const result = await request('/api/admin/notifications', {
+        method:'POST', headers:{'content-type':'application/json'},
+        body:JSON.stringify({title,body,kind:$('wwNewsAdminKind').value,publish:true,sendEmail:$('wwNewsAdminEmail').checked})
+      });
+      $('wwNewsAdminStatus').textContent = 'Annonce publiée. E-mails : ' + (result.email?.status || 'non demandés') + ' · envoyés : ' + (result.email?.sent || 0) + ' · échecs : ' + (result.email?.failed || 0);
+      $('wwNewsAdminTitle').value = ''; $('wwNewsAdminBody').value = '';
+      $('wwNewsAdminEmail').checked = false;
+      await load();
+    } catch (error) {
+      $('wwNewsAdminStatus').textContent = error.message || 'Publication impossible.';
+    } finally { button.disabled = false; }
   });
   setInterval(() => {
     const inMatch = typeof playing !== 'undefined' && playing;
