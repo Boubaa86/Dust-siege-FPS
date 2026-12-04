@@ -12,7 +12,7 @@ Experimental, opt-in cloud-streaming foundation for the existing Warworld browse
 - The signaling service supports player/host peer roles, signed 30-minute sessions, early revocation, STUN/TURN configuration and a 30-second WebSocket heartbeat.
 - Mock unit/integration tests and a GitHub Actions workflow are included.
 
-**Not complete yet:** there is no real GPU start/stop runner in the repository. No code currently captures Warworld's rendered frames, hardware-encodes them, creates the host-side WebRTC peer or processes the remote input data channel. No provider has been connected and no cloud service has been deployed. The cloud button therefore stays inactive until a gateway URL and a real GPU host are configured.
+**Not complete yet:** a first browser-based GPU host runner is now included. It opens a local host page, asks the PC user to share the Warworld tab, creates the host-side WebRTC peer and forwards data-channel inputs into the game. It has not yet been tested on the actual NVIDIA PC or Samsung A53, and hardware encoding/latency/ICE traversal are not verified. No GPU provider has been connected and no cloud service has been deployed. The cloud button stays inactive until a gateway URL and a configured host are available.
 
 ## Architecture
 
@@ -21,7 +21,7 @@ Experimental, opt-in cloud-streaming foundation for the existing Warworld browse
 3. **Provider manager:** private scheduler for up to eight GPU host adapters.
 4. **GPU Host Agent:** runs on a machine that already has an NVIDIA GPU; verifies the player identity and invokes trusted runner executables.
 5. **Signaling server:** issues separate player/host peer tokens and relays WebRTC offer/answer/ICE messages.
-6. **GPU runner:** still to be implemented and hardware-tested. It must start the game, capture/encode video, connect as the host peer and consume input messages.
+6. **GPU runner:** included as a browser-based local PC host. It captures the embedded game tab with `getDisplayMedia`, sends video through WebRTC and forwards remote inputs. It still needs hardware and real-device validation.
 
 The browser receives only the player token. Provider keys, manager tokens, host tokens and signing secrets remain server-side.
 
@@ -41,7 +41,7 @@ Never add a payment method or choose a paid plan for this project.
 1. Run the tests and syntax checks for all four components: `client`, `signaling-server`, `gpu-host-agent`, and `provider-manager`.
 2. Deploy the signaling service on a free control-plane host for a prototype. Set Supabase URL + publishable key, exact browser origins, public HTTPS URL and generated private secrets. Remember that a free host can sleep/restart.
 3. Run the GPU Host Agent on the NVIDIA PC. Use the private signaling provider key and the Supabase publishable key. Keep port 3200 private; use a trusted HTTPS tunnel if remote access is needed.
-4. Implement and install real `start-session` and `stop-session` runner executables. See [runner contract](gpu-host-agent/runners/README.md). Do not use a fake runner.
+4. Configure the included `start-session` and `stop-session` browser runners. On the GPU PC, open `http://127.0.0.1:3210` after a session request and approve tab sharing. See [runner guide](gpu-host-agent/runners/README.md).
 5. Add the host agent's HTTPS URL and private token to `WARWORLD_GPU_PROVIDERS` in the provider manager.
 6. Deploy the provider manager and gateway on free plans for testing. Set the gateway provider URL to the manager URL and set its private token to the manager's token.
 7. Set `window.WARWORLD_CLOUD_GATEWAY_URL` to the gateway HTTPS URL in the game page only after the control plane and GPU runner are ready.
