@@ -283,7 +283,7 @@ const keys={},joy={x:0,y:0},pos=cam.position,vel=new T.Vector3();pos.set(0,1.7,0
 const rc=new T.Raycaster();
 function banner(t){const b=$('ban');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800)}
 function nextWave(){wave++;toSpawn=mode=='zombie'?5+wave*3:mode=='blitz'?6+wave*3:mode=='boss'?1+(wave>>1):3+wave*2;$('wave').textContent='VAGUE '+wave;banner('VAGUE '+wave+(wave%5==0?' · BOSS':''));say(wave%5==0?'Gros contact ! Un blindé arrive !':['Contact ! Ils arrivent !','Restez à couvert !','Nouvelle vague, tenez bon !'][R()*3|0]);gn=Math.min(5,gn+1);if(wave==3)setTimeout(()=>banner('LA PLUIE TOMBE'),2200);hud()}
-function hud(){$('hp').style.width=Math.max(hp,0)+'%';$('ammo').textContent=W[wi].n+' '+(rel>0?'…':ammo)+' · G'+gn+(mines?' · M'+mines:'')+(shd?' · B'+shd:'')+(wires?' · X'+wires:'')+(smk?' · H'+smk:'');$('score').textContent='SCORE '+score;$('cash').textContent='$ '+cash;if(mode=='pvp')$('wave').textContent='DUEL · '+kills+' ÉLIMINATIONS'}
+function hud(){$('hp').style.width=Math.max(hp,0)+'%';$('ammo').textContent=W[wi].n+' '+(rel>0?'…':ammo)+' · G'+gn+(mines?' · M'+mines:'')+(shd?' · B'+shd:'')+(wires?' · X'+wires:'')+(smk?' · H'+smk:'');$('score').textContent='SCORE '+score;$('cash').textContent='CR '+cash;if(mode=='pvp')$('wave').textContent='DUEL · '+kills+' ÉLIMINATIONS'}
 function reload(){const w=W[wi];if(rel<=0&&ammo<w.mag){rel=w.rt*rlx*att.rt;snd(.3,.08,3000)}}
 function shoot(){if(mode=='arena'&&aDead)return;const w=W[wi];if(ammo<=0){reload();return}ammo--;cd=w.cd;rec+=w.rc;vm.position.z=-.38;for(let q=0;q<w.p;q++)fire(w,q);if(mode=='arena'&&net){const dv=new T.Vector3();cam.getWorldDirection(dv);net.send({t:'shot',w:wi,dx:dv.x,dy:dv.y,dz:dv.z})}hud()}function fire(w,q){
 fl.visible=true;fl.rotation.z=R()*6;fll.intensity=3;setTimeout(()=>{fl.visible=false;fll.intensity=0},45);if(!q)snd(.5,.18,2200,1);
@@ -1819,6 +1819,7 @@ dsCreativePlace=function(kind){
   catch(e){status.textContent=e.message;status.style.color='#ff9b9b'}finally{button.disabled=false}
  };
  // Tactical HUD identity layer; no gameplay/map renderer is replaced.
+ if(saveD.wwSkinId)applyWarworldSkin(saveD.wwSkinId);
  const hudRoot=$('hud');if(hudRoot&&!$('wwHudIntel')){const intel=document.createElement('div');intel.id='wwHudIntel';intel.innerHTML='<b>WARWORLD // TACTICAL LINK</b><span>SECTEUR 04 · COMMS ACTIVES</span>';hudRoot.appendChild(intel)}
 })();
 </script>
