@@ -1,6 +1,7 @@
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { timingSafeEqual, randomUUID } from "node:crypto";
+import { verifySupabasePlayerToken } from "./supabase-auth.mjs";
 
 const PORT = Number(process.env.PORT || 3200);
 const TOKEN = process.env.WARWORLD_HOST_AGENT_TOKEN || "";
@@ -9,6 +10,7 @@ const STOP_COMMAND = process.env.WARWORLD_GPU_STOP_COMMAND || "";
 const TIMEOUT_MS = Math.max(1000, Math.min(30000, Number(process.env.WARWORLD_GPU_COMMAND_TIMEOUT_MS || 12000)));
 const MAX_SESSIONS = Math.max(1, Math.min(8, Number(process.env.WARWORLD_GPU_MAX_SESSIONS || 1)));
 const sessions = new Map();
+let pendingStarts = 0;
 
 function send(res, status, body) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -19,6 +21,25 @@ function authorized(req) {
   const supplied = Buffer.from(value.startsWith("Bearer ") ? value.slice(7) : "");
   const expected = Buffer.from(TOKEN);
   return expected.length >= 24 && supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+function readJson(req) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", chunk => {
+      size += chunk.length;
+      if (size > 16 * 1024) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+      } else chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if (!chunks.length) return resolve({});
+      try { resolve(JSON.parse(Buffer.concat(chunks).toString("utf8"))); }
+      catch { reject(new Error("Invalid JSON")); }
+    });
+    req.on("error", reject);
+  });
 }
 function runCommand(executable, payload) {
   return new Promise((resolve, reject) => {
@@ -40,7 +61,7 @@ function runCommand(executable, payload) {
   });
 }
 async function gpuInfo() {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const child = spawn("nvidia-smi", ["--query-gpu=name,memory.total,memory.free,utilization.gpu", "--format=csv,noheader"], { stdio: ["ignore", "pipe", "ignore"], shell: false });
     let output = "";
     const timer = setTimeout(() => child.kill("SIGKILL"), 3000);
@@ -49,44 +70,58 @@ async function gpuInfo() {
     child.on("close", code => {
       clearTimeout(timer);
       resolve(code === 0 && output.trim()
-        ? { available: true, details: output.trim().split("\\n").slice(0, 4) }
+        ? { available: true, details: output.trim().split(/\r?\n/).slice(0, 4) }
         : { available: false, details: null });
     });
   });
+}
+async function createGpuSession(req, res) {
+  if (!START_COMMAND || !STOP_COMMAND) return send(res, 503, { error: "GPU start/stop runners are not fully configured" });
+  if (sessions.size + pendingStarts >= MAX_SESSIONS) return send(res, 429, { error: "GPU host is at capacity" });
+  const playerToken = String(req.headers["x-warworld-player-token"] || "");
+  const identity = await verifySupabasePlayerToken(playerToken);
+  if (!identity.ok) return send(res, 401, { error: "A valid Warworld player login is required" });
+  let input;
+  try { input = await readJson(req); }
+  catch { return send(res, 400, { error: "Invalid or oversized JSON body" }); }
+  pendingStarts++;
+  try {
+    const gpu = await gpuInfo();
+    if (!gpu.available) return send(res, 503, { error: "NVIDIA GPU is not detected" });
+    const result = await runCommand(START_COMMAND, {
+      game: "warworld-web",
+      userId: identity.userId,
+      client: input.client === "android" ? "android" : "web",
+      quality: ["auto", "1080p60"].includes(input.quality) ? input.quality : "auto"
+    });
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(result.sessionId || "")) || !/^wss:\/\//i.test(String(result.signalingUrl || "")) || typeof result.sessionToken !== "string" || result.sessionToken.length < 12) {
+      return send(res, 502, { error: "GPU runner returned an invalid session response" });
+    }
+    const localId = randomUUID();
+    sessions.set(localId, { upstreamId: result.sessionId, userId: identity.userId });
+    return send(res, 201, { sessionId: localId, signalingUrl: result.signalingUrl, sessionToken: result.sessionToken, status: result.status === "ready" ? "ready" : "starting", expiresAt: result.expiresAt });
+  } catch {
+    return send(res, 503, { error: "GPU session could not be started" });
+  } finally {
+    pendingStarts--;
+  }
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
   if (req.method === "GET" && url.pathname === "/health") {
     if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
     const gpu = await gpuInfo();
-    return send(res, 200, { ok: Boolean(START_COMMAND) && gpu.available, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND) && gpu.available && sessions.size < MAX_SESSIONS });
+    return send(res, 200, { ok: Boolean(START_COMMAND && STOP_COMMAND) && gpu.available, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, pendingStarts, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND && STOP_COMMAND) && gpu.available && sessions.size + pendingStarts < MAX_SESSIONS });
   }
   if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
-  if (req.method === "POST" && url.pathname === "/v1/sessions") {
-    if (!START_COMMAND) return send(res, 503, { error: "GPU runner is not configured" });
-    if (sessions.size >= MAX_SESSIONS) return send(res, 429, { error: "GPU host is at capacity" });
-    const playerToken = String(req.headers["x-warworld-player-token"] || "");
-    if (playerToken.length < 12 || playerToken.length > 4096) return send(res, 401, { error: "Player token required" });
-    const gpu = await gpuInfo();
-    if (!gpu.available) return send(res, 503, { error: "NVIDIA GPU is not detected" });
-    try {
-      const result = await runCommand(START_COMMAND, { game: "warworld-web", client: "web", playerToken });
-      if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(result.sessionId || "")) || !/^wss:\/\//i.test(String(result.signalingUrl || "")) || typeof result.sessionToken !== "string" || result.sessionToken.length < 12) {
-        return send(res, 502, { error: "GPU runner returned an invalid session response" });
-      }
-      const localId = randomUUID();
-      sessions.set(localId, { upstreamId: result.sessionId });
-      return send(res, 201, { sessionId: localId, signalingUrl: result.signalingUrl, sessionToken: result.sessionToken, status: result.status === "ready" ? "ready" : "starting", expiresAt: result.expiresAt });
-    } catch (error) {
-      return send(res, 503, { error: "GPU session could not be started", detail: error.message.slice(0, 200) });
-    }
-  }
+  if (req.method === "POST" && url.pathname === "/v1/sessions") return createGpuSession(req, res);
   const match = url.pathname.match(/^\/v1\/sessions\/([0-9a-f-]{36})$/i);
   if (req.method === "DELETE" && match) {
     const session = sessions.get(match[1]);
     if (!session) return send(res, 404, { error: "Session not found" });
+    if (!STOP_COMMAND) return send(res, 503, { error: "GPU stop runner is not configured" });
     try {
-      if (STOP_COMMAND) await runCommand(STOP_COMMAND, { sessionId: session.upstreamId });
+      await runCommand(STOP_COMMAND, { sessionId: session.upstreamId, userId: session.userId });
       sessions.delete(match[1]);
       return send(res, 200, { ok: true });
     } catch {
