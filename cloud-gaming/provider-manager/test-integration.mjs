@@ -4,6 +4,7 @@ import http from "node:http";
 import net from "node:net";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { fileURLToPath } from "node:url";
 
 const MANAGER_TOKEN = "test-manager-token-which-is-long-enough";
 const PROVIDER_TOKEN = "test-provider-token-which-is-long-enough";
@@ -68,7 +69,7 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
     { id: "gpu-backup", url: backup.url, token: PROVIDER_TOKEN, priority: 20, maxSessions: 1 }
   ];
   const child = spawn(process.execPath, ["server.mjs"], {
-    cwd: new URL(".", import.meta.url),
+    cwd: fileURLToPath(new URL(".", import.meta.url)),
     env: {
       ...process.env,
       PORT: String(managerPort),
