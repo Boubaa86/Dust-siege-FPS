@@ -604,7 +604,7 @@ async function initAcct(){
     await dsCheckDeveloper();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();
     try{await socialRequest('/api/social/profile','POST',{nickname:(localStorage.getItem('dsn')||'Joueur'+uid.slice(0,4))})}catch(e){console.warn('Profil social:',e.message)}
     try{const remote=await cloudRequest('GET');if(remote?.data&&Object.keys(remote.data).length){Object.assign(saveD,remote.data)}else{await cloudRequest('PUT')}}catch(e){console.warn('Sauvegarde cloud:',e);dsRefreshAccountPanel('Compte connecté, mais sauvegarde en ligne momentanément indisponible. La progression reste sur ce téléphone.')}
-    for(const id of saveD.prem||[])if(!own2.includes(id))own2.push(id);localSave();applyPrem();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor();
+    for(const id of saveD.prem||[])if(!own2.includes(id))own2.push(id);localSave();applyPrem();if(window.dsApplyWarworldSkin)window.dsApplyWarworldSkin(saveD.wwSkinId);if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor();
     document.getElementById('hs').textContent='Niveau '+lvl()+' · Record '+(saveD.best||0)+' · '+(saveD.kills||0)+' éliminations';dsRefreshAccountPanel('Compte connecté : sauvegardes en ligne activées.');
   }catch(e){console.warn('Connexion compte :',e);cloudSession=null;uid=null;guest=true;try{applyPrem();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor()}catch(_){}dsRefreshAccountPanel('Mode invité : impossible de joindre la connexion en ligne. Tu peux quand même jouer.');m.textContent='Connexion en ligne indisponible. Tu peux jouer sans compte.'}
 }
@@ -1723,8 +1723,28 @@ dsCreativePlace=function(kind){
     return '<article class="ww-v27-card"><strong>'+esc(item.name||'Article WARWORLD')+'</strong><p>'+esc(item.description||'Équipement officiel WARWORLD.')+'</p><div class="ww-v27-price">'+Number(item.price||0).toLocaleString('fr-FR')+' crédits</div><button class="'+(owned?'ww-v27-secondary':'ww-v27-primary')+'" data-buy="'+esc(item.id)+'" '+(owned||!cloudSession?.access_token?'disabled':'')+'>'+(owned?'DÉJÀ POSSÉDÉ':'ACHETER')+'</button></article>';
    }).join(''):'<div class="ww-v27-muted">Aucun article disponible actuellement.</div>';
    $('wwStoreItems').querySelectorAll('[data-buy]').forEach(button=>button.addEventListener('click',()=>{const item=storeOffers.find(x=>String(x.id)===button.dataset.buy);if(item)buyItem(item,button)}));
-   $('wwStoreOwned').innerHTML=storeOwned.length?storeOwned.map(item=>'<article class="ww-v27-card"><strong>'+esc(item.name)+'</strong><p>Ajouté le '+(item.purchasedAt?new Date(item.purchasedAt).toLocaleDateString('fr-FR'):'—')+'</p><span class="ww-v27-price">POSSÉDÉ</span></article>').join(''):'<div class="ww-v27-muted">Ta collection synchronisée apparaîtra ici.</div>';
+   $('wwStoreOwned').innerHTML=storeOwned.length?storeOwned.map(owned=>{
+    const catalogItem=storeOffers.find(x=>x.id===owned.id);
+    const isSkin=catalogItem?.category==='skin';
+    const equipped=isSkin&&saveD.wwSkinId===owned.id;
+    return '<article class="ww-v27-card"><strong>'+esc(owned.name)+'</strong><p>Ajouté le '+(owned.purchasedAt?new Date(owned.purchasedAt).toLocaleDateString('fr-FR'):'—')+'</p><span class="ww-v27-price">POSSÉDÉ</span>'+(isSkin?'<button class="'+(equipped?'ww-v27-secondary':'ww-v27-primary')+'" data-equip="'+esc(owned.id)+'" '+(equipped?'disabled':'')+'>'+(equipped?'ÉQUIPÉ':'ÉQUIPER')+'</button>':'')+'</article>';
+   }).join(''):'<div class="ww-v27-muted">Ta collection synchronisée apparaîtra ici.</div>';
+   $('wwStoreOwned').querySelectorAll('[data-equip]').forEach(button=>button.addEventListener('click',()=>equipSkin(button.dataset.equip)));
+
   }catch(e){storeMessage(e.message,true);$('wwStoreItems').textContent='Impossible de charger la boutique.'}
+ }
+ const skinPalette={'urban-camo':0x46535b,'desert-camo':0xb58a55,'steel-camo':0x7d8b94,'forest-camo':0x4e6947,'arctic-camo':0xb7d2dc,'night-camo':0x252d39,'digital-camo':0x617b70,'gold-camo':0xb98c32,'urban-ghost':0x526c7d,'cobalt-strike':0x315d8c,'crimson-ops':0x8e393e,'sandstorm':0x9a7048,'midnight-ice':0x5d849e,'hazard-stripe':0xb58a32,'digital-ember':0xa44f2d,'phantom-purple':0x68518e};
+ function applyWarworldSkin(id){
+  const color=skinPalette[id];if(!color||!pl?.g)return;
+  const material=new T.MeshStandardMaterial({color,roughness:.72,metalness:.08});
+  pl.g.traverse(o=>{if(o.isMesh&&cm.includes(o.material))o.material=material});
+  saveD.wwSkinId=id;
+ }
+ window.dsApplyWarworldSkin=applyWarworldSkin;
+ function equipSkin(id){
+  const item=storeOffers.find(x=>x.id===id);
+  if(!item||item.category!=='skin'||!storeOwned.some(x=>x.id===id))return;
+  applyWarworldSkin(id);localSave();syncCloud();storeMessage(item.name+' équipé !');refreshStore();
  }
  async function buyItem(item,button){
   if(!cloudSession?.access_token){showAuth();return}
@@ -1734,8 +1754,11 @@ dsCreativePlace=function(kind){
    if(result.balance!==undefined)updateBalance(result.balance);
    const save=await api('/api/sauvegarde');if(save?.data){Object.assign(saveD,save.data);updateBalance(saveD.bank||0)}
    const purchases=await api('/api/shop/purchases');storeOwned=purchases.items||[];
-   const unlockId=item.itemData?.unlockId||item.itemData?.cosmeticId||item.itemData?.skinId;
-   if(typeof unlockId==='string'&&/^[a-z0-9_-]{1,40}$/i.test(unlockId)&&!own2.includes(unlockId)){own2.push(unlockId);saveD.prem=own2;applyPrem()}
+   if(item.category==='skin'){equipSkin(item.id)}
+   else{
+    const unlockId=item.itemData?.unlockId||item.itemData?.cosmeticId||item.itemData?.skinId;
+    if(typeof unlockId==='string'&&/^[a-z0-9_-]{1,40}$/i.test(unlockId)&&!own2.includes(unlockId)){own2.push(unlockId);saveD.prem=own2;applyPrem()}
+   }
    localSave();syncCloud();storeMessage('Achat confirmé ! Ton inventaire est synchronisé avec le Hub.');await refreshStore();
   }catch(e){storeMessage(e.message,true);button.disabled=false;button.textContent='RÉESSAYER'}
  }
