@@ -128,9 +128,22 @@ async function createSession(input, playerToken) {
       });
       if (result.status < 200 || result.status >= 300) continue;
       const upstream = result.data || {};
-      if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(upstream.sessionId || ""))) continue;
-      if (!/^wss:\/\//i.test(String(upstream.signalingUrl || ""))) continue;
-      if (typeof upstream.sessionToken !== "string" || upstream.sessionToken.length < 12) continue;
+      const validUpstreamId = /^[A-Za-z0-9_-]{1,100}$/.test(String(upstream.sessionId || ""));
+      const validStreamDetails = /^wss:\/\//i.test(String(upstream.signalingUrl || "")) &&
+        typeof upstream.sessionToken === "string" && upstream.sessionToken.length >= 24;
+      if (!validUpstreamId || !validStreamDetails) {
+        // If a provider allocated a session but returned incomplete stream details,
+        // clean it up before trying another host.
+        if (validUpstreamId) {
+          try {
+            await requestProvider(provider, "/v1/sessions/" + encodeURIComponent(upstream.sessionId), {
+              method: "DELETE",
+              playerToken
+            });
+          } catch {}
+        }
+        continue;
+      }
       const sessionId = randomUUID();
       sessions.set(sessionId, {
         providerId: provider.id,
