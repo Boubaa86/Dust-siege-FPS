@@ -2185,6 +2185,70 @@ setUi();
 </script>
 
 <script>
+/* Restricted input bridge for the local Warworld Cloud host page. */
+(() => {
+  let hostSecret = "";
+  const held = new Set();
+  const localHostOrigin = /^http:\/\/(127\.0\.0\.1|localhost):3210$/;
+  const codeFor = key => ({
+    w:"KeyW",a:"KeyA",s:"KeyS",d:"KeyD",z:"KeyW",q:"KeyA",
+    r:"KeyR",g:"KeyG",shift:"ShiftLeft"," ":"Space",
+    "1":"Digit1","2":"Digit2","3":"Digit3","4":"Digit4","5":"Digit5","6":"Digit6"
+  })[String(key || "").toLowerCase()] || "";
+  const keyEvent = (code, pressed) => {
+    if (!code) return;
+    if (pressed) held.add(code); else held.delete(code);
+    const key = code === "Space" ? " " : code.startsWith("Key") ? code.slice(3).toLowerCase() : code;
+    window.dispatchEvent(new KeyboardEvent(pressed ? "keydown" : "keyup", {
+      key, code, bubbles: true, cancelable: true
+    }));
+  };
+  const mouseEvent = (type, button, buttons) => {
+    window.dispatchEvent(new MouseEvent(type, {
+      button, buttons, bubbles: true, cancelable: true
+    }));
+  };
+  const dispatch = input => {
+    if (!input || typeof input !== "object") return;
+    if (input.kind === "key") {
+      keyEvent(codeFor(input.key), Boolean(input.pressed));
+    } else if (input.kind === "move") {
+      const x = Math.max(-1, Math.min(1, Number(input.x) || 0));
+      const y = Math.max(-1, Math.min(1, Number(input.y) || 0));
+      keyEvent("KeyA", x < -0.2); keyEvent("KeyD", x > 0.2);
+      keyEvent("KeyW", y < -0.2); keyEvent("KeyS", y > 0.2);
+    } else if (input.kind === "look") {
+      const event = new MouseEvent("mousemove", { bubbles: true, cancelable: true, buttons: 2 });
+      Object.defineProperty(event, "movementX", { value: Number(input.x || 0) * 120 });
+      Object.defineProperty(event, "movementY", { value: Number(input.y || 0) * 120 });
+      window.dispatchEvent(event);
+    } else if (input.kind === "button") {
+      const button = String(input.button || "");
+      const pressed = Boolean(input.pressed);
+      if (button === "fire") mouseEvent(pressed ? "mousedown" : "mouseup", 0, pressed ? 1 : 0);
+      else if (button === "aim") mouseEvent(pressed ? "mousedown" : "mouseup", 2, pressed ? 2 : 0);
+      else if (button === "jump") keyEvent("Space", pressed);
+      else if (button === "reload") keyEvent("KeyR", pressed);
+      else if (button === "grenade") keyEvent("KeyG", pressed);
+    }
+  };
+  window.addEventListener("message", event => {
+    if (event.source !== window.parent || !localHostOrigin.test(event.origin)) return;
+    const message = event.data;
+    if (message?.type === "warworld-host-init" && typeof message.secret === "string" && message.secret.length >= 32) {
+      hostSecret = message.secret;
+      event.source.postMessage({ type: "warworld-host-ready", secret: hostSecret }, event.origin);
+      return;
+    }
+    if (message?.type !== "warworld-cloud-input" || !hostSecret || message.secret !== hostSecret) return;
+    dispatch(message.input);
+  });
+  window.addEventListener("blur", () => {
+    for (const code of [...held]) keyEvent(code, false);
+  });
+})();
+</script>
+<script>
 /* Optional cloud mode: expose the existing Supabase session without changing local gameplay. */
 window.WarworldCloudAuth = {
   async getAccessToken() {
