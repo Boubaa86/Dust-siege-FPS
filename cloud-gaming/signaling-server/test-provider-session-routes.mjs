@@ -6,5 +6,7 @@ assert.match(source, /POST.*v1\/provider-sessions/);
 assert.match(source, /DELETE.*provider-sessions/);
 assert.match(source, /createProviderSession\(userId\)/);
 assert.match(source, /revokeProviderSession\(revokeMatch\[1\]\)/);
+assert.match(source, /msg\?\.type==="ping"/);
+assert.match(source, /sessionTimers\.has\(claims\.sessionId\)/);
 assert.match(source, /\["player", "host"\]/);
 console.log("Provider session routes and peer-role checks are present.");
