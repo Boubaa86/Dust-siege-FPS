@@ -1,0 +1,33 @@
+services:
+  warworld-gpu-host-agent:
+    build: .
+    container_name: warworld-gpu-host-agent
+    restart: unless-stopped
+    init: true
+    gpus: all
+    env_file:
+      - .env
+    ports:
+      # Keep the host agent private. Publish only through a TLS tunnel/proxy.
+      - "127.0.0.1:3200:3200"
+    volumes:
+      - ./runners:/opt/warworld/bin:ro
+    environment:
+      WARWORLD_GPU_START_COMMAND: /opt/warworld/bin/start-session
+      WARWORLD_GPU_STOP_COMMAND: /opt/warworld/bin/stop-session
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    security_opt:
+      - no-new-privileges:true
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: warworld-gpu-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      - warworld-gpu-host-agent
+    profiles:
+      - tunnel
