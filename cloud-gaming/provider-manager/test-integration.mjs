@@ -140,7 +140,7 @@ test("manager authenticates, selects providers by priority/capacity, and routes 
     assert.deepEqual(primary.deleted, ["primary-session-1"]);
 
     const removeSecond = await fetch(base + "/v1/sessions/" + backupData.sessionId, {
-      method: "DELETE", headers: { authorization: headers.authorization }
+      method: "DELETE", headers: { authorization: headers.authorization, "x-warworld-player-token": PLAYER_TOKEN }
     });
     assert.equal(removeSecond.status, 200);
     assert.deepEqual(backup.deleted, ["backup-session-1"]);
