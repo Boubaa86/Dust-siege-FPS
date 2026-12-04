@@ -146,6 +146,50 @@ body > canvas { z-index: 0 !important; }
     -webkit-tap-highlight-color: transparent;
   }
 </style>
+<style id="warworld-v30-visual-polish">
+/* WARWORLD V30 — polish visuel additif, sans toucher au gameplay */
+:root{--ww-gold:#e4ad55;--ww-ink:#090d12;--ww-panel:rgba(13,20,28,.88);--ww-line:rgba(228,173,85,.34);--ww-muted:#aeb9c4}
+#hud{z-index:3}
+#hud .t{font-family:Impact,'Arial Narrow',sans-serif;letter-spacing:1.2px;text-shadow:0 2px 3px #000,0 0 12px #000}
+#wave{font-size:clamp(17px,3vw,23px);color:#fff;text-shadow:0 2px 5px #000,0 0 14px #d69a3c}
+#score,#cash{padding:5px 10px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(5,9,13,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#cash{color:#a7f08c!important;border-color:rgba(143,224,122,.35)}
+#ammo{padding:5px 12px;border:1px solid var(--ww-line);border-radius:10px;background:rgba(5,9,13,.72);font-size:clamp(30px,6vw,42px);line-height:1;text-shadow:0 2px 5px #000}
+#hpw{height:13px;border:1px solid rgba(255,255,255,.45);border-radius:4px;overflow:hidden;background:rgba(0,0,0,.72);box-shadow:0 3px 14px #0008}
+#hp{background:linear-gradient(90deg,#bd7432,#e7bd63);transition:width .18s ease}
+#ch i{border-radius:2px;box-shadow:0 0 4px #000,0 0 2px #fff}
+#vig{z-index:1}
+#dmg{z-index:4}
+.ov{background:linear-gradient(145deg,rgba(5,9,14,.94),rgba(7,10,14,.97));backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#menu{background:radial-gradient(ellipse at 50% 8%,rgba(119,77,29,.42),transparent 46%),linear-gradient(160deg,#111b25,#070a0e 72%)}
+#menu h1{color:#edbd70;letter-spacing:.08em;text-shadow:0 3px 0 #69421c,0 8px 26px #000}
+#menu .mc{min-height:76px;border:1px solid rgba(228,173,85,.42);background:linear-gradient(135deg,rgba(35,47,58,.96),rgba(12,18,24,.98));box-shadow:0 8px 22px #0006;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+#menu .mc:active{transform:scale(.985);background:linear-gradient(135deg,#d9a441,#a66a2c);color:#17120c}
+#menu .mc .mi{filter:drop-shadow(0 2px 4px #000)}
+#menu>button:not(.mc){border-color:rgba(228,173,85,.32);background:rgba(255,255,255,.055);transition:background .16s ease,border-color .16s ease}
+#menu>button:not(.mc):active{background:rgba(228,173,85,.22);border-color:var(--ww-gold)}
+#ww-briefing,#ww-field-intel{width:min(720px,100%);border:1px solid var(--ww-line);border-radius:14px;background:linear-gradient(135deg,rgba(22,33,43,.94),rgba(8,13,18,.96));box-shadow:0 12px 30px #0007}
+#ww-briefing{padding:12px 15px}
+#ww-field-intel{padding:13px 15px}
+#cards{width:min(680px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+#cards button{min-width:0;border:1px solid var(--ww-line);border-radius:10px;background:linear-gradient(145deg,#293744,#121a22);color:#f3e6cf;padding:12px 10px;font-size:15px;letter-spacing:.5px;transform:none;box-shadow:0 6px 16px #0005}
+#cards button:active{background:#b77b35;color:#111}
+#stc{max-width:560px}
+#stc button{border-radius:10px;transform:none;font-size:15px;padding:10px 16px}
+button:focus-visible{outline:3px solid #f1c77f;outline-offset:3px}
+@media(max-width:600px){
+ #menu{padding-left:12px;padding-right:12px;gap:8px}
+ #modes{grid-template-columns:1fr;gap:8px}
+ #menu .mc{min-height:66px;padding:10px 12px}
+ #menu .mc .mi{font-size:26px}
+ #ww-briefing,#ww-field-intel{padding:10px 12px}
+ #ammo{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ #hpw{left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+}
+@media(prefers-reduced-motion:reduce){
+ #hp,.mc,button{transition:none!important;animation:none!important}
+}
+</style>
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
