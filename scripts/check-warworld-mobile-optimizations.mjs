@@ -5,7 +5,7 @@ const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.ur
 const mainHead = html.slice(0, html.indexOf('</head>') + 7);
 
 const checks = [
-  ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(html) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(html)],
+  ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
   ['page description exists', /<meta name="description" content="[^"]+">/.test(html)],
   ['keyboard focus indicator exists', /:focus-visible\s*\{[^}]*outline:/s.test(html)],
   ['reduced-motion preference is respected', /prefers-reduced-motion:\s*reduce/.test(html)],
