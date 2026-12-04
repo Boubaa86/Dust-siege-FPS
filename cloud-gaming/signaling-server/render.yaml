@@ -18,7 +18,7 @@ services:
       - key: WARWORLD_PUBLIC_SIGNALING_URL
         sync: false
       - key: WARWORLD_SIGNALING_ORIGINS
-        value: https://dust-siege-game-v9.onrender.com,https://dust-siege-hub.onrender.com
+        value: https://dust-siege-game-v9.onrender.com,https://dust-siege-hub.onrender.com,http://127.0.0.1:3210,http://localhost:3210
       - key: WARWORLD_TURN_URLS
         sync: false
       - key: WARWORLD_TURN_SHARED_SECRET
