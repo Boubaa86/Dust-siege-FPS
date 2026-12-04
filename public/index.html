@@ -2018,4 +2018,23 @@ setUi();
 })();
 </script>
 
+<script>
+/* Optional cloud mode: expose the existing Supabase session without changing local gameplay. */
+window.WarworldCloudAuth = {
+  async getAccessToken() {
+    try {
+      if (!sb && typeof dsEnsureSupabase === "function") await dsEnsureSupabase();
+      if ((!cloudSession || !cloudSession.access_token) && sb) {
+        const result = await sb.auth.getSession();
+        cloudSession = result.data && result.data.session ? result.data.session : null;
+      }
+      return cloudSession && cloudSession.access_token ? cloudSession.access_token : null;
+    } catch (error) {
+      console.warn("Warworld Cloud login unavailable:", error);
+      return null;
+    }
+  }
+};
+</script>
+<script type="module" src="./cloud-gaming/client/warworld-cloud-ui.mjs"></script>
 </body></html>
