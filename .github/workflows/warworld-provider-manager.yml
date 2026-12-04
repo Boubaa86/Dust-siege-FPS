@@ -13,10 +13,14 @@ on:
   push:
     branches: [main, feature/warworld-multi-gpu-manager]
     paths:
+      - "cloud-gaming/gateway/**"
       - "cloud-gaming/provider-manager/**"
       - "cloud-gaming/gpu-host-agent/**"
       - "cloud-gaming/signaling-server/**"
       - "cloud-gaming/client/**"
+      - "public/cloud-gaming/client/**"
+      - "public/index.html"
+      - "warworld-v26.2-index.html"
       - ".github/workflows/warworld-provider-manager.yml"
 jobs:
   checks:
