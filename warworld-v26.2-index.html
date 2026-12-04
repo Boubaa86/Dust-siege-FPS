@@ -494,8 +494,49 @@ const has=id=>own2.includes(id);
 function applyPrem(){const col=has('skin3')?0xd9a441:has('skin2')?0x1b1d20:has('skin1')?0xb09060:0;if(col){const sm=new T.MeshStandardMaterial({color:col,roughness:.7,metalness:has('skin3')?.8:0});pl.g.traverse(o=>{if(o.isMesh&&cm.includes(o.material))o.material=sm})}if(has('gold')){mm.color.set(0xd9a441);mm.metalness=1;mm.roughness=.25}}
 let dsIsDeveloper=false;
 const AVATAR_COLORS={desert:{name:'Désert',hex:0xb58a55},olive:{name:'Vert militaire',hex:0x526b3b},black:{name:'Noir tactique',hex:0x30343a},blue:{name:'Bleu commando',hex:0x315b91},red:{name:'Rouge',hex:0x963d35},white:{name:'Arctique',hex:0xbfc8ce}};
-const AVATAR_GEAR={helmet:{none:'Sans casque',standard:'Casque tactique',visor:'Casque visière'},vest:{none:'Sans gilet',light:'Gilet léger',heavy:'Gilet lourd'},pack:{none:'Sans sac',small:'Sac compact',radio:'Sac radio'}};
-function makeAvatarGear(parent,preview=false){saveD.avatarGear=saveD.avatarGear||{helmet:'standard',vest:'light',pack:'small'};const g=new T.Group(),k=preview?1:1;const mat=(c,metal=0)=>new T.MeshStandardMaterial({color:c,roughness:.72,metalness:metal});const dark=mat(0x252a27,.25),accent=mat(0xb58a55,.15);const add=(geo,m,x,y,z)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o)};const choice=saveD.avatarGear||{};if(choice.helmet&&choice.helmet!=='none'){add(new T.SphereGeometry(.19,16,10,0,Math.PI*2,0,Math.PI*.62),dark,0,1.88,0);add(new T.BoxGeometry(.34,.045,.24),choice.helmet==='visor'?accent:dark,0,1.79,.12);if(choice.helmet==='visor')add(new T.BoxGeometry(.24,.07,.025),mat(0x263f4b,.55),0,1.78,.145)}if(choice.vest&&choice.vest!=='none'){add(new T.BoxGeometry(choice.vest==='heavy'?.48:.42,.48,.28),choice.vest==='heavy'?dark:accent,0,1.34,.015);for(const x of [-.17,.17])add(new T.BoxGeometry(.07,.16,.055),dark,x,1.34,.17)}if(choice.pack&&choice.pack!=='none'){add(new T.BoxGeometry(choice.pack==='radio'?.22:.3,.38,.16),dark,0,1.34,-.2);if(choice.pack==='radio')add(new T.BoxGeometry(.06,.3,.06),accent,.13,1.57,-.2)}parent.add(g);return g;}
+const AVATAR_GEAR={helmet:{none:'Sans casque',standard:'Casque tactique',visor:'Casque visière',recon:'Casque reconnaissance',heavy:'Casque lourd'},vest:{none:'Sans gilet',light:'Gilet léger',heavy:'Gilet lourd',operator:'Gilet opérateur'},pack:{none:'Sans sac',small:'Sac compact',radio:'Sac radio',assault:'Sac d’assaut'}};
+function makeAvatarGear(parent,preview=false){
+ saveD.avatarGear=saveD.avatarGear||{helmet:'standard',vest:'light',pack:'small'};
+ const g=new T.Group(),choice=saveD.avatarGear||{};
+ const palette=AVATAR_COLORS[(saveD.avatarColor)||'desert']?.hex||0x8a7959;
+ const mat=(c,metal=0,rough=.72)=>new T.MeshStandardMaterial({color:c,roughness:rough,metalness:metal});
+ const dark=mat(0x202722,.24),fabric=mat(palette,.04,.94),accent=mat(0x9b865d,.12),black=mat(0x111715,.38),glass=mat(0x263f4b,.62,.22);
+ const add=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;g.add(o);return o};
+ const box=(x,y,z,sx,sy,sz,m)=>add(new T.BoxGeometry(sx,sy,sz),m,x,y,z);
+ const cyl=(x,y,z,r,h,m)=>add(new T.CylinderGeometry(r,r,h,10),m,x,y,z);
+ const helmet=choice.helmet||'standard',vest=choice.vest||'light',pack=choice.pack||'small';
+ if(helmet!=='none'){
+  add(new T.SphereGeometry(helmet==='heavy'?.205:.19,16,10,0,Math.PI*2,0,Math.PI*.62),helmet==='recon'?fabric:dark,0,1.88,0);
+  box(0,1.79,.12,.36,.045,.25,helmet==='visor'?accent:dark);
+  if(helmet==='visor'||helmet==='recon')box(0,1.79,.148,.25,.065,.025,glass);
+  if(helmet==='heavy'){box(-.19,1.79,0,.055,.16,.16,dark);box(.19,1.79,0,.055,.16,.16,dark)}
+  if(helmet==='recon'){box(-.13,1.72,.13,.09,.045,.04,black);box(.13,1.72,.13,.09,.045,.04,black);box(0,1.69,.13,.08,.025,.035,accent)}
+  box(0,1.97,-.02,.12,.035,.16,accent);
+ }
+ if(vest!=='none'){
+  const heavy=vest==='heavy',operator=vest==='operator';
+  box(0,1.35,.025,heavy?.49:operator?.46:.42,heavy?.52:.46,.30,heavy?dark:fabric);
+  box(0,1.39,.19,operator?.31:.28,.27,.045,accent);
+  for(const x of [-.17,-.055,.055,.17]){
+   box(x,1.28,.225,.065,.15,.065,dark);
+   box(x,1.31,.265,.045,.055,.012,accent);
+  }
+  for(const x of [-.24,.24]){box(x,1.49,.015,.11,.2,.22,dark);box(x,1.49,.13,.08,.1,.035,accent)}
+  box(0,1.08,.015,.44,.07,.28,black);
+  if(operator||heavy){for(const x of [-.22,.22])box(x,1.17,.22,.07,.12,.06,accent);box(0,1.55,-.16,.13,.13,.08,dark)}
+  if(heavy){box(-.12,1.02,.04,.12,.14,.12,dark);box(.12,1.02,.04,.12,.14,.12,dark)}
+ }
+ if(pack!=='none'){
+  const assault=pack==='assault',radio=pack==='radio';
+  box(0,1.36,-.205,assault?.36:radio?.24:.30,assault?.48:.38,.17,dark);
+  box(0,1.2,-.30,assault?.31:.23,.16,.055,fabric);
+  if(assault){box(-.13,1.48,-.30,.09,.22,.06,accent);box(.13,1.48,-.30,.09,.22,.06,accent);box(0,1.59,-.25,.18,.1,.1,dark)}
+  if(radio){box(.13,1.55,-.23,.07,.26,.07,accent);cyl(.13,1.76,-.23,.012,.2,black)}
+  box(-.19,1.48,-.03,.055,.36,.06,accent);box(.19,1.48,-.03,.055,.36,.06,accent);
+ }
+ if(vest!=='none'){box(.25,1.34,.12,.045,.12,.07,black);box(-.25,1.34,.12,.045,.12,.07,black)}
+ parent.add(g);return g;
+}
 let gameAvatarGear=null;
 function applyAvatarColor(){const key=(saveD&&saveD.avatarColor)||localStorage.getItem('dsavatar')||'desert',color=AVATAR_COLORS[key]?.hex||AVATAR_COLORS.desert.hex;pl.g.traverse(o=>{if(!o.isMesh)return;const wasArray=Array.isArray(o.material);if(!o.userData._avatarBase){const mats=wasArray?o.material:[o.material];o.userData._avatarBase=mats.map(m=>m?.clone?.()||m)}const changed=o.userData._avatarBase.map(m=>{if(!m?.clone)return m;const c=m.clone();if(c.color)c.color.setHex(color);return c});o.material=wasArray?changed:changed[0]})}
 
