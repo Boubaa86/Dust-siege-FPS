@@ -38,14 +38,14 @@ test("GPU host agent verifies Supabase identity, enforces capacity, and starts/s
   const stopPath = path.join(temp, "stop-runner");
 
   await writeFile(nvidiaPath, "#!/usr/bin/env node\nprocess.stdout.write('NVIDIA Test GPU, 8192 MiB, 4096 MiB, 12 %\\n');\n");
-  const runnerSource = `#!/usr/bin/env node
+  const runnerSource = kind => `#!/usr/bin/env node
 let input = "";
 process.stdin.setEncoding("utf8");
 process.stdin.on("data", chunk => input += chunk);
 process.stdin.on("end", () => {
   const data = JSON.parse(input || "{}");
-  require("node:fs").appendFileSync(process.env.TEST_RUNNER_LOG, JSON.stringify({ runner: process.env.RUNNER_KIND, data }) + "\\n");
-  if (process.env.RUNNER_KIND === "start") {
+  require("node:fs").appendFileSync(process.env.TEST_RUNNER_LOG, JSON.stringify({ runner: "${kind}", data }) + "\\n");
+  if ("${kind}" === "start") {
     process.stdout.write(JSON.stringify({
       sessionId: "gpu-session-1",
       signalingUrl: "wss://signal.example.test/room-1",
@@ -55,8 +55,8 @@ process.stdin.on("end", () => {
   } else process.stdout.write(JSON.stringify({ ok: true }));
 });
 `;
-  await writeFile(startPath, runnerSource);
-  await writeFile(stopPath, runnerSource);
+  await writeFile(startPath, runnerSource("start"));
+  await writeFile(stopPath, runnerSource("stop"));
   await Promise.all([nvidiaPath, startPath, stopPath].map(file => chmod(file, 0o755)));
 
   const authServer = http.createServer((req, res) => {
@@ -151,6 +151,7 @@ process.stdin.on("end", () => {
     assert.equal(logLines[1].data.sessionId, "gpu-session-1");
   } finally {
     child.kill("SIGTERM");
+    if (child.exitCode === null) await once(child, "exit");
     await new Promise(resolve => authServer.close(resolve));
     await rm(temp, { recursive: true, force: true });
   }
