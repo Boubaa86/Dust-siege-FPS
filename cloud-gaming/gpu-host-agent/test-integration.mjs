@@ -71,6 +71,11 @@ process.stdin.on("end", () => {
       return;
     }
     res.setHeader("content-type", "application/json");
+    if (req.method === "GET" && req.url === "/v1/ice-config" &&
+        req.headers.authorization === "Bearer " + HOST_PEER_TOKEN) {
+      res.end(JSON.stringify({ iceServers: [{ urls: ["stun:stun.example.test:3478"] }] }));
+      return;
+    }
     if (req.method === "POST" && req.url === "/v1/provider-sessions") {
       const chunks = [];
       for await (const chunk of req) chunks.push(chunk);
@@ -119,6 +124,7 @@ process.stdin.on("end", () => {
       SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
       WARWORLD_SIGNALING_PROVIDER_URL: "http://127.0.0.1:" + signalingPort + "/v1/provider-sessions",
       WARWORLD_SIGNALING_PROVIDER_KEY: SIGNALING_KEY,
+      WARWORLD_SIGNALING_ICE_URL: "http://127.0.0.1:" + signalingPort + "/v1/ice-config",
       TEST_RUNNER_LOG: logPath
     },
     stdio: ["ignore", "pipe", "pipe"]
@@ -196,6 +202,7 @@ process.stdin.on("end", () => {
     assert.equal(logLines[0].data.signalingSessionId, SIGNALING_SESSION_ID);
     assert.equal(logLines[0].data.signalingUrl, "wss://signal.example.test/signal");
     assert.equal(logLines[0].data.hostToken, HOST_PEER_TOKEN);
+    assert.deepEqual(logLines[0].data.iceServers, [{ urls: ["stun:stun.example.test:3478"] }]);
     assert.equal("playerToken" in logLines[0].data, false);
     assert.equal("accessToken" in logLines[0].data, false);
     assert.equal("playerToken" in logLines[0].data, false);
