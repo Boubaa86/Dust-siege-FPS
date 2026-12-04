@@ -32,6 +32,8 @@ Run with Node.js 20+:
 npm test
 npm run check
 npm start
+
+The test suite includes an HTTP integration test with two local mock providers. It verifies priority selection, automatic fallback when the primary reaches capacity, caller authentication, player-token forwarding, and correct session teardown routing.
 ```
 
 ## Important limitations
