@@ -24,7 +24,7 @@ function parseProviders(raw) {
       throw new Error("Provider URLs must use HTTPS (HTTP is allowed only on localhost)");
     }
     const token = String(item.token || "");
-    if (token.length < 20) throw new Error("Each provider requires a private token of at least 20 characters");
+    if (token.length < 24) throw new Error("Each provider requires a private token of at least 24 characters");
     return {
       id, url: url.origin, token,
       priority: Number.isFinite(Number(item.priority)) ? Number(item.priority) : 100,
