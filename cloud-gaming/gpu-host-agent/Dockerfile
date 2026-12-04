@@ -11,8 +11,8 @@ RUN apt-get update \
     && echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_20.x nodistro main" > /etc/apt/sources.list.d/nodesource.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends nodejs \
-    && groupadd --system --gid 44 video || true \
-    && groupadd --system --gid 109 render || true \
+    && (getent group video >/dev/null || groupadd --system video) \
+    && (getent group render >/dev/null || groupadd --system render) \
     && useradd --system --create-home --uid 10001 --groups video,render node \
     && rm -rf /var/lib/apt/lists/*
 
