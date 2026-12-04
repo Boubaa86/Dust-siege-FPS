@@ -4,7 +4,7 @@
 
 Saturn Cloud's official pages describe different resource types and plan limits:
 
-- The Hosted Free plan is described as a way to try the platform; the plans page describes free GPU Jupyter access, not an always-on game host.
+- The Hosted Free plan currently advertises 10 GPU Jupyter hours and 3 Dask hours per month. That is a limited notebook allowance, not an always-on game host.
 - The current quickstart identifies Deployments as continuously running resources and lists them as Hosted Pro and Enterprise resources.
 - The Deployments guide says a deployment is continuously running, and therefore keeps using resources and incurring expenses. It exposes an HTTP application on port 8000 and requires binding to `0.0.0.0`.
 
@@ -13,7 +13,7 @@ Official references:
 - [Quickstart and resource types](https://saturncloud.io/docs/user-guide/getting-started/quickstart/)
 - [Deployments](https://saturncloud.io/docs/user-guide/how-to/resources/deployments/)
 
-The public marketing page may advertise a monthly free compute allowance, but that is not proof that a persistent GPU deployment, public WebRTC media path, or continuous game hosting is included. Do not design Warworld around an assumed free always-on Saturn endpoint and do not add a payment method.
+The monthly free notebook allowance is not proof that a persistent GPU deployment, public WebRTC media path, or continuous game hosting is included. Do not design Warworld around an assumed free always-on Saturn endpoint and do not add a payment method.
 
 ## What could be tested there
 
