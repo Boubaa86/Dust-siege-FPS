@@ -13,6 +13,8 @@ for (const name of names) {
   assert.equal(published, source, "Published browser module is out of sync: " + name);
 }
 const game = await readFile(new URL("../../public/index.html", import.meta.url), "utf8");
-assert.match(game, /WarworldCloudAuth/);
-assert.match(game, /cloud-gaming\/client\/warworld-cloud-ui\.mjs/);
-console.log("Public Warworld game cloud modules are synchronized.");
+const renderSource = await readFile(new URL("../../warworld-v26.2-index.html", import.meta.url), "utf8");
+assert.equal(game, renderSource, "public/index.html must match the file copied by Render's build command");
+assert.match(renderSource, /WarworldCloudAuth/);
+assert.match(renderSource, /cloud-gaming\\/client\\/warworld-cloud-ui\\.mjs/);
+console.log("Render game source and public cloud modules are synchronized.");
