@@ -1724,7 +1724,7 @@ dsCreativePlace=function(kind){
    }).join(''):'<div class="ww-v27-muted">Aucun article disponible actuellement.</div>';
    $('wwStoreItems').querySelectorAll('[data-buy]').forEach(button=>button.addEventListener('click',()=>{const item=storeOffers.find(x=>String(x.id)===button.dataset.buy);if(item)buyItem(item,button)}));
    $('wwStoreOwned').innerHTML=storeOwned.length?storeOwned.map(owned=>{
-    const catalogItem=storeOffers.find(x=>x.id===owned.id);
+    const catalogItem=storeOffers.find(x=>x.id===owned.id)||owned;
     const isSkin=catalogItem?.category==='skin';
     const equipped=isSkin&&saveD.wwSkinId===owned.id;
     return '<article class="ww-v27-card"><strong>'+esc(owned.name)+'</strong><p>Ajouté le '+(owned.purchasedAt?new Date(owned.purchasedAt).toLocaleDateString('fr-FR'):'—')+'</p><span class="ww-v27-price">POSSÉDÉ</span>'+(isSkin?'<button class="'+(equipped?'ww-v27-secondary':'ww-v27-primary')+'" data-equip="'+esc(owned.id)+'" '+(equipped?'disabled':'')+'>'+(equipped?'ÉQUIPÉ':'ÉQUIPER')+'</button>':'')+'</article>';
@@ -1742,7 +1742,7 @@ dsCreativePlace=function(kind){
  }
  window.dsApplyWarworldSkin=applyWarworldSkin;
  function equipSkin(id){
-  const item=storeOffers.find(x=>x.id===id);
+  const item=storeOffers.find(x=>x.id===id)||storeOwned.find(x=>x.id===id);
   if(!item||item.category!=='skin'||!storeOwned.some(x=>x.id===id))return;
   applyWarworldSkin(id);localSave();syncCloud();storeMessage(item.name+' équipé !');refreshStore();
  }
