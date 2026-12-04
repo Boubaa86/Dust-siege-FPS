@@ -85,10 +85,17 @@ const server=http.createServer(async(req,res)=>{
     const user=await verifySupabaseUser(accessToken,{url:SUPABASE_URL,publishableKey:SUPABASE_PUBLISHABLE_KEY});
     if(!user) return sendHttp(res,401,{error:"Invalid or expired Warworld login"},origin);
     if(!SECRET || !PUBLIC_SIGNALING_URL) return sendHttp(res,503,{error:"Session signing or public signaling URL is not configured"},origin);
+    let signalingUrl;
+    try {
+      const publicUrl=new URL(PUBLIC_SIGNALING_URL);
+      if(publicUrl.protocol!=="https:") throw new Error("HTTPS required");
+      publicUrl.protocol="wss:";
+      signalingUrl=publicUrl.toString().replace(/\\/$/,"")+"/signal";
+    } catch { return sendHttp(res,503,{error:"Public signaling URL must be a valid HTTPS URL"},origin); }
     const tokens=issueSessionTokens({userId:user.id,secret:SECRET,ttlSeconds:900});
     return sendHttp(res,201,{
       sessionId:tokens.sessionId,
-      signalingUrl:PUBLIC_SIGNALING_URL+"/signal",
+      signalingUrl,
       playerToken:tokens.playerToken,
       hostToken:tokens.hostToken,
       expiresAt:tokens.expiresAt,
