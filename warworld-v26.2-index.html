@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WARWORLD"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1a1208"><title>WARWORLD – FPS</title>
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WARWORLD"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#1a1208"><meta name="description" content="WARWORLD : jeu FPS tactique en 3D, modes de jeu, personnalisation et combats multijoueurs."><title>WARWORLD – FPS</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Impact,'Arial Narrow',sans-serif;color:#f3e6cf;touch-action:none;user-select:none;-webkit-user-select:none}
 canvas{display:block;position:fixed;inset:0;width:100vw!important;height:100dvh!important;max-width:100%;max-height:100%;touch-action:none}
@@ -172,7 +172,24 @@ button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
 .ww-v27-status{min-height:22px;color:#8ce8bd;font:600 13px 'Rajdhani',sans-serif}
 #wwStoreOpen,#wwSocialOpen,#wwFeedbackOpen{font-size:17px!important;border-color:#70d9ee77!important}
 @media(max-width:600px){#wwHudIntel{left:130px;max-width:45vw;font-size:9px}.ww-v27-panel{padding:12px}.ww-v27-grid{grid-template-columns:1fr}}
-</style></head><body>
+</style>
+<style id="warworld-accessibility-basics">
+/* Accessible keyboard focus and reduced motion for interface transitions. */
+:focus-visible {
+  outline: 3px solid #ffd36b !important;
+  outline-offset: 3px !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #menu h1 { animation: none !important; }
+  button, a, input, select, textarea {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+</style>
+</head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
 <div id="di" style="position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px;border-radius:50%;border:6px solid transparent;border-top-color:#e22;opacity:0"></div><div id="hm"></div><div class="t" id="rad" style="bottom:calc(76px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:18px;opacity:0;transition:opacity .3s;color:#9fd4ff"></div><div class="t" id="kf" style="top:58%;left:0;right:0;text-align:center;font-size:22px;opacity:0;transition:opacity .3s;color:#d9a441"></div><div class="t" id="ban"></div></div>
