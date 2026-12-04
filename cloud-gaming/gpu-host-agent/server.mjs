@@ -40,13 +40,19 @@ function runCommand(executable, payload) {
   });
 }
 async function gpuInfo() {
-  try {
-    const result = await runCommand("nvidia-smi", ["--query-gpu=name,memory.total,memory.free,utilization.gpu", "--format=csv,noheader"]);
-    return { available: true, details: result };
-  } catch {
-    // nvidia-smi may be unavailable in CPU-only test environments.
-    return { available: false, details: null };
-  }
+  return new Promise((resolve) => {
+    const child = spawn("nvidia-smi", ["--query-gpu=name,memory.total,memory.free,utilization.gpu", "--format=csv,noheader"], { stdio: ["ignore", "pipe", "ignore"], shell: false });
+    let output = "";
+    const timer = setTimeout(() => child.kill("SIGKILL"), 3000);
+    child.stdout.setEncoding("utf8").on("data", chunk => { output += chunk.slice(0, 2048); });
+    child.on("error", () => { clearTimeout(timer); resolve({ available: false, details: null }); });
+    child.on("close", code => {
+      clearTimeout(timer);
+      resolve(code === 0 && output.trim()
+        ? { available: true, details: output.trim().split("\\n").slice(0, 4) }
+        : { available: false, details: null });
+    });
+  });
 }
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url || "/", "http://localhost");
