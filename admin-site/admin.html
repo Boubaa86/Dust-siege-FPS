@@ -165,18 +165,18 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
   </section>
 
   <section class="page" id="page-events">
-    <div class="sectionHead"><div><h2>Événements et saisons</h2><p>Prépare tes événements dans un brouillon privé avant toute publication.</p></div><span class="badge warn">Brouillons locaux uniquement</span></div>
+    <div class="sectionHead"><div><h2>Événements et saisons</h2><p>Prépare tes événements et annonce-les directement aux joueurs.</p></div><span class="badge">Brouillons + annonces en direct</span></div>
     <div class="split">
       <article class="card"><h2>Créer un brouillon</h2><form id="eventDraftForm">
         <div class="field"><label for="eventName">Nom de l’événement</label><input id="eventName" maxlength="60" required placeholder="Ex. Week-end double XP"></div>
         <div class="field"><label for="eventDescription">Description</label><input id="eventDescription" maxlength="180" placeholder="Description visible dans le projet"></div>
         <div class="field"><label for="eventStart">Début</label><input id="eventStart" type="datetime-local" required></div>
         <div class="field"><label for="eventEnd">Fin</label><input id="eventEnd" type="datetime-local" required></div>
-        <button class="btn" type="submit">Enregistrer le brouillon</button>
-      </form><p id="eventDraftMsg" class="muted small"></p></article>
+        <div class="toolbar"><button class="btn secondary" type="submit">Enregistrer le brouillon</button><button class="btn" type="button" id="eventAnnounceNow">📢 Annoncer aux joueurs</button></div>
+      </form><p id="eventDraftMsg" class="muted small" aria-live="polite"></p></article>
       <article class="card"><h2>Mes brouillons</h2><div id="eventDraftList" class="list"><div class="empty">Aucun brouillon.</div></div></article>
     </div>
-    <div class="infoBox">Ces brouillons restent dans le stockage de ce navigateur. Ils ne sont pas envoyés au jeu et ne lancent aucun événement automatiquement.</div>
+    <div class="infoBox">Les brouillons restent sur cet appareil. « Annoncer aux joueurs » envoie immédiatement une information via la messagerie en jeu ; cela ne programme pas automatiquement un événement, ne modifie pas les règles de jeu et ne distribue pas de récompenses.</div>
   </section>
 
   <section class="page" id="page-updates">
@@ -667,6 +667,15 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
     $('eventDraftList').innerHTML=items.length?items.map((e,i)=>'<div class="listRow"><div><b>'+esc(e.name)+'</b><div class="listSub">'+esc(e.description||'Sans description')+' · '+date(e.start)+' → '+date(e.end)+'</div></div><button class="btn ghost" data-remove-event="'+i+'">Supprimer</button></div>').join(''):'<div class="empty">Aucun brouillon.</div>';
     $('eventDraftList').querySelectorAll('[data-remove-event]').forEach(b=>b.addEventListener('click',()=>{const a=readDrafts('ds_admin_event_drafts');a.splice(Number(b.dataset.removeEvent),1);writeDrafts('ds_admin_event_drafts',a);renderEventDrafts()}));
   }
+  $('eventAnnounceNow').addEventListener('click',async()=>{
+    const name=$('eventName').value.trim(),description=$('eventDescription').value.trim(),start=$('eventStart').value,end=$('eventEnd').value;
+    if(!name||!start||!end||!(new Date(end)>new Date(start))){$('eventDraftMsg').textContent='Complète le nom et les dates ; la fin doit être après le début.';return}
+    const message='ÉVÉNEMENT : '+name+'\\n'+(description?description+'\\n':'')+'Début : '+date(start)+' · Fin : '+date(end);
+    const btn=$('eventAnnounceNow');btn.disabled=true;btn.textContent='Envoi…';
+    try{const result=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message,broadcast:true})});$('eventDraftMsg').textContent='Annonce envoyée à '+fmt(result.recipientCount)+' connexion(s).';loadAdminMessagesHistory().catch(()=>{})}
+    catch(err){$('eventDraftMsg').textContent='Échec de l’annonce : '+err.message}
+    finally{btn.disabled=false;btn.textContent='📢 Annoncer aux joueurs'}
+  });
   $('eventDraftForm').addEventListener('submit',e=>{e.preventDefault();const start=new Date($('eventStart').value),end=new Date($('eventEnd').value);if(!(end>start)){$('eventDraftMsg').textContent='La date de fin doit être après le début.';return}const a=readDrafts('ds_admin_event_drafts');a.unshift({name:$('eventName').value.trim(),description:$('eventDescription').value.trim(),start:start.toISOString(),end:end.toISOString(),createdAt:new Date().toISOString()});writeDrafts('ds_admin_event_drafts',a.slice(0,20));$('eventDraftMsg').textContent='Brouillon enregistré sur cet appareil.';$('eventDraftForm').reset();renderEventDrafts()});
   async function loadUpdates(){const d=await request('/api/admin/diagnostics');$('updateApi').innerHTML='<span class="statusOk">En ligne</span>';$('updateDb').innerHTML='<span class="statusOk">Connectée</span>';$('updateWs').innerHTML='<span class="statusOk">Actif</span>';$('updateChecked').textContent='Dernière vérification : '+date(d.checkedAt)+' · Version API : '+esc(d.version)}
   async function loadDiagnostics(){
