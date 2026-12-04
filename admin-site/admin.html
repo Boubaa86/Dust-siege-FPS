@@ -670,7 +670,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
   $('eventAnnounceNow').addEventListener('click',async()=>{
     const name=$('eventName').value.trim(),description=$('eventDescription').value.trim(),start=$('eventStart').value,end=$('eventEnd').value;
     if(!name||!start||!end||!(new Date(end)>new Date(start))){$('eventDraftMsg').textContent='Complète le nom et les dates ; la fin doit être après le début.';return}
-    const message='ÉVÉNEMENT : '+name+'\\n'+(description?description+'\\n':'')+'Début : '+date(start)+' · Fin : '+date(end);
+    const message='ÉVÉNEMENT : '+name+'\n'+(description?description+'\n':'')+'Début : '+date(start)+' · Fin : '+date(end);
     const btn=$('eventAnnounceNow');btn.disabled=true;btn.textContent='Envoi…';
     try{const result=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message,broadcast:true})});$('eventDraftMsg').textContent='Annonce envoyée à '+fmt(result.recipientCount)+' connexion(s).';loadAdminMessagesHistory().catch(()=>{})}
     catch(err){$('eventDraftMsg').textContent='Échec de l’annonce : '+err.message}
@@ -702,7 +702,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
     if(!title||!body){$('notificationMsg').textContent='Ajoute un titre et un message avant de publier.';return}
     const btn=$('notificationPublish');btn.disabled=true;btn.textContent='Envoi…';
     try{
-      const result=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message:'【'+title+'】\\n'+body,broadcast:true})});
+      const result=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message:'【'+title+'】\n'+body,broadcast:true})});
       $('notificationMsg').textContent='Annonce envoyée à '+fmt(result.recipientCount)+' connexion(s).';
       $('notificationDraftForm').reset();$('notificationPreviewTitle').textContent='Titre de l’annonce';$('notificationPreviewBody').textContent='Le message apparaîtra ici.';
       loadAdminMessagesHistory().catch(()=>{});
