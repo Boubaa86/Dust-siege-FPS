@@ -1,0 +1,26 @@
+name: Warworld mobile optimization checks
+
+on:
+  pull_request:
+    paths:
+      - "warworld-v26.2-index.html"
+      - "scripts/check-warworld-mobile-optimizations.mjs"
+      - ".github/workflows/warworld-mobile-audit.yml"
+  push:
+    branches:
+      - warworld-mobile-optimization
+    paths:
+      - "warworld-v26.2-index.html"
+      - "scripts/check-warworld-mobile-optimizations.mjs"
+      - ".github/workflows/warworld-mobile-audit.yml"
+
+jobs:
+  static-mobile-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check Warworld mobile optimization safeguards
+        run: node scripts/check-warworld-mobile-optimizations.mjs
