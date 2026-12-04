@@ -89,7 +89,10 @@ export class WarworldWebSocketSignaling {
           return;
         }
         if (message?.type === "pong") return;
-        if (ALLOWED_TYPES.has(message?.type)) {\n          if (this.handler) this.handler(message);\n          else this.pendingMessages.push(message);\n        }
+        if (ALLOWED_TYPES.has(message?.type)) {
+          if (this.handler) this.handler(message);
+          else if (this.pendingMessages.length < 32) this.pendingMessages.push(message);
+        }
       });
       socket.addEventListener("error", () => {
         if (!settled) {
