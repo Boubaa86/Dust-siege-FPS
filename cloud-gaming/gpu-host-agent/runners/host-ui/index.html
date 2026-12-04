@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Warworld — Hôte Cloud</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050807;color:#f4f7f1;font-family:Arial,sans-serif}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#101713}
+#panel{position:fixed;z-index:5;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,8,6,.94);padding:22px}
+#box{width:min(520px,100%);background:#121d18;border:1px solid #7da76f;border-radius:16px;padding:24px;box-shadow:0 20px 70px #000}
+h1{font-size:23px;margin:0 0 12px;color:#b9e89e}p{line-height:1.5;color:#d4dfd0}
+button{border:0;border-radius:10px;padding:14px 18px;font-size:16px;font-weight:800;background:#a7d989;color:#102014;width:100%;margin-top:12px}
+#status{font-size:13px;color:#e3c77d;min-height:20px;margin-top:12px}
+small{color:#aab8a7}
+</style>
+</head>
+<body>
+<iframe id="game" title="Warworld"></iframe>
+<div id="panel">
+  <div id="box">
+    <h1>WARWORLD CLOUD — HÔTE GPU</h1>
+    <p>Cette page utilise le GPU de ce PC pour partager le jeu avec le joueur distant.</p>
+    <p>1. Appuie sur démarrer. 2. Dans la fenêtre de partage, choisis <b>cet onglet</b>. 3. Laisse cette page ouverte pendant la partie.</p>
+    <button id="start" type="button">DÉMARRER LE STREAM</button>
+    <div id="status">Connexion sécurisée à la session…</div>
+    <small>Ne ferme pas cette page pendant la partie. Le jeu local reste accessible dans l’iframe.</small>
+  </div>
+</div>
+<script type="module" src="/host.mjs"></script>
+</body>
+</html>
