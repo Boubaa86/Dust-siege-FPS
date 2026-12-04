@@ -606,7 +606,7 @@ async function refreshShop(){
   const categoryNames={skin:'Camouflage',banner:'Bannière',emblem:'Insigne',title:'Titre',weapon:'Arme',avatar:'Avatar',accessory:'Accessoire'};
   function showItem(item,target=detailHost){
    target.replaceChildren();
-   target.append(node('div','tag',categoryNames[item.category]||item.category||'Article WARWORLD'));
+   target.append(node('div','tag',(item.featured?'NOUVEAUTÉ · ':'')+(categoryNames[item.category]||item.category||'Article WARWORLD')));
    const referenceImages={
     weapon:{src:'https://res.cloudinary.com/rzm8mhup/image/upload/v1796312984/warworld/shop/rifles.jpg',alt:'Photographie de plusieurs fusils réels — image de référence',source:'https://commons.wikimedia.org/wiki/File:Modern-Rifles.JPG'},
     avatar:{src:'https://res.cloudinary.com/rzm8mhup/image/upload/v1796312975/warworld/shop/soldier.jpg',alt:'Photographie d’un soldat en tenue de camouflage — image de référence',source:'https://commons.wikimedia.org/wiki/File:ArmyacuOCP.jpg'},
@@ -651,7 +651,7 @@ async function refreshShop(){
   }
   for(const item of offers){
    const box=node('article','card shop-item-card');
-   box.append(node('span','tag',categoryNames[item.category]||String(item.category||'cosmétique').toUpperCase()));
+   box.append(node('span','tag',(item.featured?'NOUVEAUTÉ · ':'')+(categoryNames[item.category]||String(item.category||'cosmétique').toUpperCase())));
    box.append(node('h3','',item.name));
    box.append(node('p','',item.description||'Article WARWORLD à collectionner.'));
    box.append(node('p','shop-price',Number(item.price||0).toLocaleString('fr-FR')+' crédits'));
