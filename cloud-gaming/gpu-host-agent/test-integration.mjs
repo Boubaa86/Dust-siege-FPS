@@ -84,7 +84,7 @@ process.stdin.on("end", () => {
       }));
       return;
     }
-    const match = req.url.match(/^\\/v1\\/provider-sessions\\/([0-9a-f-]{36})$/i);
+    const match = req.url.match(/^\/v1\/provider-sessions\/([0-9a-f-]{36})$/i);
     if (req.method === "DELETE" && match) {
       signalingRevoked.push(match[1]);
       res.end(JSON.stringify({ ok: true }));
