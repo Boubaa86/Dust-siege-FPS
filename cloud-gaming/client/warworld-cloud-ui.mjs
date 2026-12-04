@@ -1,7 +1,7 @@
 import { WarworldCloudController } from "./warworld-cloud-controller.mjs";
 
 const menu = document.getElementById("menu");
-if (menu && !document.getElementById("ww-cloud-play")) {
+if (menu && window.parent === window && !document.getElementById("ww-cloud-play")) {
   const style = document.createElement("style");
   style.textContent = `
     #ww-cloud-play{width:min(720px,100%);background:linear-gradient(110deg,#24382d,#111b17);border:1px solid #9edb8a;color:#e9f4e3;border-radius:12px;padding:12px 18px;font:800 16px Arial,sans-serif;letter-spacing:1px;transform:none;margin:4px 0}
