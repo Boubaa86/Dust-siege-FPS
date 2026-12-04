@@ -22,6 +22,22 @@ An authenticated adapter for a machine that already has an NVIDIA GPU and a sepa
 
 The start runner is intentionally external: the exact game capture/encoder/WebRTC stack depends on the GPU host and must be validated before this agent can create playable sessions.
 
+## Run on a PC with an NVIDIA GPU
+
+This is a self-hosted GPU option, not a free remote cloud GPU. The PC must stay powered on and connected to the internet while a player uses it.
+
+1. Install NVIDIA drivers and Docker Desktop/Compose with GPU support. Confirm the host can run `nvidia-smi`.
+2. Copy `.env.example` to `.env` and fill it in locally. Never send secrets in chat or commit the file.
+3. Put real `start-session` and `stop-session` executables in `runners/`. The contract is documented in [runners/README.md](runners/README.md). No pretend runner is included because it would create a black screen.
+4. Start the private agent with `docker compose up -d --build`. The API is bound to localhost only.
+5. For remote access, a parent/guardian can configure a Cloudflare Tunnel and route a dedicated HTTPS hostname to `http://warworld-gpu-host-agent:3200`. Add the tunnel token to the local `.env`, then run `docker compose --profile tunnel up -d`.
+6. Add that HTTPS hostname and the host-agent token to the provider manager's private `WARWORLD_GPU_PROVIDERS` configuration.
+
+Do not expose port 3200 directly to the internet. Use HTTPS through a trusted tunnel/reverse proxy and keep the host-agent token private. Cloudflare account setup and any third-party terms should be handled with a parent/guardian.
+
+This PC-hosted path is free of GPU rental charges, but it uses the PC's electricity, internet upload bandwidth and GPU. It is not an always-on cloud server.
+
+
 ## Runner contract
 
 The start executable receives one JSON object on stdin:
