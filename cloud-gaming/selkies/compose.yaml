@@ -4,6 +4,8 @@ services:
     container_name: warworld-selkies-test
     restart: unless-stopped
     shm_size: "2gb"
+    stdin_open: true
+    tty: true
     ports:
       # Keep bound to localhost. Publish through a TLS reverse proxy only after
       # access control and a valid certificate are configured.
@@ -11,8 +13,10 @@ services:
     environment:
       TZ: Europe/Paris
       PASSWD: ${SELKIES_PASSWORD:?Set SELKIES_PASSWORD in a local .env file}
+      SELKIES_ENABLE_BASIC_AUTH: "true"
       SELKIES_BASIC_AUTH_USER: ${SELKIES_USER:?Set SELKIES_USER in a local .env file}
       SELKIES_BASIC_AUTH_PASSWORD: ${SELKIES_PASSWORD:?Set SELKIES_PASSWORD in a local .env file}
+      SELKIES_ENABLE_HTTPS: "true"
       VIDEO_PORT: DFP
     gpus: all
     # Do not use privileged mode.
