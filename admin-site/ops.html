@@ -156,7 +156,7 @@ boot();
 (function(){
  const $=id=>document.getElementById(id);
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const localValue=s=>s?new Date(s).toISOString().slice(0,16):'';
+ const localValue=s=>{if(!s)return '';const d=new Date(s);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
  async function loadRotation(){
   const host=$('shopRotationList'),status=$('shopRotationStatus');if(!host)return;
   host.innerHTML='<div class="empty">Chargement du catalogue…</div>';
