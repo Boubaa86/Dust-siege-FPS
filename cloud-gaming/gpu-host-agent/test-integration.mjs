@@ -66,14 +66,14 @@ process.stdin.on("end", () => {
   const signalingCreated = [];
   const signalingRevoked = [];
   const signalingServer = http.createServer(async (req, res) => {
-    if (req.headers["x-warworld-provider-key"] !== SIGNALING_KEY) {
-      res.writeHead(401).end("{}");
-      return;
-    }
     res.setHeader("content-type", "application/json");
     if (req.method === "GET" && req.url === "/v1/ice-config" &&
         req.headers.authorization === "Bearer " + HOST_PEER_TOKEN) {
       res.end(JSON.stringify({ iceServers: [{ urls: ["stun:stun.example.test:3478"] }] }));
+      return;
+    }
+    if (req.headers["x-warworld-provider-key"] !== SIGNALING_KEY) {
+      res.writeHead(401).end("{}");
       return;
     }
     if (req.method === "POST" && req.url === "/v1/provider-sessions") {
