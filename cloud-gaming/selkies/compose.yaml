@@ -1,0 +1,18 @@
+services:
+  selkies:
+    image: ghcr.io/selkies-project/selkies-glx-desktop:26.04
+    container_name: warworld-selkies-test
+    restart: unless-stopped
+    shm_size: "2gb"
+    ports:
+      # Keep bound to localhost. Publish through a TLS reverse proxy only after
+      # access control and a valid certificate are configured.
+      - "127.0.0.1:8080:8080"
+    environment:
+      TZ: Europe/Paris
+      PASSWD: ${SELKIES_PASSWORD:?Set SELKIES_PASSWORD in a local .env file}
+      SELKIES_BASIC_AUTH_USER: ${SELKIES_USER:?Set SELKIES_USER in a local .env file}
+      SELKIES_BASIC_AUTH_PASSWORD: ${SELKIES_PASSWORD:?Set SELKIES_PASSWORD in a local .env file}
+      VIDEO_PORT: DFP
+    gpus: all
+    # Do not use privileged mode.
