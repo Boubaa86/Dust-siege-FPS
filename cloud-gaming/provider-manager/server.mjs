@@ -6,6 +6,7 @@ const MANAGER_TOKEN = process.env.WARWORLD_MANAGER_TOKEN || "";
 const REQUEST_TIMEOUT_MS = Math.min(8000, Math.max(1000, Number(process.env.WARWORLD_PROVIDER_TIMEOUT_MS || 3500)));
 const MAX_BODY_BYTES = 16 * 1024;
 const sessions = new Map();
+const providerReservations = new Map();
 
 function parseProviders(raw) {
   if (!raw) return [];
@@ -52,7 +53,7 @@ function authorized(req) {
   const header = String(req.headers.authorization || "");
   const supplied = header.startsWith("Bearer ") ? Buffer.from(header.slice(7)) : Buffer.alloc(0);
   const expected = Buffer.from(MANAGER_TOKEN);
-  return expected.length >= 20 && supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  return expected.length >= 24 && supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 function readJson(req) {
@@ -108,10 +109,14 @@ function activeCount(providerId) {
 }
 
 async function createSession(input, playerToken) {
-  const candidates = providers.filter((p) => activeCount(p.id) < p.maxSessions);
-  for (const provider of candidates) {
-    if (!await isHealthy(provider)) continue;
+  for (const provider of providers) {
+    // Reserve capacity synchronously before the first await so parallel requests
+    // cannot all select the same last free GPU slot.
+    const reserved = providerReservations.get(provider.id) || 0;
+    if (activeCount(provider.id) + reserved >= provider.maxSessions) continue;
+    providerReservations.set(provider.id, reserved + 1);
     try {
+      if (!await isHealthy(provider)) continue;
       const result = await requestProvider(provider, "/v1/sessions", {
         method: "POST",
         playerToken,
@@ -144,6 +149,11 @@ async function createSession(input, playerToken) {
         }
       };
     } catch { /* try the next healthy provider */ }
+    finally {
+      const remaining = (providerReservations.get(provider.id) || 1) - 1;
+      if (remaining > 0) providerReservations.set(provider.id, remaining);
+      else providerReservations.delete(provider.id);
+    }
   }
   return { status: 503, data: { error: "No GPU provider is currently ready", code: "NO_GPU_PROVIDER", localWebFallback: true } };
 }
@@ -162,6 +172,7 @@ const server = http.createServer(async (req, res) => {
         priority: p.priority,
         maxSessions: p.maxSessions,
         activeSessions: activeCount(p.id),
+        pendingStarts: providerReservations.get(p.id) || 0,
         healthy: await isHealthy(p)
       })));
       return send(res, 200, { providers: list, localWebFallback: true });
