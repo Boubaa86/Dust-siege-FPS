@@ -7,7 +7,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "start": "node server.mjs",
-    "check": "node --check server.mjs",
-    "test": "node test-smoke.mjs"
+    "check": "node --check server.mjs && node --check test-smoke.mjs && node --check test-provider.mjs",
+    "test": "node test-smoke.mjs && node test-provider.mjs"
   }
 }
