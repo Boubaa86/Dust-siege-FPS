@@ -24,4 +24,4 @@ services:
       - key: WARWORLD_TURN_SHARED_SECRET
         sync: false
       - key: WARWORLD_TURN_TTL_SECONDS
-        value: "900"
+        value: "1800"
