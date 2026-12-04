@@ -10,9 +10,14 @@ export async function verifySupabaseUser(accessToken, { url, publishableKey }) {
   if (!url || !publishableKey || typeof accessToken !== "string" || accessToken.length < 20 || accessToken.length > 8192) {
     return null;
   }
+  let endpoint;
+  try {
+    endpoint = new URL("/auth/v1/user", url);
+    if (endpoint.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(endpoint.hostname)) return null;
+  } catch { return null; }
   let response;
   try {
-    response = await fetch(new URL("/auth/v1/user", url), {
+    response = await fetch(endpoint, {
       headers: {
         apikey: publishableKey,
         authorization: "Bearer " + accessToken,
