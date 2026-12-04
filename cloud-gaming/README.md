@@ -1,79 +1,64 @@
 # WARWORLD CLOUD GAMING
 
-This is an isolated, additive cloud-streaming foundation for the existing browser game. It does **not** replace or edit the current game, Hub, Supabase integration, Render game site, or APK.
+Experimental, opt-in cloud-streaming foundation for the existing Warworld browser game. The existing local WebGL game remains the default and fallback.
 
-## Current game baseline
+## Current state
 
-- Game entry point: `warworld-v26.2-index.html`
-- Render static game: `https://dust-siege-game-v9.onrender.com`
-- Existing game API: `https://dust-siege-server-1.onrender.com`
-- Existing Hub: `https://dust-siege-hub.onrender.com`
-- Existing account, save, shop and player services remain authoritative.
+- A cloud launcher has been added to the published game HTML in this draft branch. It only starts a remote session when `window.WARWORLD_CLOUD_GATEWAY_URL` is explicitly configured.
+- The browser client now has a session controller, WebRTC video player and secure WebSocket signaling adapter.
+- The gateway forwards the signed-in Supabase access token to the private provider manager.
+- The provider manager selects GPU hosts by priority, reserves capacity during concurrent starts, fails over to another host for new sessions and routes teardown to the correct host.
+- The GPU Host Agent verifies the Supabase access token, asks the signaling service for distinct short-lived player/host credentials, passes only the host token to the private runner, returns only the player token to the browser and revokes the signaling room when the game stops.
+- The signaling service supports player/host peer roles, signed 30-minute sessions, early revocation, STUN/TURN configuration and a 30-second WebSocket heartbeat.
+- Mock unit/integration tests and a GitHub Actions workflow are included.
 
-The current game is a browser-based Three.js/WebGL application. It has no WebRTC client or remote-rendering integration today. Therefore this first milestone creates a separate session gateway contract without changing the game runtime.
+**Not complete yet:** there is no real GPU start/stop runner in the repository. No code currently captures Warworld's rendered frames, hardware-encodes them, creates the host-side WebRTC peer or processes the remote input data channel. No provider has been connected and no cloud service has been deployed. The cloud button therefore stays inactive until a gateway URL and a real GPU host are configured.
 
 ## Architecture
 
-1. **Existing browser game** remains the playable fallback and source of truth for gameplay.
-2. **Cloud gateway** authenticates/limits session requests and brokers them to a GPU streaming provider.
-3. **GPU worker** runs the unchanged browser game in a hardware-accelerated browser session and captures/encodes its output.
-4. **WebRTC transport** delivers video/audio to the browser or Android WebView and returns input events.
-5. **Existing game API + Supabase** continue to own profiles, currency, inventory, saves and community data.
+1. **Game client:** optional cloud launcher; local WebGL stays available.
+2. **Gateway:** public, rate-limited entry point for session start/stop.
+3. **Provider manager:** private scheduler for up to eight GPU host adapters.
+4. **GPU Host Agent:** runs on a machine that already has an NVIDIA GPU; verifies the player identity and invokes trusted runner executables.
+5. **Signaling server:** issues separate player/host peer tokens and relays WebRTC offer/answer/ICE messages.
+6. **GPU runner:** still to be implemented and hardware-tested. It must start the game, capture/encode video, connect as the host peer and consume input messages.
 
-The gateway is provider-neutral. It does not pretend that a Render web service has a GPU. The actual GPU worker must run on a GPU-capable host in a supported region. Frankfurt is the preferred first region for a France-based audience, subject to provider availability and measured latency.
+The browser receives only the player token. Provider keys, manager tokens, host tokens and signing secrets remain server-side.
 
-## Proposed streaming stack
+## Free hosting reality
 
-- **Selkies** is the first streaming technology to prototype. It provides a browser-based remote desktop/application stream, GPU-aware capture/encoding, and optional WebRTC transport. It can run in a GPU-enabled container; a TURN service may be required depending on network topology. See [Selkies documentation](https://docs.selkies.io/latest/start/) and [project site](https://selkies.io/).
-- **Runpod GPU Pods** are the first host candidate to cost-check because they support custom containers and on-demand GPU instances. This is a candidate, not a provisioned resource. See [Runpod pricing](https://www.runpod.io/pricing).
-- **Render** remains suitable for the lightweight gateway/API, not the GPU rendering worker.
+There is no verified, permanent, always-on free cloud GPU host for this game.
 
-The first technical spike should run one isolated browser session containing the existing Warworld HTML page, then verify GPU acceleration, input capture, sound, browser compatibility, WebRTC connectivity and session cleanup before integrating the game menu.
+- Render Free can host lightweight control-plane services for experiments, but free web services spin down after 15 minutes without inbound traffic and may restart. They are not a production guarantee for realtime sessions. See [Render Free limitations](https://render.com/docs/free).
+- Saturn Cloud Hosted Free is useful for short GPU notebook experiments, not an always-on game-streaming deployment. See [Saturn plans](https://saturncloud.io/plans/hosted/) and [resource quickstart](https://saturncloud.io/docs/user-guide/getting-started/quickstart/).
+- Google Colab and Kaggle are notebook environments, not persistent public game-streaming hosts.
+- The realistic no-GPU-rental option is to use a PC with a compatible NVIDIA GPU as the host. The PC must stay powered on and connected; this uses its electricity and upload bandwidth. A private HTTPS tunnel can expose the host agent without opening router ports.
 
-## Gateway
+Never add a payment method or choose a paid plan for this project.
 
-Node.js 20+, built-in modules only:
+## Deployment order
 
-- `GET /health`: liveness check.
-- `GET /api/cloud/capabilities`: tells clients whether streaming is configured.
-- `POST /api/cloud/sessions`: requests a streaming session from the configured provider.
-- `DELETE /api/cloud/sessions/:sessionId`: requests session shutdown.
+1. Run the tests and syntax checks for all four components: `client`, `signaling-server`, `gpu-host-agent`, and `provider-manager`.
+2. Deploy the signaling service on a free control-plane host for a prototype. Set Supabase URL + publishable key, exact browser origins, public HTTPS URL and generated private secrets. Remember that a free host can sleep/restart.
+3. Run the GPU Host Agent on the NVIDIA PC. Use the private signaling provider key and the Supabase publishable key. Keep port 3200 private; use a trusted HTTPS tunnel if remote access is needed.
+4. Implement and install real `start-session` and `stop-session` runner executables. See [runner contract](gpu-host-agent/runners/README.md). Do not use a fake runner.
+5. Add the host agent's HTTPS URL and private token to `WARWORLD_GPU_PROVIDERS` in the provider manager.
+6. Deploy the provider manager and gateway on free plans for testing. Set the gateway provider URL to the manager URL and set its private token to the manager's token.
+7. Set `window.WARWORLD_CLOUD_GATEWAY_URL` to the gateway HTTPS URL in the game page only after the control plane and GPU runner are ready.
+8. Test desktop and Android, including cold start, time-to-first-frame, input delay, FPS, bandwidth, packet loss, disconnect/reconnect, session teardown and all existing local game modes.
 
-Required environment:
-- `WARWORLD_STREAM_PROVIDER_URL`: HTTPS base URL for the private provider adapter.
-- `WARWORLD_STREAM_PROVIDER_TOKEN`: private server-side provider credential.
-- `WARWORLD_ALLOWED_ORIGINS`: comma-separated exact origins allowed to call the gateway.
+See [gateway deployment](DEPLOY-GATEWAY.md), [GPU host setup](gpu-host-agent/README.md), [signaling deployment](signaling-server/DEPLOY.md) and [browser client](client/README.md).
 
-Optional:
-- `PORT`: supplied by Render.
-- `WARWORLD_STREAM_PROVIDER_TIMEOUT_MS`: defaults to 8000.
+## API and session contract
 
-The gateway never returns the provider credential. It forwards the caller's existing bearer token to the provider as player identity context; the provider must validate it against the existing Warworld auth system before allocating a session.
+- Gateway: `GET /api/cloud/capabilities`, `POST /api/cloud/sessions`, `DELETE /api/cloud/sessions/:sessionId`.
+- Provider manager: `GET /v1/providers`, `POST /v1/sessions`, `DELETE /v1/sessions/:sessionId`.
+- GPU Host Agent: authenticated `GET /health`, `POST /v1/sessions`, `DELETE /v1/sessions/:sessionId`.
+- Signaling server: private `POST /v1/provider-sessions`, private `DELETE /v1/provider-sessions/:sessionId`, `GET /v1/ice-config`, WSS `/signal`.
 
-## Provider adapter contract
+## No-regression rules
 
-The configured provider must expose:
-- `POST /v1/sessions` with JSON `{ "game": "warworld-web", "client": "web|android", "quality": "auto|1080p60" }`.
-- `DELETE /v1/sessions/:sessionId`.
-
-A successful create response should contain:
-`{ "sessionId": "...", "status": "starting|ready", "signalingUrl": "wss://...", "sessionToken": "...", "expiresAt": "ISO-8601" }`.
-
-The client must connect to the returned signaling URL using WebRTC. Do not put provider admin credentials in browser code.
-
-## Rollout / no-regression rules
-
-1. Keep this branch isolated until the gateway contract and provider have been tested.
-2. Deploy the gateway separately; do not change the existing Render game site's build command or publish path.
-3. Configure an actual GPU provider and private environment values before enabling session creation.
-4. Add an opt-in **Play via Cloud** route to the game only after the WebRTC client is implemented and tested. Keep the current local-WebGL Play route as fallback.
-5. Verify menu, every mode, map loading, HUD/crosshair, touch controls, shop, avatar, wallet, saves, multiplayer, Hub and reconnect behaviour before rollout.
-6. Only promote the cloud route after real device tests on desktop and Android.
-
-## Important performance truth
-
-Cloud streaming reduces the amount of 3D rendering work performed by a phone, but it does not automatically make startup faster. The game still has to start on the remote GPU, and video streaming adds network latency and bandwidth use. Measure cold-start time, time-to-first-frame, end-to-end input latency, frame rate, bitrate, packet loss and reconnect success. Target 1080p/60 only when the GPU and network can sustain it; adapt resolution and bitrate dynamically.
-
-## Cost and safety
-
-Do not provision paid GPU capacity until the provider, hourly price, idle shutdown and maximum concurrent sessions are known and explicitly approved. Use short-lived session tokens, HTTPS/WSS, per-player quotas, strict origin allowlists and automatic session expiry. Never commit secrets.
+- Do not replace or remove existing local WebGL functionality.
+- Do not alter the game API, Hub, wallet, inventory, saves or multiplayer for this project.
+- Do not merge or deploy this draft until CI is verified and the real GPU runner passes on desktop and Android.
+- Never commit secrets, host tokens, provider keys or tunnel tokens.
