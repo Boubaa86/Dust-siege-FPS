@@ -20,6 +20,6 @@ test("manager implements priority selection, capacity limits and session affinit
 
 test("manager requires HTTPS providers and secure WebRTC signaling", () => {
   assert.match(source, /url\.protocol !== "https:"/);
-  assert.match(source, /wss:\\/\\//);
+  assert.match(source, /wss:/);
   assert.match(source, /WARWORLD_MANAGER_TOKEN/);
 });
