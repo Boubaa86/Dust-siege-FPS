@@ -7,7 +7,7 @@ services:
     dockerfilePath: ./cloud-gaming/gateway/Dockerfile
     dockerContext: ./cloud-gaming/gateway
     healthCheckPath: /health
-    plan: starter
+    plan: free
     envVars:
       - key: WARWORLD_ALLOWED_ORIGINS
         value: https://dust-siege-game-v9.onrender.com,https://dust-siege-hub.onrender.com
