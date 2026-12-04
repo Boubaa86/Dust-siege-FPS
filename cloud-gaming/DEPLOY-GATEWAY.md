@@ -2,7 +2,7 @@
 
 > This deploys only the gateway API. It does not host or stream the game, allocate a GPU, or modify the live game or Hub. Cloud session creation will remain unavailable until a private provider adapter is configured.
 
-## Automated smoke test (Node.js 20+)
+## Automated checks (Node.js 20+)
 
 From the `cloud-gaming/gateway` folder:
 
@@ -11,7 +11,11 @@ npm test
 npm run check
 ```
 
-The smoke test checks startup, health, capabilities, safe 503 fallback when no provider is configured, origin rejection, and 404 handling. It does not test GPU streaming or provider session lifecycle.
+- `test-smoke.mjs`: startup, health, capabilities, safe 503 fallback, origin rejection, and 404 handling.
+- `test-provider.mjs`: mock-provider session create/delete lifecycle, confirms server-side provider credential and player-token forwarding, and verifies that unrecognized client fields are not forwarded.
+- `npm run check`: syntax checks the gateway and both test files.
+
+These tests use local mock services only. They do not test GPU allocation, real provider credentials, browser WebRTC streaming, or live game integration. They have been added to the repository; run them locally before deployment.
 
 ## Render Blueprint
 
