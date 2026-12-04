@@ -68,7 +68,7 @@ function createProviderSession(userId) {
   if (!SECRET || !PUBLIC_SIGNALING_URL) return null;
   const url = signalingUrl();
   if (!url) return null;
-  const tokens = issueSessionTokens({ userId, secret: SECRET, ttlSeconds: 900 });
+  const tokens = issueSessionTokens({ userId, secret: SECRET, ttlSeconds: 1800 });
   const timer = setTimeout(() => revokeProviderSession(tokens.sessionId), Math.max(1000, (tokens.expiresAt * 1000) - Date.now()));
   timer.unref?.();
   sessionTimers.set(tokens.sessionId, timer);
