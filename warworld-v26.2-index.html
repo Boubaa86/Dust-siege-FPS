@@ -976,7 +976,8 @@ obs.push({a:-40,b:-33.5,c:-22,d:-33.05,h:5},{a:-40,b:-20.5,c:-22,d:-20.05,h:5},{
 function buildCity(){cityOn=true;for(let i=0;i<14;i++){let x,z;do{x=(R()-.5)*100;z=(R()-.5)*100}while(Math.hypot(x,z)<14);box(x,z,6+R()*6,7+R()*7,6+R()*6,mB)}for(let i=0;i<20;i++){let x,z;do{x=(R()-.5)*100;z=(R()-.5)*100}while(Math.hypot(x,z)<10);R()<.5?box(x,z,4,1.1,.9,mB):box(x,z,.9,1.1,4,mB)}addDustHangar()}
 function buildCity(){cityOn=true;for(let i=0;i<14;i++){let x,z;do{x=(R()-.5)*100;z=(R()-.5)*100}while(Math.hypot(x,z)<14);box(x,z,6+R()*6,7+R()*7,6+R()*6,mB)}for(let i=0;i<20;i++){let x,z;do{x=(R()-.5)*100;z=(R()-.5)*100}while(Math.hypot(x,z)<10);R()<.5?box(x,z,4,1.1,.9,mB):box(x,z,.9,1.1,4,mB)}addDustHangar()}
 
-/* WARWORLD V29 — Urban combat dressing. Visual-only: no new collision volumes. */
+
+/* WARWORLD V29 — Urban combat dressing. Instanced for mobile; visual-only. */
 let cityV29Group=null;
 function buildCityV29Details(){
  if(cityV29Group)return cityV29Group;
@@ -989,57 +990,38 @@ function buildCityV29Details(){
  const bagMat=new T.MeshStandardMaterial({color:0x77734e,roughness:1});
  const concrete=new T.MeshStandardMaterial({color:0x666b69,roughness:1});
  const rust=new T.MeshStandardMaterial({color:0x75513b,roughness:.9,metalness:.12});
- const add=(geo,mat,x,y,z,ry=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=false;m.receiveShadow=true;g.add(m);return m};
- // Deux axes asphaltés et un carrefour central, posés au-dessus du terrain existant.
+ const dummy=new T.Object3D();
+ const add=(geo,mat,x,y,z)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=false;m.receiveShadow=true;g.add(m);return m};
+ const batch=(geo,mat,items)=>{const mesh=new T.InstancedMesh(geo,mat,items.length);items.forEach((p,i)=>{dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(p.rx||0,p.ry||0,p.rz||0);dummy.scale.set(p.sx||1,p.sy||1,p.sz||1);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix)});mesh.instanceMatrix.needsUpdate=true;mesh.castShadow=false;mesh.receiveShadow=true;g.add(mesh);return mesh};
  const road1=add(new T.PlaneGeometry(7.4,116),asphalt,0,.018,0);road1.rotation.x=-Math.PI/2;
  const road2=add(new T.PlaneGeometry(116,7.4),asphalt,0,.019,0);road2.rotation.x=-Math.PI/2;
  for(const side of [-1,1]){
-  const a=add(new T.BoxGeometry(.16,.045,116),curb,side*3.82,.035,0);
-  const b=add(new T.BoxGeometry(116,.045,.16),curb,0,.036,side*3.82);
-  for(let n=-9;n<=9;n++){
-   add(new T.BoxGeometry(.13,.018,2.25),line,0,.044,n*5.7);
-   add(new T.BoxGeometry(2.25,.018,.13),line,n*5.7,.045,0);
-  }
+  batch(new T.BoxGeometry(.16,.045,116),curb,[{x:side*3.82,y:.035,z:0}]);
+  batch(new T.BoxGeometry(116,.045,.16),curb,[{x:0,y:.036,z:side*3.82}]);
  }
- // Passages piétons stylisés au carrefour.
- for(let n=-3;n<=3;n++){
-  add(new T.BoxGeometry(.72,.022,2.7),line,n*1.02,.047,5.25);
-  add(new T.BoxGeometry(2.7,.022,.72),line,-5.25,.048,n*1.02);
- }
- // Lampadaires instanciés pour limiter le coût sur téléphone.
- const poleGeo=new T.CylinderGeometry(.075,.11,4.4,7);
- const pole=new T.InstancedMesh(poleGeo,lampMat,12),dummy=new T.Object3D();
- const headGeo=new T.BoxGeometry(.42,.12,.55),heads=new T.InstancedMesh(headGeo,glowMat,12);
- let k=0;
- for(const side of [-1,1])for(let n=-2;n<=2;n++){
-  const x=side*5.15,z=n*20+10;
-  dummy.position.set(x,2.2,z);dummy.updateMatrix();pole.setMatrixAt(k,dummy.matrix);
-  dummy.position.set(x,4.38,z+.12);dummy.updateMatrix();heads.setMatrixAt(k,dummy.matrix);k++;
- }
- pole.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;g.add(pole,heads);
- // Barricades et sacs de sable sur les accotements, hors du centre de circulation.
- for(let i=0;i<18;i++){
-  const side=i%2?1:-1,z=-48+Math.floor(i/2)*10.5,x=side*(6.1+(i%3)*.65);
-  add(new T.BoxGeometry(2.15,.62,.48),bagMat,x,.32,z,(i%3-1)*.08);
-  add(new T.BoxGeometry(.13,.72,.56),concrete,x-.72,.37,z,0);
-  add(new T.BoxGeometry(.13,.72,.56),concrete,x+.72,.37,z,0);
- }
- // Débris bas et fragments de béton, répartis en périphérie pour ne pas gêner le joueur.
- const rubbleGeo=new T.IcosahedronGeometry(.42,0),rubbleMat=new T.MeshStandardMaterial({color:0x66645e,roughness:1});
- const rubble=new T.InstancedMesh(rubbleGeo,rubbleMat,72);
+ const laneA=[],laneB=[],crossA=[],crossB=[];
+ for(let n=-9;n<=9;n++){laneA.push({x:0,y:.044,z:n*5.7});laneB.push({x:n*5.7,y:.045,z:0})}
+ for(let n=-3;n<=3;n++){crossA.push({x:n*1.02,y:.047,z:5.25});crossB.push({x:-5.25,y:.048,z:n*1.02})}
+ batch(new T.BoxGeometry(.13,.018,2.25),line,laneA);
+ batch(new T.BoxGeometry(2.25,.018,.13),line,laneB);
+ batch(new T.BoxGeometry(.72,.022,2.7),line,crossA);
+ batch(new T.BoxGeometry(2.7,.022,.72),line,crossB);
+ const poles=[],heads=[];
+ for(const side of [-1,1])for(let n=-2;n<=2;n++){const x=side*5.15,z=n*20+10;poles.push({x,y:2.2,z});heads.push({x,y:4.38,z:z+.12})}
+ batch(new T.CylinderGeometry(.075,.11,4.4,7),lampMat,poles);
+ batch(new T.BoxGeometry(.42,.12,.55),glowMat,heads);
+ const bags=[],blocks=[];
+ for(let i=0;i<18;i++){const side=i%2?1:-1,z=-48+Math.floor(i/2)*10.5,x=side*(6.1+(i%3)*.65);bags.push({x,y:.32,z,ry:(i%3-1)*.08});blocks.push({x:x-.72,y:.37,z},{x:x+.72,y:.37,z})}
+ batch(new T.BoxGeometry(2.15,.62,.48),bagMat,bags);
+ batch(new T.BoxGeometry(.13,.72,.56),concrete,blocks);
  let seed=29041;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- for(let i=0;i<72;i++){
-  let x=0,z=0;for(let tries=0;tries<20;tries++){x=(rnd()-.5)*112;z=(rnd()-.5)*112;if(Math.hypot(x,z)>13&&Math.abs(x)>5.2&&Math.abs(z)>5.2)break}
-  dummy.position.set(x,.16+rnd()*.12,z);dummy.rotation.set(rnd()*1.2,rnd()*6.28,rnd()*1.2);
-  const q=.35+rnd()*.85;dummy.scale.set(q,.45+q*.4,q);dummy.updateMatrix();rubble.setMatrixAt(i,dummy.matrix);
- }
- rubble.instanceMatrix.needsUpdate=true;g.add(rubble);
- // Quelques caisses de ravitaillement sur les côtés de la chaussée.
- for(let i=0;i<8;i++){
-  const x=(i%2?1:-1)*(8.4+(i%3)*.7),z=-39+Math.floor(i/2)*21;
-  add(new T.BoxGeometry(1.05,.95,1.05),rust,x,.48,z,(i%3)*.22);
-  add(new T.BoxGeometry(1.12,.08,1.12),lampMat,x,.76,z,(i%3)*.22);
- }
+ const rubbleItems=[];
+ for(let i=0;i<72;i++){let x=0,z=0;for(let tries=0;tries<20;tries++){x=(rnd()-.5)*112;z=(rnd()-.5)*112;if(Math.hypot(x,z)>13&&Math.abs(x)>5.2&&Math.abs(z)>5.2)break}const q=.35+rnd()*.85;rubbleItems.push({x,y:.16+rnd()*.12,z,rx:rnd()*1.2,ry:rnd()*6.28,rz:rnd()*1.2,sx:q,sy:.45+q*.4,sz:q})}
+ batch(new T.IcosahedronGeometry(.42,0),new T.MeshStandardMaterial({color:0x66645e,roughness:1}),rubbleItems);
+ const crateItems=[],crateTops=[];
+ for(let i=0;i<8;i++){const x=(i%2?1:-1)*(8.4+(i%3)*.7),z=-39+Math.floor(i/2)*21;crateItems.push({x,y:.48,z,ry:(i%3)*.22});crateTops.push({x,y:.76,z,ry:(i%3)*.22})}
+ batch(new T.BoxGeometry(1.05,.95,1.05),rust,crateItems);
+ batch(new T.BoxGeometry(1.12,.08,1.12),lampMat,crateTops);
  scene.add(g);cityV29Group=g;return g;
 }
 const cityBuildV29=buildCity;
