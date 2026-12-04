@@ -7,6 +7,8 @@ const PORT = Number(process.env.PORT || 3200);
 const TOKEN = process.env.WARWORLD_HOST_AGENT_TOKEN || "";
 const START_COMMAND = process.env.WARWORLD_GPU_START_COMMAND || "";
 const STOP_COMMAND = process.env.WARWORLD_GPU_STOP_COMMAND || "";
+const SIGNALING_PROVIDER_URL = process.env.WARWORLD_SIGNALING_PROVIDER_URL || "";
+const SIGNALING_PROVIDER_KEY = process.env.WARWORLD_SIGNALING_PROVIDER_KEY || "";
 const TIMEOUT_MS = Math.max(1000, Math.min(30000, Number(process.env.WARWORLD_GPU_COMMAND_TIMEOUT_MS || 12000)));
 const MAX_SESSIONS = Math.max(1, Math.min(8, Number(process.env.WARWORLD_GPU_MAX_SESSIONS || 1)));
 const sessions = new Map();
@@ -60,6 +62,48 @@ function runCommand(executable, payload) {
     child.stdin.end(JSON.stringify(payload));
   });
 }
+async function createSignalingSession(userId) {
+  if (!SIGNALING_PROVIDER_URL || SIGNALING_PROVIDER_KEY.length < 24) {
+    throw new Error("Private signaling provider endpoint is not configured");
+  }
+  const endpoint = new URL(SIGNALING_PROVIDER_URL);
+  if (endpoint.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(endpoint.hostname)) {
+    throw new Error("Signaling provider endpoint must use HTTPS");
+  }
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "x-warworld-provider-key": SIGNALING_PROVIDER_KEY,
+      accept: "application/json"
+    },
+    body: JSON.stringify({ userId }),
+    signal: AbortSignal.timeout(6000)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error("Signaling session could not be created");
+  if (!/^[0-9a-f-]{36}$/i.test(String(data.sessionId || "")) ||
+      !/^wss:\/\//i.test(String(data.signalingUrl || "")) ||
+      typeof data.playerToken !== "string" || data.playerToken.length < 24 ||
+      typeof data.hostToken !== "string" || data.hostToken.length < 24 ||
+      data.playerToken === data.hostToken) {
+    throw new Error("Signaling service returned invalid peer credentials");
+  }
+  return data;
+}
+async function revokeSignalingSession(sessionId) {
+  const base = new URL(SIGNALING_PROVIDER_URL);
+  if (base.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(base.hostname)) {
+    throw new Error("Signaling provider endpoint must use HTTPS");
+  }
+  const endpoint = new URL(encodeURIComponent(sessionId), base.toString().replace(/\/?$/, "/"));
+  const response = await fetch(endpoint, {
+    method: "DELETE",
+    headers: { "x-warworld-provider-key": SIGNALING_PROVIDER_KEY, accept: "application/json" },
+    signal: AbortSignal.timeout(6000)
+  });
+  if (!response.ok) throw new Error("Signaling session could not be revoked");
+}
 async function gpuInfo() {
   return new Promise(resolve => {
     const child = spawn("nvidia-smi", ["--query-gpu=name,memory.total,memory.free,utilization.gpu", "--format=csv,noheader"], { stdio: ["ignore", "pipe", "ignore"], shell: false });
@@ -76,7 +120,7 @@ async function gpuInfo() {
   });
 }
 async function createGpuSession(req, res) {
-  if (!START_COMMAND || !STOP_COMMAND) return send(res, 503, { error: "GPU start/stop runners are not fully configured" });
+  if (!START_COMMAND || !STOP_COMMAND || !SIGNALING_PROVIDER_URL || SIGNALING_PROVIDER_KEY.length < 24) return send(res, 503, { error: "GPU runners and private signaling service are not fully configured" });
   if (sessions.size + pendingStarts >= MAX_SESSIONS) return send(res, 429, { error: "GPU host is at capacity" });
   const playerToken = String(req.headers["x-warworld-player-token"] || "");
   const identity = await verifySupabasePlayerToken(playerToken);
@@ -85,22 +129,40 @@ async function createGpuSession(req, res) {
   try { input = await readJson(req); }
   catch { return send(res, 400, { error: "Invalid or oversized JSON body" }); }
   pendingStarts++;
+  let signaling = null;
   try {
     const gpu = await gpuInfo();
     if (!gpu.available) return send(res, 503, { error: "NVIDIA GPU is not detected" });
+    signaling = await createSignalingSession(identity.userId);
     const result = await runCommand(START_COMMAND, {
       game: "warworld-web",
       userId: identity.userId,
+      signalingSessionId: signaling.sessionId,
+      signalingUrl: signaling.signalingUrl,
+      hostToken: signaling.hostToken,
       client: input.client === "android" ? "android" : "web",
       quality: ["auto", "1080p60"].includes(input.quality) ? input.quality : "auto"
     });
-    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(result.sessionId || "")) || !/^wss:\/\//i.test(String(result.signalingUrl || "")) || typeof result.sessionToken !== "string" || result.sessionToken.length < 12) {
-      return send(res, 502, { error: "GPU runner returned an invalid session response" });
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(result.sessionId || ""))) {
+      throw new Error("GPU runner returned an invalid session response");
     }
     const localId = randomUUID();
-    sessions.set(localId, { upstreamId: result.sessionId, userId: identity.userId });
-    return send(res, 201, { sessionId: localId, signalingUrl: result.signalingUrl, sessionToken: result.sessionToken, status: result.status === "ready" ? "ready" : "starting", expiresAt: result.expiresAt });
+    sessions.set(localId, {
+      upstreamId: result.sessionId,
+      userId: identity.userId,
+      signalingSessionId: signaling.sessionId
+    });
+    return send(res, 201, {
+      sessionId: localId,
+      signalingUrl: signaling.signalingUrl,
+      sessionToken: signaling.playerToken,
+      status: result.status === "ready" ? "ready" : "starting",
+      expiresAt: new Date(Number(signaling.expiresAt) * 1000).toISOString()
+    });
   } catch {
+    if (signaling?.sessionId) {
+      try { await revokeSignalingSession(signaling.sessionId); } catch {}
+    }
     return send(res, 503, { error: "GPU session could not be started" });
   } finally {
     pendingStarts--;
@@ -111,7 +173,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/health") {
     if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
     const gpu = await gpuInfo();
-    return send(res, 200, { ok: Boolean(START_COMMAND && STOP_COMMAND) && gpu.available, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, pendingStarts, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND && STOP_COMMAND) && gpu.available && sessions.size + pendingStarts < MAX_SESSIONS });
+    return send(res, 200, { ok: Boolean(START_COMMAND && STOP_COMMAND && SIGNALING_PROVIDER_URL && SIGNALING_PROVIDER_KEY.length >= 24) && gpu.available, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, pendingStarts, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND && STOP_COMMAND && SIGNALING_PROVIDER_URL && SIGNALING_PROVIDER_KEY.length >= 24) && gpu.available && sessions.size + pendingStarts < MAX_SESSIONS });
   }
   if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
   if (req.method === "POST" && url.pathname === "/v1/sessions") return createGpuSession(req, res);
@@ -122,6 +184,7 @@ const server = http.createServer(async (req, res) => {
     if (!STOP_COMMAND) return send(res, 503, { error: "GPU stop runner is not configured" });
     try {
       await runCommand(STOP_COMMAND, { sessionId: session.upstreamId, userId: session.userId });
+      await revokeSignalingSession(session.signalingSessionId);
       sessions.delete(match[1]);
       return send(res, 200, { ok: true });
     } catch {
