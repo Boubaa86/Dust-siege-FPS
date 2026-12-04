@@ -1,0 +1,16 @@
+{
+  "name": "warworld-signaling-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node test-token.mjs && node test-session-auth.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
