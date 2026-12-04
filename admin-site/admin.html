@@ -125,7 +125,11 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
         </form>
       </article>
     </div>
-    <div class="infoBox" style="margin-top:14px">Les messages sont transmis aux joueurs connectés. Un joueur hors ligne ne reçoit pas de message différé. Les envois sont journalisés pour la sécurité.</div>
+    <article class="card" style="margin-top:14px">
+      <div class="sectionHead"><div><h2>Historique des envois</h2><p>Journal serveur des annonces et messages privés envoyés.</p></div><button class="btn secondary" id="adminMessagesHistoryReload">↻ Actualiser</button></div>
+      <div id="adminMessagesHistory" class="list"><div class="empty">Chargement de l’historique…</div></div>
+    </article>
+    <div class="infoBox" style="margin-top:14px">Les messages sont transmis aux joueurs connectés. Un joueur hors ligne ne reçoit pas de message différé. Les envois sont journalisés côté serveur.</div>
   </section>
   <section class="page" id="page-security">
     <div class="sectionHead"><div><h2>Sécurité et accès</h2><p>État des protections visibles dans la configuration actuelle.</p></div><span class="badge good">● Accès développeur</span></div>
@@ -205,16 +209,16 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
   </section>
 
   <section class="page" id="page-notifications">
-    <div class="sectionHead"><div><h2>Centre de notifications</h2><p>Rédige et prévisualise des annonces pour Dust Siege.</p></div><span class="badge warn">Envoi désactivé</span></div>
+    <div class="sectionHead"><div><h2>Centre de notifications</h2><p>Rédige, prévisualise et envoie une annonce aux joueurs connectés.</p></div><span class="badge good">Envoi relié au jeu</span></div>
     <div class="split">
       <article class="card"><h2>Rédiger une annonce</h2><form id="notificationDraftForm">
         <div class="field"><label for="notificationTitle">Titre</label><input id="notificationTitle" maxlength="70" required placeholder="Maintenance programmée"></div>
         <div class="field"><label for="notificationBody">Message</label><textarea id="notificationBody" maxlength="240" rows="4" required placeholder="Ton message aux joueurs…"></textarea></div>
-        <button class="btn" type="submit">Enregistrer le brouillon</button>
-      </form><p id="notificationMsg" class="muted small"></p></article>
+        <div class="toolbar"><button class="btn secondary" type="submit">Enregistrer le brouillon</button><button class="btn" type="button" id="notificationPublish">📢 Publier dans le jeu</button></div>
+      </form><p id="notificationMsg" class="muted small" aria-live="polite"></p></article>
       <article class="card"><h2>Aperçu</h2><div class="card" style="background:#0e141c"><b id="notificationPreviewTitle">Titre de l’annonce</b><p id="notificationPreviewBody" class="muted">Le message apparaîtra ici.</p><span class="badge">Aperçu local</span></div><div id="notificationDraftList" class="list" style="margin-top:12px"></div></article>
     </div>
-    <div class="infoBox">Les annonces sont sauvegardées comme brouillons dans ce navigateur. Aucun push ni message n’est envoyé aux joueurs.</div>
+    <div class="infoBox">La publication envoie immédiatement le titre et le texte aux joueurs connectés via la messagerie intégrée au jeu. Les joueurs hors ligne ne reçoivent pas de notification différée.</div>
   </section>
 
   <section class="page" id="page-ads">
@@ -505,7 +509,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
     $('pageTitle').textContent=pageInfo[page][0]; $('pageSubtitle').textContent=pageInfo[page][1];
     if(page==='players') loadPlayers();
     if(page==='servers') loadLive();
-    if(page==='messages') loadAdminMessages();
+    if(page==='messages'){loadAdminMessages();loadAdminMessagesHistory();}
     if(page==='codes') loadCodes();
     if(page==='analytics') loadAnalytics();
     if(page==='economy') loadEconomy();
@@ -683,7 +687,19 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
   }
   $('notificationTitle').addEventListener('input',()=>{$('notificationPreviewTitle').textContent=$('notificationTitle').value||'Titre de l’annonce'});
   $('notificationBody').addEventListener('input',()=>{$('notificationPreviewBody').textContent=$('notificationBody').value||'Le message apparaîtra ici.'});
-  $('notificationDraftForm').addEventListener('submit',e=>{e.preventDefault();const a=readDrafts('ds_admin_notification_drafts');a.unshift({title:$('notificationTitle').value.trim(),body:$('notificationBody').value.trim(),createdAt:new Date().toISOString()});writeDrafts('ds_admin_notification_drafts',a.slice(0,30));$('notificationMsg').textContent='Brouillon enregistré sur cet appareil. Aucun message envoyé.';$('notificationDraftForm').reset();$('notificationPreviewTitle').textContent='Titre de l’annonce';$('notificationPreviewBody').textContent='Le message apparaîtra ici.';renderNotificationDrafts()});
+  $('notificationDraftForm').addEventListener('submit',e=>{e.preventDefault();const a=readDrafts('ds_admin_notification_drafts');a.unshift({title:$('notificationTitle').value.trim(),body:$('notificationBody').value.trim(),createdAt:new Date().toISOString()});writeDrafts('ds_admin_notification_drafts',a.slice(0,30));$('notificationMsg').textContent='Brouillon enregistré sur cet appareil.';$('notificationDraftForm').reset();$('notificationPreviewTitle').textContent='Titre de l’annonce';$('notificationPreviewBody').textContent='Le message apparaîtra ici.';renderNotificationDrafts()});
+  $('notificationPublish').addEventListener('click',async()=>{
+    const title=$('notificationTitle').value.trim(),body=$('notificationBody').value.trim();
+    if(!title||!body){$('notificationMsg').textContent='Ajoute un titre et un message avant de publier.';return}
+    const btn=$('notificationPublish');btn.disabled=true;btn.textContent='Envoi…';
+    try{
+      const result=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message:'【'+title+'】\\n'+body,broadcast:true})});
+      $('notificationMsg').textContent='Annonce envoyée à '+fmt(result.recipientCount)+' connexion(s).';
+      $('notificationDraftForm').reset();$('notificationPreviewTitle').textContent='Titre de l’annonce';$('notificationPreviewBody').textContent='Le message apparaîtra ici.';
+      loadAdminMessagesHistory().catch(()=>{});
+    }catch(err){$('notificationMsg').textContent='Échec de l’envoi : '+err.message}
+    finally{btn.disabled=false;btn.textContent='📢 Publier dans le jeu'}
+  });
   async function loadGodmode(){
     const d=await request('/api/admin/godmode');$('godBank').textContent=fmt(d.wallet.bank);$('godXp').textContent=fmt(d.wallet.xp);$('godEmail').textContent=d.email||'—';$('godUserId').textContent=d.userId||'—';$('godSaveDate').textContent=date(d.saveUpdatedAt);
   }
@@ -803,6 +819,15 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
       if([...select.options].some(o=>o.value===selected))select.value=selected;
     }catch(e){$('onlinePlayersList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
   }
+  async function loadAdminMessagesHistory(){
+    const host=$('adminMessagesHistory');if(!host)return;
+    host.innerHTML='<div class="empty">Chargement…</div>';
+    try{
+      const d=await request('/api/admin/messages?limit=50');
+      host.innerHTML=(d.items||[]).length?d.items.map(m=>'<div class="listRow"><div><b>'+(m.is_broadcast?'📢 Annonce globale':'✉ Message privé')+'</b><div class="listSub">'+esc(m.message)+' · '+date(m.created_at)+'</div></div><span class="badge">'+fmt(m.recipient_count)+' reçu(s)</span></div>').join(''):'<div class="empty">Aucun message envoyé pour le moment.</div>';
+    }catch(e){host.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+  }
+  $('adminMessagesHistoryReload').addEventListener('click',loadAdminMessagesHistory);
   $('onlineReload').addEventListener('click',loadAdminMessages);
   $('adminMessageForm').addEventListener('submit',async e=>{
     e.preventDefault();const btn=$('adminMessageSend'),message=$('adminMessageText').value.trim(),target=$('messageTarget').value;
@@ -812,6 +837,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
       const d=await request('/api/admin/messages',{method:'POST',body:JSON.stringify({message,broadcast:target==='all',targetUserId:target==='all'?null:target})});
       $('adminMessageStatus').textContent='Message envoyé à '+d.recipientCount+' connexion(s).';
       $('adminMessageText').value='';
+      loadAdminMessagesHistory().catch(()=>{});
     }catch(err){$('adminMessageStatus').textContent=err.message}
     finally{btn.disabled=false;btn.textContent='Envoyer dans le jeu';}
   });
