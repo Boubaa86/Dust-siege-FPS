@@ -22,6 +22,7 @@ export class WarworldWebSocketSignaling {
     this.pendingMessages = [];
     this.openPromise = null;
     this.authenticated = false;
+    this.heartbeatTimer = null;
   }
 
   connect({ sessionToken } = {}) {
@@ -72,6 +73,11 @@ export class WarworldWebSocketSignaling {
           settled = true;
           this.authenticated = true;
           cleanup();
+          this.heartbeatTimer = setInterval(() => {
+            if (this.authenticated && this.socket && this.socket.readyState === 1) {
+              try { this.socket.send(JSON.stringify({ type: "ping" })); } catch {}
+            }
+          }, 30000);
           resolve();
           return;
         }
@@ -82,6 +88,7 @@ export class WarworldWebSocketSignaling {
           try { socket.close(); } catch {}
           return;
         }
+        if (message?.type === "pong") return;
         if (ALLOWED_TYPES.has(message?.type)) {\n          if (this.handler) this.handler(message);\n          else this.pendingMessages.push(message);\n        }
       });
       socket.addEventListener("error", () => {
@@ -93,6 +100,8 @@ export class WarworldWebSocketSignaling {
       });
       socket.addEventListener("close", () => {
         this.authenticated = false;
+        if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+        this.heartbeatTimer = null;
         this.openPromise = null;
         if (!settled) {
           settled = true;
@@ -126,6 +135,8 @@ export class WarworldWebSocketSignaling {
 
   close() {
     this.authenticated = false;
+    if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+    this.heartbeatTimer = null;
     this.handler = null;
     this.openPromise = null;
     if (this.socket) {
