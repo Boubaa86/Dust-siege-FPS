@@ -184,6 +184,10 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "DELETE" && match) {
     const session = sessions.get(match[1]);
     if (!session) return send(res, 404, { error: "Session not found" });
+    const playerToken = String(req.headers["x-warworld-player-token"] || "");
+    const identity = await verifySupabasePlayerToken(playerToken);
+    if (!identity.ok) return send(res, 401, { error: "A valid Warworld player login is required" });
+    if (identity.userId !== session.userId) return send(res, 403, { error: "This cloud session belongs to another player" });
     if (!STOP_COMMAND) return send(res, 503, { error: "GPU stop runner is not configured" });
     try {
       await runCommand(STOP_COMMAND, { sessionId: session.upstreamId, userId: session.userId });
