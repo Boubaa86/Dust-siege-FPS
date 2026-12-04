@@ -59,7 +59,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && url.pathname === "/health") {
     if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
     const gpu = await gpuInfo();
-    return send(res, 200, { ok: true, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND) && gpu.available && sessions.size < MAX_SESSIONS });
+    return send(res, 200, { ok: Boolean(START_COMMAND) && gpu.available, service: "warworld-gpu-host-agent", gpu, activeSessions: sessions.size, capacity: MAX_SESSIONS, canStart: Boolean(START_COMMAND) && gpu.available && sessions.size < MAX_SESSIONS });
   }
   if (!authorized(req)) return send(res, 401, { error: "Unauthorized" });
   if (req.method === "POST" && url.pathname === "/v1/sessions") {
