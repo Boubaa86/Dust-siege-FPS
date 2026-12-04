@@ -1,32 +1,33 @@
 # Deploy the lightweight Warworld Cloud Gateway on Render
 
-> This deploys only the gateway API. It does not host or stream the game, allocate a GPU, or modify the live game or Hub. Cloud session creation will remain unavailable until a private provider adapter is configured.
+> This deploys only the gateway API. It does not host or stream the game or allocate a GPU. The optional cloud launcher is now present in `public/index.html`, but remains inactive until `window.WARWORLD_CLOUD_GATEWAY_URL` is configured and a real GPU host runner is ready.
 
-## Automated smoke test (Node.js 20+)
+## Checks
 
-From the `cloud-gaming/gateway` folder:
+From `cloud-gaming/gateway` with Node.js 20+:
 
 ```bash
 npm test
 npm run check
 ```
 
-The smoke test checks startup, health, capabilities, safe 503 fallback when no provider is configured, origin rejection, and 404 handling. It does not test GPU streaming or provider session lifecycle.
+These gateway checks cover the HTTP contract and safe fallback. The full cloud stack has separate tests under `client`, `provider-manager`, `gpu-host-agent`, and `signaling-server`. Do not claim tests passed until a verified CI run is visible.
 
 ## Render Blueprint
 
-1. Open the Render dashboard and choose **New → Blueprint**.
-2. Select the Warworld repository and the `feature/warworld-cloud-gaming` branch.
-3. Review the blueprint path: `cloud-gaming/render.yaml`.
-4. Check the service is named `warworld-cloud-gateway` and is on the Free plan before applying.
-5. Do not enter any provider token yet. The optional provider URL/token values are intentionally left unset; gateway endpoints will show the safe fallback state.
-6. Wait for the deploy and open the service's `/health` endpoint. Expected JSON: `{"ok":true,"service":"warworld-cloud-gateway"}`.
-7. Open `/api/cloud/capabilities`. Expected `streamingConfigured:false` and `localWebFallback:true`.
+1. Open Render and choose **New → Blueprint**.
+2. Select the Warworld repository and the feature branch containing the cloud stack.
+3. Review `cloud-gaming/render.yaml`; confirm the service is `warworld-cloud-gateway` and the plan is Free.
+4. Keep provider URL/token unset until the provider manager is deployed and configured.
+5. For a test deployment, set `WARWORLD_STREAM_PROVIDER_URL` to the provider manager HTTPS URL and `WARWORLD_STREAM_PROVIDER_TOKEN` to the manager's private token.
+6. Confirm `WARWORLD_ALLOWED_ORIGINS` contains only the exact game and Hub origins.
+7. Open `/health` and `/api/cloud/capabilities`. With no provider configured, the gateway should report `streamingConfigured:false` and `localWebFallback:true`.
 
-If Render proposes a paid plan or paid add-on, stop and ask an adult before accepting. No GPU service is included in this blueprint.
+Render Free web services can spin down after inactivity and may restart. They are suitable for a hobby control-plane test, not a production real-time service. See [Render Free limitations](https://render.com/docs/free).
 
 ## Important
 
-- Do not connect this gateway URL to the public game yet; there is no streaming client integrated in the game.
-- Keep provider API credentials private in Render environment variables; never place them in game JavaScript or the Hub.
-- The next milestone is a real provider adapter and browser streaming client, followed by isolated end-to-end testing and regression checks.
+- Do not connect a paid GPU provider or enter payment details.
+- Keep provider tokens private in Render environment variables; never place them in game JavaScript or the Hub.
+- The gateway cannot make a fake runner produce video. A real GPU capture/encoder/WebRTC host is still required.
+- The public local WebGL game remains the fallback.
