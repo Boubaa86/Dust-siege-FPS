@@ -11,7 +11,7 @@ const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || "";
 const PUBLIC_SIGNALING_URL = (process.env.WARWORLD_PUBLIC_SIGNALING_URL || "").replace(/\/$/, "");
 const TURN_URLS = (process.env.WARWORLD_TURN_URLS || "").split(",").map(x=>x.trim()).filter(Boolean);
 const TURN_SECRET = process.env.WARWORLD_TURN_SHARED_SECRET || "";
-const TURN_TTL = Math.min(3600, Math.max(300, Number(process.env.WARWORLD_TURN_TTL_SECONDS || 900)));
+const TURN_TTL = Math.min(3600, Math.max(300, Number(process.env.WARWORLD_TURN_TTL_SECONDS || 1800)));
 const ORIGINS = new Set((process.env.WARWORLD_SIGNALING_ORIGINS || "").split(",").map(x=>x.trim()).filter(Boolean));
 const MAX_BYTES = 16 * 1024;
 const MAX_PEERS = 2;
