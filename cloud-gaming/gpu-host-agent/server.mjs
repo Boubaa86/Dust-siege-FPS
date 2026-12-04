@@ -86,7 +86,10 @@ async function createSignalingSession(userId) {
       !/^wss:\/\//i.test(String(data.signalingUrl || "")) ||
       typeof data.playerToken !== "string" || data.playerToken.length < 24 ||
       typeof data.hostToken !== "string" || data.hostToken.length < 24 ||
-      data.playerToken === data.hostToken) {
+      data.playerToken === data.hostToken ||
+      data.userId !== userId || !Number.isInteger(data.expiresAt) ||
+      data.expiresAt <= Math.floor(Date.now() / 1000) ||
+      data.expiresAt > Math.floor(Date.now() / 1000) + 900) {
     throw new Error("Signaling service returned invalid peer credentials");
   }
   return data;
