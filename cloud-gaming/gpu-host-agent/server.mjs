@@ -133,6 +133,7 @@ async function createGpuSession(req, res) {
   catch { return send(res, 400, { error: "Invalid or oversized JSON body" }); }
   pendingStarts++;
   let signaling = null;
+  let upstreamId = "";
   try {
     const gpu = await gpuInfo();
     if (!gpu.available) return send(res, 503, { error: "NVIDIA GPU is not detected" });
@@ -146,12 +147,13 @@ async function createGpuSession(req, res) {
       client: input.client === "android" ? "android" : "web",
       quality: ["auto", "1080p60"].includes(input.quality) ? input.quality : "auto"
     });
-    if (!/^[A-Za-z0-9_-]{1,100}$/.test(String(result.sessionId || ""))) {
+    upstreamId = String(result.sessionId || "");
+    if (!/^[A-Za-z0-9_-]{1,100}$/.test(upstreamId)) {
       throw new Error("GPU runner returned an invalid session response");
     }
     const localId = randomUUID();
     sessions.set(localId, {
-      upstreamId: result.sessionId,
+      upstreamId,
       userId: identity.userId,
       signalingSessionId: signaling.sessionId
     });
@@ -163,6 +165,9 @@ async function createGpuSession(req, res) {
       expiresAt: new Date(Number(signaling.expiresAt) * 1000).toISOString()
     });
   } catch {
+    if (upstreamId && /^[A-Za-z0-9_-]{1,100}$/.test(upstreamId)) {
+      try { await runCommand(STOP_COMMAND, { sessionId: upstreamId, userId: identity.userId }); } catch {}
+    }
     if (signaling?.sessionId) {
       try { await revokeSignalingSession(signaling.sessionId); } catch {}
     }
