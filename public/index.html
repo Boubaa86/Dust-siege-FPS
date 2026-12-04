@@ -134,6 +134,18 @@ body > canvas { z-index: 0 !important; }
 </style>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- WARWORLD mobile interaction recovery -->
+<style id="warworld-mobile-interaction-recovery">
+  /* Keep the menu above the WebGL canvas and make controls receive touch input. */
+  body > canvas { z-index: 0 !important; pointer-events: none !important; }
+  .ov { pointer-events: auto !important; }
+  #menu { position: fixed !important; z-index: 10000 !important; pointer-events: auto !important; touch-action: pan-y !important; }
+  #menu button, #menu a, #menu input, #menu select {
+    position: relative !important; z-index: 10001 !important;
+    pointer-events: auto !important; touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
