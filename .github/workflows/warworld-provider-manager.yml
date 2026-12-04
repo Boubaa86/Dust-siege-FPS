@@ -1,25 +1,31 @@
-name: Warworld provider manager checks
+name: Warworld cloud GPU checks
 on:
   pull_request:
     paths:
       - "cloud-gaming/provider-manager/**"
+      - "cloud-gaming/gpu-host-agent/**"
       - ".github/workflows/warworld-provider-manager.yml"
   push:
     branches: [main]
     paths:
       - "cloud-gaming/provider-manager/**"
+      - "cloud-gaming/gpu-host-agent/**"
       - ".github/workflows/warworld-provider-manager.yml"
 jobs:
   checks:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [provider-manager, gpu-host-agent]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Syntax check
-        working-directory: cloud-gaming/provider-manager
+        working-directory: cloud-gaming/${{ matrix.component }}
         run: npm run check
       - name: Unit checks
-        working-directory: cloud-gaming/provider-manager
+        working-directory: cloud-gaming/${{ matrix.component }}
         run: npm test
