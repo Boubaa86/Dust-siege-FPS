@@ -1,0 +1,25 @@
+name: Warworld Cloud checks
+on:
+  pull_request:
+    paths:
+      - 'cloud-gaming/**'
+      - '.github/workflows/warworld-cloud-checks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'cloud-gaming/**'
+jobs:
+  signaling-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud-gaming/signaling-server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --ignore-scripts
+      - run: npm test
+      - run: node --check server.mjs
+      - run: node --check session-auth.mjs
