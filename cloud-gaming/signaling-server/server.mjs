@@ -209,6 +209,8 @@ wss.on("connection",ws=>{
       if(room.size===2) for(const [id,peer] of room) if(peer!==ws) send(peer,{type:"peer-joined"});
       return;
     }
+    if(msg?.type==="ping") { send(ws,{type:"pong",timestamp:Date.now()}); return; }
+    if(msg?.type==="pong") return;
     if(!["offer","answer","ice-candidate"].includes(msg?.type)) return ws.close(4400,"Unsupported message");
     if(msg.type==="offer" || msg.type==="answer") {
       const d=msg.description;
