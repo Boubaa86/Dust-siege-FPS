@@ -80,6 +80,7 @@ process.stdin.on("end", () => {
         signalingUrl: "wss://signal.example.test/signal",
         playerToken: PLAYER_PEER_TOKEN,
         hostToken: HOST_PEER_TOKEN,
+        userId: USER_ID,
         expiresAt: Math.floor(Date.now() / 1000) + 900
       }));
       return;
