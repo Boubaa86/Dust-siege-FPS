@@ -25,7 +25,7 @@ Health: `https://your-host/health`; WebSocket: `wss://your-host/signal`. Product
 6. Both peers connect over WSS and authenticate as the distinct `player` and `host` roles.
 7. When the game stops, the host agent calls `DELETE /v1/provider-sessions/:sessionId` to close the room and revoke the session early.
 
-The provider key and signing secret must never be placed in the game, Hub, APK, or browser. The host token must never be returned to the player. The browser sends a small application heartbeat every 30 seconds so an idle signaling socket can remain active during a stream; free hosting can still restart at any time.
+The local GPU host UI is served only on `127.0.0.1:3210`; the signaling relay explicitly allows that local origin so the host peer can connect. The provider key and signing secret must never be placed in the game, Hub, APK, or browser. The host token must never be returned to the player. The browser sends a small application heartbeat every 30 seconds so an idle signaling socket can remain active during a stream; free hosting can still restart at any time.
 
 ## API
 
