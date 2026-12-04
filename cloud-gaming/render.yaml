@@ -1,0 +1,19 @@
+# Blueprint for a separate lightweight gateway service only.
+# This file does not deploy until explicitly selected in Render.
+services:
+  - type: web
+    name: warworld-cloud-gateway
+    runtime: docker
+    dockerfilePath: ./cloud-gaming/gateway/Dockerfile
+    dockerContext: ./cloud-gaming/gateway
+    healthCheckPath: /health
+    plan: starter
+    envVars:
+      - key: WARWORLD_ALLOWED_ORIGINS
+        value: https://dust-siege-game-v9.onrender.com,https://dust-siege-hub.onrender.com
+      - key: WARWORLD_STREAM_PROVIDER_URL
+        sync: false
+      - key: WARWORLD_STREAM_PROVIDER_TOKEN
+        sync: false
+      - key: WARWORLD_STREAM_PROVIDER_TIMEOUT_MS
+        value: "8000"
