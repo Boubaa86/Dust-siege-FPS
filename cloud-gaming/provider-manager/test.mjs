@@ -13,7 +13,9 @@ test("manager is isolated and does not contain a provider credential", () => {
 
 test("manager implements priority selection, capacity limits and session affinity", () => {
   assert.match(source, /priority - b\.priority/);
-  assert.match(source, /activeCount\(p\.id\) < p\.maxSessions/);
+  assert.match(source, /activeCount\(provider\.id\) \+ reserved >= provider\.maxSessions/);
+  assert.match(source, /providerReservations\.set\(provider\.id, reserved \+ 1\)/);
+  assert.match(source, /pendingStarts: providerReservations\.get\(p\.id\)/);
   assert.match(source, /upstreamSessionId/);
   assert.match(source, /NO_GPU_PROVIDER/);
 });
@@ -22,4 +24,5 @@ test("manager requires HTTPS providers and secure WebRTC signaling", () => {
   assert.match(source, /url\.protocol !== "https:"/);
   assert.match(source, /wss:/);
   assert.match(source, /WARWORLD_MANAGER_TOKEN/);
+  assert.match(source, /expected\.length >= 24/);
 });
