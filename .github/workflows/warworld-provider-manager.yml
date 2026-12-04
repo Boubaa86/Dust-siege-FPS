@@ -18,6 +18,7 @@ on:
       - "cloud-gaming/provider-manager/**"
       - "cloud-gaming/gpu-host-agent/**"
       - "cloud-gaming/signaling-server/**"
+      - "cloud-gaming/providers/**"
       - "cloud-gaming/client/**"
       - "public/cloud-gaming/client/**"
       - "public/index.html"
