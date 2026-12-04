@@ -154,7 +154,11 @@ if (menu && !document.getElementById("ww-cloud-play")) {
 
   launch.addEventListener("click", async () => {
     if (cloud) { overlay.style.display = "flex"; return; }
-    const gatewayUrl = window.WARWORLD_CLOUD_GATEWAY_URL || "https://warworld-cloud-gateway.onrender.com";
+    const gatewayUrl = window.WARWORLD_CLOUD_GATEWAY_URL || "";
+    if (!gatewayUrl) {
+      setStatus("Le serveur Cloud n’est pas encore déployé. Le jeu local reste disponible.");
+      return;
+    }
     if (!window.WarworldCloudAuth?.getAccessToken) {
       setStatus("Connexion du compte indisponible. Le jeu local reste accessible.");
       return;
