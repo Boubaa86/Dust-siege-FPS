@@ -13,7 +13,7 @@ test("host agent authenticates requests and never enables shell execution", () =
 
 test("host agent checks GPU presence and limits sessions", () => {
   assert.match(source, /nvidia-smi/);
-  assert.match(source, /sessions\.size >= MAX_SESSIONS/);
+  assert.match(source, /sessions\.size \+ pendingStarts >= MAX_SESSIONS/);
   assert.match(source, /NVIDIA GPU is not detected/);
 });
 
