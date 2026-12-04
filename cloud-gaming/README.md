@@ -22,6 +22,14 @@ The current game is a browser-based Three.js/WebGL application. It has no WebRTC
 
 The gateway is provider-neutral. It does not pretend that a Render web service has a GPU. The actual GPU worker must run on a GPU-capable host in a supported region. Frankfurt is the preferred first region for a France-based audience, subject to provider availability and measured latency.
 
+## Proposed streaming stack
+
+- **Selkies** is the first streaming technology to prototype. It provides a browser-based remote desktop/application stream, GPU-aware capture/encoding, and optional WebRTC transport. It can run in a GPU-enabled container; a TURN service may be required depending on network topology. See [Selkies documentation](https://docs.selkies.io/latest/start/) and [project site](https://selkies.io/).
+- **Runpod GPU Pods** are the first host candidate to cost-check because they support custom containers and on-demand GPU instances. This is a candidate, not a provisioned resource. See [Runpod pricing](https://www.runpod.io/pricing).
+- **Render** remains suitable for the lightweight gateway/API, not the GPU rendering worker.
+
+The first technical spike should run one isolated browser session containing the existing Warworld HTML page, then verify GPU acceleration, input capture, sound, browser compatibility, WebRTC connectivity and session cleanup before integrating the game menu.
+
 ## Gateway
 
 Node.js 20+, built-in modules only:
