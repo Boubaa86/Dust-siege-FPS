@@ -25,4 +25,6 @@ test("manager requires HTTPS providers and secure WebRTC signaling", () => {
   assert.match(source, /wss:/);
   assert.match(source, /WARWORLD_MANAGER_TOKEN/);
   assert.match(source, /expected\.length >= 24/);
+  assert.match(source, /Valid player login required to stop this session/);
+  assert.match(source, /playerToken\n        \}\);/);
 });
