@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.url), 'utf8');
+const mainHead = html.slice(0, html.indexOf('</head>') + 7);
 
 const checks = [
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(html) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(html)],
