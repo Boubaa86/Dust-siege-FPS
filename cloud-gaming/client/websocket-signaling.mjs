@@ -19,8 +19,10 @@ export class WarworldWebSocketSignaling {
     this.timeoutMs = Math.max(1000, Math.min(30000, Number(timeoutMs) || 10000));
     this.socket = null;
     this.handler = null;
+    this.pendingMessages = [];
     this.openPromise = null;
     this.authenticated = false;
+    this.pendingMessages = [];
   }
 
   connect({ sessionToken } = {}) {
@@ -81,7 +83,7 @@ export class WarworldWebSocketSignaling {
           try { socket.close(); } catch {}
           return;
         }
-        if (this.handler && ALLOWED_TYPES.has(message?.type)) this.handler(message);
+        if (ALLOWED_TYPES.has(message?.type)) {\n          if (this.handler) this.handler(message);\n          else this.pendingMessages.push(message);\n        }
       });
       socket.addEventListener("error", () => {
         if (!settled) {
@@ -119,6 +121,7 @@ export class WarworldWebSocketSignaling {
   onMessage(handler) {
     if (typeof handler !== "function") throw new TypeError("Message handler must be a function");
     this.handler = handler;
+    for (const message of this.pendingMessages.splice(0)) handler(message);
     return () => { if (this.handler === handler) this.handler = null; };
   }
 
