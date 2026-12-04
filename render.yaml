@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: dust-siege-game-v9
+    runtime: static
+    repo: https://github.com/Boubaa86/Dust-siege-FPS
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: mkdir -p public && unzip -o WARWORLD-V25-Historique-Render-Postgres.zip -d public && cp warworld-v26.2-index.html public/index.html
+    staticPublishPath: public
