@@ -1,0 +1,25 @@
+name: Warworld provider manager checks
+on:
+  pull_request:
+    paths:
+      - "cloud-gaming/provider-manager/**"
+      - ".github/workflows/warworld-provider-manager.yml"
+  push:
+    branches: [main]
+    paths:
+      - "cloud-gaming/provider-manager/**"
+      - ".github/workflows/warworld-provider-manager.yml"
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check
+        working-directory: cloud-gaming/provider-manager
+        run: npm run check
+      - name: Unit checks
+        working-directory: cloud-gaming/provider-manager
+        run: npm test
