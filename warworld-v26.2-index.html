@@ -132,13 +132,53 @@ body > canvas { z-index: 0 !important; }
 @media(max-width:520px){#ww-briefing{padding:11px 10px}#ww-field-intel{padding:9px 10px}.wwfi-grid{gap:5px}.wwfi-grid>div{padding:6px}.wwfi-grid span{font-size:10px}.wwb-grid{gap:5px}.wwb-grid>div{padding:8px 6px}.wwb-grid small{font-size:8px}.wwb-bottom{font-size:8px;letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){#menu h1,#ww-briefing:after,.wwb-bars i,.wwfi-signal i{animation:none!important}.mc,#menu>button:not(.mc){transition:none}}
 </style>
-</head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style id="warworld-identity-v27">
+:root{--ww-amber:#ffb44d;--ww-cyan:#70d9ee;--ww-panel:rgba(8,15,23,.94);--ww-line:rgba(112,217,238,.34)}
+html,body{font-family:'Rajdhani','Arial Narrow',sans-serif;letter-spacing:.025em}
+.ov h1,#menu h1{font-family:'Orbitron','Rajdhani',sans-serif;letter-spacing:.08em}
+button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
+#menu{background:radial-gradient(ellipse at 50% 12%,#253b4bde,#070d15f2 72%),linear-gradient(135deg,#0b1722,#080d14)}
+#menu h1{color:#f3f6fa;text-shadow:0 0 24px #70d9ee55,0 4px 0 #111}
+#menu h1:after{color:var(--ww-cyan);letter-spacing:.38em}
+.mc{background:linear-gradient(135deg,#1b2b38,#0d1721);border:1px solid var(--ww-line);border-left:3px solid var(--ww-amber);box-shadow:inset 0 1px #ffffff0b;transition:transform .15s,border-color .15s}
+.mc:active{background:#264253;color:white;border-color:var(--ww-cyan)}
+#hud .t{text-shadow:0 2px 8px #000,0 0 12px #000;font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.08em}
+#score{color:#f5f7fb}#wave{color:var(--ww-cyan)}#cash{color:#9df2c0!important}
+#ammo{font-family:'Orbitron',sans-serif;font-size:clamp(23px,5vw,39px);color:#fff}
+#hpw{border-color:#70d9ee99;background:#07111dcc;transform:skewX(-10deg)}
+#hp{background:linear-gradient(90deg,#d34c43,#ffb44d)}
+#ch i{background:var(--ww-cyan);box-shadow:0 0 6px #70d9ee}
+#rd{border-color:#70d9ee99!important;background:#06111ccc!important}
+#wwHudIntel{position:absolute;left:132px;top:calc(12px + env(safe-area-inset-top,0px));padding:6px 10px;border-left:2px solid var(--ww-cyan);background:linear-gradient(90deg,#07131ddd,#07131d00);font:700 11px/1.35 'Rajdhani',sans-serif;letter-spacing:.12em;color:#dcebf4;pointer-events:none}
+#wwHudIntel b{display:block;color:var(--ww-cyan);font:700 10px 'Orbitron',sans-serif}
+.ww-v27-panel{width:min(720px,96vw);max-height:88dvh;overflow-y:auto;text-align:left;background:var(--ww-panel);border:1px solid var(--ww-line);border-radius:16px;padding:16px;box-shadow:0 20px 70px #000b}
+.ww-v27-panel h1{font-size:clamp(22px,6vw,34px)!important;text-align:center;color:#f5f7fb!important;margin-bottom:8px}
+.ww-v27-muted{color:#a9bac8;font:600 13px 'Rajdhani',sans-serif}
+.ww-v27-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.ww-v27-card{background:linear-gradient(145deg,#172b3a,#0d1721);border:1px solid #375165;border-radius:12px;padding:12px;min-width:0}
+.ww-v27-card strong{display:block;color:#f3f6fa;font:700 16px 'Rajdhani',sans-serif}
+.ww-v27-card p{color:#a9bac8;font:500 13px 'Rajdhani',sans-serif;min-height:34px}
+.ww-v27-price{color:#9df2c0;font:700 18px 'Orbitron',sans-serif}
+.ww-v27-panel input,.ww-v27-panel textarea,.ww-v27-panel select{width:100%;padding:11px;border-radius:8px;border:1px solid #3b586b;background:#08121b;color:#f4f7fa;font:600 16px 'Rajdhani',sans-serif;box-sizing:border-box;user-select:text;-webkit-user-select:text}
+.ww-v27-panel textarea{min-height:100px;resize:vertical}
+.ww-v27-panel button{font-size:16px;padding:9px 14px;margin:4px 3px 4px 0;transform:none;border-radius:8px;letter-spacing:.04em}
+.ww-v27-panel .ww-v27-primary{background:linear-gradient(120deg,#ffbd59,#e58a31);color:#111b23}
+.ww-v27-panel .ww-v27-secondary{background:#1b3444;color:#e8f4fa;border:1px solid #4d7186}
+.ww-v27-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ww-v27-list{display:grid;gap:8px;margin:10px 0}
+.ww-v27-message{padding:9px 11px;border-radius:10px;background:#102231;border:1px solid #28485d;white-space:pre-wrap;overflow-wrap:anywhere;font:500 14px 'Rajdhani',sans-serif}
+.ww-v27-message.mine{border-color:#9c713e;background:#2b2117}
+.ww-v27-status{min-height:22px;color:#8ce8bd;font:600 13px 'Rajdhani',sans-serif}
+#wwStoreOpen,#wwSocialOpen,#wwFeedbackOpen{font-size:17px!important;border-color:#70d9ee77!important}
+@media(max-width:600px){#wwHudIntel{left:130px;max-width:45vw;font-size:9px}.ww-v27-panel{padding:12px}.ww-v27-grid{grid-template-columns:1fr}}
+</style></head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
 <div id="di" style="position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px;border-radius:50%;border:6px solid transparent;border-top-color:#e22;opacity:0"></div><div id="hm"></div><div class="t" id="rad" style="bottom:calc(76px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:18px;opacity:0;transition:opacity .3s;color:#9fd4ff"></div><div class="t" id="kf" style="top:58%;left:0;right:0;text-align:center;font-size:22px;opacity:0;transition:opacity .3s;color:#d9a441"></div><div class="t" id="ban"></div></div>
 <div id="sc" style="display:none;position:fixed;inset:0;pointer-events:none;background:linear-gradient(#000,#000) center/1px 56vmin no-repeat,linear-gradient(#000,#000) center/56vmin 1px no-repeat,radial-gradient(circle at center,transparent 28vmin,#000 28.5vmin)"></div><div id="vig"></div><div id="dmg"></div>
 <div id="tc"><div class="tb" id="fire">TIR</div><div class="tb" id="rld">R</div><div class="tb" id="swb" style="right:130px;bottom:calc(140px + env(safe-area-inset-bottom,0px));width:56px;height:56px">⇄</div><div class="tb" id="gnb" style="right:30px;bottom:calc(190px + env(safe-area-inset-bottom,0px));width:60px;height:60px">G</div><div class="tb" id="jb" style="right:210px;bottom:calc(90px + env(safe-area-inset-bottom,0px));width:56px;height:56px">↑</div><div class="tb" id="tcb" style="right:210px;bottom:calc(155px + env(safe-area-inset-bottom,0px));width:56px;height:56px">F</div><div class="tb" id="aimb" style="right:285px;bottom:calc(100px + env(safe-area-inset-bottom,0px));width:56px;height:56px">◎</div><div class="tb" id="pvb" style="right:285px;bottom:calc(165px + env(safe-area-inset-bottom,0px));width:56px;height:56px">👁</div><div class="tb" id="mnb" style="right:285px;bottom:calc(230px + env(safe-area-inset-bottom,0px));width:56px;height:56px">M</div><div class="tb" id="gdb" style="right:210px;bottom:calc(230px + env(safe-area-inset-bottom,0px));width:56px;height:56px">🧰</div><div class="tb" id="msb" style="right:135px;bottom:calc(230px + env(safe-area-inset-bottom,0px));width:56px;height:56px">💬</div><div id="js"><div id="jk"></div></div></div>
-<div class="ov" id="menu"><h1>WARWORLD</h1><div id="ww-briefing" aria-label="Dossier tactique"><div class="wwb-top"><span class="wwb-dot"></span> DOSSIER DE COMBAT <span class="wwb-code">WW / V26.2</span></div><div class="wwb-grid"><div><small>VÉHICULE</small><b>APC BLINDÉ</b></div><div><small>ENVIRONNEMENTS</small><b>4 ZONES</b></div><div><small>ARSENAL</small><b>ÉQUIPEMENT TACTIQUE</b></div></div><div class="wwb-bottom"><span>PRÉPARE TON OPÉRATION</span><span class="wwb-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div><div id="ww-field-intel" aria-label="Conseils tactiques"><div class="wwfi-head"><span>▣ BRIEFING TERRAIN</span><span class="wwfi-tag">CANAL SÉCURISÉ · WW</span></div><div class="wwfi-grid"><div><b>01 / OBJECTIF</b><span>Survis aux vagues et neutralise les adversaires.</span></div><div><b>02 / COMBAT</b><span>Vise juste, recharge avant la mêlée et change d’arme selon la situation.</span></div><div><b>03 / SURVIE</b><span>Garde tes distances et surveille les menaces autour de toi.</span></div></div><div class="wwfi-foot"><span>CONSEIL DU QG : RESTE EN MOUVEMENT</span><span class="wwfi-signal"><i></i><i></i><i></i><i></i><i></i></span></div></div><p>Tiens l’arène face aux vagues de soldats ennemis. Vise la tête pour tuer plus vite, recharge à couvert et reste en mouvement.</p><p><b>PC :</b> ZQSD / WASD, souris, clic = tirer, R = recharger, Maj = sprint, 1·2·3 ou E = changer d’arme, G = grenade.<br><b>Mobile :</b> joystick à gauche, glisse à droite pour viser.</p><p id="hs"></p><div id="modes"></div><button id="go" style="display:none"></button><button id="avb" style="font-size:18px;margin-top:14px">🪖 MODIFIER MON AVATAR</button><button id="arsb" style="font-size:18px;margin-top:8px">🔫 ARSENAL</button><button id="stb" style="font-size:18px;margin-top:14px">⚙ PARAMÈTRES</button><button id="pmb" style="font-size:18px;margin-top:8px">💎 BOUTIQUE PREMIUM</button><button id="dnb" style="font-size:18px;margin-top:8px">❤ SOUTENIR LE JEU</button></div>
+<div class="ov" id="menu"><h1>WARWORLD</h1><div id="ww-briefing" aria-label="Dossier tactique"><div class="wwb-top"><span class="wwb-dot"></span> DOSSIER DE COMBAT <span class="wwb-code">WW / V26.2</span></div><div class="wwb-grid"><div><small>VÉHICULE</small><b>APC BLINDÉ</b></div><div><small>ENVIRONNEMENTS</small><b>4 ZONES</b></div><div><small>ARSENAL</small><b>ÉQUIPEMENT TACTIQUE</b></div></div><div class="wwb-bottom"><span>PRÉPARE TON OPÉRATION</span><span class="wwb-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div></div><div id="ww-field-intel" aria-label="Conseils tactiques"><div class="wwfi-head"><span>▣ BRIEFING TERRAIN</span><span class="wwfi-tag">CANAL SÉCURISÉ · WW</span></div><div class="wwfi-grid"><div><b>01 / OBJECTIF</b><span>Survis aux vagues et neutralise les adversaires.</span></div><div><b>02 / COMBAT</b><span>Vise juste, recharge avant la mêlée et change d’arme selon la situation.</span></div><div><b>03 / SURVIE</b><span>Garde tes distances et surveille les menaces autour de toi.</span></div></div><div class="wwfi-foot"><span>CONSEIL DU QG : RESTE EN MOUVEMENT</span><span class="wwfi-signal"><i></i><i></i><i></i><i></i><i></i></span></div></div><p>Tiens l’arène face aux vagues de soldats ennemis. Vise la tête pour tuer plus vite, recharge à couvert et reste en mouvement.</p><p><b>PC :</b> ZQSD / WASD, souris, clic = tirer, R = recharger, Maj = sprint, 1·2·3 ou E = changer d’arme, G = grenade.<br><b>Mobile :</b> joystick à gauche, glisse à droite pour viser.</p><p id="hs"></p><div id="modes"></div><button id="go" style="display:none"></button><button id="avb" style="font-size:18px;margin-top:14px">🪖 MODIFIER MON AVATAR</button><button id="arsb" style="font-size:18px;margin-top:8px">🔫 ARSENAL</button><button id="stb" style="font-size:18px;margin-top:14px">⚙ PARAMÈTRES</button><button id="pmb" style="font-size:18px;margin-top:8px">💎 BOUTIQUE PREMIUM</button><button id="dnb" style="font-size:18px;margin-top:8px">❤ SOUTENIR LE JEU</button><button id="wwStoreOpen" style="font-size:18px;margin-top:8px">🛍 BOUTIQUE WARWORLD</button><button id="wwSocialOpen" style="font-size:18px;margin-top:8px">👥 AMIS & MESSAGES</button><button id="wwFeedbackOpen" style="font-size:18px;margin-top:8px">✉ ENVOYER UN COMMENTAIRE</button></div>
 <div class='ov' id='st' style='display:none;overflow-y:auto;justify-content:flex-start;touch-action:pan-y'><h1 style='font-size:40px'>PARAMÈTRES</h1><div id='stc' style='width:min(340px,90vw)'></div><button id='stx'>RETOUR</button></div>
 <div class="ov" id="up" style="display:none;overflow-y:auto;justify-content:flex-start;touch-action:pan-y"><h1 style="font-size:clamp(30px,9vw,60px)">BOUTIQUE</h1><p>Vague terminée. Dépense ton argent avant la suite.</p><div id="cards"></div></div>
 <div class="ov" id="end" style="display:none"><h1>ÉLIMINÉ</h1><p id="res" style="font-size:20px"></p><button onclick="location.reload()">REJOUER</button></div>
@@ -243,7 +283,7 @@ const keys={},joy={x:0,y:0},pos=cam.position,vel=new T.Vector3();pos.set(0,1.7,0
 const rc=new T.Raycaster();
 function banner(t){const b=$('ban');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800)}
 function nextWave(){wave++;toSpawn=mode=='zombie'?5+wave*3:mode=='blitz'?6+wave*3:mode=='boss'?1+(wave>>1):3+wave*2;$('wave').textContent='VAGUE '+wave;banner('VAGUE '+wave+(wave%5==0?' · BOSS':''));say(wave%5==0?'Gros contact ! Un blindé arrive !':['Contact ! Ils arrivent !','Restez à couvert !','Nouvelle vague, tenez bon !'][R()*3|0]);gn=Math.min(5,gn+1);if(wave==3)setTimeout(()=>banner('LA PLUIE TOMBE'),2200);hud()}
-function hud(){$('hp').style.width=Math.max(hp,0)+'%';$('ammo').textContent=W[wi].n+' '+(rel>0?'…':ammo)+' · G'+gn+(mines?' · M'+mines:'')+(shd?' · B'+shd:'')+(wires?' · X'+wires:'')+(smk?' · H'+smk:'');$('score').textContent='SCORE '+score;$('cash').textContent='$ '+cash;if(mode=='pvp')$('wave').textContent='DUEL · '+kills+' ÉLIMINATIONS'}
+function hud(){$('hp').style.width=Math.max(hp,0)+'%';$('ammo').textContent=W[wi].n+' '+(rel>0?'…':ammo)+' · G'+gn+(mines?' · M'+mines:'')+(shd?' · B'+shd:'')+(wires?' · X'+wires:'')+(smk?' · H'+smk:'');$('score').textContent='SCORE '+score;$('cash').textContent='CR '+cash;if(mode=='pvp')$('wave').textContent='DUEL · '+kills+' ÉLIMINATIONS'}
 function reload(){const w=W[wi];if(rel<=0&&ammo<w.mag){rel=w.rt*rlx*att.rt;snd(.3,.08,3000)}}
 function shoot(){if(mode=='arena'&&aDead)return;const w=W[wi];if(ammo<=0){reload();return}ammo--;cd=w.cd;rec+=w.rc;vm.position.z=-.38;for(let q=0;q<w.p;q++)fire(w,q);if(mode=='arena'&&net){const dv=new T.Vector3();cam.getWorldDirection(dv);net.send({t:'shot',w:wi,dx:dv.x,dy:dv.y,dz:dv.z})}hud()}function fire(w,q){
 fl.visible=true;fl.rotation.z=R()*6;fll.intensity=3;setTimeout(()=>{fl.visible=false;fll.intensity=0},45);if(!q)snd(.5,.18,2200,1);
@@ -272,12 +312,12 @@ if(!rn.visible)return;const a=rn.geometry.attributes.position,A=a.array;for(let 
 let lowS=0;function say(t){t=tr(t);const r=$('rad');r.textContent='📻 '+t;r.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>r.style.opacity=0,2800);try{if(!vc)return;const u=new SpeechSynthesisUtterance(t);u.lang=LANG=='en'?'en-US':'fr-FR';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 let ally=null,kills=0;
 function mkAlly(){mkEn(pos.x+3,pos.z+3);ally=en.pop();ally.t=1;const mk=new T.Mesh(new T.BoxGeometry(.14,.14,.14),new T.MeshBasicMaterial({color:0x44aaff}));mk.position.set(0,2.4,0);ally.g.add(mk)}
-function allyUp(dt){if(R()<dt*.12)snd(.05,.35,600);if(!ally||!playing)return;const g=ally.g,dx=pos.x-g.position.x,dz=pos.z-g.position.z,d=Math.hypot(dx,dz);let tg=null,bd=45;
-for(const e of en){if(e.dead)continue;const dd=e.g.position.distanceTo(g.position);if(dd<bd){bd=dd;tg=e}}
+function allyUp(dt){if(R()<dt*.12)snd(.05,.35,600);if(!ally||!playing)return;const g=ally.g,dx=pos.x-g.position.x,dz=pos.z-g.position.z,d=Math.hypot(dx,dz);let tg=null,bd=58;
+for(const e of en){if(e.dead)continue;const dd=e.g.position.distanceTo(g.position),threat=e.g.position.distanceTo(pos);if(dd<62&&threat<bd){bd=threat;tg=e}}
 if(tg)g.lookAt(tg.g.position.x,0,tg.g.position.z);else g.lookAt(pos.x,0,pos.z);
 if(d>30){g.position.set(pos.x+3,0,pos.z+3)}else if(d>6){g.position.x+=dx/d*4.8*dt;g.position.z+=dz/d*4.8*dt;push(g.position,.5);ally.ph+=dt*9;const allyStep=Math.sin(ally.ph)*.52;ally.l1.rotation.x=allyStep;ally.l2.rotation.x=-allyStep;if(ally.a1){ally.a1.rotation.x=-allyStep*.35;ally.a2.rotation.x=allyStep*.35;ally.ae1.rotation.x=-.2;ally.ae2.rotation.x=-.2;}g.position.y=Math.abs(Math.sin(ally.ph))*.025}
-ally.t-=dt;if(tg&&ally.t<=0){ally.t=.7;g.updateMatrixWorld();const o=g.position.clone();o.y=1.4;const t=tg.g.position.clone();t.y=1.3;const dir=t.clone().sub(o),L=dir.length();rc.set(o,dir.normalize());rc.far=L;const b=rc.intersectObjects(om,false).length;rc.far=Infinity;
-if(!b){tracer(o,t,0x66ccff);snd(.15,.1,1500);if(R()<.7){tg.hp-=22;if(tg.hp<=0&&!tg.dead){tg.dead=.001;score+=50;kills++;cash+=dsReward(5);hud()}}}}}
+ally.t-=dt;if(tg&&ally.t<=0){ally.t=.95;g.updateMatrixWorld();const o=g.position.clone();o.y=1.4;const t=tg.g.position.clone();t.y=1.3;const dir=t.clone().sub(o),L=dir.length();rc.set(o,dir.normalize());rc.far=L;const b=rc.intersectObjects(om,false).length;rc.far=Infinity;
+if(!b){tracer(o,t,0x66ccff);snd(.15,.1,1500);if(R()<.62){tg.hp-=8;if(tg.hp<=0&&!tg.dead){tg.dead=.001;score+=50;kills++;cash+=dsReward(5);hud()}}}}}
 let jy=0,jv=0;function jump(){if(jy==0&&playing)jv=8.5}
 const fls=new T.SpotLight(0xfff2cc,0,45,.45,.6,1.2),flt=new T.Object3D();flt.position.set(0,0,-5);cam.add(fls);cam.add(flt);fls.target=flt;let aim=false;
 function torch(){fls.intensity=fls.intensity?0:9}
@@ -564,7 +604,7 @@ async function initAcct(){
     await dsCheckDeveloper();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();
     try{await socialRequest('/api/social/profile','POST',{nickname:(localStorage.getItem('dsn')||'Joueur'+uid.slice(0,4))})}catch(e){console.warn('Profil social:',e.message)}
     try{const remote=await cloudRequest('GET');if(remote?.data&&Object.keys(remote.data).length){Object.assign(saveD,remote.data)}else{await cloudRequest('PUT')}}catch(e){console.warn('Sauvegarde cloud:',e);dsRefreshAccountPanel('Compte connecté, mais sauvegarde en ligne momentanément indisponible. La progression reste sur ce téléphone.')}
-    for(const id of saveD.prem||[])if(!own2.includes(id))own2.push(id);localSave();applyPrem();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor();
+    for(const id of saveD.prem||[])if(!own2.includes(id))own2.push(id);localSave();applyPrem();if(window.dsApplyWarworldSkin)window.dsApplyWarworldSkin(saveD.wwSkinId);if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor();
     document.getElementById('hs').textContent='Niveau '+lvl()+' · Record '+(saveD.best||0)+' · '+(saveD.kills||0)+' éliminations';dsRefreshAccountPanel('Compte connecté : sauvegardes en ligne activées.');
   }catch(e){console.warn('Connexion compte :',e);cloudSession=null;uid=null;guest=true;try{applyPrem();if(typeof dsLoadOwnedItems==='function')dsLoadOwnedItems();if(typeof applyAvatarColor==='function')applyAvatarColor()}catch(_){}dsRefreshAccountPanel('Mode invité : impossible de joindre la connexion en ligne. Tu peux quand même jouer.');m.textContent='Connexion en ligne indisponible. Tu peux jouer sans compte.'}
 }
@@ -1641,6 +1681,146 @@ dsCreativePlace=function(kind){
   dsV24CreativePlace(kind);
   if(dsCreativeObjects.length>before)dsCreativeSave();
 };
+})();
+
+// WARWORLD V27 — shared shop, synced collection, social and player feedback.
+(function(){
+ 'use strict';
+ const $=id=>document.getElementById(id);
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const store=mkOv('<div class="ww-v27-panel"><h1>WARWORLD ARMORY</h1><p class="ww-v27-muted">Boutique officielle · même catalogue et même inventaire que le Hub.</p><div id="wwStoreStatus" class="ww-v27-status">Connexion au catalogue…</div><div class="ww-v27-row"><b id="wwStoreBalance" class="ww-v27-price">— crédits</b><span class="ww-v27-muted">Rotation automatique · 7 jours</span></div><div id="wwStoreItems" class="ww-v27-grid"></div><hr style="border-color:#29485b;margin:14px 0"><h3 style="font-family:Orbitron,sans-serif;font-size:15px">CODE PROMOTIONNEL</h3><div class="ww-v27-row"><input id="wwStoreCode" placeholder="ENTRER UN CODE" maxlength="80" autocomplete="off" style="flex:1;min-width:150px"><button id="wwStoreRedeem" class="ww-v27-primary">VALIDER</button></div><div id="wwStoreCodeStatus" class="ww-v27-status"></div><h3 style="font-family:Orbitron,sans-serif;font-size:15px">MON INVENTAIRE</h3><div id="wwStoreOwned" class="ww-v27-grid"></div><div class="ww-v27-row" style="justify-content:center;margin-top:12px"><button id="wwStoreRefresh" class="ww-v27-secondary">ACTUALISER</button><button id="wwStoreClose" class="ww-v27-secondary">RETOUR</button></div></div>');
+ const social=mkOv('<div class="ww-v27-panel"><h1>COMMUNAUTÉ WARWORLD</h1><div id="wwSocialStatus" class="ww-v27-status">Connexion…</div><h3>RECHERCHER UN JOUEUR</h3><div class="ww-v27-row"><input id="wwSocialSearch" placeholder="Pseudo du joueur (2 caractères min.)" maxlength="20" style="flex:1;min-width:150px"><button id="wwSocialSearchBtn" class="ww-v27-primary">RECHERCHER</button></div><div id="wwSocialResults" class="ww-v27-list"></div><h3>DEMANDES REÇUES</h3><div id="wwSocialIncoming" class="ww-v27-list"></div><h3>MES AMIS</h3><div id="wwSocialFriends" class="ww-v27-list"></div><h3 id="wwChatTitle">MESSAGERIE PRIVÉE</h3><div id="wwChatMessages" class="ww-v27-list" style="max-height:190px;overflow:auto"></div><div class="ww-v27-row"><input id="wwChatInput" placeholder="Écrire un message…" maxlength="1000" style="flex:1;min-width:150px"><button id="wwChatSend" class="ww-v27-primary">ENVOYER</button></div><div class="ww-v27-row" style="justify-content:center;margin-top:12px"><button id="wwSocialRefresh" class="ww-v27-secondary">ACTUALISER</button><button id="wwSocialClose" class="ww-v27-secondary">RETOUR</button></div></div>');
+ const feedback=mkOv('<div class="ww-v27-panel"><h1>CONTACTER L’ÉQUIPE</h1><p class="ww-v27-muted">Ton message est envoyé au serveur WARWORLD et consultable par l’équipe dans le Command Center.</p><label class="ww-v27-muted" for="wwFeedbackCategory">CATÉGORIE</label><select id="wwFeedbackCategory"><option value="suggestion">Suggestion</option><option value="bug">Signaler un bug</option><option value="balance">Équilibrage du jeu</option><option value="other">Autre</option></select><label class="ww-v27-muted" for="wwFeedbackMessage" style="display:block;margin-top:10px">TON COMMENTAIRE</label><textarea id="wwFeedbackMessage" maxlength="2000" placeholder="Explique ton idée ou le problème rencontré…"></textarea><div id="wwFeedbackStatus" class="ww-v27-status"></div><div class="ww-v27-row" style="justify-content:center"><button id="wwFeedbackSend" class="ww-v27-primary">ENVOYER À L’ÉQUIPE</button><button id="wwFeedbackClose" class="ww-v27-secondary">RETOUR</button></div></div>');
+ const authHeaders=()=>cloudSession?.access_token?{Authorization:'Bearer '+cloudSession.access_token}:{};
+ async function api(path,options={}){
+  if(!cloudSession?.access_token)throw new Error('Connecte-toi à ton compte WARWORLD pour utiliser cette fonction.');
+  const response=await fetch(GAME_API+path,{...options,headers:{'Content-Type':'application/json',...authHeaders(),...(options.headers||{})},cache:'no-store'});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Service temporairement indisponible.');
+  return data;
+ }
+ function showAuth(message){const m=$('lgm');if(m)m.textContent=message||'Connecte-toi pour synchroniser ton compte.';if(typeof lg!=='undefined')lg.style.display='flex'}
+ function storeMessage(message,error=false){$('wwStoreStatus').textContent=message;$('wwStoreStatus').style.color=error?'#ff9b9b':'#8ce8bd'}
+ function updateBalance(value){
+  const n=Number(value);if(Number.isFinite(n)){saveD.bank=Math.max(0,Math.floor(n));if(!inRun)cash=saveD.bank;$('wwStoreBalance').textContent=saveD.bank.toLocaleString('fr-FR')+' crédits';localSave();hud();syncCloud()}
+ }
+ let storeOffers=[],storeOwned=[];
+ async function refreshStore(){
+  $('wwStoreItems').innerHTML='<div class="ww-v27-muted">Chargement…</div>';
+  try{
+   const response=await fetch(GAME_API+'/shop',{cache:'no-store'});const catalog=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(catalog.error||'Catalogue indisponible.');
+   storeOffers=catalog.offers||[];
+   if(!cloudSession?.access_token){$('wwStoreBalance').textContent=(Number(saveD.bank)||0).toLocaleString('fr-FR')+' crédits · invité';storeOwned=[];$('wwStoreOwned').textContent='Connecte-toi pour voir ta collection synchronisée.';storeMessage('Connecte-toi pour acheter et synchroniser ton inventaire.');}
+   else{
+    const [save,purchases]=await Promise.all([api('/api/sauvegarde'),api('/api/shop/purchases')]);
+    if(save?.data){Object.assign(saveD,save.data);updateBalance(saveD.bank||0)}
+    storeOwned=purchases.items||[];
+    storeMessage('Boutique synchronisée avec WARWORLD Hub.');
+   }
+   $('wwStoreItems').innerHTML=storeOffers.length?storeOffers.map(item=>{
+    const owned=storeOwned.some(x=>x.id===item.id);
+    return '<article class="ww-v27-card"><strong>'+esc(item.name||'Article WARWORLD')+'</strong><p>'+esc(item.description||'Équipement officiel WARWORLD.')+'</p><div class="ww-v27-price">'+Number(item.price||0).toLocaleString('fr-FR')+' crédits</div><button class="'+(owned?'ww-v27-secondary':'ww-v27-primary')+'" data-buy="'+esc(item.id)+'" '+(owned||!cloudSession?.access_token?'disabled':'')+'>'+(owned?'DÉJÀ POSSÉDÉ':'ACHETER')+'</button></article>';
+   }).join(''):'<div class="ww-v27-muted">Aucun article disponible actuellement.</div>';
+   $('wwStoreItems').querySelectorAll('[data-buy]').forEach(button=>button.addEventListener('click',()=>{const item=storeOffers.find(x=>String(x.id)===button.dataset.buy);if(item)buyItem(item,button)}));
+   $('wwStoreOwned').innerHTML=storeOwned.length?storeOwned.map(owned=>{
+    const catalogItem=storeOffers.find(x=>x.id===owned.id);
+    const isSkin=catalogItem?.category==='skin';
+    const equipped=isSkin&&saveD.wwSkinId===owned.id;
+    return '<article class="ww-v27-card"><strong>'+esc(owned.name)+'</strong><p>Ajouté le '+(owned.purchasedAt?new Date(owned.purchasedAt).toLocaleDateString('fr-FR'):'—')+'</p><span class="ww-v27-price">POSSÉDÉ</span>'+(isSkin?'<button class="'+(equipped?'ww-v27-secondary':'ww-v27-primary')+'" data-equip="'+esc(owned.id)+'" '+(equipped?'disabled':'')+'>'+(equipped?'ÉQUIPÉ':'ÉQUIPER')+'</button>':'')+'</article>';
+   }).join(''):'<div class="ww-v27-muted">Ta collection synchronisée apparaîtra ici.</div>';
+   $('wwStoreOwned').querySelectorAll('[data-equip]').forEach(button=>button.addEventListener('click',()=>equipSkin(button.dataset.equip)));
+
+  }catch(e){storeMessage(e.message,true);$('wwStoreItems').textContent='Impossible de charger la boutique.'}
+ }
+ const skinPalette={'urban-camo':0x46535b,'desert-camo':0xb58a55,'steel-camo':0x7d8b94,'forest-camo':0x4e6947,'arctic-camo':0xb7d2dc,'night-camo':0x252d39,'digital-camo':0x617b70,'gold-camo':0xb98c32,'urban-ghost':0x526c7d,'cobalt-strike':0x315d8c,'crimson-ops':0x8e393e,'sandstorm':0x9a7048,'midnight-ice':0x5d849e,'hazard-stripe':0xb58a32,'digital-ember':0xa44f2d,'phantom-purple':0x68518e};
+ function applyWarworldSkin(id){
+  const color=skinPalette[id];if(!color||!pl?.g)return;
+  const material=new T.MeshStandardMaterial({color,roughness:.72,metalness:.08});
+  pl.g.traverse(o=>{if(o.isMesh&&cm.includes(o.material))o.material=material});
+  saveD.wwSkinId=id;
+ }
+ window.dsApplyWarworldSkin=applyWarworldSkin;
+ function equipSkin(id){
+  const item=storeOffers.find(x=>x.id===id);
+  if(!item||item.category!=='skin'||!storeOwned.some(x=>x.id===id))return;
+  applyWarworldSkin(id);localSave();syncCloud();storeMessage(item.name+' équipé !');refreshStore();
+ }
+ async function buyItem(item,button){
+  if(!cloudSession?.access_token){showAuth();return}
+  button.disabled=true;button.textContent='ACHAT…';
+  try{
+   const result=await api('/api/shop/purchase',{method:'POST',body:JSON.stringify({itemId:item.id})});
+   if(result.balance!==undefined)updateBalance(result.balance);
+   const save=await api('/api/sauvegarde');if(save?.data){Object.assign(saveD,save.data);updateBalance(saveD.bank||0)}
+   const purchases=await api('/api/shop/purchases');storeOwned=purchases.items||[];
+   if(item.category==='skin'){equipSkin(item.id)}
+   else{
+    const unlockId=item.itemData?.unlockId||item.itemData?.cosmeticId||item.itemData?.skinId;
+    if(typeof unlockId==='string'&&/^[a-z0-9_-]{1,40}$/i.test(unlockId)&&!own2.includes(unlockId)){own2.push(unlockId);saveD.prem=own2;applyPrem()}
+   }
+   localSave();syncCloud();storeMessage('Achat confirmé ! Ton inventaire est synchronisé avec le Hub.');await refreshStore();
+  }catch(e){storeMessage(e.message,true);button.disabled=false;button.textContent='RÉESSAYER'}
+ }
+ $('wwStoreRedeem').onclick=async()=>{
+  const input=$('wwStoreCode'),status=$('wwStoreCodeStatus'),code=input.value.trim();if(!code){status.textContent='Entre un code.';return}
+  try{const result=await api('/api/player/codes/redeem',{method:'POST',body:JSON.stringify({code})});status.textContent=result.message||'Code accepté ! Récompense appliquée.';input.value='';const save=await api('/api/sauvegarde');if(save?.data){Object.assign(saveD,save.data);updateBalance(saveD.bank||0)}await refreshStore()}
+  catch(e){status.textContent=e.message;status.style.color='#ff9b9b'}
+ };
+ $('wwStoreRefresh').onclick=refreshStore;$('wwStoreClose').onclick=()=>store.style.display='none';
+ $('wwStoreOpen').onclick=()=>{store.style.display='flex';refreshStore()};
+ // Social routes are the same authenticated endpoints used by the Hub.
+ let socialData=null,chatPeer=null,chatTimer=null;
+ async function socialApi(path,options={}){return api(path,options)}
+ async function refreshSocial(){
+  try{
+   socialData=await socialApi('/api/social');
+   $('wwSocialStatus').textContent='Connecté · '+(socialData.friends||[]).length+' ami(s)';
+   $('wwSocialIncoming').innerHTML=(socialData.incoming||[]).map(x=>'<div class="ww-v27-message">'+esc(x.nickname)+' <button class="ww-v27-primary" data-accept="'+esc(x.id)+'">ACCEPTER</button></div>').join('')||'<span class="ww-v27-muted">Aucune demande reçue.</span>';
+   $('wwSocialIncoming').querySelectorAll('[data-accept]').forEach(b=>b.onclick=async()=>{try{await socialApi('/api/social/friends/respond',{method:'POST',body:JSON.stringify({requestId:b.dataset.accept,accept:true})});await refreshSocial()}catch(e){$('wwSocialStatus').textContent=e.message}});
+   $('wwSocialFriends').innerHTML=(socialData.friends||[]).map(x=>'<div class="ww-v27-message"><b>'+esc(x.nickname)+'</b> · '+(x.online?'🟢 En ligne':'⚫ Hors ligne')+' <button class="ww-v27-secondary" data-chat="'+esc(x.id)+'" data-name="'+esc(x.nickname)+'">MESSAGE</button></div>').join('')||'<span class="ww-v27-muted">Aucun ami pour le moment.</span>';
+   $('wwSocialFriends').querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>openChat(b.dataset.chat,b.dataset.name));
+  }catch(e){$('wwSocialStatus').textContent=e.message}
+ }
+ async function searchPlayers(){
+  const q=$('wwSocialSearch').value.trim();if(q.length<2){$('wwSocialResults').textContent='Saisis au moins 2 caractères.';return}
+  try{const data=await socialApi('/api/social/search?q='+encodeURIComponent(q));const players=data.players||[];
+   $('wwSocialResults').innerHTML=players.map(p=>'<div class="ww-v27-message"><b>'+esc(p.nickname)+'</b> <button class="ww-v27-primary" data-add="'+esc(p.user_id)+'">AJOUTER</button></div>').join('')||'<span class="ww-v27-muted">Aucun joueur trouvé.</span>';
+   $('wwSocialResults').querySelectorAll('[data-add]').forEach(b=>b.onclick=async()=>{try{await socialApi('/api/social/friends/request',{method:'POST',body:JSON.stringify({targetUserId:b.dataset.add})});b.textContent='DEMANDE ENVOYÉE';b.disabled=true}catch(e){$('wwSocialStatus').textContent=e.message}});
+  }catch(e){$('wwSocialStatus').textContent=e.message}
+ }
+ async function openChat(peer,name){
+  chatPeer=peer;$('wwChatTitle').textContent='MESSAGERIE · '+name;await loadMessages();
+  if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(()=>{if(social.style.display==='flex'&&chatPeer)loadMessages()},12000);
+ }
+ async function loadMessages(){
+  if(!chatPeer)return;
+  try{const data=await socialApi('/api/social/messages?with='+encodeURIComponent(chatPeer));const host=$('wwChatMessages');host.innerHTML='';
+   (data.messages||[]).forEach(m=>{const el=document.createElement('div');el.className='ww-v27-message'+(m.sender_id===uid?' mine':'');el.textContent=m.body;host.appendChild(el)});host.scrollTop=host.scrollHeight;
+  }catch(e){$('wwSocialStatus').textContent=e.message}
+ }
+ $('wwChatSend').onclick=async()=>{
+  const body=$('wwChatInput').value.trim();if(!chatPeer||!body)return;
+  try{await socialApi('/api/social/messages',{method:'POST',body:JSON.stringify({to:chatPeer,body})});$('wwChatInput').value='';await loadMessages()}
+  catch(e){$('wwSocialStatus').textContent=e.message}
+ };
+ $('wwSocialSearchBtn').onclick=searchPlayers;$('wwSocialSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchPlayers()});
+ $('wwSocialRefresh').onclick=refreshSocial;$('wwSocialClose').onclick=()=>{social.style.display='none';if(chatTimer)clearInterval(chatTimer)};
+ $('wwSocialOpen').onclick=()=>{if(!cloudSession?.access_token){showAuth('Connecte-toi pour utiliser les amis et la messagerie.');return}social.style.display='flex';refreshSocial()};
+ // Heartbeat keeps the existing Hub presence status accurate while the game is open.
+ setInterval(()=>{if(cloudSession?.access_token)api('/api/social/presence',{method:'POST',body:'{}'}).catch(()=>{})},45000);
+ $('wwFeedbackClose').onclick=()=>feedback.style.display='none';
+ $('wwFeedbackOpen').onclick=()=>{if(!cloudSession?.access_token){showAuth('Connecte-toi pour envoyer un commentaire à l’équipe.');return}feedback.style.display='flex'};
+ $('wwFeedbackSend').onclick=async()=>{
+  const message=$('wwFeedbackMessage').value.trim(),status=$('wwFeedbackStatus'),button=$('wwFeedbackSend');
+  if(message.length<8){status.textContent='Écris au moins 8 caractères.';return}
+  button.disabled=true;status.textContent='Envoi…';
+  try{await api('/api/player/feedback',{method:'POST',body:JSON.stringify({category:$('wwFeedbackCategory').value,message})});status.textContent='Merci ! Ton commentaire a bien été transmis à l’équipe WARWORLD.';$('wwFeedbackMessage').value=''}
+  catch(e){status.textContent=e.message;status.style.color='#ff9b9b'}finally{button.disabled=false}
+ };
+ // Tactical HUD identity layer; no gameplay/map renderer is replaced.
+ if(saveD.wwSkinId)applyWarworldSkin(saveD.wwSkinId);
+ const hudRoot=$('hud');if(hudRoot&&!$('wwHudIntel')){const intel=document.createElement('div');intel.id='wwHudIntel';intel.innerHTML='<b>WARWORLD // TACTICAL LINK</b><span>SECTEUR 04 · COMMS ACTIVES</span>';hudRoot.appendChild(intel)}
 })();
 </script>
 <script>

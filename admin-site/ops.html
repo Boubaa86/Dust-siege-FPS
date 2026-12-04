@@ -19,6 +19,8 @@
 <button class="nav" data-page="missions">🗺️ Éditeur de missions</button>
 <button class="nav" data-page="security">🛡️ Sécurité & audit</button>
 <button class="nav" data-page="economy">🪙 Économie du jeu</button>
+<button class="nav" data-page="shop">🛍️ Boutique & rotations</button>
+<button class="nav" data-page="feedback">💬 Retours des joueurs</button>
 <button class="nav" data-page="journal">📓 Journal de guerre</button>
 <div class="hint" style="padding:8px">Données réelles uniquement. Les données de jeu apparaissent lorsque le client WARWORLD transmet ses événements.</div>
 </aside>
@@ -68,6 +70,14 @@
 <section class="page" id="page-economy">
 <div class="mainHead"><div><div class="eyebrow">ÉCONOMIE EN JEU</div><h1>Économie & récompenses</h1></div></div>
 <div class="grid"><div class="card"><h2>Flux de monnaie</h2><div id="economyStats" class="list"></div></div><div class="card"><h2>Dernières transactions</h2><div id="economyList" class="list"></div><p class="hint">Aucune transaction ne sera inventée : le jeu doit transmettre les gains, dépenses et récompenses à l'API.</p></div></div>
+</section>
+<section class="page" id="page-shop">
+<div class="mainHead"><div><div class="eyebrow">LIVE OPS · COMMERCE</div><h1>Rotation de la boutique</h1><div class="muted small">Programme les nouveautés. Les dates sont appliquées automatiquement par l'API ; rotation recommandée : 7 jours.</div></div><button class="btn" id="shopRotationReload">Actualiser</button></div>
+<div class="card"><div class="hint" style="margin-bottom:12px">Définis une date de début et une date de fin pour chaque article. Laisse les deux dates vides pour un article toujours disponible. Coche « À la une » pour le mettre en avant.</div><div id="shopRotationList" class="list"><div class="empty">Chargement…</div></div><div class="status" id="shopRotationStatus"></div></div>
+</section>
+<section class="page" id="page-feedback">
+<div class="mainHead"><div><div class="eyebrow">COMMUNAUTÉ · SUPPORT</div><h1>Commentaires des joueurs</h1><div class="muted small">Suggestions, bugs et retours envoyés depuis le jeu.</div></div><button class="btn" id="feedbackReload">Actualiser</button></div>
+<div class="card"><div id="playerFeedbackList" class="list"><div class="empty">Chargement…</div></div></div>
 </section>
 <section class="page" id="page-journal">
 <div class="mainHead"><div><div class="eyebrow">HISTORIQUE OFFICIEL</div><h1>Journal de guerre</h1></div></div>
@@ -140,5 +150,44 @@ $('scanServers').onclick=()=>scan().catch(e=>$('radarList').textContent=e.messag
 $('reload').onclick=()=>loadOverview().then(()=>scan()).catch(e=>alert(e.message));
 async function boot(){try{await loadOverview();await scan()}catch(e){$('lastSync').textContent=e.message;$('lastSync').className='tag bad'}}
 boot();
+})();
+</script>
+<script id="warworld-shop-feedback-admin">
+(function(){
+ const $=id=>document.getElementById(id);
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const localValue=s=>{if(!s)return '';const d=new Date(s);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+ async function loadRotation(){
+  const host=$('shopRotationList'),status=$('shopRotationStatus');if(!host)return;
+  host.innerHTML='<div class="empty">Chargement du catalogue…</div>';
+  try{
+   const data=await api('/api/admin/shop/rotation');const items=data.items||[];
+   if(!items.length){host.innerHTML='<div class="empty">Aucun article dans le catalogue.</div>';return}
+   host.innerHTML=items.map(x=>'<form class="item ww-rotation-form" data-id="'+esc(x.id)+'" style="display:grid;gap:8px">'
+    +'<div class="itemTop"><strong>'+esc(x.name)+'</strong><span class="tag '+(x.active?'ok':'bad')+'">'+(x.active?'ACTIF':'INACTIF')+'</span></div>'
+    +'<div class="formgrid"><div class="field"><label>Début</label><input name="startsAt" type="datetime-local" value="'+localValue(x.starts_at)+'"></div>'
+    +'<div class="field"><label>Fin</label><input name="endsAt" type="datetime-local" value="'+localValue(x.ends_at)+'"></div>'
+    +'<div class="field"><label>Ordre d’affichage</label><input name="sortOrder" type="number" min="0" max="9999" value="'+Number(x.sort_order||0)+'"></div>'
+    +'<label style="display:flex;align-items:center;gap:8px"><input name="featured" type="checkbox" '+(x.featured?'checked':'')+'> À la une</label></div>'
+    +'<button class="btn" type="submit">Enregistrer la programmation</button></form>').join('');
+   host.querySelectorAll('form').forEach(form=>form.addEventListener('submit',async e=>{
+    e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');b.disabled=true;
+    const value=n=>f.elements[n].value;
+    try{await api('/api/admin/shop/rotation',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({itemId:form.dataset.id,startsAt:value('startsAt')?new Date(value('startsAt')).toISOString():null,endsAt:value('endsAt')?new Date(value('endsAt')).toISOString():null,sortOrder:Number(value('sortOrder')),featured:f.elements.featured.checked})});status.textContent='Programmation enregistrée. La boutique se met à jour automatiquement selon les dates.';await loadRotation()}
+    catch(err){status.textContent=err.message}finally{b.disabled=false}
+   }));
+   status.textContent='Catalogue chargé · '+items.length+' article(s) · rotation hebdomadaire recommandée.';
+  }catch(e){host.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }
+ async function loadFeedback(){
+  const host=$('playerFeedbackList');if(!host)return;host.innerHTML='<div class="empty">Chargement des commentaires…</div>';
+  try{const data=await api('/api/admin/player-feedback');const items=data.items||[];
+   host.innerHTML=items.length?items.map(x=>'<article class="item"><div class="itemTop"><strong>'+esc(({bug:'Bug',suggestion:'Suggestion',balance:'Équilibrage',other:'Autre'})[x.category]||x.category)+'</strong><span class="tag">'+esc(x.status)+'</span></div><div class="hint">'+esc(date(x.created_at))+' · '+esc(x.user_id)+'</div><p style="white-space:pre-wrap;margin:8px 0 0">'+esc(x.message)+'</p></article>').join(''):'<div class="empty">Aucun retour reçu pour le moment.</div>';
+  }catch(e){host.innerHTML='<div class="empty">'+esc(e.message)+'</div>'}
+ }
+ $('shopRotationReload')?.addEventListener('click',loadRotation);
+ $('feedbackReload')?.addEventListener('click',loadFeedback);
+ document.querySelectorAll('.nav[data-page="shop"]').forEach(b=>b.addEventListener('click',loadRotation));
+ document.querySelectorAll('.nav[data-page="feedback"]').forEach(b=>b.addEventListener('click',loadFeedback));
 })();
 </script></body></html>
