@@ -1328,7 +1328,7 @@ window.addEventListener('message', async (event) => {
     button.removeAttribute('aria-disabled');
     button.removeAttribute('tabindex');
     button.textContent='⬇ Télécharger WARWORLD en APK';
-    status.textContent='APK Android disponible · build '+(release.body?.match(/Build GitHub : (\\d+)/)?.[1]||'prêt')+'.';
+    status.textContent='APK Android disponible · build '+(release.body?.match(/Build GitHub : (\d+)/)?.[1]||'prêt')+'.';
   }catch(error){
     button.setAttribute('aria-disabled','true');
     button.setAttribute('tabindex','-1');
