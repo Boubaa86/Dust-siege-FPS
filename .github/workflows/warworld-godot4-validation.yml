@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches:
-      - migration/godot4-foundation
+      - migration/godot4-port
     paths:
       - "Godot4/**"
   pull_request:
