@@ -1,0 +1,68 @@
+name: WARWORLD Godot 4 builds (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Download Godot 4.3 and export templates
+        run: |
+          curl -L https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o godot.zip
+          unzip -q godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.3-stable_linux.x86_64
+          curl -L https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -o templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          unzip -q templates.tpz -d templates-unpacked
+          cp -R templates-unpacked/templates/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+
+      - name: Configure Android export paths
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
+      - name: Extract original WARWORLD assets
+        run: python Godot4/scripts/import_legacy_assets.py
+
+      - name: Import and validate project
+        run: godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit
+
+      - name: Export Web, Windows and Android
+        run: |
+          mkdir -p dist/warworld-web dist/windows dist/android
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" dist/warworld-web/index.html
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" dist/windows/WARWORLD.exe
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" dist/android/WARWORLD.apk
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: warworld-godot4-builds
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
