@@ -679,7 +679,7 @@ func _purchase_shop_item(item_id: String, status: Label, list: VBoxContainer) ->
         status.text = "Achat confirmé · solde serveur : %s crédits" % str(data.get("balance", "actualisé"))
         await _load_store(list, status)
     else:
-        status.text = str(result.get("data", {}).get("error", result.get("error", "Achat refusé par le serveur.")))
+        status.text = _api_error(result, "Achat refusé par le serveur.")
 
 func _build_social_panel(parent: VBoxContainer) -> void:
     _add_section_text(parent, "AMIS, ÉQUIPES ET MESSAGES PRIVÉS · Compte connecté requis. Les actions passent par les routes sécurisées du serveur WARWORLD.")
@@ -722,13 +722,21 @@ func _update_social_presence() -> void:
 
 func _invite_social_team(target_id: String, status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/team/invite", {"targetUserId": target_id})
-    status.text = "Invitation d’équipe envoyée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Invitation d’équipe envoyée." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _load_social_data(status, list)
 
+
+func _api_error(result: Dictionary, fallback: String) -> String:
+    var data: Variant = result.get("data")
+    if data is Dictionary:
+        return str(data.get("error", result.get("error", fallback)))
+    var message := str(result.get("error", fallback))
+    return fallback if message.is_empty() else message
+
 func _save_social_nickname(input: LineEdit, status: Label) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/profile", {"nickname": input.text.strip_edges()})
-    status.text = "Pseudo enregistré." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Pseudo enregistré." if result.ok else _api_error(result, "Action impossible.")
 
 func _search_social_players(input: LineEdit, status: Label, list: VBoxContainer) -> void:
     var query := input.text.strip_edges()
@@ -738,7 +746,7 @@ func _search_social_players(input: LineEdit, status: Label, list: VBoxContainer)
     status.text = "Recherche des joueurs…"
     var result: Dictionary = await NetworkService.api_get("/api/social/search?q=" + query.uri_encode())
     if not result.ok:
-        status.text = str(result.get("data", {}).get("error", result.error))
+        status.text = _api_error(result, "Action impossible.")
         return
     var data: Dictionary = result.get("data", {})
     var players: Array = data.get("players", [])
@@ -764,14 +772,14 @@ func _search_social_players(input: LineEdit, status: Label, list: VBoxContainer)
 
 func _send_friend_request(target_id: String, status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/friends/request", {"targetUserId": target_id})
-    status.text = "Demande d’ami envoyée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Demande d’ami envoyée." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _load_social_data(status, list)
 
 func _load_social_data(status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_get("/api/social")
     if not result.ok:
-        status.text = str(result.get("data", {}).get("error", result.error))
+        status.text = _api_error(result, "Action impossible.")
         return
     var data: Dictionary = result.get("data", {})
     var team: Variant = data.get("team")
@@ -864,19 +872,19 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
 
 func _respond_social_request(request_id: String, accept: bool, status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/friends/respond", {"requestId": request_id, "accept": accept})
-    status.text = "Demande traitée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Demande traitée." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _load_social_data(status, list)
 
 func _create_social_team(input: LineEdit, status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/team/create", {"name": input.text.strip_edges()})
-    status.text = "Équipe créée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Équipe créée." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _load_social_data(status, list)
 
 func _respond_team_invite(invite_id: String, accept: bool, status: Label, list: VBoxContainer) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/team/respond", {"inviteId": invite_id, "accept": accept})
-    status.text = "Invitation traitée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Invitation traitée." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _load_social_data(status, list)
 
@@ -884,7 +892,7 @@ func _open_social_conversation(peer_id: String, status: Label, list: VBoxContain
     social_peer_id = peer_id
     var result: Dictionary = await NetworkService.api_get("/api/social/messages?with=" + peer_id)
     if not result.ok:
-        status.text = str(result.get("data", {}).get("error", result.error))
+        status.text = _api_error(result, "Action impossible.")
         return
     var data: Dictionary = result.get("data", {})
     var chat := VBoxContainer.new()
@@ -917,7 +925,7 @@ func _send_social_message(peer_id: String, input: LineEdit, status: Label, list:
     if body.is_empty():
         return
     var result: Dictionary = await NetworkService.api_post("/api/social/messages", {"to": peer_id, "body": body})
-    status.text = "Message envoyé." if result.ok else str(result.get("data", {}).get("error", result.error))
+    status.text = "Message envoyé." if result.ok else _api_error(result, "Action impossible.")
     if result.ok:
         await _open_social_conversation(peer_id, status, list)
 
@@ -956,7 +964,7 @@ func _submit_player_feedback(category: OptionButton, message: TextEdit, status: 
         message.text = ""
         status.text = "Commentaire envoyé à l’équipe WARWORLD."
     else:
-        status.text = str(result.get("data", {}).get("error", result.error))
+        status.text = _api_error(result, "Action impossible.")
 
 func _build_real_world_panel(parent: VBoxContainer) -> void:
     _add_section_text(parent, "REAL WORLD · Terrain 3D construit avec les données IGN (orthophoto + relief) et OpenStreetMap (routes, bâtiments, arbres). La recherche manuelle fonctionne sans GPS.")
