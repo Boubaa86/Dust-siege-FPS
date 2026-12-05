@@ -568,7 +568,7 @@ func _build_settings_panel(parent: VBoxContainer) -> void:
     quality.add_item("Économie (mobile)", 0)
     quality.add_item("Équilibré", 1)
     quality.add_item("Élevé", 2)
-    var quality_id := {"low":0, "balanced":1, "high":2}.get(str(ProfileStore.get_setting("quality", "balanced")), 1)
+    var quality_id: int = int({"low":0, "balanced":1, "high":2}.get(str(ProfileStore.get_setting("quality", "balanced")), 1))
     quality.select(int(quality_id))
     quality.item_selected.connect(func(index: int):
         var values := ["low", "balanced", "high"]
@@ -831,7 +831,7 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
         row.add_child(decline)
     for outgoing in data.get("outgoing", []):
         _add_section_text(section, "Demande envoyée à " + str(outgoing.get("nickname", "un joueur")) + " · EN ATTENTE")
-    var invites := data.get("invites", [])
+    var invites: Array = data.get("invites", [])
     if not invites.is_empty():
         var invite_title := Label.new()
         invite_title.text = "INVITATIONS D’ÉQUIPE"
