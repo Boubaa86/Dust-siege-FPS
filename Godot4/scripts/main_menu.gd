@@ -16,6 +16,7 @@ var selected_map := "forest"
 var mode_buttons: Dictionary = {}
 var map_buttons: Dictionary = {}
 var social_nickname_input: LineEdit
+var store_balance_label: Label
 var section_panel: PanelContainer
 var menu_scroll: ScrollContainer
 var avatar_preview_root: Node3D
@@ -829,6 +830,8 @@ func _purchase_shop_item(item_id: String, status: Label, list: VBoxContainer) ->
         if data.has("balance"):
             ProfileStore.profile["currency"] = int(data.get("balance", 0))
             ProfileStore.save_profile()
+            if is_instance_valid(store_balance_label):
+                store_balance_label.text = "CRÉDITS : " + str(ProfileStore.profile["currency"])
         status.text = "Achat confirmé · solde serveur : %s crédits" % str(data.get("balance", "actualisé"))
         await _load_store(list, status)
     else:
