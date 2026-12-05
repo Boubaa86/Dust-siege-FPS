@@ -342,10 +342,11 @@ func _add_forest(element: Dictionary) -> void:
     var forest := MeshInstance3D.new()
     forest.mesh = surface.commit()
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color("#355d37")
+    var forest_color := Color("#355d37")
+    forest_color.a = 0.78
+    material.albedo_color = forest_color
     material.roughness = 1.0
     material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-    material.albedo_color.a = 0.78
     forest.material_override = material
     world_root.add_child(forest)
 
