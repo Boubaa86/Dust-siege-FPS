@@ -305,7 +305,7 @@ window.dsShowFatalError=function(title,detail){
 if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
 const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
 // État du hit marker et des effets : initialisé avant les callbacks susceptibles de l'utiliser.
-let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];let klr=null,kc=0;
+let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];let klr=null,kc=0;let dro=0,drv=false,prevTp=false,hinted=false,cityOn=false;
 if('ontouchstart' in window)document.body.classList.add('touch');
 let ren;
 const rendererOptions={antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false};
@@ -1033,7 +1033,7 @@ Object.assign(CH,{1170410525:'pass',4238419859:'pass',854834168:'pass',998313795
 const QP={q1:500,q2:1500},oldV=document.getElementById('pmv').onclick;
 document.getElementById('pmv').onclick=()=>{const i=document.getElementById('pmi'),hv=hs(i.value),id=CH[hv],m=document.getElementById('pmm');if(id&&id[0]=='q'){saveD.used=saveD.used||[];if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}saveD.used.push(hv);addW(QP[id]);drawPM();document.getElementById('pmm').textContent='+'+fr(QP[id])+' $ de code promo ajoutés !';i.value=''}else oldV()};
 ENP.push(['INFECTION','INFECTION'],['CAMPAGNE','CAMPAIGN'],['Des hordes de zombies au corps à corps','Zombie hordes in melee'],['5 missions avec récompenses','5 missions with rewards'],['Camouflage d’arme','Weapon camo'],['Standard','Standard'],['Désert (niveau 3)','Desert (level 3)'],['Neige (niveau 6)','Snow (level 6)'],['Néon (niveau 10)','Neon (level 10)'],[' requis',' required'],['Survivre à 3 vagues','Survive 3 waves'],['Éliminer 25 ennemis','Eliminate 25 enemies'],['Tenir la zone 60 s','Hold the zone for 60 s'],['Vaincre un boss','Defeat a boss'],['Atteindre la vague 8','Reach wave 8'],['Mission accomplie : ','Mission complete: '],['Campagne terminée !','Campaign complete!'],['boss en vie','boss alive'],['Un boss approche !','A boss is approaching!'],['Pass de saison Premium : récompenses ×2','Premium Season Pass: rewards ×2'],['Drone de repérage ×1 (touche J)','Scout drone ×1 (J key)'],['Drone de repérage en vol !','Scout drone airborne!'],[' $ de code promo ajoutés !',' $ promo code added!']);ENP.sort((a,b)=>b[0].length-a[0].length);if(trObs)trNode(document.body);
-let dro=0,drv=false,prevTp=false,hinted=false,cityOn=false;const dpos=new T.Vector3();
+const dpos=new T.Vector3();
 // WARWORLD V26 — véhicule blindé procédural (remplace uniquement l'ancien visuel de jeep).
 // Même groupe, même position et mêmes fonctions de conduite : aucun changement aux contrôles.
 const jeep=new T.Group();jeep.name='warworld-apc-procedural';
