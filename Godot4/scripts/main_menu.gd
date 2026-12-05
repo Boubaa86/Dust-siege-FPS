@@ -430,8 +430,8 @@ func _rebuild_avatar_model() -> void:
     avatar_model.rotation.y = avatar_yaw
     avatar_preview_root.add_child(avatar_model)
     var gear: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
-    if ResourceLoader.exists("res://assets/dust_siege_soldat.glb"):
-        var packed := load("res://assets/dust_siege_soldat.glb") as PackedScene
+    if ResourceLoader.exists("res://assets/imported/assets/dust_siege_soldat.glb"):
+        var packed := load("res://assets/imported/assets/dust_siege_soldat.glb") as PackedScene
         if packed:
             var soldier := packed.instantiate() as Node3D
             if soldier:
@@ -439,8 +439,8 @@ func _rebuild_avatar_model() -> void:
                 avatar_model.add_child(soldier)
                 _customize_imported_soldier(soldier, gear)
                 return
-    if ResourceLoader.exists("res://assets/Military_Male_03.glb"):
-        var packed := load("res://assets/Military_Male_03.glb") as PackedScene
+    if ResourceLoader.exists("res://assets/imported/assets/Military_Male_03.glb"):
+        var packed := load("res://assets/imported/assets/Military_Male_03.glb") as PackedScene
         if packed:
             var soldier := packed.instantiate() as Node3D
             if soldier:
