@@ -4,13 +4,13 @@ on:
   pull_request:
     paths:
       - "warworld-v26.2-index.html"
-      - "scripts/check-warworld-mobile-optimizations.mjs"
+      - "scripts/check-warworld-mobile-optimizations.mjs"\n      - "scripts/audit-warworld-repo.py"
       - "scripts/audit-warworld-repo.py"
       - ".github/workflows/warworld-mobile-audit.yml"
       - ".github/workflows/patch-login-overlay.yml"
   push:
     branches:
-      - warworld-mobile-optimization
+      - main\n      - warworld-mobile-optimization
     paths:
       - "warworld-v26.2-index.html"
       - "scripts/check-warworld-mobile-optimizations.mjs"
