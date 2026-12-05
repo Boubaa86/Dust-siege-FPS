@@ -85,7 +85,8 @@ func _build_environment() -> void:
 
     if map_id == "forest":
         _make_grass()
-    _make_trees()
+    if map_id in ["forest", "snow"]:
+        _make_trees()
     _make_rocks()
     _make_barriers()
     if map_id == "desert":
@@ -591,7 +592,7 @@ func _complete_mission() -> void:
     if mission_complete:
         return
     mission_complete = true
-    var xp_reward := 25 + mission_kills * 2
+    var xp_reward := mission_kills * 100
     ProfileStore.add_local_xp(xp_reward)
     if NetworkService.access_token.is_empty():
         ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + mission_kills * 5
@@ -720,6 +721,22 @@ func _on_player_health_changed(current: int, maximum: int) -> void:
 
 func _create_remote_soldier(is_enemy := false) -> Node3D:
     var root := Node3D.new()
+    if ResourceLoader.exists("res://assets/Military_Male_03.glb"):
+        var packed := load("res://assets/Military_Male_03.glb") as PackedScene
+        if packed:
+            var imported := packed.instantiate() as Node3D
+            if imported:
+                imported.rotation.x = -PI * 0.5
+                imported.scale = Vector3.ONE * 1.9
+                root.add_child(imported)
+                if is_enemy:
+                    for mesh_node in imported.find_children("*", "MeshInstance3D", true, false):
+                        var material := (mesh_node as MeshInstance3D).get_active_material(0)
+                        if material is StandardMaterial3D:
+                            var tinted := material.duplicate() as StandardMaterial3D
+                            tinted.albedo_color = tinted.albedo_color.lerp(Color("#a14c40"), 0.25)
+                            (mesh_node as MeshInstance3D).material_override = tinted
+                return root
     var cloth := StandardMaterial3D.new()
     cloth.albedo_color = Color("#693c32") if is_enemy else Color("#526b3b")
     cloth.roughness = 0.9
@@ -761,7 +778,9 @@ func _on_server_event(payload: Variant) -> void:
             for peer in payload.get("peers", []):
                 _ensure_remote_player(str(peer.get("id", "")))
         "peer+":
-            _ensure_remote_player(str(payload.get("id", "")))
+            var joined_id := str(payload.get("id", ""))
+            if joined_id != NetworkService.peer_id:
+                _ensure_remote_player(joined_id)
         "peer-":
             var peer_id := str(payload.get("id", ""))
             if remote_players.has(peer_id):
