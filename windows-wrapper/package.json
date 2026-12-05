@@ -20,7 +20,7 @@
     "asar": true,
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "artifactName": "WARWORLD-Setup-\${version}.\${ext}"
+      "artifactName": "WARWORLD-Setup-1.0.0.exe"
     },
     "nsis": {
       "oneClick": false,
