@@ -56,9 +56,12 @@ def parse_html(path, text):
 # Detect the V6 callback shape that returns an inner function instead of coordinates.
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
-    if "()=>{(i)=>{" in game_source or "()=>{ (i)=>{" in game_source:
+    if "()=>{(i)=>{" in game_source or "()=>{ (i)=>{" in game_source or "()=>{(i) =>" in game_source:
         failures += 1
         print("FAIL V6 instanced placement callback returns a function instead of coordinates")
+    elif "function makeInst(" not in game_source or "const p=arr[i];return{x:p.x" not in game_source:
+        failures += 1
+        print("FAIL V6 instanced placement callback coordinate mapping is incomplete")
     else:
         print("PASS V6 instanced placement callbacks return coordinate objects")
 
