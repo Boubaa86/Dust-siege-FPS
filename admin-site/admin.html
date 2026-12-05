@@ -300,6 +300,11 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
         </div><div class="infoBox">Cette checklist ne lance pas de tests automatiques et ne publie rien. Coche un point seulement après l’avoir vérifié.</div>
       </div>
     </div>
+    <article class="card" style="margin-top:14px">
+      <div class="sectionHead"><div><h2>Commentaires des joueurs · serveur</h2><p>Messages envoyés depuis le jeu et stockés côté serveur. Lecture réservée au compte développeur.</p></div><button class="btn secondary" id="playerFeedbackReload" type="button">Actualiser</button></div>
+      <div class="metricFoot" id="playerFeedbackCount">— commentaire(s)</div>
+      <div id="playerFeedbackList" class="list"><div class="empty">Chargement des commentaires…</div></div>
+    </article>
   </section>
   <section class="page" id="page-assistant">
     <div class="sectionHead"><div><h2>Assistant développeur</h2><p>Analyse automatique simple des contrôles de santé et conseils de dépannage.</p></div><button class="btn secondary" id="assistantRun">Analyser maintenant</button></div>
@@ -520,7 +525,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
     if(page==='notifications') renderNotificationDrafts();
     if(page==='godmode') loadGodmode();
     if(page==='integrations') loadIntegrations();
-    if(page==='studio') loadStudio();
+    if(page==='studio'){loadStudio();loadPlayerFeedback().catch(e=>{if($('playerFeedbackList'))$('playerFeedbackList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'})}
     if(page==='operations') loadOps().catch(showOpsError);
     if(page==='qa') refreshQaSummary();
     if(page==='liveops') renderLiveops();
@@ -660,6 +665,21 @@ main{min-width:0;padding:27px clamp(16px,3vw,42px) 48px}.topbar{display:flex;ali
   async function loadEconomy(){
     const d=await request('/api/admin/economy');$('ecoBank').textContent=fmt(d.bank);$('ecoXp').textContent=fmt(d.xp);$('ecoSaves').textContent=fmt(d.sampledSaves);$('ecoPlayers').textContent=fmt(d.sampledPlayers||0);
   }
+
+  async function loadPlayerFeedback(){
+    const host=$('playerFeedbackList');
+    if(!host)return;
+    host.innerHTML='<div class="empty">Chargement des commentaires du serveur…</div>';
+    const data=await request('/api/admin/player-feedback');
+    const items=data.items||[];
+    $('playerFeedbackCount').textContent=fmt(items.length)+' commentaire(s) reçu(s)';
+    host.innerHTML=items.length?items.map(item=>{
+      const user=String(item.user_id||'');
+      return '<article class="listRow" style="display:block"><div class="listTitle">'+esc(String(item.category||'autre').toUpperCase())+' · '+esc(user.slice(0,8)||'Joueur')+'</div><div class="listSub">'+date(item.created_at)+' · '+esc(item.status||'new')+'</div><div style="white-space:pre-wrap;margin-top:8px">'+esc(item.message||'')+'</div></article>';
+    }).join(''):'<div class="empty">Aucun commentaire joueur pour le moment.</div>';
+  }
+  $('playerFeedbackReload').addEventListener('click',()=>loadPlayerFeedback().catch(e=>{$('playerFeedbackList').innerHTML='<div class="empty">'+esc(e.message)+'</div>'}));
+
   const readDrafts=(key)=>{try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}};
   const writeDrafts=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
   function renderEventDrafts(){

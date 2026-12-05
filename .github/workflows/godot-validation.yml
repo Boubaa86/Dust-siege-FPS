@@ -1,0 +1,58 @@
+name: Godot 4 validation
+
+on:
+  pull_request:
+    paths:
+      - "Godot4/**"
+      - ".github/workflows/godot-validation.yml"
+  push:
+    branches:
+      - "migration/godot4-combat-core-v1"
+
+jobs:
+  import-and-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Node and glTF Transform
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Meshopt-compatible glTF tools
+        run: npm install --global @gltf-transform/cli@4.5.0
+      - name: Validate admin console JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("admin-site/admin.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
+          Path("/tmp/warworld-admin.js").write_text("\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/warworld-admin.js
+      - name: Extract and convert original WARWORLD assets
+        run: |
+          python3 Godot4/scripts/import_legacy_assets.py
+          python3 Godot4/scripts/convert_meshopt_assets.py
+      - name: Install Godot 4.3
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+      - name: Import project and parse scripts
+        shell: bash
+        run: |
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit --verbose 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR: Failed to load script" /tmp/godot-import.log; then
+            echo "Godot reported script parse errors."
+            exit 1
+          fi
+      - name: Verify original soldier and animation imports
+        run: |
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --script res://scripts/asset_probe.gd 2>&1 | tee /tmp/asset-probe.log
+          if grep -q "ASSET_PROBE_FAIL" /tmp/asset-probe.log; then
+            exit 1
+          fi
