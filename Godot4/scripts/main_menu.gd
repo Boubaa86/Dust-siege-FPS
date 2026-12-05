@@ -12,7 +12,9 @@ var status_label: Label
 var email_input: LineEdit
 var password_input: LineEdit
 var selected_mode := "survival"
+var selected_map := "forest"
 var mode_buttons: Dictionary = {}
+var map_buttons: Dictionary = {}
 var section_panel: PanelContainer
 var menu_scroll: ScrollContainer
 var avatar_preview_root: Node3D
@@ -91,6 +93,7 @@ func _build_menu() -> void:
     body.add_child(status_label)
 
     _build_modes(body)
+    _build_maps(body)
     var launch := Button.new()
     launch.text = "▶  LANCER L’OPÉRATION"
     launch.custom_minimum_size.y = 54
@@ -225,6 +228,41 @@ func _build_modes(parent: VBoxContainer) -> void:
         grid.add_child(button)
         mode_buttons[id] = button
     _select_mode(selected_mode)
+
+func _build_maps(parent: VBoxContainer) -> void:
+    var heading := Label.new()
+    heading.text = "CHOISIR UNE CARTE"
+    heading.add_theme_font_size_override("font_size", 18)
+    heading.add_theme_color_override("font_color", GOLD)
+    parent.add_child(heading)
+    var grid := GridContainer.new()
+    grid.columns = 2 if get_viewport_rect().size.x <= 600.0 else 4
+    grid.add_theme_constant_override("h_separation", 8)
+    grid.add_theme_constant_override("v_separation", 8)
+    parent.add_child(grid)
+    var maps := {
+        "forest":{"name":"FORÊT","detail":"Bois · rochers · végétation"},
+        "desert":{"name":"DÉSERT","detail":"Dunes · roches · cactus"},
+        "snow":{"name":"NEIGE","detail":"Terrain gelé · conifères"},
+        "city":{"name":"VILLE","detail":"Rues · bâtiments · couverture"}
+    }
+    for id in maps:
+        var button := Button.new()
+        button.text = str(maps[id].name) + "\n" + str(maps[id].detail)
+        button.custom_minimum_size = Vector2(0, 62)
+        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        button.add_theme_font_size_override("font_size", 13)
+        button.add_theme_color_override("font_color", WHITE)
+        button.add_theme_stylebox_override("normal", _stylebox(Color("#172631"), Color("#456174"), 8))
+        button.pressed.connect(_select_map.bind(id))
+        grid.add_child(button)
+        map_buttons[id] = button
+    _select_map(selected_map)
+
+func _select_map(id: String) -> void:
+    selected_map = id
+    for key in map_buttons:
+        map_buttons[key].modulate = GOLD if key == id else WHITE
 
 func _select_mode(id: String) -> void:
     selected_mode = id
@@ -1012,6 +1050,7 @@ func _sync_profile_from_cloud() -> void:
 
 func _launch_mode(mode_id: String) -> void:
     get_tree().root.set_meta("selected_mode", mode_id)
+    get_tree().root.set_meta("selected_map", selected_map)
     get_tree().change_scene_to_file(GAME_SCENE)
 
 func _style_panel(panel: PanelContainer) -> void:
