@@ -998,6 +998,7 @@ func _geocode_real_world(location: LineEdit, status: Label) -> void:
     get_tree().root.set_meta("real_world_lon", float(coordinates[0]))
     get_tree().root.set_meta("real_world_lat", float(coordinates[1]))
     get_tree().root.set_meta("real_world_name", label)
+    get_tree().root.set_meta("real_world_query", query)
     status.text = "Lieu sélectionné : " + label
 
 func _launch_real_world(location: LineEdit, status: Label) -> void:
@@ -1006,7 +1007,7 @@ func _launch_real_world(location: LineEdit, status: Label) -> void:
         get_tree().root.set_meta("real_world_lat", 46.73464)
         get_tree().root.set_meta("real_world_lon", 0.30899)
         get_tree().root.set_meta("real_world_name", "Vendeuvre-du-Poitou")
-    elif str(get_tree().root.get_meta("real_world_name", "")) != query:
+    elif str(get_tree().root.get_meta("real_world_query", "")) != query:
         await _geocode_real_world(location, status)
     if not get_tree().root.has_meta("real_world_lat"):
         return
