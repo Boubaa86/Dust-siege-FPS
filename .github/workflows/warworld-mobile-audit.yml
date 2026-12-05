@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - audit/warworld-repo-cleanup-v57
       - warworld-mobile-optimization
     paths:
       - "warworld-v26.2-index.html"
