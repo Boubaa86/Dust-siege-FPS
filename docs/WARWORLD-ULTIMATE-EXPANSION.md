@@ -19,6 +19,9 @@
 - Opérations spéciales : objectif d'élimination de quinze ennemis.
 - Entraînement : cinq cibles immobiles et tir réel avec les armes du jeu.
 
+- Drone de reconnaissance : déploiement temporaire de dix secondes, suivi du joueur, détection des ennemis proches et recharge de vingt-cinq secondes.
+- Historique des parties : les cinq nouveaux modes disposent maintenant de leurs libellés dédiés.
+
 ### Limites actuelles
 - Ces changements sont sur la branche de développement et ne sont pas encore fusionnés ni publiés sur le Hub.
 - Les effets météo doivent encore être vérifiés sur Android et PC, dans chaque mode, avant publication.
