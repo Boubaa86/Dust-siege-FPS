@@ -4,7 +4,7 @@ This folder begins the native Unity 6 port. It is separate from the production b
 
 ## Current native foundation
 - Unity 6 project and pinned package manifest.
-- Native local 3D scene, CharacterController movement and split-zone two-thumb mobile controls.
+- Native local 3D scene, CharacterController movement and split-zone two-thumb mobile controls.\n- Procedural terrain surface texture, batched 3D grass, scattered rocks, concrete field barriers, soft directional shadows, ambient lighting and distance fog for the training-ground prototype.
 - Local hitscan training weapon with magazine, keyboard reload, touch-friendly on-screen fire/reload buttons, hit detection, five target dummies and neutralised-target counter.
 - glTFast package for the original GLB soldier asset.
 - A safe importer extracts local 3D/audio/image resources from the historical ZIP into Unity `StreamingAssets`, so runtime resources are packaged with the app and do not depend on a web page.
