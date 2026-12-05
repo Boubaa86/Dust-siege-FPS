@@ -46,7 +46,10 @@ static func attach(model: Node3D) -> AnimationPlayer:
     player.play("walk" if library.has_animation("walk") else "run")
     return player
 
-static func set_motion(player: AnimationPlayer, moving: bool, running := false) -> void:
+static func set_motion(player_value: Variant, moving: bool, running := false) -> void:
+    if not player_value is AnimationPlayer:
+        return
+    var player := player_value as AnimationPlayer
     if not is_instance_valid(player):
         return
     var target := "run" if running and player.has_animation("run") else "walk"
