@@ -25,7 +25,7 @@ public sealed class NativeBootstrap : MonoBehaviour
         var sun = sunObject.AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.intensity = 1.15f;
-        sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);\n        NativeEnvironmentBuilder.Build(ground, sun);
 
         CreateTrainingRange();
 
