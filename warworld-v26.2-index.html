@@ -489,7 +489,7 @@ if(toSpawn>0&&alive<8){spT-=dt;if(spT<=0){spT=mode=='blitz'||mode=='zombie'?.7:1
 else if(toSpawn==0&&alive==0&&!en.some(e=>e.dead&&e.dead<.01)){toSpawn=-1;cash+=dsReward(25+wave*5);saveAcct();say('Zone sécurisée, bon travail.');setTimeout(()=>{if(!over)mode=='blitz'?nextWave():upgrades()},2500)}
 for(let i=en.length-1;i>=0;i--){const e=en[i],g=e.g;g.userData.o=e;
 if(e.dead){e.dead+=dt;g.rotation.x=-Math.min(e.dead*4,1.5);g.position.y=Math.max(g.position.y-dt*.2,-.1);if(e.dead>4){scene.remove(g);en.splice(i,1)}continue}
-const tg0=pickT(g.position);e.tg=tg0;g.lookAt(tg0.x,0,tg0.z);const dx=tg0.x-g.position.x,dz=tg0.z-g.position.z,d=Math.hypot(dx,dz);e.ph+=dt*e.sp*2.2;
+const tg0=pickT(g.position);e.tg=tg0;g.lookAt(tg0.x,0,tg0.z);const dx=tg0.x-g.position.x,dz=tg0.z-g.position.z,d=Math.max(.001,Math.hypot(dx,dz));e.ph+=dt*e.sp*2.2;
 let mx=0,mz=0;if(mode=='zombie'){mx=dx/d;mz=dz/d;if(d<1.8&&!tg0.id)hurt(9*dt*dif)}else if(e.ty=='k'){mx=dx/d;mz=dz/d;if(d<2.2){kamiBoom(e);continue}}else if(e.ty=='s'){if(d>45){mx=dx/d;mz=dz/d}else if(d<32){mx=-dx/d;mz=-dz/d}}else if(d>14){mx=dx/d;mz=dz/d}else if(d<7){mx=-dx/d;mz=-dz/d}
 const sd=Math.sin(e.ph*.25)*.5*e.st;mx+=-dz/d*sd;mz+=dx/d*sd;const sf=e.slw>0?.3:1;e.slw-=dt;g.position.x+=mx*e.sp*dt*sf;g.position.z+=mz*e.sp*dt*sf;push(g.position,.5);
 /* V12 : cycle de marche, posture de visée et respiration plus naturelle */
