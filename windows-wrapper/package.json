@@ -1,0 +1,33 @@
+{
+  "name": "warworld-windows",
+  "version": "1.0.0",
+  "private": true,
+  "description": "WARWORLD Windows desktop launcher",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.warworld.desktop",
+    "productName": "WARWORLD",
+    "directories": { "output": "dist" },
+    "files": ["main.cjs", "package.json"],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "WARWORLD-Setup-\${version}.\${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WARWORLD"
+    }
+  }
+}
