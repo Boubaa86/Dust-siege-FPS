@@ -66,6 +66,11 @@ func _build_menu() -> void:
     login.pressed.connect(_login)
     left.add_child(login)
 
+    var create_account := Button.new()
+    create_account.text = "CRÉER UN COMPTE"
+    create_account.pressed.connect(_create_account)
+    left.add_child(create_account)
+
     var server := Button.new()
     server.text = "TESTER LE SERVEUR"
     server.pressed.connect(_test_server)
@@ -112,6 +117,19 @@ func _login() -> void:
     status_label.text = "Connexion en cours…"
     var result: Dictionary = await NetworkService.sign_in(email_input.text.strip_edges(), password_input.text)
     status_label.text = "Connexion réussie." if result.ok else "Connexion impossible : " + str(result.error)
+    if result.ok:
+        password_input.clear()
+
+func _create_account() -> void:
+    if email_input.text.strip_edges().is_empty() or password_input.text.length() < 6:
+        status_label.text = "Saisis un e-mail et un mot de passe de 6 caractères minimum."
+        return
+    status_label.text = "Création du compte…"
+    var result: Dictionary = await NetworkService.sign_up(email_input.text.strip_edges(), password_input.text)
+    if result.ok and NetworkService.access_token.is_empty():
+        status_label.text = "Compte créé. Vérifie ton e-mail si la confirmation est activée."
+    else:
+        status_label.text = "Compte créé et connecté." if result.ok else "Création impossible : " + str(result.error)
     if result.ok:
         password_input.clear()
 
