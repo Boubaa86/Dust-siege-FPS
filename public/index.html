@@ -2581,7 +2581,7 @@ setUi();
   const status = document.getElementById('wwHistoryStatus');
   const rows = document.getElementById('wwHistoryRows');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const modeNames = {survie:'Survie',blitz:'Blitz',zone:'Zone',zombie:'Infection',camp:'Campagne',boss:'Boss Rush',arena:'Arène serveur',coopS:'Coop serveur',coop:'Coop',pvp:'Duel',parcours:'Parcours',creatif:'Créatif'};
+  const modeNames = {survie:'Survie',survieplus:'Survie extrême',extraction:'Extraction',totalwar:'Guerre totale',specialops:'Opérations spéciales',training:'Entraînement',blitz:'Blitz',zone:'Zone',zombie:'Infection',camp:'Campagne',boss:'Boss Rush',arena:'Arène serveur',coopS:'Coop serveur',coop:'Coop',pvp:'Duel',parcours:'Parcours',creative:'Créatif',creatif:'Créatif'};
 
   async function loadHistory(){
     rows.innerHTML = '';
