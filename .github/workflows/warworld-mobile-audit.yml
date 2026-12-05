@@ -44,5 +44,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WARWORLD-Unity6-Legacy-Assets
-          path: Unity6/Assets/Warworld/LegacyAssets/
+          path: Unity6/Assets/StreamingAssets/Warworld/
           if-no-files-found: warn
