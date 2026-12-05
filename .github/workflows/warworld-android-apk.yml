@@ -1,0 +1,93 @@
+name: Build and publish WARWORLD Android APK
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: warworld-android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    name: Build WARWORLD APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: android-wrapper
+
+    steps:
+      - name: Checkout WARWORLD
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Capacitor
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        run: npx cap add android
+
+      - name: Sync Android project
+        run: npx cap sync android
+
+      - name: Set APK version code
+        working-directory: .
+        shell: bash
+        run: |
+          VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          sed -i "s/versionCode 1/versionCode ${VERSION_CODE}/" android-wrapper/android/app/build.gradle
+
+      - name: Build installable APK
+        working-directory: android-wrapper/android
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare stable download filename
+        working-directory: .
+        run: cp android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk WARWORLD.apk
+
+      - name: Save APK build artifact for verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-APK-build-${{ github.run_number }}
+          path: WARWORLD.apk
+          if-no-files-found: error
+
+      - name: Publish or replace the Hub APK
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: WARWORLD Android — dernière version
+          target_commitish: main
+          body: |
+            APK Android WARWORLD généré automatiquement par GitHub Actions.
+            Cette application ouvre la version en ligne du jeu et nécessite Internet.
+            Build GitHub : ${{ github.run_number }}
+            Commit : ${{ github.sha }}
+          files: WARWORLD.apk
+          overwrite_files: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

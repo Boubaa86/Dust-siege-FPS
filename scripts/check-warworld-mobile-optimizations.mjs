@@ -15,7 +15,7 @@ const checks = [
   ['map state exists before early quality callbacks', html.indexOf('var MAPS=[];let mapI=0;') < html.indexOf('function quality(v)')],
   ['quality callback tolerates maps before map definitions load', /gm\.visible=!low&&!!\(MAPS\[mapI\]&&MAPS\[mapI\]\.gr\)/.test(html)],
   ['avatar preview keeps the mobile DPR cap', /avRenderer\.setPixelRatio\(Math\.min\(devicePixelRatio\|\|1,\('ontouchstart' in window\)\?1\.1:1\.5\)\)/.test(html)],
-  ['mobile menu rendering is throttled below gameplay rate', /frameLimit=wwMobile\?\(playing\?1000\/30:1000\/12\):0/.test(html)],
+  ['mobile menu rendering is throttled below gameplay rate', /frameLimit=wwMobile\?\(playing\?1000\/30:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
   ['3D render loop skips hidden tabs', /function loop\(t\)\{requestAnimationFrame\(loop\);if\(document\.hidden\)\{last=t;lastFrame=t;return\}/.test(html)],
   ['main menu is a named main landmark', /id="menu" role="main" aria-label="Menu principal de WARWORLD"/.test(html)],
   ['game modes are an accessible named group', /id="modes" role="group" aria-label="Choisir un mode de jeu"/.test(html)],

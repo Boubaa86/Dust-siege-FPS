@@ -1,0 +1,14 @@
+{
+  "appId": "com.warworld.game",
+  "appName": "WARWORLD",
+  "webDir": "www",
+  "server": {
+    "url": "https://dust-siege-game-v9.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https",
+    "allowNavigation": [
+      "dust-siege-game-v9.onrender.com",
+      "*.onrender.com"
+    ]
+  }
+}
