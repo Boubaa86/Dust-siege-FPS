@@ -826,6 +826,9 @@ func _purchase_shop_item(item_id: String, status: Label, list: VBoxContainer) ->
     var result: Dictionary = await NetworkService.api_post("/api/shop/purchase", {"itemId": item_id})
     if result.ok:
         var data: Dictionary = result.get("data", {})
+        if data.has("balance"):
+            ProfileStore.profile["currency"] = int(data.get("balance", 0))
+            ProfileStore.save_profile()
         status.text = "Achat confirmé · solde serveur : %s crédits" % str(data.get("balance", "actualisé"))
         await _load_store(list, status)
     else:
