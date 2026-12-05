@@ -304,6 +304,8 @@ window.dsShowFatalError=function(title,detail){
 <script>
 if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
 const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
+// État du hit marker et des effets : initialisé avant les callbacks susceptibles de l'utiliser.
+let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];
 if('ontouchstart' in window)document.body.classList.add('touch');
 let ren;
 const rendererOptions={antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false};
@@ -853,7 +855,6 @@ let lk=0;function chUp(){const dc=dcGet();if(kills>lk){const dk=kills-lk;dc.p.ki
 const dcp=document.createElement('p');dcp.style.cssText='color:#8fe07a;font-size:13px;font-family:Arial;line-height:1.6;width:100%;margin:0';evp.after(dcp);
 function dcShow(){const dc=dcGet();dcp.innerHTML='🎯 DÉFIS DU JOUR (+500 $ chacun)<br>'+dcToday().map(c=>(dc.done.includes(c.id)?'✔ ':'▫ ')+c.n+' — '+Math.min(dc.p[c.k]||0,c.t)+'/'+c.t).join('<br>')}
 dcShow();setInterval(dcShow,2000);
-let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];
 function mark(o,c){const m=new T.Mesh(new T.BoxGeometry(.14,.14,.14),new T.MeshBasicMaterial({color:c}));m.position.set(0,2.4,0);m.userData={e:o.g,tag:'h'};o.g.add(m)}
 function kamiBoom(e){burst(e.g.position,30,0xff6a00,10);snd(.7,.4,500,1);if(e.g.position.distanceTo(pos)<4.5)hurt(30);e.dead=.001;score+=60;cash+=dsReward(8)}
 const mD=M('#c9a46a','rgba(120,80,30,',60,6000,.97),mS=M('#e8eef2','rgba(150,170,190,',60,4000,.95),mG0=gr.material;
