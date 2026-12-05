@@ -61,12 +61,28 @@ def parse_html(path, text):
     else:
         print("PASS unique HTML IDs:", path)
     page = ROOT / path
+    archive_members = set()
+    if ARCHIVE.is_file():
+        try:
+            with zipfile.ZipFile(ARCHIVE) as game_archive:
+                archive_members = set(game_archive.namelist())
+        except zipfile.BadZipFile:
+            pass
+    site_root = ROOT / path.parts[0] if path.parts and path.parts[0] in ("admin-site", "public", "dust-siege-hub") else ROOT
     for tag, attr, value in parser.local_refs:
         if value.startswith(("#", "http://", "https://", "//", "data:", "mailto:", "tel:", "javascript:")):
             continue
         parsed = urlsplit(value)
-        target = (page.parent / parsed.path).resolve()
+        if parsed.path.startswith("/"):
+            relative = parsed.path.lstrip("/") or "index.html"
+            target = (site_root / relative).resolve()
+        else:
+            target = (page.parent / parsed.path).resolve()
         if parsed.path and not target.is_file():
+            # The live game pages load versioned scripts from the Render archive.
+            archive_name = parsed.path.lstrip("./")
+            if attr == "src" and archive_name in archive_members:
+                continue
             failures += 1
             print("FAIL broken local HTML reference:", path, f"{tag}[{attr}]={value}")
     for index, item in enumerate(parser.scripts):
