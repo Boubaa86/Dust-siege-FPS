@@ -713,7 +713,19 @@ func _build_social_panel(parent: VBoxContainer) -> void:
     search_button.text = "RECHERCHER"
     search_button.pressed.connect(_search_social_players.bind(search_input, status, social_list))
     search_row.add_child(search_button)
+    _update_social_presence()
     _load_social_data(status, social_list)
+
+func _update_social_presence() -> void:
+    if NetworkService.access_token.is_empty():
+        return
+    await NetworkService.api_post("/api/social/presence", {})
+
+func _invite_social_team(target_id: String, status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/team/invite", {"targetUserId": target_id})
+    status.text = "Invitation d’équipe envoyée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _load_social_data(status, list)
 
 func _save_social_nickname(input: LineEdit, status: Label) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/profile", {"nickname": input.text.strip_edges()})
@@ -763,6 +775,7 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
         status.text = str(result.get("data", {}).get("error", result.error))
         return
     var data: Dictionary = result.get("data", {})
+    var team: Variant = data.get("team")
     status.text = "Amis : %d · demandes reçues : %d" % [data.get("friends", []).size(), data.get("incoming", []).size()]
     var section := VBoxContainer.new()
     section.name = "SocialSnapshot"
@@ -786,6 +799,11 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
         var peer_id := str(friend.get("id", ""))
         message.pressed.connect(_open_social_conversation.bind(peer_id, status, list))
         row.add_child(message)
+        if team != null:
+            var invite := Button.new()
+            invite.text = "INVITER ÉQUIPE"
+            invite.pressed.connect(_invite_social_team.bind(peer_id, status, list))
+            row.add_child(invite)
     var incoming_title := Label.new()
     incoming_title.text = "DEMANDES REÇUES"
     incoming_title.add_theme_color_override("font_color", GOLD)
@@ -804,6 +822,8 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
         decline.text = "REFUSER"
         decline.pressed.connect(_respond_social_request.bind(str(request.get("id", "")), false, status, list))
         row.add_child(decline)
+    for outgoing in data.get("outgoing", []):
+        _add_section_text(section, "Demande envoyée à " + str(outgoing.get("nickname", "un joueur")) + " · EN ATTENTE")
     var invites := data.get("invites", [])
     if not invites.is_empty():
         var invite_title := Label.new()
@@ -824,7 +844,6 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
             decline.text = "REFUSER"
             decline.pressed.connect(_respond_team_invite.bind(str(invite.get("id", "")), false, status, list))
             row.add_child(decline)
-    var team: Variant = data.get("team")
     if team == null:
         var create_row := HFlowContainer.new()
         section.add_child(create_row)
