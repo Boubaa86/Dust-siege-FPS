@@ -368,12 +368,11 @@ func _submit_match_result() -> void:
         return
     match_recorded = true
     var duration := maxi(0, int(Time.get_unix_time_from_system()) - match_started_at)
-    var result: Dictionary = await NetworkService.api_post("/api/matches", {
-        "mode":mode_id,
+    var result: Dictionary = await NetworkService.api_post("/score", {
+        "id":NetworkService.user_id,
+        "name":str(ProfileStore.profile.get("display_name", "Soldat")),
         "score":mission_kills * 100,
-        "wave":wave_number,
-        "kills":mission_kills,
-        "durationSeconds":duration
+        "wave":wave_number
     })
     if not result.ok:
         push_warning("WARWORLD : résultat de partie non synchronisé : " + str(result.error))
@@ -391,6 +390,7 @@ func _submit_match_result() -> void:
         if saved.ok:
             ProfileStore.profile["currency"] = int(cloud["bank"])
             ProfileStore.profile["xp"] = int(cloud["xp"])
+            ProfileStore.profile["best_score"] = int(cloud["best"])
             ProfileStore.save_profile()
 
 
