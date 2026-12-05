@@ -2,6 +2,7 @@ extends Node3D
 class_name RealWorldBuilder
 ## Native 3D terrain built from IGN elevation/orthophoto and OpenStreetMap features.
 signal status_changed(message: String)
+signal world_ready
 
 const HALF_SIZE := 1450.0
 const GRID := 49
@@ -76,7 +77,8 @@ func _load_real_world() -> void:
                 trees += 1
     else:
         status_changed.emit("REAL WORLD · Bâtiments OSM indisponibles : " + str(osm_result.error))
-    status_changed.emit("REAL WORLD · %s · %d bâtiments · %d routes · %d arbres" % [location_name, buildings, roads, trees])
+    status_changed.emit("REAL WORLD · %s · %d bâtiments · %d routes · %d zones végétalisées/arbres" % [location_name, buildings, roads, trees])
+    world_ready.emit()
 
 func _bounds() -> Dictionary:
     var delta_lat := HALF_SIZE / 111320.0
@@ -277,24 +279,25 @@ func _add_building(element: Dictionary) -> bool:
     var triangles := Geometry2D.triangulate_polygon(polygon)
     if triangles.is_empty():
         return false
+    var base_y := _sample_height(center.x, center.y) - center_elevation
     var surface := SurfaceTool.new()
     surface.begin(Mesh.PRIMITIVE_TRIANGLES)
     for i in range(0, triangles.size(), 3):
         var p0 := polygon[triangles[i]]
         var p1 := polygon[triangles[i + 1]]
         var p2 := polygon[triangles[i + 2]]
-        surface.add_vertex(Vector3(p0.x, height, p0.y))
-        surface.add_vertex(Vector3(p2.x, height, p2.y))
-        surface.add_vertex(Vector3(p1.x, height, p1.y))
+        surface.add_vertex(Vector3(p0.x, base_y + height, p0.y))
+        surface.add_vertex(Vector3(p2.x, base_y + height, p2.y))
+        surface.add_vertex(Vector3(p1.x, base_y + height, p1.y))
     for i in range(polygon.size()):
         var p0 := polygon[i]
         var p1 := polygon[(i + 1) % polygon.size()]
-        surface.add_vertex(Vector3(p0.x, 0, p0.y))
-        surface.add_vertex(Vector3(p1.x, 0, p1.y))
-        surface.add_vertex(Vector3(p1.x, height, p1.y))
-        surface.add_vertex(Vector3(p0.x, 0, p0.y))
-        surface.add_vertex(Vector3(p1.x, height, p1.y))
-        surface.add_vertex(Vector3(p0.x, height, p0.y))
+        surface.add_vertex(Vector3(p0.x, base_y, p0.y))
+        surface.add_vertex(Vector3(p1.x, base_y, p1.y))
+        surface.add_vertex(Vector3(p1.x, base_y + height, p1.y))
+        surface.add_vertex(Vector3(p0.x, base_y, p0.y))
+        surface.add_vertex(Vector3(p1.x, base_y + height, p1.y))
+        surface.add_vertex(Vector3(p0.x, base_y + height, p0.y))
     surface.generate_normals()
     var mesh := surface.commit()
     var material := StandardMaterial3D.new()
@@ -310,7 +313,7 @@ func _add_building(element: Dictionary) -> bool:
     var box_shape := BoxShape3D.new()
     box_shape.size = Vector3(clampf(max_x - min_x, 3.0, 45.0), height, clampf(max_z - min_z, 3.0, 45.0))
     collision.shape = box_shape
-    collision.position = Vector3(center.x, height * 0.5, center.y)
+    collision.position = Vector3(center.x, base_y + height * 0.5, center.y)
     body.add_child(collision)
     world_root.add_child(body)
     return true
