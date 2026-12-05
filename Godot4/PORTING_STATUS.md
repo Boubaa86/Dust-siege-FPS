@@ -39,3 +39,11 @@ Ne pas remplacer le site, le Hub ni les APK/EXE existants. Ne pas modifier les U
 - Ajout d'une barre de santé textuelle et de la gestion des dégâts côté joueur.
 - Correction de l'ordre d'initialisation : le joueur est créé avant les ennemis afin que leur cible soit valide.
 - Vérification locale Godot non exécutée dans cet environnement (binaire Godot absent). Cette branche doit être ouverte dans Godot 4.3 pour validation parser/runtime avant fusion.
+
+
+## Interface principale Godot — alignement WARWORLD V26.2
+- Recréation native Godot de la composition du menu d'origine : titre, dossier de combat, briefing terrain, consignes PC/mobile, sélection des 18 modes et grille d'actions.
+- Ajout des entrées Avatar, Arsenal, Paramètres, Boutique Premium, Soutenir le jeu, Boutique WARWORLD, Amis & Messages et Commentaires, avec navigation de retour.
+- Conservation de l'écran de connexion au compte et de la sélection de mode.
+- Limite : les panneaux secondaires sont pour l'instant des écrans de navigation provisoires ; leurs systèmes complets (aperçu 3D, inventaire, achats, social et paramètres persistants) restent à porter. L'interface est une reproduction native inspirée du menu original, pas une copie pixel-perfect.
+- Compilation et test visuel Godot non exécutés ici.
