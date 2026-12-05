@@ -240,7 +240,23 @@ button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
 var savedD = (window.__dsSaveData && typeof window.__dsSaveData === 'object') ? window.__dsSaveData : {};
 window.__dsSaveData = savedD;
 </script>
-<script>window.dsShowFatalError=function(){};</script>
+<script id="warworld-render-error-ui">
+window.dsShowFatalError=function(title,detail){
+  console.error('[WARWORLD 3D]',title,detail||'');
+  let p=document.getElementById('ww-render-fatal');
+  if(!p){
+    p=document.createElement('section');p.id='ww-render-fatal';
+    p.style.cssText='position:fixed;z-index:2147483647;inset:12px 12px auto;padding:16px;background:#17120df5;color:#fff;border:1px solid #d9a441;border-radius:14px;box-shadow:0 8px 32px #000b;font:14px Arial;max-height:65vh;overflow:auto';
+    document.body.appendChild(p);
+  }
+  p.innerHTML='';
+  const h=document.createElement('b');h.textContent='WARWORLD — INCIDENT GRAPHIQUE';h.style.color='#f0c46d';p.appendChild(h);
+  const msg=document.createElement('p');msg.textContent=title||'Le moteur 3D a rencontré une erreur.';p.appendChild(msg);
+  const hint=document.createElement('p');hint.textContent='Le jeu a protégé les menus. Recharge la page pour réessayer.';p.appendChild(hint);
+  if(detail){const d=document.createElement('details'),sum=document.createElement('summary'),pre=document.createElement('pre');sum.textContent='Détail technique';pre.textContent=String(detail).slice(0,1800);pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#ffd7a4';d.append(sum,pre);p.appendChild(d)}
+  const btn=document.createElement('button');btn.textContent='RECHARGER WARWORLD';btn.style.cssText='padding:10px 14px;font-weight:700';btn.onclick=()=>location.reload();p.appendChild(btn);
+};
+</script>
 <script id="warworld-v37-startup-guard">
 (()=>{
   if(window.__wwV37Guard)return;window.__wwV37Guard=true;
@@ -288,10 +304,12 @@ window.__dsSaveData = savedD;
 <script>
 const T=THREE,$=i=>document.getElementById(i),R=Math.random;
 if('ontouchstart' in window)document.body.classList.add('touch');
-const ren=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:false});ren.setPixelRatio(Math.min(devicePixelRatio||1,('ontouchstart' in window)?1.1:1.5));ren.setSize(innerWidth,innerHeight);
+const ren=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false});ren.setPixelRatio(Math.min(devicePixelRatio||1,('ontouchstart' in window)?1.1:1.5));ren.setSize(innerWidth,innerHeight);
 ren.shadowMap.enabled=!('ontouchstart' in window);ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;ren.outputEncoding=T.sRGBEncoding;
 ren.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;display:block;pointer-events:none';
 document.body.appendChild(ren.domElement);
+ren.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.dsShowFatalError('Le contexte graphique a été interrompu.','WebGL context lost')});
+ren.domElement.addEventListener('webglcontextrestored',()=>{window.dsShowFatalError('Le moteur graphique a été restauré. Recharge le jeu pour repartir proprement.')});
 const scene=new T.Scene();scene.fog=new T.FogExp2(0xd9a07a,.008);
 const cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);cam.rotation.order='YXZ';scene.add(cam);
 const U={value:0};let comp,fp;
@@ -303,7 +321,7 @@ const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:
 vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:'varying vec3 p;uniform float uN;void main(){vec3 n=normalize(p);float h=n.y;vec3 c=mix(vec3(.96,.62,.4),vec3(.2,.34,.62),smoothstep(0.,.55,h));c=mix(vec3(.85,.55,.4),c,smoothstep(-.05,.12,h));vec3 s=normalize(vec3(-.5,.28,-.6));c+=vec3(1.,.7,.4)*pow(max(dot(n,s),0.),180.)*3.+vec3(1.,.6,.3)*pow(max(dot(n,s),0.),8.)*.35;vec3 nc=vec3(.015,.025,.07)+vec3(.03,.05,.12)*smoothstep(0.,.5,h)+step(.9988,fract(sin(dot(floor(n*180.),vec3(12.9,78.2,37.7)))*43758.5))*smoothstep(.05,.3,h)+vec3(.8,.85,1.)*smoothstep(.9993,.9997,dot(n,s));c=mix(c,nc,uN);gl_FragColor=vec4(c,1.);}'}));
 scene.add(sky);
-scene.add(new T.HemisphereLight(0xffd6b0,0x3a2a20,.45));{const pm=new T.PMREMGenerator(ren);scene.environment=pm.fromScene(scene,0).texture;pm.dispose()}
+scene.add(new T.HemisphereLight(0xffd6b0,0x3a2a20,.45));try{const pm=new T.PMREMGenerator(ren);const env=pm.fromScene(scene,0);scene.environment=env.texture;pm.dispose()}catch(pmErr){scene.environment=null;console.warn('[WARWORLD] Éclairage d’environnement désactivé, rendu direct conservé :',pmErr)}
 const sun=new T.DirectionalLight(0xffb070,2.4);sun.position.set(-50,28,-60);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 const sc=sun.shadow.camera;sc.left=sc.bottom=-70;sc.right=sc.top=70;sc.far=200;sun.shadow.bias=-.0004;scene.add(sun);
 function tex(a,b,rep,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,256,256);
