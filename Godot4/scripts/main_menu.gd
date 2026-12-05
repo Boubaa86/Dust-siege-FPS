@@ -1074,8 +1074,10 @@ func _open_social_conversation(peer_id: String, status: Label, list: VBoxContain
     transcript.custom_minimum_size = Vector2(0, 150)
     transcript.fit_content = false
     transcript.scroll_following = true
+    transcript.bbcode_enabled = false
     for message in data.get("messages", []):
-        transcript.append_text("[b]%s[/b]  %s\n" % [("Moi" if str(message.get("sender_id", "")) == NetworkService.user_id else "Ami"), str(message.get("body", ""))])
+        var speaker := "Moi" if str(message.get("sender_id", "")) == NetworkService.user_id else "Ami"
+        transcript.append_text(speaker + "  " + str(message.get("body", "")) + "\n")
     chat.add_child(transcript)
     var compose := LineEdit.new()
     compose.placeholder_text = "Ton message…"
