@@ -92,9 +92,18 @@ public static class NativeEnvironmentBuilder
         return texture;
     }
 
+    private static Texture2D CreateSoilTexture()
+    {
+        return CreateSurfaceTexture(new Color(.29f, .36f, .19f), 4817);
+    }
+
     private static Material CreateGroundMaterial()
     {
-        Material material = CreateSurfaceMaterial(new Color(.29f, .36f, .19f), 4817, .02f, 0f, new Vector2(9f, 9f));
+        Material material = new Material(LitShader());
+        material.color = Color.white;
+        material.mainTexture = CreateSoilTexture();
+        material.mainTextureScale = new Vector2(9f, 9f);
+        if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", .02f);
         material.name = "WARWORLD_Realistic_Field_Ground";
         return material;
     }
