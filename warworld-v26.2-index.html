@@ -1545,23 +1545,24 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
 
 
 // WARWORLD V6 — cinematic environment pass (procedural, mobile-aware; additive)
-(()=>{
+(async()=>{
  const v6Groups=[];
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  // Fine-scale, multi-frequency ground detail: diffuse + height + roughness maps.
- function pbrGround(base,palette,seed,repeat=5){
-  const size=1024, c=document.createElement('canvas'),h=document.createElement('canvas'),q=document.createElement('canvas');
+ async function pbrGround(base,palette,seed,repeat=5){
+  const size=512, c=document.createElement('canvas'),h=document.createElement('canvas'),q=document.createElement('canvas');
   c.width=c.height=h.width=h.height=q.width=q.height=size;
   const cx=c.getContext('2d'),hx=h.getContext('2d'),qx=q.getContext('2d');
   cx.fillStyle=base;cx.fillRect(0,0,size,size);hx.fillStyle='#808080';hx.fillRect(0,0,size,size);qx.fillStyle='#dddddd';qx.fillRect(0,0,size,size);
   let s=seed>>>0;const rnd=()=>((s=(s*1664525+1013904223)>>>0)/4294967296);
   // Large-scale mottling and compact grain.
-  for(let i=0;i<15000;i++){
+  for(let i=0;i<4000;i++){
    const x=rnd()*size,y=rnd()*size,r=2+rnd()*25,col=palette[(rnd()*palette.length)|0],a=.025+rnd()*.13;
    cx.globalAlpha=a;cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y,r,r*(.35+rnd()),rnd()*Math.PI,0,Math.PI*2);cx.fill();
    const v=100+(rnd()*90|0);hx.globalAlpha=.05+rnd()*.16;hx.fillStyle=`rgb(${v},${v},${v})`;hx.beginPath();hx.arc(x,y,r*.7,0,Math.PI*2);hx.fill();
+   if(i%1000===999)await new Promise(resolve=>setTimeout(resolve,0));
   }
-  for(let i=0;i<50000;i++){const x=rnd()*size,y=rnd()*size,v=70+(rnd()*150|0);cx.globalAlpha=.04+rnd()*.14;cx.fillStyle=palette[(rnd()*palette.length)|0];cx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);hx.globalAlpha=.08+rnd()*.12;hx.fillStyle=`rgb(${v},${v},${v})`;hx.fillRect(x,y,1+rnd()*2,1+rnd()*2)}
+  for(let i=0;i<12000;i++){const x=rnd()*size,y=rnd()*size,v=70+(rnd()*150|0);cx.globalAlpha=.04+rnd()*.14;cx.fillStyle=palette[(rnd()*palette.length)|0];cx.fillRect(x,y,.5+rnd()*2,.5+rnd()*2);hx.globalAlpha=.08+rnd()*.12;hx.fillStyle=`rgb(${v},${v},${v})`;hx.fillRect(x,y,1+rnd()*2,1+rnd()*2);if(i%1000===999)await new Promise(resolve=>setTimeout(resolve,0));}
   cx.globalAlpha=hx.globalAlpha=1;
   const tex=(canvas)=>{const t=new T.CanvasTexture(canvas);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(repeat,repeat);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(8,ren.capabilities.getMaxAnisotropy());return t};
   return {map:tex(c),bumpMap:tex(h),roughnessMap:tex(q)};
@@ -1571,10 +1572,10 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   ['#b59a6d',['#dfc58f','#806443','#e8d5a7','#9d774a','#69553d'],919,0.10],
   ['#d9e2e4',['#ffffff','#a9bbc1','#7c9097','#f2f5f3','#c3d0d3'],1020,0.055]
  ];
- MAPS.slice(0,groundDefs.length).forEach((m,i)=>{
-  const p=pbrGround(...groundDefs[i]);
+ for(const [i,m] of MAPS.slice(0,groundDefs.length).entries()){
+  const p=await pbrGround(...groundDefs[i]);
   m.g.map=p.map;m.g.bumpMap=p.bumpMap;m.g.bumpScale=groundDefs[i][3];m.g.roughness=.94;m.g.roughnessMap=p.roughnessMap;m.g.needsUpdate=true;
- });
+ }
  // Low-amplitude terrain undulation gives highlights and shadows a natural read.
  if(gr.geometry.parameters && gr.geometry.parameters.widthSegments<96){
   const geo=new T.PlaneGeometry(260,260,128,128),a=geo.attributes.position;
@@ -1604,6 +1605,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   // Fern-like floor clusters, instanced for mobile performance.
   makeInst(g,new T.ConeGeometry(.12,.8,4),fern,520,()=>{const p=pos(6600+(R()*100000|0),112,12);return{x:p.x,y:.35,z:p.z,ry:p.r*6.28}},()=>({x:.35+R()*.35,y:.45+R()*.5,z:.35+R()*.35}));
   v6Groups.push(g);scene.add(g);
+  await new Promise(resolve=>setTimeout(resolve,0));
  }
  // DESERT: wind-carved ridges, scrub, gravel and sun-bleached rock.
  {
@@ -1616,6 +1618,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   const cpos=Array.from({length:24},(_,i)=>pos(10100+i*19,110,23));
   makeInst(g,new T.CylinderGeometry(.16,.22,1.8,7),cactus,24,(i)=>{const p=cpos[i];return{x:p.x,y:.9,z:p.z}},()=>({x:.75,y:.8+R()*.7,z:.75}));
   v6Groups.push(g);scene.add(g);
+  await new Promise(resolve=>setTimeout(resolve,0));
  }
  // SNOW: alpine firs, wind lips, ice and sparse winter ground cover.
  {
