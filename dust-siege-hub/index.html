@@ -176,17 +176,20 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
   <div class="download-copy">
    <div class="eyebrow">WARWORLD // INSTALLATION</div>
    <h2>TÉLÉCHARGE WARWORLD</h2>
-   <p class="lead">Télécharge l'application Android WARWORLD ou lance directement le jeu dans ton navigateur. L'application se connecte au jeu en ligne et nécessite Internet.</p>
+   <p class="lead">Télécharge WARWORLD sur Android ou Windows, ou lance directement le jeu dans ton navigateur. Les applications se connectent au jeu en ligne et nécessitent Internet.</p>
 <p class="download-note"><strong>Dernière version du jeu : V60 · 5 décembre 2026.</strong> Aperçu 3D en direct du soldat dans le vestiaire, avec rotation automatique et personnalisation visible immédiatement.</p>
    <div class="download-actions">
     <a class="btn" id="warworld-apk-download" href="https://github.com/Boubaa86/Dust-siege-FPS/releases/download/android-latest/WARWORLD.apk" aria-disabled="true" tabindex="-1">⏳ Préparation de l'APK Android…</a>
+    <a class="btn" id="warworld-exe-download" href="https://github.com/Boubaa86/Dust-siege-FPS/releases/download/desktop-latest/WARWORLD.exe" aria-disabled="true" tabindex="-1">⏳ Préparation du .EXE Windows…</a>
     <a class="btn alt" href="https://dust-siege-game-v9.onrender.com/">▶ Jouer dans le navigateur</a>
     <a class="btn alt" href="./warworld-download.html" download="WARWORLD.html">⬇ Version navigateur (.html)</a>
     <button class="btn alt" id="warworld-share-download" type="button">↗ Partager le Hub</button>
    </div>
-   <p class="download-note"><strong>APK automatique :</strong> une nouvelle compilation est lancée à chaque mise à jour publiée. Le bouton devient actif dès que le fichier Android est disponible.</p>
-   <p class="download-note"><strong>À savoir :</strong> l'application Android charge le jeu en ligne ; une connexion Internet est nécessaire. Autorise l'installation depuis cette source sur Android si ton téléphone le demande.</p>
+   <p class="download-note"><strong>Compilations automatiques :</strong> une nouvelle version Android et Windows est générée à chaque mise à jour publiée. Chaque bouton devient actif dès que son fichier est disponible.</p>
+   <p class="download-note"><strong>Windows :</strong> le fichier .EXE est une version portable pour Windows 64 bits : télécharge-le puis ouvre-le. Windows peut afficher un avertissement SmartScreen car l'application n'est pas encore signée par un certificat éditeur.</p>
+   <p class="download-note"><strong>Connexion :</strong> les applications Android et Windows ouvrent le jeu en ligne ; Internet est nécessaire.</p>
    <p class="download-note" id="warworld-apk-status" role="status" aria-live="polite">Vérification de la disponibilité de l'APK…</p>
+   <p class="download-note" id="warworld-exe-status" role="status" aria-live="polite">Vérification de la disponibilité du .EXE…</p>
    <p class="download-note" id="warworld-share-status" role="status" aria-live="polite"></p>
   </div>
   <div class="download-mark" aria-hidden="true">⬇<span>WARWORLD</span><small>ANDROID APK</small></div>
@@ -1340,6 +1343,34 @@ window.addEventListener('message', async (event) => {
 <style>
 #warworld-apk-download[aria-disabled="true"]{opacity:.55;cursor:wait;pointer-events:none;filter:saturate(.55)}
 #warworld-apk-download:not([aria-disabled="true"]){box-shadow:0 0 0 1px #5de0a866,0 8px 26px #5de0a822}
+</style>
+<script id="warworld-exe-availability">
+(async function(){
+  const button=document.getElementById('warworld-exe-download');
+  const status=document.getElementById('warworld-exe-status');
+  if(!button||!status)return;
+  try{
+    const response=await fetch('https://api.github.com/repos/Boubaa86/Dust-siege-FPS/releases/tags/desktop-latest',{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(!response.ok)throw new Error('release-not-ready');
+    const release=await response.json();
+    const exe=(release.assets||[]).find(asset=>asset.name==='WARWORLD.exe'&&asset.state==='uploaded');
+    if(!exe)throw new Error('exe-not-found');
+    button.href='https://github.com/Boubaa86/Dust-siege-FPS/releases/download/desktop-latest/WARWORLD.exe';
+    button.removeAttribute('aria-disabled');
+    button.removeAttribute('tabindex');
+    button.textContent='⬇ Télécharger WARWORLD pour Windows (.EXE)';
+    status.textContent='Version Windows disponible · build '+(release.body?.match(/Build GitHub : (\\d+)/)?.[1]||'prête')+'.';
+  }catch(error){
+    button.setAttribute('aria-disabled','true');
+    button.setAttribute('tabindex','-1');
+    button.textContent='⏳ Compilation du .EXE Windows…';
+    status.textContent='La première compilation Windows peut prendre quelques minutes. Recharge cette page pour vérifier.';
+  }
+})();
+</script>
+<style>
+#warworld-exe-download[aria-disabled="true"]{opacity:.55;cursor:wait;pointer-events:none;filter:saturate(.55)}
+#warworld-exe-download:not([aria-disabled="true"]){box-shadow:0 0 0 1px #5de0a866,0 8px 26px #5de0a822}
 </style>
 <a class="hub-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer le jeu WARWORLD">▶ JOUER</a>
 </body></html>
