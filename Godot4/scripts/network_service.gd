@@ -160,5 +160,5 @@ func _http_json(url: String, method: int, headers: Dictionary, body: Variant) ->
     var response_code := int(response[1])
     var raw := (response[3] as PackedByteArray).get_string_from_utf8()
     var data: Variant = JSON.parse_string(raw)
-    var ok := response[0] == HTTPRequest.RESULT_SUCCESS and response_code >= 200 and response_code < 300
+    var ok: bool = int(response[0]) == HTTPRequest.RESULT_SUCCESS and response_code >= 200 and response_code < 300
     return {"ok": ok, "status": response_code, "data": data if data != null else raw, "error": "" if ok else raw}

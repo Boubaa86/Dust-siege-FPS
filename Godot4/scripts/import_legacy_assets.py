@@ -15,7 +15,11 @@ MAX_TOTAL = 1024 * 1024 * 1024
 
 def main() -> None:
     if not ARCHIVE.is_file():
-        raise SystemExit(f"Archive introuvable : {ARCHIVE}")
+        OUT.mkdir(parents=True, exist_ok=True)
+        manifest = {"source_archive": None, "asset_count": 0, "total_bytes": 0, "assets": [], "status": "archive_not_provided"}
+        (OUT / "legacy-assets-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print("Archive historique absente : export du prototype procédural sans anciens modèles.")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     entries = []
     total = 0
@@ -36,7 +40,12 @@ def main() -> None:
             total += item.file_size
             if total > MAX_TOTAL:
                 raise SystemExit("Extraction refusée : limite totale de 1 Gio dépassée.")
-            destination = (OUT / Path(*rel.parts)).resolve()
+            relative_output = Path(*rel.parts)
+            # Godot 4.3 cannot import the source archive's meshopt-compressed GLBs.
+            # Preserve them as deferred source assets until a compatible conversion step is added.
+            if rel.suffix.lower() == ".glb":
+                relative_output = relative_output.with_suffix(".glb.pending")
+            destination = (OUT / relative_output).resolve()
             if OUT.resolve() not in destination.parents:
                 raise SystemExit(f"Chemin d'archive refusé : {item.filename}")
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -51,6 +60,7 @@ def main() -> None:
             entries.append({
                 "archive_path": item.filename,
                 "path": destination.relative_to(OUT).as_posix(),
+                "import_status": "deferred_gltf_compression" if rel.suffix.lower() == ".glb" else "copied",
                 "bytes": item.file_size,
                 "sha256": digest.hexdigest(),
                 "extension": rel.suffix.lower()
