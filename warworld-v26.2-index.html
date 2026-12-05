@@ -359,7 +359,7 @@ function tex(a,b,rep,n){
  for(let i=0;i<(wwMobile?90:260);i++){x.fillStyle='rgba(225,213,180,'+(R()*.07)+')';x.fillRect(R()*size,R()*size,scale*(1+R()*2),scale*(1+R()*2))}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(wwMobile?2:12,ren.capabilities.getMaxAnisotropy());return t
 }
-const M=(a,b,r,n,ro,me)=>{const t=tex(a,b,r,n);return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:2.5,roughness:ro,metalness:me||0})};
+const M=(a,b,r,n,ro,me)=>{const t=tex(a,b,r,n);return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.18,roughness:ro,metalness:me||0})};
 function wwVehicleTexture(hex){
  const size=wwMobile?256:512,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
  const col='#'+Number(hex).toString(16).padStart(6,'0');x.fillStyle=col;x.fillRect(0,0,size,size);
