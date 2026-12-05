@@ -1,0 +1,100 @@
+from html.parser import HTMLParser
+from pathlib import Path
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+GAME_HTML = ROOT / "warworld-v26.2-index.html"
+ARCHIVE = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
+failures = 0
+
+class HtmlScripts(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.scripts = []
+        self.current = None
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "script":
+            self.current = {"attrs": dict(attrs), "parts": []}
+            self.scripts.append(self.current)
+    def handle_data(self, data):
+        if self.current is not None:
+            self.current["parts"].append(data)
+    def handle_endtag(self, tag):
+        if tag.lower() == "script":
+            self.current = None
+
+def check_js(source, label, module=False):
+    global failures
+    suffix = ".mjs" if module else ".js"
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=suffix) as tmp:
+        tmp.write(source)
+        tmp.flush()
+        result = subprocess.run(["node", "--check", tmp.name], capture_output=True, text=True)
+    if result.returncode:
+        failures += 1
+        print("FAIL JavaScript:", label)
+        print((result.stderr or result.stdout).strip())
+    else:
+        print("PASS JavaScript:", label)
+
+def parse_html(path, text):
+    parser = HtmlScripts()
+    parser.feed(text)
+    for index, item in enumerate(parser.scripts):
+        attrs = item["attrs"]
+        if attrs.get("src"):
+            continue
+        if attrs.get("type", "").lower() in ("application/json", "application/ld+json", "importmap"):
+            continue
+        code = "".join(item["parts"]).strip()
+        if code:
+            check_js(code, f"{path} inline script #{index + 1}", attrs.get("type", "").lower() == "module")
+    return parser.scripts
+
+# Parse every tracked JavaScript source file.
+for path in sorted(ROOT.rglob("*")):
+    if not path.is_file() or path.suffix not in (".js", ".mjs"):
+        continue
+    if ".git" in path.parts or "node_modules" in path.parts:
+        continue
+    check_js(path.read_text(encoding="utf-8"), str(path.relative_to(ROOT)), path.suffix == ".mjs")
+
+# Parse inline scripts in every tracked HTML page.
+for path in sorted(ROOT.rglob("*.html")):
+    if ".git" in path.parts or "node_modules" in path.parts:
+        continue
+    parse_html(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
+
+# Render unpacks this archive into public/ before copying the current game HTML.
+# Verify that every local script referenced by the current game is actually present.
+if not ARCHIVE.is_file():
+    failures += 1
+    print("FAIL game archive missing:", ARCHIVE.name)
+else:
+    with zipfile.ZipFile(ARCHIVE) as archive:
+        bad_member = archive.testzip()
+        if bad_member:
+            failures += 1
+            print("FAIL archive CRC:", bad_member)
+        else:
+            print("PASS archive integrity")
+        members = set(archive.namelist())
+        html = GAME_HTML.read_text(encoding="utf-8")
+        scripts = parse_html(GAME_HTML.relative_to(ROOT), html)
+        for item in scripts:
+            src = item["attrs"].get("src", "")
+            if not src or src.startswith(("http://", "https://", "//", "data:")):
+                continue
+            local = src.split("?", 1)[0].split("#", 1)[0].lstrip("./")
+            if local not in members:
+                failures += 1
+                print("FAIL game script missing from Render archive:", src)
+                continue
+            if local.lower().endswith((".js", ".mjs")):
+                check_js(archive.read(local).decode("utf-8"), f"archive/{local}", local.lower().endswith(".mjs"))
+
+if failures:
+    raise SystemExit(f"{failures} WARWORLD audit check(s) failed")
+print("WARWORLD repository audit passed.")
