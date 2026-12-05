@@ -269,7 +269,10 @@ public static class NativeEnvironmentBuilder
         for (int side = -1; side <= 1; side += 2)
         {
             CreatePart(root.transform, PrimitiveType.Cube, "Window", new Vector3(side * 2.6f, 2.35f, -3.54f), new Vector3(1.5f, 1.05f, .08f), glass);
-            CreatePart(root.transform, PrimitiveType.Cube, "Window_Frame", new Vector3(side * 2.6f, 2.35f, -3.60f), new Vector3(1.66f, 1.18f, .08f), roof);
+            CreatePart(root.transform, PrimitiveType.Cube, "Window_Frame_Top", new Vector3(side * 2.6f, 2.93f, -3.61f), new Vector3(1.66f, .07f, .08f), roof);
+            CreatePart(root.transform, PrimitiveType.Cube, "Window_Frame_Bottom", new Vector3(side * 2.6f, 1.77f, -3.61f), new Vector3(1.66f, .07f, .08f), roof);
+            CreatePart(root.transform, PrimitiveType.Cube, "Window_Frame_Left", new Vector3(side * 2.6f - .79f, 2.35f, -3.61f), new Vector3(.07f, 1.18f, .08f), roof);
+            CreatePart(root.transform, PrimitiveType.Cube, "Window_Frame_Right", new Vector3(side * 2.6f + .79f, 2.35f, -3.61f), new Vector3(.07f, 1.18f, .08f), roof);
         }
         CreatePart(root.transform, PrimitiveType.Cube, "Entrance", new Vector3(0f, 1.1f, -3.57f), new Vector3(1.35f, 2.2f, .12f), roof);
     }
