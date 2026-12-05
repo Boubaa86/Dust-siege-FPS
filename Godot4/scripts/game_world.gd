@@ -19,11 +19,26 @@ var wave_kills := 0
 var wave_target_count := 0
 var mission_complete := false
 var blitz_time_left := 60.0
+var objective_node: Node3D
+var objective_position := Vector3.ZERO
+var objective_timer := 0.0
+var objective_label := ""
+var creative_block_count := 0
+var parkour_checkpoint := 0
+var parkour_points: Array[Vector3] = []
+var match_started_at := 0
+var match_recorded := false
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
+    match_started_at = int(Time.get_unix_time_from_system())
     _configure_mission()
-    _build_environment()
+    if mode_id == "real_world":
+        _build_real_world_environment()
+    else:
+        _build_environment()
+    if mode_id == "parkour":
+        _build_parkour_course()
     _spawn_player()
     _make_targets()
     _build_hud()
@@ -170,6 +185,194 @@ func _make_barriers() -> void:
             shape.shape = box
             body.add_child(shape)
 
+
+func _build_real_world_environment() -> void:
+    var fallback := StaticBody3D.new()
+    var floor := MeshInstance3D.new()
+    var plane := PlaneMesh.new()
+    plane.size = Vector2(3000, 3000)
+    floor.mesh = plane
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color("#71846b")
+    floor.material_override = material
+    fallback.add_child(floor)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = Vector3(3000, 1, 3000)
+    collision.shape = shape
+    collision.position.y = -0.5
+    fallback.add_child(collision)
+    add_child(fallback)
+    var builder := Node3D.new()
+    builder.set_script(load("res://scripts/real_world_builder.gd"))
+    builder.set("latitude", float(get_tree().root.get_meta("real_world_lat", 46.73464)))
+    builder.set("longitude", float(get_tree().root.get_meta("real_world_lon", 0.30899)))
+    builder.set("location_name", str(get_tree().root.get_meta("real_world_name", "Vendeuvre-du-Poitou")))
+    builder.set("name", "RealWorldTerrain")
+    add_child(builder)
+    builder.connect("status_changed", Callable(self, "_on_real_world_status"))
+
+func _on_real_world_status(message: String) -> void:
+    if is_instance_valid(status_label):
+        status_label.text = message
+
+func _build_parkour_course() -> void:
+    var points := [
+        Vector3(0, 0.15, -4),
+        Vector3(3, 1.15, -10),
+        Vector3(-1, 2.15, -16),
+        Vector3(-4, 3.15, -22),
+        Vector3(0, 4.15, -28)
+    ]
+    parkour_points = points
+    for i in range(points.size()):
+        var platform := StaticBody3D.new()
+        platform.position = points[i]
+        add_child(platform)
+        var mesh := MeshInstance3D.new()
+        var box := BoxMesh.new()
+        box.size = Vector3(3.2, 0.35, 3.2)
+        mesh.mesh = box
+        var mat := StandardMaterial3D.new()
+        mat.albedo_color = Color("#586d72") if i % 2 == 0 else Color("#8d7046")
+        mat.roughness = 0.78
+        mesh.material_override = mat
+        platform.add_child(mesh)
+        var collision := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = box.size
+        collision.shape = shape
+        platform.add_child(collision)
+        var marker := MeshInstance3D.new()
+        var ring := CylinderMesh.new()
+        ring.top_radius = 0.65
+        ring.bottom_radius = 0.65
+        ring.height = 0.08
+        marker.mesh = ring
+        marker.position = Vector3(0, 0.25, 0)
+        var marker_mat := StandardMaterial3D.new()
+        marker_mat.albedo_color = Color("#70d9ee")
+        marker_mat.emission_enabled = true
+        marker_mat.emission = Color("#167d91")
+        marker.material_override = marker_mat
+        platform.add_child(marker)
+
+func _place_creative_block() -> void:
+    if creative_block_count >= 50 or not is_instance_valid(player):
+        return
+    var camera: Camera3D = player.get_node("CameraPivot/Camera3D")
+    var point := camera.global_position - camera.global_basis.z * 6.0
+    point.x = snappedf(point.x, 1.5)
+    point.y = maxf(0.75, snappedf(point.y, 1.5))
+    point.z = snappedf(point.z, 1.5)
+    var block := StaticBody3D.new()
+    block.position = point
+    var mesh := MeshInstance3D.new()
+    var cube := BoxMesh.new()
+    cube.size = Vector3(1.5, 1.5, 1.5)
+    mesh.mesh = cube
+    var mat := StandardMaterial3D.new()
+    mat.albedo_color = [Color("#8c9a9d"), Color("#697e52"), Color("#b58a55"), Color("#465b70")][creative_block_count % 4]
+    mat.roughness = 0.8
+    mesh.material_override = mat
+    block.add_child(mesh)
+    var collision := CollisionShape3D.new()
+    var shape := BoxShape3D.new()
+    shape.size = cube.size
+    collision.shape = shape
+    block.add_child(collision)
+    add_child(block)
+    creative_block_count += 1
+    if is_instance_valid(mission_label):
+        mission_label.text = "MODE CRÉATIF · %d / 50 blocs placés" % creative_block_count
+
+func _begin_control_zone() -> void:
+    if is_instance_valid(objective_node):
+        objective_node.queue_free()
+    var zones := [Vector3(0, 0.15, -28), Vector3(22, 0.15, -20), Vector3(-22, 0.15, -12)]
+    objective_position = zones[(wave_number - 1) % zones.size()]
+    objective_timer = 0.0
+    objective_label = "ZONE %d/%d · CAPTURE 18 S" % [wave_number, total_waves]
+    objective_node = _create_objective_marker(objective_position, Color("#70d9ee"))
+    _refresh_mission_label()
+
+func _begin_extraction() -> void:
+    if is_instance_valid(objective_node):
+        objective_node.queue_free()
+    objective_position = Vector3(0, 0.1, -42)
+    objective_timer = 0.0
+    objective_label = "EXTRACTION · RESTE DANS LA ZONE 5 S"
+    objective_node = _create_objective_marker(objective_position, Color("#7de5a4"))
+    _refresh_mission_label()
+
+func _create_objective_marker(position_value: Vector3, color_value: Color) -> Node3D:
+    var marker := Node3D.new()
+    marker.position = position_value
+    var ring := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = 3.4
+    mesh.bottom_radius = 3.4
+    mesh.height = 0.08
+    ring.mesh = mesh
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color_value
+    material.emission_enabled = true
+    material.emission = color_value * 0.6
+    ring.material_override = material
+    marker.add_child(ring)
+    add_child(marker)
+    return marker
+
+func _tick_objective(delta: float) -> void:
+    if not is_instance_valid(objective_node) or not is_instance_valid(player):
+        return
+    var distance := Vector2(player.global_position.x - objective_position.x, player.global_position.z - objective_position.z).length()
+    if distance <= 3.8:
+        objective_timer += delta
+    else:
+        objective_timer = maxf(0.0, objective_timer - delta * 0.5)
+    var required := 5.0 if mode_id == "extraction" else 18.0
+    var remaining := maxf(0.0, required - objective_timer)
+    if is_instance_valid(mission_label):
+        mission_label.text = "%s · %.1f S RESTANTES" % [objective_label, remaining]
+    if objective_timer >= required:
+        objective_node.queue_free()
+        objective_node = null
+        if mode_id == "extraction":
+            _complete_mission()
+        elif wave_number >= total_waves:
+            _complete_mission()
+        else:
+            wave_number += 1
+            _spawn_wave_targets(_targets_per_wave())
+
+func _tick_parkour() -> void:
+    if parkour_checkpoint >= parkour_points.size() or not is_instance_valid(player):
+        return
+    var target := parkour_points[parkour_checkpoint] + Vector3(0, 1.0, 0)
+    if player.global_position.distance_to(target) <= 2.5:
+        parkour_checkpoint += 1
+        if parkour_checkpoint >= parkour_points.size():
+            mission_kills = parkour_points.size()
+            _complete_mission()
+        elif is_instance_valid(mission_label):
+            mission_label.text = "PARCOURS · POINT DE CONTRÔLE %d/%d" % [parkour_checkpoint + 1, parkour_points.size()]
+
+func _submit_match_result() -> void:
+    if match_recorded or NetworkService.access_token.is_empty():
+        return
+    match_recorded = true
+    var duration := maxi(0, int(Time.get_unix_time_from_system()) - match_started_at)
+    var result: Dictionary = await NetworkService.api_post("/api/matches", {
+        "mode":mode_id,
+        "score":mission_kills * 100,
+        "wave":wave_number,
+        "kills":mission_kills,
+        "durationSeconds":duration
+    })
+    if not result.ok:
+        push_warning("WARWORLD : résultat de partie non synchronisé : " + str(result.error))
+
 func _configure_mission() -> void:
     match mode_id:
         "training":
@@ -267,7 +470,11 @@ func _on_target_defeated() -> void:
     mission_kills += 1
     wave_kills += 1
     if wave_kills >= wave_target_count:
-        if wave_number >= total_waves:
+        if mode_id in ["zone_control", "total_war"]:
+            _begin_control_zone()
+        elif mode_id == "extraction" and wave_number >= total_waves:
+            _begin_extraction()
+        elif wave_number >= total_waves:
             _complete_mission()
         else:
             wave_number += 1
@@ -281,6 +488,7 @@ func _complete_mission() -> void:
     mission_complete = true
     var xp_reward := 25 + mission_kills * 2
     ProfileStore.add_local_xp(xp_reward)
+    _submit_match_result()
     if is_instance_valid(mission_label):
         mission_label.text = "MISSION ACCOMPLIE · %d éliminations · +%d XP" % [mission_kills, xp_reward]
 
@@ -288,7 +496,7 @@ func _refresh_mission_label() -> void:
     if not is_instance_valid(mission_label):
         return
     if total_waves <= 0:
-        mission_label.text = "EXPLORATION LIBRE · aucun objectif de combat"
+        mission_label.text = "PARCOURS · POINT DE CONTRÔLE %d/%d" % [mini(parkour_checkpoint + 1, parkour_points.size()), parkour_points.size()] if mode_id == "parkour" else ("MODE CRÉATIF · %d / 50 blocs placés" % creative_block_count if mode_id == "creative" else "EXPLORATION REAL WORLD · DONNÉES IGN + OSM")
     elif mode_id == "blitz":
         mission_label.text = "BLITZ · %d éliminations · %ds" % [mission_kills, ceili(blitz_time_left)]
     else:
@@ -296,7 +504,7 @@ func _refresh_mission_label() -> void:
 
 func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
-    player.position = Vector3(0, 1, 4)
+    player.position = Vector3(0, 3 if mode_id == "real_world" else 1, 4)
     add_child(player)
     player.health_changed.connect(_on_player_health_changed)
 
@@ -377,6 +585,20 @@ func _build_hud() -> void:
     root.add_child(sprint)
     sprint.pressed.connect(func(): player.toggle_sprint())
 
+    if mode_id == "creative":
+        var build := Button.new()
+        build.text = "POSER UN BLOC"
+        build.custom_minimum_size = Vector2(132, 48)
+        build.anchor_left = 0.5
+        build.anchor_right = 0.5
+        build.anchor_top = 1
+        build.anchor_bottom = 1
+        build.offset_left = -66
+        build.offset_top = -76
+        build.offset_right = 66
+        build.offset_bottom = -28
+        root.add_child(build)
+        build.pressed.connect(_place_creative_block)
     var menu := Button.new()
     menu.text = "MENU"
     menu.position = Vector2(18, 80)
@@ -399,6 +621,10 @@ func _on_network_status(online: bool, message: String) -> void:
         status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · " + message
 
 func _process(delta: float) -> void:
+    if mode_id in ["zone_control", "total_war", "extraction"] and not mission_complete:
+        _tick_objective(delta)
+    if mode_id == "parkour" and not mission_complete:
+        _tick_parkour()
     if mode_id == "blitz" and not mission_complete:
         blitz_time_left = maxf(0.0, blitz_time_left - delta)
         _refresh_mission_label()
