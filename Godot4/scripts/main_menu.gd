@@ -19,6 +19,8 @@ var avatar_preview_root: Node3D
 var avatar_model: Node3D
 var avatar_yaw := 0.0
 var selected_weapon := "rifle"
+var social_list: VBoxContainer
+var social_peer_id := ""
 
 func _ready() -> void:
     _build_menu()
@@ -524,56 +526,331 @@ func _add_labeled_control(parent: VBoxContainer, caption: String, control: Contr
     parent.add_child(control)
 
 func _build_store_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "INVENTAIRE ET BOUTIQUE. Les achats en ligne doivent être validés par le serveur. Aucun achat ni débit n’est simulé hors ligne.")
-    var currency := Label.new()
-    currency.text = "CRÉDITS LOCAUX : " + str(ProfileStore.profile.get("currency", 0))
-    currency.add_theme_color_override("font_color", GOLD)
-    parent.add_child(currency)
-    for item in ["Tenue désert avancée", "Camouflage forêt", "Peinture acier", "Pack tactique"]:
-        var line := Label.new()
-        line.text = "▣  " + item + "  ·  achat serveur à connecter"
-        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-        parent.add_child(line)
-
-func _build_social_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "Connexion au service multijoueur WARWORLD. La liste d’amis et la messagerie complète nécessitent encore le port des routes sociales du serveur.")
+    _add_section_text(parent, "BOUTIQUE WARWORLD · Catalogue en direct, achats sécurisés et collection synchronisée avec ton compte.")
     var status := Label.new()
-    status.text = "État : " + ("connecté au compte" if not NetworkService.access_token.is_empty() else "session locale")
+    status.text = "Chargement de la boutique…"
     status.add_theme_color_override("font_color", CYAN)
     parent.add_child(status)
-    var check := Button.new()
-    check.text = "VÉRIFIER LE SERVEUR"
-    check.pressed.connect(func():
-        status.text = "Vérification…"
-        var result: Dictionary = await NetworkService.check_server()
-        status.text = "Serveur accessible" if result.ok else "Serveur indisponible : " + str(result.error)
-    )
-    parent.add_child(check)
-    var connect := Button.new()
-    connect.text = "REJOINDRE LE SALON MULTIJOUEUR"
-    connect.pressed.connect(func():
-        var ok := NetworkService.connect_multiplayer("salon")
-        status.text = "Connexion au salon demandée." if ok else "Connexion impossible."
-    )
-    parent.add_child(connect)
+    var list := VBoxContainer.new()
+    list.add_theme_constant_override("separation", 8)
+    parent.add_child(list)
+    _load_store(list, status)
+
+func _load_store(list: VBoxContainer, status: Label) -> void:
+    for child in list.get_children():
+        child.queue_free()
+    var catalog_result: Dictionary = await NetworkService.api_get("/shop")
+    if not catalog_result.ok:
+        status.text = "Boutique indisponible : " + str(catalog_result.error)
+        return
+    var catalog: Dictionary = catalog_result.get("data", {})
+    var offers: Array = catalog.get("offers", [])
+    var owned_ids: Dictionary = {}
+    if not NetworkService.access_token.is_empty():
+        var owned_result: Dictionary = await NetworkService.api_get("/api/shop/purchases")
+        if owned_result.ok:
+            for item in owned_result.data.get("items", []):
+                owned_ids[str(item.get("id", ""))] = true
+    status.text = "%d articles · crédits et achats vérifiés par le serveur" % offers.size()
+    if offers.is_empty():
+        _add_section_text(list, "Aucun article n’est actuellement proposé.")
+    for offer in offers:
+        var card := PanelContainer.new()
+        _style_panel(card)
+        list.add_child(card)
+        var details := VBoxContainer.new()
+        card.add_child(details)
+        var name := Label.new()
+        name.text = str(offer.get("name", "Article WARWORLD")) + ("  ·  ⭐ À LA UNE" if bool(offer.get("featured", false)) else "")
+        name.add_theme_color_override("font_color", GOLD)
+        name.add_theme_font_size_override("font_size", 17)
+        details.add_child(name)
+        var desc := Label.new()
+        desc.text = str(offer.get("description", "Équipement WARWORLD"))
+        desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        desc.add_theme_color_override("font_color", MUTED)
+        details.add_child(desc)
+        var price := Label.new()
+        price.text = "%s crédits" % str(offer.get("price", "?"))
+        price.add_theme_color_override("font_color", CYAN)
+        details.add_child(price)
+        var buy := Button.new()
+        var item_id := str(offer.get("id", ""))
+        var owned := owned_ids.has(item_id)
+        buy.text = "DÉJÀ POSSÉDÉ" if owned else ("SE CONNECTER POUR ACHETER" if NetworkService.access_token.is_empty() else "ACHETER")
+        buy.disabled = owned or NetworkService.access_token.is_empty() or item_id.is_empty()
+        buy.custom_minimum_size.y = 44
+        buy.pressed.connect(_purchase_shop_item.bind(item_id, status, list))
+        details.add_child(buy)
+
+func _purchase_shop_item(item_id: String, status: Label, list: VBoxContainer) -> void:
+    status.text = "Validation de l’achat par le serveur…"
+    var result: Dictionary = await NetworkService.api_post("/api/shop/purchase", {"itemId": item_id})
+    if result.ok:
+        var data: Dictionary = result.get("data", {})
+        status.text = "Achat confirmé · solde serveur : %s crédits" % str(data.get("balance", "actualisé"))
+        await _load_store(list, status)
+    else:
+        status.text = str(result.get("data", {}).get("error", result.get("error", "Achat refusé par le serveur.")))
+
+func _build_social_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "AMIS, ÉQUIPES ET MESSAGES PRIVÉS · Compte connecté requis. Les actions passent par les routes sécurisées du serveur WARWORLD.")
+    var status := Label.new()
+    status.text = "Connexion requise." if NetworkService.access_token.is_empty() else "Chargement des amis…"
+    status.add_theme_color_override("font_color", CYAN)
+    parent.add_child(status)
+    social_list = VBoxContainer.new()
+    social_list.add_theme_constant_override("separation", 8)
+    parent.add_child(social_list)
+    if NetworkService.access_token.is_empty():
+        _add_section_text(social_list, "Connecte-toi dans le bloc COMPTE WARWORLD pour utiliser les fonctions sociales.")
+        return
+    var profile_row := HFlowContainer.new()
+    social_list.add_child(profile_row)
+    var nickname := LineEdit.new()
+    nickname.placeholder_text = "Ton pseudo (3 à 20 caractères)"
+    nickname.custom_minimum_size.x = 220
+    profile_row.add_child(nickname)
+    var save_name := Button.new()
+    save_name.text = "ENREGISTRER LE PSEUDO"
+    save_name.pressed.connect(_save_social_nickname.bind(nickname, status))
+    profile_row.add_child(save_name)
+    var search_row := HFlowContainer.new()
+    social_list.add_child(search_row)
+    var search_input := LineEdit.new()
+    search_input.placeholder_text = "Rechercher un joueur"
+    search_input.custom_minimum_size.x = 220
+    search_row.add_child(search_input)
+    var search_button := Button.new()
+    search_button.text = "RECHERCHER"
+    search_button.pressed.connect(_search_social_players.bind(search_input, status, social_list))
+    search_row.add_child(search_button)
+    _load_social_data(status, social_list)
+
+func _save_social_nickname(input: LineEdit, status: Label) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/profile", {"nickname": input.text.strip_edges()})
+    status.text = "Pseudo enregistré." if result.ok else str(result.get("data", {}).get("error", result.error))
+
+func _search_social_players(input: LineEdit, status: Label, list: VBoxContainer) -> void:
+    var query := input.text.strip_edges()
+    if query.length() < 2:
+        status.text = "Saisis au moins deux caractères."
+        return
+    status.text = "Recherche des joueurs…"
+    var result: Dictionary = await NetworkService.api_get("/api/social/search?q=" + query.uri_encode())
+    if not result.ok:
+        status.text = str(result.get("data", {}).get("error", result.error))
+        return
+    var data: Dictionary = result.get("data", {})
+    var players: Array = data.get("players", [])
+    status.text = "%d joueur(s) trouvé(s)." % players.size()
+    for child in list.get_children():
+        if child.name == "SearchResults":
+            child.queue_free()
+    var results := VBoxContainer.new()
+    results.name = "SearchResults"
+    list.add_child(results)
+    for player_data in players:
+        var row := HFlowContainer.new()
+        results.add_child(row)
+        var name := Label.new()
+        name.text = str(player_data.get("nickname", "Joueur"))
+        name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        row.add_child(name)
+        var add := Button.new()
+        var target_id := str(player_data.get("user_id", ""))
+        add.text = "AJOUTER"
+        add.pressed.connect(_send_friend_request.bind(target_id, status, list))
+        row.add_child(add)
+
+func _send_friend_request(target_id: String, status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/friends/request", {"targetUserId": target_id})
+    status.text = "Demande d’ami envoyée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _load_social_data(status, list)
+
+func _load_social_data(status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_get("/api/social")
+    if not result.ok:
+        status.text = str(result.get("data", {}).get("error", result.error))
+        return
+    var data: Dictionary = result.get("data", {})
+    status.text = "Amis : %d · demandes reçues : %d" % [data.get("friends", []).size(), data.get("incoming", []).size()]
+    var section := VBoxContainer.new()
+    section.name = "SocialSnapshot"
+    for child in list.get_children():
+        if child.name == "SocialSnapshot":
+            child.queue_free()
+    list.add_child(section)
+    var friends_title := Label.new()
+    friends_title.text = "AMIS"
+    friends_title.add_theme_color_override("font_color", GOLD)
+    section.add_child(friends_title)
+    for friend in data.get("friends", []):
+        var row := HFlowContainer.new()
+        section.add_child(row)
+        var name := Label.new()
+        name.text = str(friend.get("nickname", "Joueur")) + ("  ·  EN LIGNE" if friend.get("online", false) else "  ·  HORS LIGNE")
+        name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        row.add_child(name)
+        var message := Button.new()
+        message.text = "MESSAGE"
+        var peer_id := str(friend.get("id", ""))
+        message.pressed.connect(_open_social_conversation.bind(peer_id, status, list))
+        row.add_child(message)
+    var incoming_title := Label.new()
+    incoming_title.text = "DEMANDES REÇUES"
+    incoming_title.add_theme_color_override("font_color", GOLD)
+    section.add_child(incoming_title)
+    for request in data.get("incoming", []):
+        var row := HFlowContainer.new()
+        section.add_child(row)
+        var name := Label.new()
+        name.text = str(request.get("nickname", "Joueur"))
+        row.add_child(name)
+        var accept := Button.new()
+        accept.text = "ACCEPTER"
+        accept.pressed.connect(_respond_social_request.bind(str(request.get("id", "")), true, status, list))
+        row.add_child(accept)
+        var decline := Button.new()
+        decline.text = "REFUSER"
+        decline.pressed.connect(_respond_social_request.bind(str(request.get("id", "")), false, status, list))
+        row.add_child(decline)
+    var invites := data.get("invites", [])
+    if not invites.is_empty():
+        var invite_title := Label.new()
+        invite_title.text = "INVITATIONS D’ÉQUIPE"
+        invite_title.add_theme_color_override("font_color", GOLD)
+        section.add_child(invite_title)
+        for invite in invites:
+            var row := HFlowContainer.new()
+            section.add_child(row)
+            var name := Label.new()
+            name.text = str(invite.get("teamName", "Équipe"))
+            row.add_child(name)
+            var accept := Button.new()
+            accept.text = "REJOINDRE"
+            accept.pressed.connect(_respond_team_invite.bind(str(invite.get("id", "")), true, status, list))
+            row.add_child(accept)
+            var decline := Button.new()
+            decline.text = "REFUSER"
+            decline.pressed.connect(_respond_team_invite.bind(str(invite.get("id", "")), false, status, list))
+            row.add_child(decline)
+    var team: Variant = data.get("team")
+    if team == null:
+        var create_row := HFlowContainer.new()
+        section.add_child(create_row)
+        var team_name := LineEdit.new()
+        team_name.placeholder_text = "Nom de ton équipe"
+        team_name.custom_minimum_size.x = 180
+        create_row.add_child(team_name)
+        var create := Button.new()
+        create.text = "CRÉER UNE ÉQUIPE"
+        create.pressed.connect(_create_social_team.bind(team_name, status, list))
+        create_row.add_child(create)
+    else:
+        var team_label := Label.new()
+        team_label.text = "ÉQUIPE : " + str(team.get("name", ""))
+        team_label.add_theme_color_override("font_color", CYAN)
+        section.add_child(team_label)
+        for member in data.get("members", []):
+            _add_section_text(section, str(member.get("nickname", "Joueur")) + " · " + str(member.get("role", "membre")))
+
+func _respond_social_request(request_id: String, accept: bool, status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/friends/respond", {"requestId": request_id, "accept": accept})
+    status.text = "Demande traitée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _load_social_data(status, list)
+
+func _create_social_team(input: LineEdit, status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/team/create", {"name": input.text.strip_edges()})
+    status.text = "Équipe créée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _load_social_data(status, list)
+
+func _respond_team_invite(invite_id: String, accept: bool, status: Label, list: VBoxContainer) -> void:
+    var result: Dictionary = await NetworkService.api_post("/api/social/team/respond", {"inviteId": invite_id, "accept": accept})
+    status.text = "Invitation traitée." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _load_social_data(status, list)
+
+func _open_social_conversation(peer_id: String, status: Label, list: VBoxContainer) -> void:
+    social_peer_id = peer_id
+    var result: Dictionary = await NetworkService.api_get("/api/social/messages?with=" + peer_id)
+    if not result.ok:
+        status.text = str(result.get("data", {}).get("error", result.error))
+        return
+    var data: Dictionary = result.get("data", {})
+    var chat := VBoxContainer.new()
+    chat.name = "PrivateConversation"
+    for child in list.get_children():
+        if child.name == "PrivateConversation":
+            child.queue_free()
+    list.add_child(chat)
+    var title := Label.new()
+    title.text = "CONVERSATION PRIVÉE"
+    title.add_theme_color_override("font_color", GOLD)
+    chat.add_child(title)
+    var transcript := RichTextLabel.new()
+    transcript.custom_minimum_size = Vector2(0, 150)
+    transcript.fit_content = false
+    transcript.scroll_following = true
+    for message in data.get("messages", []):
+        transcript.append_text("[b]%s[/b]  %s\n" % [str(message.get("sender_id", "")) == NetworkService.user_id and "Moi" or "Ami", str(message.get("body", ""))])
+    chat.add_child(transcript)
+    var compose := LineEdit.new()
+    compose.placeholder_text = "Ton message…"
+    chat.add_child(compose)
+    var send := Button.new()
+    send.text = "ENVOYER"
+    send.pressed.connect(_send_social_message.bind(peer_id, compose, status, list))
+    chat.add_child(send)
+
+func _send_social_message(peer_id: String, input: LineEdit, status: Label, list: VBoxContainer) -> void:
+    var body := input.text.strip_edges()
+    if body.is_empty():
+        return
+    var result: Dictionary = await NetworkService.api_post("/api/social/messages", {"to": peer_id, "body": body})
+    status.text = "Message envoyé." if result.ok else str(result.get("data", {}).get("error", result.error))
+    if result.ok:
+        await _open_social_conversation(peer_id, status, list)
 
 func _build_feedback_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "Écris un commentaire. Il sera conservé en brouillon sur cet appareil ; l’envoi au serveur sera activé lorsque la route officielle sera raccordée.")
+    _add_section_text(parent, "COMMENTAIRES JOUEURS · Les messages sont envoyés à l’équipe WARWORLD et consultables dans la console développeur.")
+    var category := OptionButton.new()
+    category.add_item("Suggestion", 0)
+    category.add_item("Bug", 1)
+    category.add_item("Équilibrage", 2)
+    category.add_item("Autre", 3)
+    parent.add_child(category)
     var message := TextEdit.new()
     message.custom_minimum_size = Vector2(0, 130)
-    message.placeholder_text = "Ton message pour l’équipe WARWORLD…"
+    message.placeholder_text = "Ton commentaire (8 caractères minimum)…"
     parent.add_child(message)
-    var save := Button.new()
-    save.text = "ENREGISTRER LE BROUILLON"
-    save.pressed.connect(func():
-        var file := FileAccess.open("user://warworld_feedback.txt", FileAccess.WRITE)
-        if file:
-            file.store_string(message.text)
-            status_label.text = "Brouillon de commentaire enregistré."
-        else:
-            status_label.text = "Impossible d’enregistrer le brouillon."
-    )
-    parent.add_child(save)
+    var status := Label.new()
+    status.add_theme_color_override("font_color", CYAN)
+    parent.add_child(status)
+    var send := Button.new()
+    send.text = "ENVOYER LE COMMENTAIRE"
+    send.custom_minimum_size.y = 46
+    send.pressed.connect(_submit_player_feedback.bind(category, message, status))
+    parent.add_child(send)
+
+func _submit_player_feedback(category: OptionButton, message: TextEdit, status: Label) -> void:
+    var categories := ["suggestion", "bug", "balance", "other"]
+    var body := message.text.strip_edges()
+    if body.length() < 8:
+        status.text = "Écris au moins 8 caractères."
+        return
+    if NetworkService.access_token.is_empty():
+        status.text = "Connecte-toi pour envoyer ton commentaire."
+        return
+    var result: Dictionary = await NetworkService.api_post("/api/player/feedback", {"category": categories[category.selected], "message": body})
+    if result.ok:
+        message.text = ""
+        status.text = "Commentaire envoyé à l’équipe WARWORLD."
+    else:
+        status.text = str(result.get("data", {}).get("error", result.error))
 
 func _build_payment_info(parent: VBoxContainer, section: String) -> void:
     if section == "premium":
