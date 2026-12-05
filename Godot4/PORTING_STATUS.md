@@ -48,10 +48,10 @@ L'archive WARWORLD-V25-Historique-Render-Postgres.zip contient les quatre GLB hi
 Les fichiers convertis sont placés dans Godot4/assets/imported/assets/. Le pipeline CI exécute ces étapes avant l'import Godot.
 
 ## Validation et limites actuelles
-- Workflow de validation Godot 4.3 headless avec contrôle des erreurs GDScript et import des quatre GLB.
-- Sonde automatisée des modèles, du squelette Bip01 et des clips marche/course ; un test supplémentaire vérifie maintenant le retarget réel de l'animation.
-- Workflow de compilation Windows x64 et Android ARM64 ajouté. Les exports doivent être vérifiés sur la révision finale et installés sur les appareils cibles.
-- Aucun test visuel réel sur Samsung A53 n'a encore été effectué.
+- Validation Godot 4.3 headless réussie sur la révision 9a91cdf : aucune erreur GDScript détectée.
+- Import des quatre GLB originaux réussi ; la sonde vérifie le squelette Bip01 et le retarget marche/course.
+- Exports Windows x64 et Android ARM64 réussis sur la même révision. Artefacts générés : WARWORLD.exe + WARWORLD.pck et WARWORLD.apk (APK de test signé avec la clé debug).
+- Aucun test d'installation et de jeu réel sur Samsung A53 ou PC n'a encore été effectué.
 - Le menu est proche de l'identité du jeu web, mais il n'est pas certifié pixel-perfect : police, espacements et rendu doivent encore être comparés sur captures.
 - Le modèle de vestiaire est détaillé mais reste statique ; les variantes d'équipement doivent être vérifiées sur le modèle importé.
 - Les 18 modes existent dans le catalogue, mais tous n'ont pas encore la parité complète des règles, cartes, véhicules, économie et multijoueur de la version web.
