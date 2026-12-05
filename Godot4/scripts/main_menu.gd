@@ -993,114 +993,56 @@ func _send_social_message(peer_id: String, input: LineEdit, status: Label, list:
         await _open_social_conversation(peer_id, status, list)
 
 func _build_feedback_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "COMMENTAIRES JOUEURS · Les messages sont envoyés à l’équipe WARWORLD et consultables dans la console développeur.")
+    _add_section_text(parent, "ENVOIE UN COMMENTAIRE À L’ÉQUIPE WARWORLD. Les messages envoyés avec ton compte apparaissent dans la console d’administration.")
     var category := OptionButton.new()
     category.add_item("Suggestion", 0)
-    category.add_item("Bug", 1)
+    category.add_item("Bug / problème", 1)
     category.add_item("Équilibrage", 2)
     category.add_item("Autre", 3)
-    parent.add_child(category)
+    _add_labeled_control(parent, "CATÉGORIE", category)
     var message := TextEdit.new()
     message.custom_minimum_size = Vector2(0, 130)
-    message.placeholder_text = "Ton commentaire (8 caractères minimum)…"
+    message.placeholder_text = "Ton message (8 caractères minimum)…"
     parent.add_child(message)
-    var status := Label.new()
-    status.add_theme_color_override("font_color", CYAN)
-    parent.add_child(status)
     var send := Button.new()
-    send.text = "ENVOYER LE COMMENTAIRE"
-    send.custom_minimum_size.y = 46
-    send.pressed.connect(_submit_player_feedback.bind(category, message, status))
+    send.text = "ENVOYER À L’ÉQUIPE"
+    send.custom_minimum_size.y = 48
+    send.disabled = NetworkService.access_token.is_empty()
+    send.pressed.connect(_submit_player_feedback.bind(message, category, status_label))
     parent.add_child(send)
+    if NetworkService.access_token.is_empty():
+        _add_section_text(parent, "Connecte-toi pour envoyer un commentaire. Tu peux toujours enregistrer un brouillon local.")
+    var save := Button.new()
+    save.text = "ENREGISTRER UN BROUILLON LOCAL"
+    save.pressed.connect(func():
+        var file := FileAccess.open("user://warworld_feedback.txt", FileAccess.WRITE)
+        if file:
+            file.store_string(message.text)
+            status_label.text = "Brouillon de commentaire enregistré."
+        else:
+            status_label.text = "Impossible d’enregistrer le brouillon."
+    )
+    parent.add_child(save)
 
-func _submit_player_feedback(category: OptionButton, message: TextEdit, status: Label) -> void:
-    var categories := ["suggestion", "bug", "balance", "other"]
-    var body := message.text.strip_edges()
-    if body.length() < 8:
+func _submit_player_feedback(message: TextEdit, category: OptionButton, status: Label) -> void:
+    var text_value := message.text.strip_edges()
+    if text_value.length() < 8:
         status.text = "Écris au moins 8 caractères."
         return
     if NetworkService.access_token.is_empty():
         status.text = "Connecte-toi pour envoyer ton commentaire."
         return
-    var result: Dictionary = await NetworkService.api_post("/api/player/feedback", {"category": categories[category.selected], "message": body})
+    var categories := ["suggestion", "bug", "balance", "other"]
+    var result: Dictionary = await NetworkService.api_post("/api/player/feedback", {
+        "category":categories[category.selected],
+        "message":text_value
+    })
     if result.ok:
-        message.text = ""
-        status.text = "Commentaire envoyé à l’équipe WARWORLD."
+        status.text = "Commentaire envoyé · visible dans la console d’administration."
+        message.clear()
     else:
-        status.text = _api_error(result, "Action impossible.")
+        status.text = _api_error(result, "Envoi du commentaire impossible.")
 
-func _build_real_world_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "REAL WORLD · Terrain 3D construit avec les données IGN (orthophoto + relief) et OpenStreetMap (routes, bâtiments, arbres). La recherche manuelle fonctionne sans GPS.")
-    var location := LineEdit.new()
-    location.text = "Vendeuvre-du-Poitou, France"
-    location.placeholder_text = "Ville ou adresse en France…"
-    location.custom_minimum_size.y = 48
-    parent.add_child(location)
-    var status := Label.new()
-    status.text = "Lieu par défaut : Vendeuvre-du-Poitou · Vienne"
-    status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    status.add_theme_color_override("font_color", CYAN)
-    parent.add_child(status)
-    var search := Button.new()
-    search.text = "RECHERCHER LE LIEU"
-    search.custom_minimum_size.y = 46
-    search.pressed.connect(_geocode_real_world.bind(location, status))
-    parent.add_child(search)
-    var launch := Button.new()
-    launch.text = "LANCER REAL WORLD"
-    launch.custom_minimum_size.y = 52
-    launch.add_theme_color_override("font_color", Color("#15120c"))
-    launch.add_theme_stylebox_override("normal", _stylebox(GOLD, GOLD, 8))
-    launch.pressed.connect(_launch_real_world.bind(location, status))
-    parent.add_child(launch)
-
-func _geocode_real_world(location: LineEdit, status: Label) -> void:
-    var query := location.text.strip_edges()
-    if query.length() < 3:
-        status.text = "Saisis une ville ou une adresse."
-        return
-    status.text = "Recherche IGN en cours…"
-    var url := "https://data.geopf.fr/geocodage/search?q=" + query.uri_encode() + "&index=address%2Cpoi&limit=1"
-    var request := HTTPRequest.new()
-    request.timeout = 15.0
-    add_child(request)
-    var error := request.request(url)
-    if error != OK:
-        request.queue_free()
-        status.text = "Impossible de démarrer la recherche."
-        return
-    var response: Array = await request.request_completed
-    request.queue_free()
-    if int(response[1]) < 200 or int(response[1]) >= 300:
-        status.text = "Service de recherche IGN indisponible."
-        return
-    var parsed: Variant = JSON.parse_string((response[3] as PackedByteArray).get_string_from_utf8())
-    if not parsed is Dictionary or parsed.get("features", []).is_empty():
-        status.text = "Lieu introuvable. Essaie avec une ville et un département."
-        return
-    var feature: Dictionary = parsed.features[0]
-    var coordinates: Array = feature.get("geometry", {}).get("coordinates", [])
-    if coordinates.size() < 2:
-        status.text = "Coordonnées indisponibles pour ce lieu."
-        return
-    var label := str(feature.get("properties", {}).get("label", query))
-    get_tree().root.set_meta("real_world_lon", float(coordinates[0]))
-    get_tree().root.set_meta("real_world_lat", float(coordinates[1]))
-    get_tree().root.set_meta("real_world_name", label)
-    get_tree().root.set_meta("real_world_query", query)
-    status.text = "Lieu sélectionné : " + label
-
-func _launch_real_world(location: LineEdit, status: Label) -> void:
-    var query := location.text.strip_edges()
-    if query.to_lower().begins_with("vendeuvre"):
-        get_tree().root.set_meta("real_world_lat", 46.73464)
-        get_tree().root.set_meta("real_world_lon", 0.30899)
-        get_tree().root.set_meta("real_world_name", "Vendeuvre-du-Poitou")
-    elif str(get_tree().root.get_meta("real_world_query", "")) != query:
-        await _geocode_real_world(location, status)
-    if not get_tree().root.has_meta("real_world_lat"):
-        return
-    _launch_mode("real_world")
 
 func _build_payment_info(parent: VBoxContainer, section: String) -> void:
     if section == "premium":
