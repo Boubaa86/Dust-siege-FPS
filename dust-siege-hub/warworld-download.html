@@ -765,7 +765,7 @@ function resizeAvatarPreview(){
  if(!avRenderer||!avCamera)return;
  const c=document.getElementById('avPreview');if(!c)return;
  const rect=c.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width||c.clientWidth||360)),h=Math.max(1,Math.round(rect.height||c.clientHeight||270));
- avRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,wwMobile?1.25:1.75));
+ avRenderer.setPixelRatio(Math.min(devicePixelRatio||1,('ontouchstart' in window)?1.1:1.5));
  avRenderer.setSize(w,h,false);avCamera.aspect=w/h;avCamera.updateProjectionMatrix();
 }
 if(!window.__wwAvatarResizeBound){
