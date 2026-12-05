@@ -22,6 +22,7 @@ var _room := "salon"
 var _display_name := "Soldat"
 var _require_arena_authority := false
 var _device_id := ""
+var presence_timer := 0.0
 
 func _ready() -> void:
     _device_id = str(ProfileStore.profile.get("device_id", ""))
@@ -32,7 +33,12 @@ func _ready() -> void:
     _display_name = str(ProfileStore.profile.get("display_name", "Soldat"))
     set_process(true)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if not access_token.is_empty():
+        presence_timer += delta
+        if presence_timer >= 45.0:
+            presence_timer = 0.0
+            call_deferred("_send_presence")
     if not socket_active:
         return
     socket.poll()
@@ -136,6 +142,14 @@ func send_multiplayer_event(event_type: String, payload: Dictionary) -> bool:
     var message := payload.duplicate(true)
     message["t"] = event_type
     return socket.send_text(JSON.stringify(message)) == OK
+
+
+func _send_presence() -> void:
+    if access_token.is_empty() or _http_busy:
+        return
+    var headers := _auth_headers()
+    headers["Content-Type"] = "application/json"
+    await _http_json(API_BASE + "/api/social/presence", HTTPClient.METHOD_POST, headers, {})
 
 func _auth_headers() -> Dictionary:
     var headers := {"Accept": "application/json"}
