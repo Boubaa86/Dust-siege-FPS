@@ -4,7 +4,7 @@ extends Node3D
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const TARGET_SCRIPT := preload("res://scripts/target_dummy.gd")
 var mode_id := "training"
-var player: CharacterBody3D
+var player
 var ammo_label: Label
 
 func _ready() -> void:
@@ -71,7 +71,7 @@ func _make_grass() -> void:
             x += 8.0 if x >= 0.0 else -8.0
         var height := rng.randf_range(0.65, 1.35)
         var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(1, height, 1))
-        multimesh.set_instance_transform(i, Transform3D(basis, Vector3(x, height * 0.5, z)))
+        multimesh.set_instance_transform(i, Transform3D(basis, Vector3(x, height * 0.21, z)))
     multimesh_instance.multimesh = multimesh
     var grass_material := StandardMaterial3D.new()
     grass_material.albedo_color = Color(0.28, 0.34, 0.18)
