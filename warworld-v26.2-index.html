@@ -305,7 +305,7 @@ window.dsShowFatalError=function(title,detail){
 if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
 const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
 // État du hit marker et des effets : initialisé avant les callbacks susceptibles de l'utiliser.
-let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];
+let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];let klr=null,kc=0;
 if('ontouchstart' in window)document.body.classList.add('touch');
 let ren;
 const rendererOptions={antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false};
@@ -1273,7 +1273,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGame()
 addEventListener('keydown',e=>{if(e.code=='Escape'){paused?resumeGame():pauseGame()}});
 setInterval(()=>{pzb.style.display=((playing||paused)&&!over)?'block':'none'},400);
 ENP.push(['PAUSE','PAUSED'],['REPRENDRE','RESUME'],['QUITTER VERS LE MENU','QUIT TO MENU'],['Le jeu continue en ligne pendant la pause.','The game keeps running online while paused.']);ENP.sort((a,b)=>b[0].length-a[0].length);if(trObs)trNode(document.body);
-let klr=null,kc=0;
 
 // ===== NOTIFICATIONS : boîte de réception, rappels sur le téléphone, e-mails =====
 const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
