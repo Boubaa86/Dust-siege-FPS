@@ -429,6 +429,50 @@ func _rebuild_avatar_model() -> void:
     avatar_model = Node3D.new()
     avatar_model.rotation.y = avatar_yaw
     avatar_preview_root.add_child(avatar_model)
+    var gear: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
+    if ResourceLoader.exists("res://assets/dust_siege_soldat.glb"):
+        var packed := load("res://assets/dust_siege_soldat.glb") as PackedScene
+        if packed:
+            var soldier := packed.instantiate() as Node3D
+            if soldier:
+                soldier.rotation.x = -PI * 0.5
+                avatar_model.add_child(soldier)
+                _customize_imported_soldier(soldier, gear)
+                return
+    if ResourceLoader.exists("res://assets/Military_Male_03.glb"):
+        var packed := load("res://assets/Military_Male_03.glb") as PackedScene
+        if packed:
+            var soldier := packed.instantiate() as Node3D
+            if soldier:
+                soldier.rotation.x = -PI * 0.5
+                soldier.scale = Vector3.ONE * 1.9
+                avatar_model.add_child(soldier)
+                return
+    _build_procedural_preview_soldier(gear)
+
+func _customize_imported_soldier(soldier: Node3D, gear: Dictionary) -> void:
+    var palette := {
+        "desert":Color("#b58a55"), "forest":Color("#526b3b"), "black":Color("#292d31"),
+        "arctic":Color("#9cb8c8"), "olive":Color("#68734a"), "urban":Color("#73777b")
+    }
+    var tint: Color = palette.get(str(ProfileStore.profile.get("avatar_color", "desert")), palette.desert)
+    for node in soldier.find_children("*", "MeshInstance3D", true, false):
+        var mesh_node := node as MeshInstance3D
+        var part := mesh_node.name.to_lower()
+        if str(gear.get("helmet", "standard")) == "none" and part.contains("helmet"):
+            mesh_node.visible = false
+        if str(gear.get("pack", "small")) == "none" and part.contains("backpack"):
+            mesh_node.visible = false
+        if str(gear.get("vest", "light")) == "none" and (part.contains("plate") or part.contains("molle") or part.contains("vest") or part.contains("pouch") or part.contains("battle_belt")):
+            mesh_node.visible = false
+        if part.contains("thigh") or part.contains("shin") or part.contains("torso") or part.contains("upper_arm") or part.contains("forearm") or part.contains("shoulder") or part.contains("pelvis"):
+            var material := mesh_node.get_active_material(0)
+            if material is StandardMaterial3D:
+                var tinted := material.duplicate() as StandardMaterial3D
+                tinted.albedo_color = tinted.albedo_color.lerp(tint, 0.42)
+                mesh_node.material_override = tinted
+
+func _build_procedural_preview_soldier(gear: Dictionary) -> void:
     var colors := {"desert":Color("#b58a55"), "forest":Color("#526b3b"), "black":Color("#292d31"), "arctic":Color("#9cb8c8"), "olive":Color("#68734a"), "urban":Color("#73777b")}
     var color_id := str(ProfileStore.profile.get("avatar_color", "desert"))
     var cloth := _material(colors.get(color_id, colors.desert), 0.94)
@@ -442,7 +486,6 @@ func _rebuild_avatar_model() -> void:
     _add_soldier_part(avatar_model, BoxMesh.new(), dark, Vector3(0.19, 0.36, 0), Vector3(0.32, 0.85, 0.38))
     _add_soldier_part(avatar_model, CapsuleMesh.new(), cloth, Vector3(-0.43, 1.08, 0), Vector3(0.48, 0.86, 0.48))
     _add_soldier_part(avatar_model, CapsuleMesh.new(), cloth, Vector3(0.43, 1.08, 0), Vector3(0.48, 0.86, 0.48))
-    var gear: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
     if str(gear.get("vest", "light")) != "none":
         _add_soldier_part(avatar_model, BoxMesh.new(), metal, Vector3(0, 1.12, -0.02), Vector3(1.0, 0.86, 0.72))
     if str(gear.get("pack", "small")) != "none":
