@@ -729,8 +729,8 @@ func _on_player_health_changed(current: int, maximum: int) -> void:
 
 func _create_remote_soldier(is_enemy := false) -> Node3D:
     var root := Node3D.new()
-    if ResourceLoader.exists("res://assets/Military_Male_03.glb"):
-        var packed := load("res://assets/Military_Male_03.glb") as PackedScene
+    if ResourceLoader.exists("res://assets/imported/assets/Military_Male_03.glb"):
+        var packed := load("res://assets/imported/assets/Military_Male_03.glb") as PackedScene
         if packed:
             var imported := packed.instantiate() as Node3D
             if imported:
