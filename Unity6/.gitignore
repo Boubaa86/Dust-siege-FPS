@@ -1,0 +1,14 @@
+# Unity-generated files
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.vs/
+
+# Re-generated from the historical WARWORLD archive by scripts/import-warworld-assets.py
+/Assets/StreamingAssets/Warworld/
