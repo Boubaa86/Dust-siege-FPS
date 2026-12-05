@@ -13,6 +13,7 @@ const SUPABASE_ANON_KEY := "sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB"
 
 var access_token := ""
 var user_id := ""
+var peer_id := ""
 var socket := WebSocketPeer.new()
 var socket_active := false
 var _http_busy := false
@@ -53,11 +54,13 @@ func _process(_delta: float) -> void:
             var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
             if parsed != null:
                 if parsed is Dictionary and parsed.get("t") == "welcome":
+                    peer_id = str(parsed.get("id", ""))
                     connection_changed.emit(true, "Connecté à la salle " + _room)
                 server_event.emit(parsed)
     elif state == WebSocketPeer.STATE_CLOSED:
         socket_active = false
         _join_pending = false
+        peer_id = ""
         connection_changed.emit(false, "WebSocket déconnecté")
 
 func sign_in(email: String, password: String) -> Dictionary:
