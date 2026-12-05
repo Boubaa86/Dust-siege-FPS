@@ -425,7 +425,7 @@ func _material(color: Color, roughness: float) -> StandardMaterial3D:
     return material
 
 func _build_arsenal_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "Choisis une arme possédée, une peinture et des accessoires. Les choix sont conservés dans le profil local ; leur application au modèle d’arme en partie reste à raccorder.")
+    _add_section_text(parent, "Choisis ton arme, sa peinture et ses accessoires. Le choix de l’arme et ses caractéristiques sont appliqués au contrôleur FPS ; les pièces visuelles restent des modèles procéduraux temporaires.")
     var weapons := {"rifle":"Fusil d’assaut", "smg":"Pistolet-mitrailleur", "shotgun":"Fusil à pompe", "sniper":"Fusil de précision"}
     var owned: Array = ProfileStore.profile.get("owned_weapons", ["rifle"])
     selected_weapon = str(ProfileStore.profile.get("selected_weapon", "rifle"))
@@ -796,7 +796,7 @@ func _open_social_conversation(peer_id: String, status: Label, list: VBoxContain
     transcript.fit_content = false
     transcript.scroll_following = true
     for message in data.get("messages", []):
-        transcript.append_text("[b]%s[/b]  %s\n" % [str(message.get("sender_id", "")) == NetworkService.user_id and "Moi" or "Ami", str(message.get("body", ""))])
+        transcript.append_text("[b]%s[/b]  %s\n" % [("Moi" if str(message.get("sender_id", "")) == NetworkService.user_id else "Ami"), str(message.get("body", ""))])
     chat.add_child(transcript)
     var compose := LineEdit.new()
     compose.placeholder_text = "Ton message…"
