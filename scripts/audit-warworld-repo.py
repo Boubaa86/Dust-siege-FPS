@@ -162,7 +162,8 @@ else:
             print("FAIL archive CRC:", bad_member)
         else:
             print("PASS archive integrity")
-        members = set(archive.namelist())
+        names = archive.namelist()
+        members = set(names)
         # Keep the login-overlay patch workflow aligned with the archive actually
         # used by Render, and ensure its target file exists exactly once.
         login_workflow = ROOT / ".github" / "workflows" / "patch-login-overlay.yml"
