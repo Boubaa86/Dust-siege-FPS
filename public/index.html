@@ -345,9 +345,56 @@ const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:
 vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:'varying vec3 p;uniform float uN;void main(){vec3 n=normalize(p);float h=n.y;vec3 c=mix(vec3(.96,.62,.4),vec3(.2,.34,.62),smoothstep(0.,.55,h));c=mix(vec3(.85,.55,.4),c,smoothstep(-.05,.12,h));vec3 s=normalize(vec3(-.5,.28,-.6));c+=vec3(1.,.7,.4)*pow(max(dot(n,s),0.),180.)*3.+vec3(1.,.6,.3)*pow(max(dot(n,s),0.),8.)*.35;vec3 nc=vec3(.015,.025,.07)+vec3(.03,.05,.12)*smoothstep(0.,.5,h)+step(.9988,fract(sin(dot(floor(n*180.),vec3(12.9,78.2,37.7)))*43758.5))*smoothstep(.05,.3,h)+vec3(.8,.85,1.)*smoothstep(.9993,.9997,dot(n,s));c=mix(c,nc,uN);gl_FragColor=vec4(c,1.);}'}));
 scene.add(sky);
-scene.add(new T.HemisphereLight(0xffd6b0,0x3a2a20,.45));if(!wwMobile){try{const pm=new T.PMREMGenerator(ren);const env=pm.fromScene(scene,0);scene.environment=env.texture;pm.dispose()}catch(pmErr){scene.environment=null;console.warn('[WARWORLD] Éclairage d’environnement désactivé, rendu direct conservé :',pmErr)}}else{scene.environment=null}
+const wwHemi=new T.HemisphereLight(0xffd6b0,0x3a2a20,.45);scene.add(wwHemi);if(!wwMobile){try{const pm=new T.PMREMGenerator(ren);const env=pm.fromScene(scene,0);scene.environment=env.texture;pm.dispose()}catch(pmErr){scene.environment=null;console.warn('[WARWORLD] Éclairage d’environnement désactivé, rendu direct conservé :',pmErr)}}else{scene.environment=null}
 const sun=new T.DirectionalLight(0xffb070,2.4);sun.position.set(-50,28,-60);sun.castShadow=!wwMobile;sun.shadow.mapSize.set(wwMobile?512:2048,wwMobile?512:2048);
 const sc=sun.shadow.camera;sc.left=sc.bottom=-70;sc.right=sc.top=70;sc.far=200;sun.shadow.bias=-.0004;scene.add(sun);
+/* WARWORLD ULTIMATE — environnement partagé par tous les modes du moteur principal. */
+const wwEnv={weather:'clear',night:false,rain:null,baseFog:.008,flash:0};
+(function initSharedEnvironment(){
+  const style=document.createElement('style');
+  style.textContent='#wwGlobalEnv{position:fixed;z-index:1400;right:12px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;gap:6px;pointer-events:auto}#wwGlobalEnv button{font:700 12px Rajdhani,Arial,sans-serif;letter-spacing:.04em;padding:8px 10px;margin:0;border:1px solid #70d9ee88;border-radius:9px;background:#071522eF;color:#eef8ff;transform:none;box-shadow:0 3px 14px #0008;touch-action:manipulation}#wwGlobalEnv button:active{background:#23445a}';
+  document.head.appendChild(style);
+  const panel=document.createElement('div');panel.id='wwGlobalEnv';
+  panel.innerHTML='<button id="wwGlobalWeather" type="button">☀️ MÉTÉO : CLAIR</button><button id="wwGlobalTime" type="button">🌙 JOUR / NUIT</button>';
+  document.body.appendChild(panel);
+  const labels={clear:'☀️ MÉTÉO : CLAIR',rain:'🌧️ MÉTÉO : PLUIE',fog:'🌫️ MÉTÉO : BRUME',storm:'⛈️ MÉTÉO : ORAGE'};
+  function apply(){
+    const night=wwEnv.night,storm=wwEnv.weather==='storm',fog=wwEnv.weather==='fog';
+    wwHemi.intensity=night?.16:(storm?.30:(fog?.38:.45));
+    sun.intensity=night?.32:(storm?.9:(fog?1.35:2.4));
+    sun.color.set(night?0x8eacd9:(storm?0xb7c5d0:0xffb070));
+    sky.material.uniforms.uN.value=night?1:0;
+    scene.fog.color.set(night?0x101a2b:(fog?0x9aa8ad:(storm?0x596a78:0xd9a07a)));
+    scene.fog.density=fog?.022:(storm?.013:.008);
+    document.getElementById('wwGlobalWeather').textContent=labels[wwEnv.weather];
+    document.getElementById('wwGlobalTime').textContent=night?'☀️ PASSER EN JOUR':'🌙 PASSER EN NUIT';
+    if(wwEnv.rain)wwEnv.rain.visible=wwEnv.weather==='rain'||storm;
+  }
+  const count=wwMobile?90:220,positions=new Float32Array(count*3),geometry=new T.BufferGeometry();
+  geometry.setAttribute('position',new T.BufferAttribute(positions,3));
+  const material=new T.PointsMaterial({color:0xb8d8e8,size:wwMobile?.055:.075,transparent:true,opacity:.62,depthWrite:false});
+  wwEnv.rain=new T.Points(geometry,material);wwEnv.rain.frustumCulled=false;wwEnv.rain.visible=false;scene.add(wwEnv.rain);
+  document.getElementById('wwGlobalWeather').addEventListener('click',()=>{
+    const modes=['clear','rain','fog','storm'];wwEnv.weather=modes[(modes.indexOf(wwEnv.weather)+1)%modes.length];apply();
+  });
+  document.getElementById('wwGlobalTime').addEventListener('click',()=>{wwEnv.night=!wwEnv.night;apply();});
+  wwEnv.apply=apply;apply();
+})();
+function wwUpdateSharedEnvironment(dt,t){
+  const rain=wwEnv.rain;if(!rain||!rain.visible)return;
+  const a=rain.geometry.attributes.position.array;
+  for(let i=0;i<a.length;i+=3){
+    a[i]=cam.position.x+(Math.random()-.5)*(wwMobile?24:42);
+    a[i+1]=cam.position.y+Math.random()*(wwMobile?18:28);
+    a[i+2]=cam.position.z+(Math.random()-.5)*(wwMobile?24:42);
+  }
+  rain.geometry.attributes.position.needsUpdate=true;
+  if(wwEnv.weather==='storm'&&Math.sin(t*.0016)>.998){
+    sun.intensity=wwEnv.night?1.25:3.2;
+  }else if(wwEnv.apply&&wwEnv.flash===0){
+    sun.intensity=wwEnv.night?.32:(wwEnv.weather==='storm'?.9:(wwEnv.weather==='fog'?1.35:2.4));
+  }
+}
 function tex(a,b,rep,n){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=a;x.fillRect(0,0,256,256);const density=wwMobile?.35:1;
 for(let i=0;i<n/12*density;i++){x.fillStyle=b+(R()*.12)+')';x.beginPath();x.arc(R()*256,R()*256,R()*18+4,0,6.3);x.fill()}for(let i=0;i<n*density;i++){x.fillStyle=b+(R()*.35)+')';x.fillRect(R()*256,R()*256,R()*3+1,R()*3+1)}x.strokeStyle=b+'.25)';x.lineWidth=.6;for(let i=0;i<n/150*density;i++){x.beginPath();x.moveTo(R()*256,R()*256);x.lineTo(R()*256,R()*256);x.stroke()}
 const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(wwMobile?2:8,ren.capabilities.getMaxAnisotropy());return t}
@@ -604,7 +651,7 @@ for(let i=trc.length-1;i>=0;i--){const t=trc[i];t.t-=dt;if(t.t<=0){scene.remove(
 let last=performance.now(),lastFrame=last;
 function loop(t){requestAnimationFrame(loop);if(document.hidden){last=t;lastFrame=t;return}const frameLimit=wwMobile?(playing?1000/30:1000/12):0;if(frameLimit&&t-lastFrame<frameLimit)return;lastFrame=t;document.body.classList.toggle('ds-playing',!!playing&&!pz&&!over&&!paused);const dt=Math.min((t-last)/1000,playing?.05:.12);last=t;
 if(ts>0)ts-=dt;if(playing&&!window.__dsUpdateCrashed){try{update(ts>0?dt*.4:dt)}catch(err){window.__dsUpdateCrashed=true;playing=false;window.dsShowFatalError('Erreur pendant la mise à jour de la partie',err&&err.stack||err)}}else if(kc>0&&klr){kc-=dt;const g=klr.g.position;cam.position.set(g.x+Math.sin(kc*1.5)*5,2.2,g.z+Math.cos(kc*1.5)*5);cam.lookAt(g.x,1.4,g.z)}else if(!over&&!pz){yaw+=dt*.08;cam.rotation.set(-.05,yaw,0);cam.position.y=2.5}
-sky.position.copy(cam.position);U.value=t/1000;dp.position.set(cam.position.x,4,cam.position.z);dp.rotation.y=t/20000;if(fp)fp.uniforms.t.value=t/1000;let sv=null;if(tp&&playing){const d=new T.Vector3();cam.updateMatrixWorld();cam.getWorldDirection(d).negate();rc.set(pos,d);rc.far=4;const h=rc.intersectObjects(om,false)[0];rc.far=Infinity;const L=h?Math.max(.3,h.distance-.3):4;sv=pos.clone();pos.addScaledVector(d,L);pl.g.visible=!drv;pl.g.position.set(sv.x,jy,sv.z);pl.g.rotation.y=yaw+Math.PI;if(plModel){const run=Math.min(vel.length()/6,1);plModel.position.y=Math.abs(Math.sin(bob*1.7))*.025*run;plModel.rotation.z=Math.sin(bob*1.7)*.025*run;}const a=Math.sin(bob)*.6*Math.min(vel.length()/6,1);pl.l1.rotation.x=a;pl.l2.rotation.x=-a}else pl.g.visible=false;if(dro>0&&playing){if(!sv)sv=pos.clone();pos.set(dpos.x,14,dpos.z);pl.g.visible=true;pl.g.position.set(sv.x,jy,sv.z)}try{ren.render(scene,cam)}catch(err){window.dsShowFatalError('Erreur pendant le rendu 3D',err&&err.stack||err)}if(avRenderer&&av.style.display==='flex'&&avScene){if(avPreviewModel)avPreviewModel.rotation.y=avYaw+Math.sin(t*.00045)*.035;avRenderer.render(avScene,avCamera)}if(shot){shot=false;try{const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='dust-siege.png';a.click();kf('📷 Capture enregistrée')}catch(e){}}if(sv)pos.copy(sv)}
+sky.position.copy(cam.position);U.value=t/1000;wwUpdateSharedEnvironment(dt,t);dp.position.set(cam.position.x,4,cam.position.z);dp.rotation.y=t/20000;if(fp)fp.uniforms.t.value=t/1000;let sv=null;if(tp&&playing){const d=new T.Vector3();cam.updateMatrixWorld();cam.getWorldDirection(d).negate();rc.set(pos,d);rc.far=4;const h=rc.intersectObjects(om,false)[0];rc.far=Infinity;const L=h?Math.max(.3,h.distance-.3):4;sv=pos.clone();pos.addScaledVector(d,L);pl.g.visible=!drv;pl.g.position.set(sv.x,jy,sv.z);pl.g.rotation.y=yaw+Math.PI;if(plModel){const run=Math.min(vel.length()/6,1);plModel.position.y=Math.abs(Math.sin(bob*1.7))*.025*run;plModel.rotation.z=Math.sin(bob*1.7)*.025*run;}const a=Math.sin(bob)*.6*Math.min(vel.length()/6,1);pl.l1.rotation.x=a;pl.l2.rotation.x=-a}else pl.g.visible=false;if(dro>0&&playing){if(!sv)sv=pos.clone();pos.set(dpos.x,14,dpos.z);pl.g.visible=true;pl.g.position.set(sv.x,jy,sv.z)}try{ren.render(scene,cam)}catch(err){window.dsShowFatalError('Erreur pendant le rendu 3D',err&&err.stack||err)}if(avRenderer&&av.style.display==='flex'&&avScene){if(avPreviewModel)avPreviewModel.rotation.y=avYaw+Math.sin(t*.00045)*.035;avRenderer.render(avScene,avCamera)}if(shot){shot=false;try{const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='dust-siege.png';a.click();kf('📷 Capture enregistrée')}catch(e){}}if(sv)pos.copy(sv)}
 requestAnimationFrame(loop);
 // entrées
 $('go').onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();Ads.banner(false);$('menu').style.display='none';playing=true;/* V10: no forced fullscreen or orientation lock; preserve the phone's screen size. */pos.set(0,1.7,0);yaw=0;cash=(has('elite')?1500:has('starter')?500:0)+Math.floor(saveD.bank||0);lc=cash;ls=score;inRun=true;applyRun();if(evOn('night')||evOn('hw')||mode=='zombie')setNight(1);if(active().length)say('Événement en cours : '+active().map(e=>e.n.split(' :')[0]).join(', '));if(has('elite'))gn=Math.min(8,gn+2);if(mode=='pvp'||mode=='arena'||(mode=='coopS'&&NETG)){toSpawn=-1;$('wave').textContent=mode=='pvp'?'DUEL EN LIGNE':mode=='arena'?'ARÈNE SERVEUR':'COOP SERVEUR'}else{nextWave();if(mode!='coop'&&mode!='coopS')mkAlly()}hud();
