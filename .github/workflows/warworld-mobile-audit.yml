@@ -7,13 +7,15 @@ on:
       - "scripts/check-warworld-mobile-optimizations.mjs"
       - "scripts/audit-warworld-repo.py"
       - ".github/workflows/warworld-mobile-audit.yml"
-      - ".github/workflows/patch-login-overlay.yml"
   push:
     branches:
+      - main
+      - audit/warworld-repo-cleanup-v57b
       - warworld-mobile-optimization
     paths:
       - "warworld-v26.2-index.html"
       - "scripts/check-warworld-mobile-optimizations.mjs"
+      - "scripts/audit-warworld-repo.py"
       - ".github/workflows/warworld-mobile-audit.yml"
 
 jobs:
