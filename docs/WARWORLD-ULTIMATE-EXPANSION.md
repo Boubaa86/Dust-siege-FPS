@@ -4,6 +4,19 @@
 > Cible : jeu navigateur actuel + port natif Unity 6.  
 > Statut : spécification technique et critères de validation. Les fonctionnalités ci-dessous ne sont pas déclarées comme déjà implémentées.
 
+## Avancement réel — 5 décembre 2026
+
+### Intégré dans la branche de développement (à valider en jeu)
+- Cycle météo partagé dans le moteur principal : temps clair, pluie, brouillard, orage et neige.
+- Bascule jour/nuit partagée dans les modes du moteur principal.
+- Particules météo légères, avec quantité réduite sur mobile.
+- Commandes météo dédiées conservées dans la scène Real World, avec ajout de la neige.
+
+### Limites actuelles
+- Ces changements sont sur la branche de développement et ne sont pas encore fusionnés ni publiés sur le Hub.
+- Les effets météo doivent encore être vérifiés sur Android et PC, dans chaque mode, avant publication.
+- Le mode Real World conserve sa scène et ses commandes séparées ; les autres modes partagent le système météo du moteur principal.
+
 ## Règles non négociables
 
 - Ne jamais remplacer la version de production par une préversion non testée.
