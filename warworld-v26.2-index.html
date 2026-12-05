@@ -1640,7 +1640,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
  setMap=function(i){previousSetMap(i);v6Groups.forEach((g,k)=>g.visible=(i===k))};
  v6Groups.forEach((g,k)=>g.visible=(mapI===k));
  window.dsV6Environment={enabled:true,biomes:3,features:['multi-frequency PBR ground maps','layered forest canopy','alpine firs','desert scrub and rock scatter','terrain micro-relief','adaptive shadow maps'],mobileAware:true};
-})();
+})().catch(error=>{console.warn('WARWORLD V6 environment pass skipped safely',error);window.dsV6Environment={enabled:false,error:String(error)};});
 
 
 
