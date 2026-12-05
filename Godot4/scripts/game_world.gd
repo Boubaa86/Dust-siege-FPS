@@ -28,6 +28,8 @@ var parkour_checkpoint := 0
 var parkour_points: Array[Vector3] = []
 var match_started_at := 0
 var match_recorded := false
+var remote_players: Dictionary = {}
+var remote_enemies: Dictionary = {}
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
@@ -418,7 +420,7 @@ func _target_health() -> int:
     return 600 if mode_id == "boss_rush" else (150 if mode_id == "extreme_survival" else 100)
 
 func _make_targets() -> void:
-    if total_waves <= 0:
+    if total_waves <= 0 or mode_id == "arena":
         return
     _spawn_wave_targets(_targets_per_wave())
 
@@ -619,10 +621,145 @@ func _on_player_health_changed(current: int, maximum: int) -> void:
     if is_instance_valid(health_label):
         health_label.text = "SANTÉ %d / %d" % [current, maximum]
 
+
+func _create_remote_soldier(is_enemy := false) -> Node3D:
+    var root := Node3D.new()
+    var cloth := StandardMaterial3D.new()
+    cloth.albedo_color = Color("#693c32") if is_enemy else Color("#526b3b")
+    cloth.roughness = 0.9
+    var dark := StandardMaterial3D.new()
+    dark.albedo_color = Color("#20272a")
+    dark.roughness = 0.72
+    var body := MeshInstance3D.new()
+    var capsule := CapsuleMesh.new()
+    capsule.radius = 0.36
+    capsule.height = 1.65
+    body.mesh = capsule
+    body.position.y = 0.95
+    body.material_override = cloth
+    root.add_child(body)
+    var head := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.23
+    sphere.height = 0.46
+    head.mesh = sphere
+    head.position.y = 1.9
+    head.material_override = dark
+    root.add_child(head)
+    var vest := MeshInstance3D.new()
+    var box := BoxMesh.new()
+    box.size = Vector3(0.68, 0.62, 0.28)
+    vest.mesh = box
+    vest.position = Vector3(0, 1.08, -0.02)
+    vest.material_override = dark
+    root.add_child(vest)
+    return root
+
+func _on_server_event(payload: Variant) -> void:
+    if not payload is Dictionary:
+        return
+    var event_type := str(payload.get("t", ""))
+    match event_type:
+        "welcome":
+            status_label.text = "Connecté · identifiant " + str(payload.get("id", ""))
+            for peer in payload.get("peers", []):
+                _ensure_remote_player(str(peer.get("id", "")))
+        "peer+":
+            _ensure_remote_player(str(payload.get("id", "")))
+        "peer-":
+            var peer_id := str(payload.get("id", ""))
+            if remote_players.has(peer_id):
+                remote_players[peer_id].queue_free()
+                remote_players.erase(peer_id)
+        "p":
+            var peer_id := str(payload.get("from", ""))
+            if peer_id != NetworkService.peer_id and not peer_id.is_empty():
+                var remote := _ensure_remote_player(peer_id)
+                remote.position = Vector3(float(payload.get("x", 0.0)), 0.0, float(payload.get("z", 0.0)))
+                remote.rotation.y = float(payload.get("ya", 0.0))
+        "st":
+            _apply_authoritative_state(payload)
+        "kill":
+            mission_kills += 1
+            if is_instance_valid(mission_label):
+                mission_label.text = "ARÈNE SERVEUR · %d éliminations · vague %s" % [mission_kills, str(payload.get("w", wave_number))]
+        "dead":
+            if is_instance_valid(player):
+                player.visible = false
+                player.set_physics_process(false)
+                player.get_node("CameraPivot/Camera3D").current = false
+                status_label.text = "ÉLIMINÉ · réapparition serveur en cours…"
+        "resp":
+            if is_instance_valid(player):
+                player.global_position = Vector3(float(payload.get("x", 0.0)), 1.0, float(payload.get("z", 0.0)))
+                player.health = 100
+                player.visible = true
+                player.set_physics_process(true)
+                player.get_node("CameraPivot/Camera3D").current = true
+                player.health_changed.emit(100, 100)
+                status_label.text = "ARÈNE SERVEUR · réapparition"
+        "full":
+            status_label.text = "Salle complète · maximum 12 joueurs"
+        _:
+            pass
+
+func _ensure_remote_player(peer_id: String) -> Node3D:
+    if remote_players.has(peer_id) and is_instance_valid(remote_players[peer_id]):
+        return remote_players[peer_id]
+    var avatar := _create_remote_soldier(false)
+    avatar.name = "Remote_" + peer_id
+    add_child(avatar)
+    remote_players[peer_id] = avatar
+    return avatar
+
+func _ensure_remote_enemy(enemy_id: String) -> Node3D:
+    if remote_enemies.has(enemy_id) and is_instance_valid(remote_enemies[enemy_id]):
+        return remote_enemies[enemy_id]
+    var enemy := _create_remote_soldier(true)
+    enemy.name = "ServerEnemy_" + enemy_id
+    add_child(enemy)
+    remote_enemies[enemy_id] = enemy
+    return enemy
+
+func _apply_authoritative_state(payload: Dictionary) -> void:
+    wave_number = int(payload.get("w", wave_number))
+    var seen_players: Dictionary = {}
+    for row in payload.get("pl", []):
+        if row.size() < 7:
+            continue
+        var peer_id := str(row[0])
+        if peer_id == NetworkService.peer_id:
+            continue
+        seen_players[peer_id] = true
+        var avatar := _ensure_remote_player(peer_id)
+        var target_position := Vector3(float(row[1]), 0.0, float(row[2]))
+        avatar.position = avatar.position.lerp(target_position, 0.35)
+        avatar.rotation.y = float(row[3])
+        avatar.visible = int(row[6]) == 1
+    var seen_enemies: Dictionary = {}
+    for row in payload.get("en", []):
+        if row.size() < 8:
+            continue
+        var enemy_id := str(row[0])
+        if int(row[7]) == 1:
+            if remote_enemies.has(enemy_id):
+                remote_enemies[enemy_id].queue_free()
+                remote_enemies.erase(enemy_id)
+            continue
+        seen_enemies[enemy_id] = true
+        var enemy := _ensure_remote_enemy(enemy_id)
+        var target_position := Vector3(float(row[1]), 0.0, float(row[2]))
+        enemy.position = enemy.position.lerp(target_position, 0.45)
+        enemy.rotation.y = float(row[3])
+        enemy.scale = Vector3.ONE * (2.0 if int(row[6]) == 1 else 1.0)
+    if is_instance_valid(mission_label):
+        mission_label.text = "ARÈNE SERVEUR · VAGUE %d · %d JOUEUR(S) · %d MENACES" % [wave_number, payload.get("pl", []).size(), payload.get("en", []).size()]
+
 func _connect_mode_network() -> void:
     if mode_id not in ["duel", "arena", "coop", "server_coop", "total_war"]:
         return
     NetworkService.connection_changed.connect(_on_network_status)
+    NetworkService.server_event.connect(_on_server_event)
     NetworkService.connect_multiplayer("duel" if mode_id == "duel" or mode_id == "arena" else "coop", mode_id == "arena")
     status_label.text += " · CONNEXION RÉSEAU"
 
@@ -646,10 +783,18 @@ func _process(delta: float) -> void:
         presence_timer += delta
         if presence_timer >= 0.12:
             presence_timer = 0.0
-            NetworkService.send_multiplayer_event("p", {
-                "x": snappedf(player.global_position.x, 0.1),
-                "z": snappedf(player.global_position.z, 0.1),
-                "ya": snappedf(player.rotation.y, 0.01),
-                "k": 0,
-                "d": 0
-            })
+            if mode_id == "arena":
+                NetworkService.send_multiplayer_event("in", {
+                    "x": snappedf(player.global_position.x, 0.1),
+                    "z": snappedf(player.global_position.z, 0.1),
+                    "ya": snappedf(player.rotation.y, 0.01),
+                    "w": 0
+                })
+            else:
+                NetworkService.send_multiplayer_event("p", {
+                    "x": snappedf(player.global_position.x, 0.1),
+                    "z": snappedf(player.global_position.z, 0.1),
+                    "ya": snappedf(player.rotation.y, 0.01),
+                    "k": 0,
+                    "d": 0
+                })
