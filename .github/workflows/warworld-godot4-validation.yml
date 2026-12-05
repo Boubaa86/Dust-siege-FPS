@@ -21,7 +21,7 @@ jobs:
       - name: Parse project and import resources
         run: |
           godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit
-      - name: Verify required migration files
+      - name: Check asset importer syntax\n        run: python3 -m py_compile Godot4/scripts/import_legacy_assets.py\n      - name: Verify required migration files
         run: |
           test -f Godot4/project.godot
           test -f Godot4/scenes/main.tscn
