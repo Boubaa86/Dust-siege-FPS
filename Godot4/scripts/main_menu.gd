@@ -14,6 +14,10 @@ var password_input: LineEdit
 var selected_mode := "survival"
 var mode_buttons: Dictionary = {}
 var section_panel: PanelContainer
+var avatar_preview_root: Node3D
+var avatar_model: Node3D
+var avatar_yaw := 0.0
+var selected_weapon := "rifle"
 
 func _ready() -> void:
     _build_menu()
@@ -40,15 +44,20 @@ func _build_menu() -> void:
     margin.add_theme_constant_override("margin_top", 22)
     margin.add_theme_constant_override("margin_bottom", 28)
     scroll.add_child(margin)
+    var center := CenterContainer.new()
+    center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    margin.add_child(center)
     var body := VBoxContainer.new()
+    body.custom_minimum_size.x = minf(720.0, maxf(280.0, get_viewport_rect().size.x - 32.0))
+    body.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
     body.add_theme_constant_override("separation", 10)
-    margin.add_child(body)
+    center.add_child(body)
 
     var title := Label.new()
     title.text = "WARWORLD"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 48)
-    title.add_theme_color_override("font_color", GOLD)
+    title.add_theme_font_size_override("font_size", 62 if get_viewport_rect().size.x > 600.0 else 44)
+    title.add_theme_color_override("font_color", Color("#edbd70"))
     body.add_child(title)
     var subtitle := Label.new()
     subtitle.text = "F P S   T A C T I Q U E"
@@ -87,8 +96,7 @@ func _build_menu() -> void:
     launch.pressed.connect(_launch_selected)
     body.add_child(launch)
 
-    var actions := GridContainer.new()
-    actions.columns = 2
+    var actions := HFlowContainer.new()
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
     body.add_child(actions)
@@ -194,7 +202,7 @@ func _build_modes(parent: VBoxContainer) -> void:
     heading.add_theme_color_override("font_color", GOLD)
     parent.add_child(heading)
     var grid := GridContainer.new()
-    grid.columns = 2 if get_viewport_rect().size.x < 650 else 3
+    grid.columns = 1 if get_viewport_rect().size.x <= 600.0 else 3
     grid.add_theme_constant_override("h_separation", 9)
     grid.add_theme_constant_override("v_separation", 9)
     parent.add_child(grid)
@@ -223,7 +231,7 @@ func _select_mode(id: String) -> void:
 func _launch_selected() -> void:
     _launch_mode(selected_mode)
 
-func _add_action(parent: GridContainer, caption: String, section: String) -> void:
+func _add_action(parent: HFlowContainer, caption: String, section: String) -> void:
     var button := Button.new()
     button.text = caption
     button.custom_minimum_size.y = 46
@@ -240,22 +248,334 @@ func _open_section(section: String) -> void:
     for child in section_panel.get_children():
         child.queue_free()
     var box := VBoxContainer.new()
+    box.add_theme_constant_override("separation", 12)
     section_panel.add_child(box)
-    var names := {"avatar":"🪖  MODIFIER MON AVATAR","arsenal":"🔫  ARSENAL","settings":"⚙  PARAMÈTRES","premium":"💎  BOUTIQUE PREMIUM","support":"❤  SOUTENIR LE JEU","store":"🛍  BOUTIQUE WARWORLD","social":"👥  AMIS & MESSAGES","feedback":"✉  ENVOYER UN COMMENTAIRE"}
-    var title := Label.new()
-    title.text = str(names.get(section, "WARWORLD"))
-    title.add_theme_font_size_override("font_size", 21)
-    title.add_theme_color_override("font_color", GOLD)
-    box.add_child(title)
-    var note := Label.new()
-    note.text = "Rubrique du menu WARWORLD. Les fonctions détaillées (aperçu 3D, inventaire, achats, amis et synchronisation) restent à raccorder pendant la migration."
-    note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    note.add_theme_color_override("font_color", MUTED)
-    box.add_child(note)
+    var heading := Label.new()
+    var names := {"avatar":"🪖  MON AVATAR", "arsenal":"🔫  ATELIER D’ARMES", "settings":"⚙  PARAMÈTRES", "premium":"💎  BOUTIQUE PREMIUM", "support":"❤  SOUTENIR WARWORLD", "store":"🛍  BOUTIQUE WARWORLD", "social":"👥  AMIS & MESSAGES", "feedback":"✉  COMMENTAIRES"}
+    heading.text = str(names.get(section, "WARWORLD"))
+    heading.add_theme_font_size_override("font_size", 25)
+    heading.add_theme_color_override("font_color", GOLD)
+    box.add_child(heading)
+    match section:
+        "avatar": _build_avatar_panel(box)
+        "arsenal": _build_arsenal_panel(box)
+        "settings": _build_settings_panel(box)
+        "store": _build_store_panel(box)
+        "social": _build_social_panel(box)
+        "feedback": _build_feedback_panel(box)
+        "premium", "support": _build_payment_info(box, section)
     var back := Button.new()
-    back.text = "RETOUR AU MENU"
+    back.text = "← RETOUR AU MENU"
+    back.custom_minimum_size.y = 48
     back.pressed.connect(func(): section_panel.visible = false)
     box.add_child(back)
+
+func _add_section_text(parent: VBoxContainer, value: String) -> void:
+    var label := Label.new()
+    label.text = value
+    label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    label.add_theme_color_override("font_color", MUTED)
+    parent.add_child(label)
+
+func _build_avatar_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "APERÇU 3D EN DIRECT · Fais glisser dans la fenêtre pour tourner ton soldat. Les changements sont enregistrés dans ton profil local.")
+    var preview := SubViewportContainer.new()
+    preview.custom_minimum_size = Vector2(0, 270)
+    preview.stretch = true
+    preview.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(preview)
+    var viewport := SubViewport.new()
+    viewport.size = Vector2i(640, 360)
+    viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    preview.add_child(viewport)
+    avatar_preview_root = Node3D.new()
+    viewport.add_child(avatar_preview_root)
+    var camera := Camera3D.new()
+    camera.position = Vector3(0, 1.35, 4.4)
+    camera.look_at(Vector3(0, 1.0, 0))
+    avatar_preview_root.add_child(camera)
+    var key := DirectionalLight3D.new()
+    key.rotation_degrees = Vector3(-28, -25, 0)
+    key.light_energy = 1.6
+    avatar_preview_root.add_child(key)
+    var fill := OmniLight3D.new()
+    fill.position = Vector3(-2, 2, 2)
+    fill.light_color = CYAN
+    fill.light_energy = 0.7
+    avatar_preview_root.add_child(fill)
+    var floor := MeshInstance3D.new()
+    var disc := CylinderMesh.new()
+    disc.top_radius = 1.25
+    disc.bottom_radius = 1.25
+    disc.height = 0.12
+    floor.mesh = disc
+    floor.position.y = -0.08
+    floor.material_override = _material(Color("#202d35"), 0.85)
+    avatar_preview_root.add_child(floor)
+    preview.gui_input.connect(_on_avatar_preview_input)
+    _rebuild_avatar_model()
+    var color_title := Label.new()
+    color_title.text = "TENUE / CAMOUFLAGE"
+    color_title.add_theme_color_override("font_color", GOLD)
+    parent.add_child(color_title)
+    var colors := HFlowContainer.new()
+    parent.add_child(colors)
+    var palette := {"desert":Color("#b58a55"), "forest":Color("#526b3b"), "black":Color("#292d31"), "arctic":Color("#9cb8c8"), "olive":Color("#68734a"), "urban":Color("#73777b")}
+    for id in palette:
+        var button := Button.new()
+        button.text = ("✓ " if str(ProfileStore.profile.get("avatar_color", "desert")) == id else "") + id.to_upper()
+        button.custom_minimum_size = Vector2(100, 44)
+        button.add_theme_stylebox_override("normal", _stylebox(palette[id], Color("#d9a441"), 7))
+        button.pressed.connect(func():
+            ProfileStore.profile["avatar_color"] = id
+            ProfileStore.save_profile()
+            _rebuild_avatar_model()
+            _open_section("avatar")
+        )
+        colors.add_child(button)
+    var gear_title := Label.new()
+    gear_title.text = "ÉQUIPEMENT 3D"
+    gear_title.add_theme_color_override("font_color", GOLD)
+    parent.add_child(gear_title)
+    var gear: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
+    var gear_options := {"helmet":["Casque standard","Casque lourd","Sans casque"], "vest":["Gilet léger","Gilet renforcé","Porte-plaques"], "pack":["Petit sac","Sac tactique","Sans sac"]}
+    var gear_ids := {"helmet":["standard","heavy","none"], "vest":["light","heavy","plate"], "pack":["small","tactical","none"]}
+    for part in gear_options:
+        var row := HFlowContainer.new()
+        parent.add_child(row)
+        var label := Label.new()
+        label.text = str(part).to_upper() + " : "
+        label.custom_minimum_size.x = 85
+        row.add_child(label)
+        for i in range(gear_options[part].size()):
+            var id: String = gear_ids[part][i]
+            var button := Button.new()
+            button.text = str(gear_options[part][i])
+            button.custom_minimum_size = Vector2(125, 42)
+            button.modulate = GOLD if str(gear.get(part, gear_ids[part][0])) == id else WHITE
+            button.pressed.connect(func():
+                var updated: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
+                updated[part] = id
+                ProfileStore.profile["avatar_gear"] = updated
+                ProfileStore.save_profile()
+                _rebuild_avatar_model()
+                _open_section("avatar")
+            )
+            row.add_child(button)
+
+func _on_avatar_preview_input(event: InputEvent) -> void:
+    if event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+        avatar_yaw += event.relative.x * 0.012
+        if is_instance_valid(avatar_model):
+            avatar_model.rotation.y = avatar_yaw
+    elif event is InputEventScreenDrag:
+        avatar_yaw += event.relative.x * 0.012
+        if is_instance_valid(avatar_model):
+            avatar_model.rotation.y = avatar_yaw
+
+func _rebuild_avatar_model() -> void:
+    if not is_instance_valid(avatar_preview_root):
+        return
+    if is_instance_valid(avatar_model):
+        avatar_model.queue_free()
+    avatar_model = Node3D.new()
+    avatar_model.rotation.y = avatar_yaw
+    avatar_preview_root.add_child(avatar_model)
+    var colors := {"desert":Color("#b58a55"), "forest":Color("#526b3b"), "black":Color("#292d31"), "arctic":Color("#9cb8c8"), "olive":Color("#68734a"), "urban":Color("#73777b")}
+    var color_id := str(ProfileStore.profile.get("avatar_color", "desert"))
+    var cloth := _material(colors.get(color_id, colors.desert), 0.94)
+    var dark := _material(Color("#252b2d"), 0.82)
+    var skin := _material(Color("#b98c6a"), 0.8)
+    var metal := _material(Color("#3a454a"), 0.42)
+    _add_soldier_part(avatar_model, CapsuleMesh.new(), cloth, Vector3(0, 1.05, 0), Vector3(1.0, 1.0, 0.62))
+    _add_soldier_part(avatar_model, SphereMesh.new(), skin, Vector3(0, 1.88, 0), Vector3(0.52, 0.56, 0.52))
+    _add_soldier_part(avatar_model, SphereMesh.new(), dark, Vector3(0, 2.08, 0), Vector3(0.62, 0.30, 0.62))
+    _add_soldier_part(avatar_model, BoxMesh.new(), dark, Vector3(-0.19, 0.36, 0), Vector3(0.32, 0.85, 0.38))
+    _add_soldier_part(avatar_model, BoxMesh.new(), dark, Vector3(0.19, 0.36, 0), Vector3(0.32, 0.85, 0.38))
+    _add_soldier_part(avatar_model, CapsuleMesh.new(), cloth, Vector3(-0.43, 1.08, 0), Vector3(0.48, 0.86, 0.48))
+    _add_soldier_part(avatar_model, CapsuleMesh.new(), cloth, Vector3(0.43, 1.08, 0), Vector3(0.48, 0.86, 0.48))
+    var gear: Dictionary = ProfileStore.profile.get("avatar_gear", {"helmet":"standard", "vest":"light", "pack":"small"})
+    if str(gear.get("vest", "light")) != "none":
+        _add_soldier_part(avatar_model, BoxMesh.new(), metal, Vector3(0, 1.12, -0.02), Vector3(1.0, 0.86, 0.72))
+    if str(gear.get("pack", "small")) != "none":
+        _add_soldier_part(avatar_model, BoxMesh.new(), dark, Vector3(0, 1.16, 0.34), Vector3(0.7, 0.9, 0.35))
+    if str(gear.get("helmet", "standard")) == "heavy":
+        _add_soldier_part(avatar_model, SphereMesh.new(), metal, Vector3(0, 2.1, 0), Vector3(0.7, 0.38, 0.7))
+    elif str(gear.get("helmet", "standard")) != "none":
+        _add_soldier_part(avatar_model, SphereMesh.new(), dark, Vector3(0, 2.1, 0), Vector3(0.62, 0.34, 0.62))
+
+func _add_soldier_part(parent: Node3D, mesh: Mesh, material: Material, pos: Vector3, scale_value: Vector3) -> void:
+    var part := MeshInstance3D.new()
+    part.mesh = mesh
+    part.material_override = material
+    part.position = pos
+    part.scale = scale_value
+    parent.add_child(part)
+
+func _material(color: Color, roughness: float) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.roughness = roughness
+    return material
+
+func _build_arsenal_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "Choisis une arme possédée, une peinture et des accessoires. Les choix sont conservés dans le profil local ; leur application au modèle d’arme en partie reste à raccorder.")
+    var weapons := {"rifle":"Fusil d’assaut", "smg":"Pistolet-mitrailleur", "shotgun":"Fusil à pompe", "sniper":"Fusil de précision"}
+    var owned: Array = ProfileStore.profile.get("owned_weapons", ["rifle"])
+    selected_weapon = str(ProfileStore.profile.get("selected_weapon", "rifle"))
+    for id in weapons:
+        var button := Button.new()
+        button.text = ("✓ " if selected_weapon == id else "") + str(weapons[id]) + ("  ·  VERROUILLÉ" if not owned.has(id) else "")
+        button.custom_minimum_size.y = 44
+        button.disabled = not owned.has(id)
+        button.pressed.connect(func():
+            selected_weapon = id
+            ProfileStore.profile["selected_weapon"] = id
+            ProfileStore.save_profile()
+            _open_section("arsenal")
+        )
+        parent.add_child(button)
+    var skin_title := Label.new()
+    skin_title.text = "PEINTURES"
+    skin_title.add_theme_color_override("font_color", GOLD)
+    parent.add_child(skin_title)
+    var skins := {"steel":"Acier", "desert":"Désert", "forest":"Forêt", "black":"Noir mat", "gold":"Or", "arctic":"Arctique", "red":"Rouge tactique", "purple":"Violet"}
+    var skin_grid := HFlowContainer.new()
+    parent.add_child(skin_grid)
+    for id in skins:
+        var button := Button.new()
+        button.text = str(skins[id])
+        button.custom_minimum_size = Vector2(105, 44)
+        button.modulate = GOLD if str(ProfileStore.profile.get("weapon_skin", "steel")) == id else WHITE
+        button.pressed.connect(func():
+            ProfileStore.profile["weapon_skin"] = id
+            ProfileStore.save_profile()
+            _open_section("arsenal")
+        )
+        skin_grid.add_child(button)
+    var mods_title := Label.new()
+    mods_title.text = "ACCESSOIRES"
+    mods_title.add_theme_color_override("font_color", GOLD)
+    parent.add_child(mods_title)
+    var mods: Dictionary = ProfileStore.profile.get("weapon_mods", {})
+    var mod_names := {"optic":"Optique point rouge", "scope":"Lunette ×4", "suppressor":"Silencieux", "brake":"Frein de bouche", "grip":"Poignée verticale", "mag":"Chargeur étendu", "laser":"Laser tactique"}
+    for id in mod_names:
+        var toggle := CheckButton.new()
+        toggle.text = str(mod_names[id])
+        toggle.button_pressed = bool(mods.get(id, false))
+        toggle.toggled.connect(func(enabled: bool):
+            var updated: Dictionary = ProfileStore.profile.get("weapon_mods", {})
+            updated[id] = enabled
+            ProfileStore.profile["weapon_mods"] = updated
+            ProfileStore.save_profile()
+        )
+        parent.add_child(toggle)
+
+func _build_settings_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "Réglages enregistrés automatiquement sur cet appareil.")
+    var quality := OptionButton.new()
+    quality.add_item("Économie (mobile)", 0)
+    quality.add_item("Équilibré", 1)
+    quality.add_item("Élevé", 2)
+    var quality_id := {"low":0, "balanced":1, "high":2}.get(str(ProfileStore.get_setting("quality", "balanced")), 1)
+    quality.select(int(quality_id))
+    quality.item_selected.connect(func(index: int):
+        var values := ["low", "balanced", "high"]
+        ProfileStore.set_setting("quality", values[index])
+        get_viewport().msaa_3d = Viewport.MSAA_DISABLED if index == 0 else (Viewport.MSAA_2X if index == 1 else Viewport.MSAA_4X)
+    )
+    _add_labeled_control(parent, "QUALITÉ GRAPHIQUE", quality)
+    var sensitivity := HSlider.new()
+    sensitivity.min_value = 0.4
+    sensitivity.max_value = 2.0
+    sensitivity.step = 0.05
+    sensitivity.value = float(ProfileStore.get_setting("sensitivity", 1.0))
+    sensitivity.value_changed.connect(func(value: float): ProfileStore.set_setting("sensitivity", value))
+    _add_labeled_control(parent, "SENSIBILITÉ", sensitivity)
+    var invert := CheckButton.new()
+    invert.text = "Inverser l’axe vertical"
+    invert.button_pressed = bool(ProfileStore.get_setting("invert_y", false))
+    invert.toggled.connect(func(value: bool): ProfileStore.set_setting("invert_y", value))
+    parent.add_child(invert)
+    var volume := HSlider.new()
+    volume.min_value = 0.0
+    volume.max_value = 1.0
+    volume.step = 0.05
+    volume.value = float(ProfileStore.get_setting("master_volume", 0.85))
+    volume.value_changed.connect(func(value: float):
+        ProfileStore.set_setting("master_volume", value)
+        var bus := AudioServer.get_bus_index("Master")
+        if bus >= 0:
+            AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(value, 0.001)))
+    )
+    _add_labeled_control(parent, "VOLUME GÉNÉRAL", volume)
+
+func _add_labeled_control(parent: VBoxContainer, caption: String, control: Control) -> void:
+    var label := Label.new()
+    label.text = caption
+    label.add_theme_color_override("font_color", GOLD)
+    parent.add_child(label)
+    control.custom_minimum_size = Vector2(0, 42)
+    control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    parent.add_child(control)
+
+func _build_store_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "INVENTAIRE ET BOUTIQUE. Les achats en ligne doivent être validés par le serveur. Aucun achat ni débit n’est simulé hors ligne.")
+    var currency := Label.new()
+    currency.text = "CRÉDITS LOCAUX : " + str(ProfileStore.profile.get("currency", 0))
+    currency.add_theme_color_override("font_color", GOLD)
+    parent.add_child(currency)
+    for item in ["Tenue désert avancée", "Camouflage forêt", "Peinture acier", "Pack tactique"]:
+        var line := Label.new()
+        line.text = "▣  " + item + "  ·  achat serveur à connecter"
+        line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        parent.add_child(line)
+
+func _build_social_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "Connexion au service multijoueur WARWORLD. La liste d’amis et la messagerie complète nécessitent encore le port des routes sociales du serveur.")
+    var status := Label.new()
+    status.text = "État : " + ("connecté au compte" if not NetworkService.access_token.is_empty() else "session locale")
+    status.add_theme_color_override("font_color", CYAN)
+    parent.add_child(status)
+    var check := Button.new()
+    check.text = "VÉRIFIER LE SERVEUR"
+    check.pressed.connect(func():
+        status.text = "Vérification…"
+        var result: Dictionary = await NetworkService.check_server()
+        status.text = "Serveur accessible" if result.ok else "Serveur indisponible : " + str(result.error)
+    )
+    parent.add_child(check)
+    var connect := Button.new()
+    connect.text = "REJOINDRE LE SALON MULTIJOUEUR"
+    connect.pressed.connect(func():
+        var ok := NetworkService.connect_multiplayer("salon")
+        status.text = "Connexion au salon demandée." if ok else "Connexion impossible."
+    )
+    parent.add_child(connect)
+
+func _build_feedback_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "Écris un commentaire. Il sera conservé en brouillon sur cet appareil ; l’envoi au serveur sera activé lorsque la route officielle sera raccordée.")
+    var message := TextEdit.new()
+    message.custom_minimum_size = Vector2(0, 130)
+    message.placeholder_text = "Ton message pour l’équipe WARWORLD…"
+    parent.add_child(message)
+    var save := Button.new()
+    save.text = "ENREGISTRER LE BROUILLON"
+    save.pressed.connect(func():
+        var file := FileAccess.open("user://warworld_feedback.txt", FileAccess.WRITE)
+        if file:
+            file.store_string(message.text)
+            status_label.text = "Brouillon de commentaire enregistré."
+        else:
+            status_label.text = "Impossible d’enregistrer le brouillon."
+    )
+    parent.add_child(save)
+
+func _build_payment_info(parent: VBoxContainer, section: String) -> void:
+    if section == "premium":
+        _add_section_text(parent, "La boutique Premium est conservée dans le menu. Le paiement natif et la validation des achats ne sont pas encore reliés à un fournisseur sécurisé ; aucun paiement ne sera déclenché ici.")
+    else:
+        _add_section_text(parent, "Merci de soutenir WARWORLD ! Les liens de soutien et paiements doivent être configurés avant d’être activés dans l’application native.")
 
 func _build_account(parent: VBoxContainer) -> void:
     var panel := PanelContainer.new()
