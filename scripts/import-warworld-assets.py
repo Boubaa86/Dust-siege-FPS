@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely import art/audio payloads from the existing WARWORLD archive into Unity."""
+"""Safely package local art/audio assets from the legacy WARWORLD archive for Unity builds."""
 from __future__ import annotations
 import argparse
 import hashlib
@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
-DEST = ROOT / "Unity6" / "Assets" / "Warworld" / "LegacyAssets"
+DEST = ROOT / "Unity6" / "Assets" / "StreamingAssets" / "Warworld"
 ALLOWED = {".glb", ".gltf", ".bin", ".png", ".jpg", ".jpeg", ".webp", ".tga", ".wav", ".ogg", ".mp3"}
 MAX_FILE = 250 * 1024 * 1024
 MAX_TOTAL = 1024 * 1024 * 1024
@@ -44,9 +44,8 @@ def main() -> None:
             total += info.file_size
             if total > MAX_TOTAL:
                 raise SystemExit("Legacy asset extraction exceeds the 1 GiB safety limit")
-            # Drop the archive's leading assets/ folder and retain all subdirectories.
-            relative = Path(*rel.parts[1:])
-            target = (DEST / relative).resolve()
+            # Keep the original assets/ relative path inside StreamingAssets.
+            target = (DEST / Path(*rel.parts)).resolve()
             if DEST.resolve() not in target.parents:
                 raise SystemExit(f"Unsafe archive path rejected: {info.filename}")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -60,11 +59,17 @@ def main() -> None:
                     output.write(chunk)
             entries.append({
                 "archive_path": info.filename,
-                "unity_path": target.relative_to(ROOT).as_posix(),
+                "streaming_assets_path": target.relative_to(ROOT).as_posix(),
                 "bytes": info.file_size,
                 "sha256": digest.hexdigest(),
                 "extension": rel.suffix.lower(),
             })
+
+    models = {Path(e["archive_path"]).name for e in entries if e["extension"] in {".glb", ".gltf"}}
+    required_models = {"Military_Male_03.glb", "m_walk_neutral_01.glb", "m_run_neutral_01.glb"}
+    missing = sorted(required_models - models)
+    if missing:
+        raise SystemExit("Required soldier model/animation assets missing from legacy archive: " + ", ".join(missing))
 
     manifest = {
         "source_archive": ARCHIVE.name,
@@ -72,14 +77,13 @@ def main() -> None:
         "total_bytes": total,
         "assets": entries,
     }
-    manifest_path = DEST / "legacy-assets-manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (DEST / "legacy-assets-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     counts = {}
     for entry in entries:
         counts[entry["extension"]] = counts.get(entry["extension"], 0) + 1
-    print(f"Imported {len(entries)} native art/audio assets ({total} bytes) to {DEST.relative_to(ROOT)}")
+    print(f"Packaged {len(entries)} local assets ({total} bytes) in Unity StreamingAssets")
     print("Extensions:", json.dumps(counts, sort_keys=True))
-    print("Models:", ", ".join(e["archive_path"] for e in entries if e["extension"] in {".glb", ".gltf"}) or "none found")
+    print("Models:", ", ".join(sorted(models)))
 
 if __name__ == "__main__":
     main()
