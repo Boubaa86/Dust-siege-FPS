@@ -1,63 +1,62 @@
-# WARWORLD — migration Godot 4
+# WARWORLD — état réel de la migration Godot 4
 
-## Référentiel source examiné
-- Jeu navigateur : `warworld-v26.2-index.html` (Three.js 0.128, GLTFLoader, Supabase JS, API Render et WebSocket).
-- Archive historique : `WARWORLD-V25-Historique-Render-Postgres.zip`.
-- Prototype natif Unity 6 : déplacement, combat local, décor procédural et chargement de modèle GLB.
-- Render : `https://dust-siege-server-1.onrender.com`.
-- Supabase : `https://bkafwwkfosdqrhgummff.supabase.co`.
+## Branche de travail
+- Projet : Godot4/
+- Branche : migration/godot4-combat-core-v1
+- PR : https://github.com/Boubaa86/Dust-siege-FPS/pull/76
+- Moteur ciblé : Godot 4.3.
+- La version web, le Hub, Render et Supabase ne sont pas remplacés par cette PR.
 
-## Fonctionnalités présentes dans cette fondation Godot
-- Catalogue de 18 modes.
-- Menu Godot et sélection de mode.
-- Scène 3D de test : terrain, herbe instanciée, arbres, rochers, obstacles, lumière et ombres.
-- Contrôleur FPS clavier/souris et tactile à deux pouces.
-- Sprint, saut, tir hitscan, recharge, cibles destructibles et viseur.
-- Sauvegarde locale de secours versionnée.
-- Adaptateur Supabase Auth REST, API Render et WebSocket de base.
-- Script d'inventaire/extraction des modèles, textures, sons et polices depuis l'archive historique.
+## Systèmes natifs déjà portés dans cette branche
 
-## Catalogue à conserver
-Survie, Blitz, Contrôle de zone, Infection, Campagne, Boss Rush, Duel, Arène, Coop, Coop serveur, Parcours, Créatif, Real World, Survie extrême, Extraction, Guerre totale, Opérations spéciales et Entraînement.
+### Menu et profils
+- Menu principal natif avec l'identité visuelle WARWORLD (bleu nuit, cyan, accents or), dossier de combat, briefing, commandes PC/mobile et les 18 modes.
+- Navigation Avatar, Arsenal, Paramètres, Boutique, Social et Commentaires.
+- Profil local persistant : camouflage, équipement, arme, peinture, accessoires et paramètres.
+- Aperçu 3D de vestiaire avec rotation tactile/souris. Le modèle détaillé original est utilisé lorsque les ressources sont importées.
 
-## Éléments NON migrés / non certifiés
-- Règles spécifiques, cartes, missions, IA, boss, véhicules, inventaire, économie, boutique, skins et vestiaires 3D.
-- Synchronisation de profils/inventaires avec toutes les routes exactes de production.
-- Protocole WebSocket complet (messages, rooms, validation serveur et présence).
-- Géolocalisation et flux cartographiques Real World.
-- Publication automatique sur le Hub et génération d'APK/EXE signés.
-- Modèles et animations de l'archive à importer et inspecter.
+### Soldats, armes et combat
+- Contrôleur FPS clavier/souris et tactile, sprint, saut, tir, recharge, viseur, santé et réapparition locale.
+- Fusil d'assaut de première personne utilisant le modèle 3D original avec bras, peintures et accessoires.
+- Soldats ennemis et joueurs distants utilisant le modèle riggé original lorsque disponible.
+- Script SoldierAnimation pour retargeter les animations Bip01 marche/course sur le soldat.
+- IA ennemie, dégâts, vagues, boss et comportement renforcé pour Survie extrême et Infection.
+- Les autres armes que le fusil d'assaut conservent encore des visuels provisoires.
 
-## Barrières de publication
-Ne pas remplacer le site, le Hub ni les APK/EXE existants. Ne pas modifier les URLs de téléchargement de production. Une version native ne peut être publiée qu'après compilation Godot, tests Android/Windows/Web et vérification de parité de chaque mode et service.
+### Modes et environnements
+- Catalogue de 18 modes conservé : Survie, Blitz, Contrôle de zone, Infection, Campagne, Boss Rush, Duel, Arène, Coop, Coop serveur, Parcours, Créatif, Real World, Survie extrême, Extraction, Guerre totale, Opérations spéciales et Entraînement.
+- Entraînement avec cibles fixes ; vagues de combat pour les modes concernés ; extraction, capture de zones, parcours et construction créative en première version.
+- Cartes procédurales : forêt, neige (conifères), désert et ville (routes, bâtiments et fenêtres).
+- Real World : recherche manuelle de lieu, relief IGN, imagerie aérienne et objets OSM ; bâtiments extrudés et zones forestières.
+- La géolocalisation GPS Android n'est pas encore intégrée.
 
+### Services en ligne
+- Authentification Supabase, sauvegarde cloud, statistiques de score et connexion WebSocket.
+- Arène avec état serveur ; synchronisation des joueurs distants et des ennemis.
+- Social : pseudo, recherche de joueurs, demandes d'amis, équipes, invitations, messages et présence périodique.
+- Boutique connectée aux routes de catalogue/achat du serveur ; les déblocages sont appliqués au profil quand les données d'achat contiennent un identifiant reconnu.
+- Commentaires envoyés au serveur depuis le jeu.
+- La console développeur admin-site/admin.html affiche maintenant les commentaires reçus depuis /api/admin/player-feedback, derrière l'authentification développeur.
+- Paramètres graphiques, sensibilité, inversion verticale et volume sauvegardés localement.
 
-## Dernier incrément — combat natif Godot
-- Branche de travail : `migration/godot4-combat-core-v1`.
-- Ajout de `scenes/enemy.tscn` et `scripts/enemy_ai.gd`.
-- Les modes de combat utilisent désormais des soldats ennemis actifs ; Entraînement conserve ses cibles fixes.
-- Ajout d'une barre de santé textuelle et de la gestion des dégâts côté joueur.
-- Correction de l'ordre d'initialisation : le joueur est créé avant les ennemis afin que leur cible soit valide.
-- Vérification locale Godot non exécutée dans cet environnement (binaire Godot absent). Cette branche doit être ouverte dans Godot 4.3 pour validation parser/runtime avant fusion.
+## Ressources 3D originales
+L'archive WARWORLD-V25-Historique-Render-Postgres.zip contient les quatre GLB historiques. Préparation automatisée :
+1. python3 Godot4/scripts/import_legacy_assets.py
+2. npm install --global @gltf-transform/cli@4.5.0
+3. python3 Godot4/scripts/convert_meshopt_assets.py
 
+Les fichiers convertis sont placés dans Godot4/assets/imported/assets/. Le pipeline CI exécute ces étapes avant l'import Godot.
 
-## Interface principale Godot — alignement WARWORLD V26.2
-- Recréation native Godot de la composition du menu d'origine : titre, dossier de combat, briefing terrain, consignes PC/mobile, sélection des 18 modes et grille d'actions.
-- Ajout des entrées Avatar, Arsenal, Paramètres, Boutique Premium, Soutenir le jeu, Boutique WARWORLD, Amis & Messages et Commentaires, avec navigation de retour.
-- Conservation de l'écran de connexion au compte et de la sélection de mode.
-- Limite : les panneaux secondaires sont pour l'instant des écrans de navigation provisoires ; leurs systèmes complets (aperçu 3D, inventaire, achats, social et paramètres persistants) restent à porter. L'interface est une reproduction native inspirée du menu original, pas une copie pixel-perfect.
-- Compilation et test visuel Godot non exécutés ici.
+## Validation et limites actuelles
+- Workflow de validation Godot 4.3 headless avec contrôle des erreurs GDScript et import des quatre GLB.
+- Sonde automatisée des modèles, du squelette Bip01 et des clips marche/course ; un test supplémentaire vérifie maintenant le retarget réel de l'animation.
+- Workflow de compilation Windows x64 et Android ARM64 ajouté. Les exports doivent être vérifiés sur la révision finale et installés sur les appareils cibles.
+- Aucun test visuel réel sur Samsung A53 n'a encore été effectué.
+- Le menu est proche de l'identité du jeu web, mais il n'est pas certifié pixel-perfect : police, espacements et rendu doivent encore être comparés sur captures.
+- Le modèle de vestiaire est détaillé mais reste statique ; les variantes d'équipement doivent être vérifiées sur le modèle importé.
+- Les 18 modes existent dans le catalogue, mais tous n'ont pas encore la parité complète des règles, cartes, véhicules, économie et multijoueur de la version web.
+- Paiements Premium et soutien volontaire non activés.
+- Aucun APK/EXE n'est déclaré prêt à publier tant que la compilation finale, les tests en jeu et l'installation réelle ne sont pas validés.
 
-
-## Deuxième incrément — menu natif fonctionnel et validation automatisée
-- Recomposition du menu principal autour d'une largeur maximale de 720 px, avec une grille de modes en une colonne sur petit écran et une présentation en colonnes sur grand écran.
-- Panneau Avatar : aperçu 3D natif Godot, rotation tactile/souris, choix de camouflage, casque, gilet et sac ; préférences sauvegardées localement.
-- Panneau Arsenal : sélection des armes déjà possédées, peintures et accessoires enregistrés dans le profil. L'application de ces choix au modèle d'arme en partie reste à connecter.
-- Paramètres natifs : qualité (MSAA), sensibilité, inversion verticale et volume général ; sensibilité et inversion verticale sont lues par le contrôleur FPS.
-- Boutique : affichage informatif seulement. Les achats restent bloqués tant que le serveur ne fournit pas la validation d'inventaire/monnaie adaptée.
-- Social : vérification du serveur et demande de connexion au salon WebSocket ; liste d'amis et messagerie non encore portées.
-- Commentaires : enregistrement d'un brouillon local ; aucun envoi réseau fictif.
-- Paiements Premium / soutien volontairement non activés tant qu'un fournisseur de paiement natif n'est pas configuré.
-- Ajout d'une action GitHub qui importe le projet et parse les scripts avec Godot 4.3 headless.
-- L'aperçu du soldat est encore un modèle procédural provisoire, pas le modèle 3D original. La parité pixel-perfect et la parité complète des fonctions ne sont donc pas atteintes.
-- APK/EXE, test visuel réel et validation sur Samsung A53 non effectués. La production web/Render/Hub reste inchangée.
+## Barrière de publication
+PR #76 reste en brouillon et non fusionnée. Ne pas remplacer le jeu web, les liens du Hub ni les versions natives déjà distribuées avant validation complète et approbation de publication.
