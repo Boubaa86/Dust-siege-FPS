@@ -16,6 +16,8 @@ extends CharacterBody3D
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var pitch := 0.0
 var invert_y := false
+var weapon_visual: Node3D
+var selected_weapon := "rifle"
 var move_finger := -1
 var look_finger := -1
 var move_origin := Vector2.ZERO
@@ -35,6 +37,86 @@ func _ready() -> void:
     mouse_sensitivity *= sensitivity
     touch_sensitivity *= sensitivity
     invert_y = bool(ProfileStore.get_setting("invert_y", false))
+    _apply_weapon_loadout()
+
+
+func _apply_weapon_loadout() -> void:
+    var owned: Array = ProfileStore.profile.get("owned_weapons", ["rifle"])
+    selected_weapon = str(ProfileStore.profile.get("selected_weapon", "rifle"))
+    if not owned.has(selected_weapon):
+        selected_weapon = "rifle"
+        ProfileStore.profile["selected_weapon"] = selected_weapon
+        ProfileStore.save_profile()
+    var specs := {
+        "rifle":{"damage":34,"rate":0.16,"mag":30,"range":120.0},
+        "smg":{"damage":22,"rate":0.095,"mag":36,"range":85.0},
+        "shotgun":{"damage":80,"rate":0.78,"mag":8,"range":32.0},
+        "sniper":{"damage":100,"rate":1.0,"mag":5,"range":240.0}
+    }
+    var spec: Dictionary = specs.get(selected_weapon, specs.rifle)
+    damage = int(spec.damage)
+    fire_rate = float(spec.rate)
+    magazine_size = int(spec.mag)
+    weapon_range = float(spec.range)
+    ammo = magazine_size
+    _build_first_person_weapon()
+
+func _build_first_person_weapon() -> void:
+    if is_instance_valid(weapon_visual):
+        weapon_visual.queue_free()
+    weapon_visual = Node3D.new()
+    weapon_visual.position = Vector3(0.28, -0.24, -0.52)
+    camera.add_child(weapon_visual)
+    var skin_colors := {
+        "steel":Color("#65737d"), "desert":Color("#a98755"), "forest":Color("#53694a"),
+        "black":Color("#20262b"), "gold":Color("#c79b42"), "arctic":Color("#b7cbd4"),
+        "red":Color("#8c3434"), "purple":Color("#624b83")
+    }
+    var skin := str(ProfileStore.profile.get("weapon_skin", "steel"))
+    var metal := _weapon_material(skin_colors.get(skin, skin_colors.steel), 0.38)
+    var dark := _weapon_material(Color("#171d22"), 0.62)
+    var polymer := _weapon_material(Color("#343a3e"), 0.78)
+    if selected_weapon == "shotgun":
+        _weapon_box(weapon_visual, Vector3(0.14, 0.16, 0.58), Vector3(0, 0, 0), metal)
+        _weapon_box(weapon_visual, Vector3(0.12, 0.13, 0.25), Vector3(0, -0.12, 0.08), polymer)
+        _weapon_box(weapon_visual, Vector3(0.09, 0.09, 0.62), Vector3(0, 0.015, -0.48), dark)
+    elif selected_weapon == "sniper":
+        _weapon_box(weapon_visual, Vector3(0.13, 0.15, 0.62), Vector3(0, 0, 0), metal)
+        _weapon_box(weapon_visual, Vector3(0.10, 0.10, 0.78), Vector3(0, 0.01, -0.65), dark)
+        _weapon_box(weapon_visual, Vector3(0.11, 0.16, 0.28), Vector3(0, 0.13, -0.16), polymer)
+        _weapon_box(weapon_visual, Vector3(0.09, 0.09, 0.25), Vector3(0, -0.15, 0.10), polymer)
+    elif selected_weapon == "smg":
+        _weapon_box(weapon_visual, Vector3(0.14, 0.17, 0.48), Vector3(0, 0, 0), metal)
+        _weapon_box(weapon_visual, Vector3(0.09, 0.09, 0.35), Vector3(0, 0, -0.37), dark)
+        _weapon_box(weapon_visual, Vector3(0.10, 0.22, 0.12), Vector3(0, -0.18, 0.04), polymer)
+    else:
+        _weapon_box(weapon_visual, Vector3(0.15, 0.17, 0.56), Vector3(0, 0, 0), metal)
+        _weapon_box(weapon_visual, Vector3(0.09, 0.09, 0.58), Vector3(0, 0.01, -0.52), dark)
+        _weapon_box(weapon_visual, Vector3(0.11, 0.22, 0.16), Vector3(0, -0.18, 0.02), polymer)
+        _weapon_box(weapon_visual, Vector3(0.10, 0.12, 0.28), Vector3(0, 0.13, -0.04), dark)
+    var mods: Dictionary = ProfileStore.profile.get("weapon_mods", {})
+    if bool(mods.get("optic", false)) or bool(mods.get("scope", false)):
+        _weapon_box(weapon_visual, Vector3(0.08, 0.08, 0.24), Vector3(0, 0.16, -0.05), dark)
+    if bool(mods.get("suppressor", false)):
+        _weapon_box(weapon_visual, Vector3(0.10, 0.10, 0.25), Vector3(0, 0.01, -0.88), dark)
+    if bool(mods.get("grip", false)):
+        _weapon_box(weapon_visual, Vector3(0.09, 0.17, 0.11), Vector3(0, -0.13, -0.23), polymer)
+
+func _weapon_box(parent: Node3D, dimensions: Vector3, pos: Vector3, material: Material) -> void:
+    var part := MeshInstance3D.new()
+    var mesh := BoxMesh.new()
+    mesh.size = dimensions
+    part.mesh = mesh
+    part.material_override = material
+    part.position = pos
+    parent.add_child(part)
+
+func _weapon_material(color: Color, roughness: float) -> StandardMaterial3D:
+    var material := StandardMaterial3D.new()
+    material.albedo_color = color
+    material.metallic = 0.42
+    material.roughness = roughness
+    return material
 
 func _ensure_actions() -> void:
     _add_key_action("move_forward", KEY_W)
