@@ -30,3 +30,12 @@ Survie, Blitz, Contrôle de zone, Infection, Campagne, Boss Rush, Duel, Arène, 
 
 ## Barrières de publication
 Ne pas remplacer le site, le Hub ni les APK/EXE existants. Ne pas modifier les URLs de téléchargement de production. Une version native ne peut être publiée qu'après compilation Godot, tests Android/Windows/Web et vérification de parité de chaque mode et service.
+
+
+## Dernier incrément — combat natif Godot
+- Branche de travail : `migration/godot4-combat-core-v1`.
+- Ajout de `scenes/enemy.tscn` et `scripts/enemy_ai.gd`.
+- Les modes de combat utilisent désormais des soldats ennemis actifs ; Entraînement conserve ses cibles fixes.
+- Ajout d'une barre de santé textuelle et de la gestion des dégâts côté joueur.
+- Correction de l'ordre d'initialisation : le joueur est créé avant les ennemis afin que leur cible soit valide.
+- Vérification locale Godot non exécutée dans cet environnement (binaire Godot absent). Cette branche doit être ouverte dans Godot 4.3 pour validation parser/runtime avant fusion.
