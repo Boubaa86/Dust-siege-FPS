@@ -128,10 +128,11 @@ func _make_trees() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 4402
     var trunk_material := StandardMaterial3D.new()
-    trunk_material.albedo_color = Color(0.20, 0.14, 0.09)
+    trunk_material.albedo_color = Color("#554331")
     trunk_material.roughness = 0.98
     var leaf_materials: Array[StandardMaterial3D] = []
-    for shade in [Color(0.10, 0.20, 0.10), Color(0.14, 0.25, 0.12), Color(0.19, 0.27, 0.13)]:
+    var shades := [Color("#eef4f5"), Color("#b9d1d8"), Color("#d6e4e6")] if map_id == "snow" else [Color("#193b27"), Color("#285132"), Color("#41633a")]
+    for shade in shades:
         var mat := StandardMaterial3D.new()
         mat.albedo_color = shade
         mat.roughness = 0.94
@@ -152,12 +153,19 @@ func _make_trees() -> void:
         trunk.material_override = trunk_material
         add_child(trunk)
         var crown := MeshInstance3D.new()
-        var crown_mesh := SphereMesh.new()
-        crown_mesh.radius = rng.randf_range(1.5, 2.4)
-        crown_mesh.height = crown_mesh.radius * 2.0
-        crown.mesh = crown_mesh
-        crown.position = Vector3(x, height * 0.68, z)
-        crown.scale = Vector3(1.0, 1.35, 1.0)
+        if map_id == "snow":
+            var cone := ConeMesh.new()
+            cone.radius = rng.randf_range(1.3, 2.0)
+            cone.height = height * 0.9
+            crown.mesh = cone
+            crown.position = Vector3(x, height * 0.68, z)
+        else:
+            var crown_mesh := SphereMesh.new()
+            crown_mesh.radius = rng.randf_range(1.5, 2.4)
+            crown_mesh.height = crown_mesh.radius * 2.0
+            crown.mesh = crown_mesh
+            crown.position = Vector3(x, height * 0.68, z)
+            crown.scale = Vector3(1.0, 1.35, 1.0)
         crown.material_override = leaf_materials[rng.randi_range(0, leaf_materials.size() - 1)]
         add_child(crown)
 
@@ -458,6 +466,40 @@ func _make_city_blocks() -> void:
         material.albedo_color = color
         material.roughness = 0.92
         materials.append(material)
+    var glass := StandardMaterial3D.new()
+    glass.albedo_color = Color("#253a43")
+    glass.metallic = 0.28
+    glass.roughness = 0.28
+    var road := StandardMaterial3D.new()
+    road.albedo_color = Color("#252a2d")
+    road.roughness = 0.96
+    var marking := StandardMaterial3D.new()
+    marking.albedo_color = Color("#d5c9a0")
+    marking.roughness = 0.9
+    for lane in range(-4, 5):
+        var lane_offset := float(lane) * 12.0 - 6.0
+        var vertical := MeshInstance3D.new()
+        var vertical_mesh := BoxMesh.new()
+        vertical_mesh.size = Vector3(4.2, 0.07, 108.0)
+        vertical.mesh = vertical_mesh
+        vertical.position = Vector3(lane_offset, 0.03, 0)
+        vertical.material_override = road
+        add_child(vertical)
+        var horizontal := MeshInstance3D.new()
+        var horizontal_mesh := BoxMesh.new()
+        horizontal_mesh.size = Vector3(108.0, 0.07, 4.2)
+        horizontal.mesh = horizontal_mesh
+        horizontal.position = Vector3(0, 0.03, lane_offset)
+        horizontal.material_override = road
+        add_child(horizontal)
+        for dash in range(7):
+            var line := MeshInstance3D.new()
+            var line_mesh := BoxMesh.new()
+            line_mesh.size = Vector3(0.10, 0.02, 1.8)
+            line.mesh = line_mesh
+            line.position = Vector3(lane_offset, 0.08, -48.0 + dash * 16.0)
+            line.material_override = marking
+            add_child(line)
     for x in range(-4, 5):
         for z in range(-4, 5):
             if abs(x) <= 1 and abs(z) <= 1:
@@ -481,6 +523,16 @@ func _make_city_blocks() -> void:
             shape.size = box.size
             collision.shape = shape
             building.add_child(collision)
+            var floors := mini(3, maxi(1, int(height / 3.0)))
+            for floor_index in range(floors):
+                for window_index in range(2):
+                    var window := MeshInstance3D.new()
+                    var window_mesh := BoxMesh.new()
+                    window_mesh.size = Vector3(0.62, 0.72, 0.08)
+                    window.mesh = window_mesh
+                    window.position = Vector3((float(window_index) - 0.5) * width * 0.48, -height * 0.5 + 1.5 + floor_index * 2.2, -depth * 0.5 - 0.045)
+                    window.material_override = glass
+                    building.add_child(window)
 
 func _configure_mission() -> void:
     match mode_id:
