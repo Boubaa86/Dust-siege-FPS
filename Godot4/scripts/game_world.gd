@@ -792,7 +792,7 @@ func _create_remote_soldier(is_enemy := false) -> Node3D:
             if imported:
                 imported.name = "ImportedSoldier"
                 imported.rotation.x = -PI * 0.5
-                imported.scale = Vector3.ONE * 1.9
+                imported.scale = Vector3.ONE
                 root.add_child(imported)
                 root.set_meta("soldier_animation", SoldierAnimation.attach(imported))
                 if is_enemy:
