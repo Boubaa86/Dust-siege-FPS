@@ -12,7 +12,7 @@ This folder begins the native Unity 6 port. It is separate from the production b
 ## Porting status
 The first soldier model is loaded locally in the native test scene. The original walk/run animation GLBs are packaged too, but are not yet wired into an Animator. The existing game modes, maps, shop, progression, multiplayer and saved profiles are not yet fully ported. Do not publish a native APK/EXE until parity and device tests pass.
 
-Open this `Unity6` folder with Unity Hub using Unity 6. The editor build menu is under **WARWORLD > Native Build**.
+Before opening Unity, run `python scripts/import-warworld-assets.py --clean` from the repository root; this copies the original GLB files into the local `StreamingAssets` folder. Then open the `Unity6` folder with Unity Hub using Unity 6. The editor build menu is under **WARWORLD > Native Build**.
 
 Build prerequisites: Unity Android Build Support (SDK/NDK + OpenJDK) for APK, Windows Build Support for EXE. Never commit Unity licence files or service-role keys.
 
