@@ -196,7 +196,7 @@ func _build_hud() -> void:
     status_label = Label.new()
     status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · TEST DE MIGRATION"
     status_label.position = Vector2(18, 18)
-    status.add_theme_font_size_override("font_size", 17)
+    status_label.add_theme_font_size_override("font_size", 17)
     root.add_child(status_label)
 
     var crosshair := Label.new()
