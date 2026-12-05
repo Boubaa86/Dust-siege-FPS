@@ -53,6 +53,32 @@ def parse_html(path, text):
             check_js(code, f"{path} inline script #{index + 1}", attrs.get("type", "").lower() == "module")
     return parser.scripts
 
+# Verify the mobile-specific performance safeguards without disabling game modes or systems.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    mobile_markers = (
+        "const wwMobile=('ontouchstart' in window)",
+        "const grassCount=wwMobile?4500:14000",
+        "const size=wwMobile?256:512",
+        "const mottleCount=wwMobile?1000:4000,grainCount=wwMobile?3000:12000",
+        "count=Math.max(1,Math.round(count*(wwMobile?.65:1)))",
+        "minFrameMs=wwMobile?1000/30:0",
+        "sun.castShadow=!wwMobile",
+        "ren.shadowMap.enabled=!mobile&&v==='high'",
+        "state.graphics==='high'?1.1:1",
+    )
+    missing_mobile = [marker for marker in mobile_markers if marker not in game_source]
+    if missing_mobile:
+        failures += 1
+        print("FAIL deep mobile optimization safeguards missing:", ", ".join(missing_mobile))
+    else:
+        print("PASS deep mobile optimization safeguards are present")
+    if "new T.PMREMGenerator(ren)" not in game_source or "if(!wwMobile){try{const pm=" not in game_source:
+        failures += 1
+        print("FAIL mobile startup still generates the expensive PMREM environment")
+    else:
+        print("PASS expensive PMREM environment generation is skipped on mobile")
+
 # Keep the initial network critical path limited to the engine, model loader, and auth SDK.
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
@@ -86,8 +112,8 @@ if GAME_HTML.is_file():
         "for(let i=0;i<120;i++){x.strokeStyle=colors[(rnd()*colors.length)|0]",
         "(async()=>{",
         "async function pbrGround(",
-        "const size=512",
-        "if(i%1000===999)await new Promise(resolve=>setTimeout(resolve,0))",
+        "const size=wwMobile?256:512",
+        "if(i%(wwMobile?250:1000)===(wwMobile?249:999))await new Promise(resolve=>setTimeout(resolve,0))",
         "const p=await pbrGround(...groundDefs[i])",
     )
     missing = [marker for marker in required_mobile_yields if marker not in game_source]
