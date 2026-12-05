@@ -1,17 +1,21 @@
 ; WARWORLD Godot 4 migration foundation
-; Production browser game and previous Unity 6 project remain untouched.
 config_version=5
 
 [application]
 config/name="WARWORLD"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
-config/description="WARWORLD native engine migration foundation"
+config/description="WARWORLD multiplatform migration"
+
+[autoload]
+ProfileStore="*res://scripts/profile_store.gd"
+NetworkService="*res://scripts/network_service.gd"
 
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/handheld/orientation=1
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
