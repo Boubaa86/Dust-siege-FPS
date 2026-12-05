@@ -557,6 +557,9 @@ func _spawn_wave_targets(count: int) -> void:
                 target.set("move_speed", 3.8)
             elif mode_id == "boss_rush":
                 target.set("move_speed", 1.7)
+            elif mode_id == "infection":
+                target.set("move_speed", 2.9)
+                target.set("attack_damage", 12)
             var body_mesh := target.get_node_or_null("BodyVisual") as MeshInstance3D
             if body_mesh:
                 var uniform := StandardMaterial3D.new()
@@ -606,6 +609,8 @@ func _refresh_mission_label() -> void:
         return
     if total_waves <= 0:
         mission_label.text = "PARCOURS · POINT DE CONTRÔLE %d/%d" % [mini(parkour_checkpoint + 1, parkour_points.size()), parkour_points.size()] if mode_id == "parkour" else ("MODE CRÉATIF · %d / 50 blocs placés" % creative_block_count if mode_id == "creative" else "EXPLORATION REAL WORLD · DONNÉES IGN + OSM")
+    elif is_instance_valid(objective_node) and mode_id in ["zone_control", "total_war", "extraction"]:
+        mission_label.text = objective_label
     elif mode_id == "blitz":
         mission_label.text = "BLITZ · %d éliminations · %ds" % [mission_kills, ceili(blitz_time_left)]
     else:
@@ -850,7 +855,7 @@ func _apply_authoritative_state(payload: Dictionary) -> void:
         var target_position := Vector3(float(row[1]), 0.0, float(row[2]))
         avatar.position = avatar.position.lerp(target_position, 0.35)
         avatar.rotation.y = float(row[3])
-        avatar.visible = int(row[6]) == 1
+        avatar.visible = int(row[7]) == 1
     var seen_enemies: Dictionary = {}
     for row in payload.get("en", []):
         if row.size() < 8:
