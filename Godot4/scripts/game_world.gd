@@ -25,6 +25,7 @@ func _ready() -> void:
     _configure_mission()
     _build_environment()
     _spawn_player()
+    _make_targets()
     _build_hud()
     _connect_mode_network()
 
@@ -67,7 +68,6 @@ func _build_environment() -> void:
     _make_trees()
     _make_rocks()
     _make_barriers()
-    _make_targets()
 
 func _make_grass() -> void:
     var multimesh_instance := MultiMeshInstance3D.new()
@@ -257,7 +257,7 @@ func _spawn_wave_targets(count: int) -> void:
         target.position = spawn_position
         if mode_id == "boss_rush":
             target.scale = Vector3(2.2, 2.2, 2.2)
-        target.defeated.connect(_on_target_defeated)
+        target.connect("defeated", Callable(self, "_on_target_defeated"))
         add_child(target)
     _refresh_mission_label()
 
