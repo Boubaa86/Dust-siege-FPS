@@ -713,7 +713,6 @@ func _build_social_panel(parent: VBoxContainer) -> void:
     search_button.text = "RECHERCHER"
     search_button.pressed.connect(_search_social_players.bind(search_input, status, social_list))
     search_row.add_child(search_button)
-    _update_social_presence()
     _load_social_data(status, social_list)
 
 func _update_social_presence() -> void:
