@@ -175,7 +175,7 @@ else:
             elif "Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip" in workflow_source:
                 failures += 1
                 print("FAIL stale login overlay archive path remains in workflow")
-            elif names.count("v20_login_fix.js") != 1:
+            elif sum(1 for name in archive.namelist() if name == "v20_login_fix.js") != 1:
                 failures += 1
                 print("FAIL current Render archive does not contain exactly one v20_login_fix.js")
             else:
