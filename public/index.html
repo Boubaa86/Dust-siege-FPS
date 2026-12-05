@@ -819,7 +819,7 @@ function refreshAvatarPreview(){
  if(!avScene)return;
  if(avPreviewModel){
   avScene.remove(avPreviewModel);
-  avPreviewModel.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.dispose)m.dispose()});if(o.geometry)o.geometry.dispose()});
+  avPreviewModel.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.dispose)m.dispose()})});
   avPreviewModel=null;
  }
  const source=plModel||pl?.g;
