@@ -860,7 +860,7 @@ dcShow();setInterval(dcShow,2000);
 function mark(o,c){const m=new T.Mesh(new T.BoxGeometry(.14,.14,.14),new T.MeshBasicMaterial({color:c}));m.position.set(0,2.4,0);m.userData={e:o.g,tag:'h'};o.g.add(m)}
 function kamiBoom(e){burst(e.g.position,30,0xff6a00,10);snd(.7,.4,500,1);if(e.g.position.distanceTo(pos)<4.5)hurt(30);e.dead=.001;score+=60;cash+=dsReward(8)}
 const mD=M('#c9a46a','rgba(120,80,30,',60,6000,.97),mS=M('#e8eef2','rgba(150,170,190,',60,4000,.95),mG0=gr.material;
-const MAPS=[{g:mG0,f:[0x5aa02a,0x6fb533,0x4a8c22],fog:0xd9a07a,gr:true},{g:mD,f:[0x9a8a3a,0xb09a48,0x7d6e2e],fog:0xe8c08a,gr:false},{g:mS,f:[0x2e4e48,0x3b625a,0xdfe8ee],fog:0xc8d6e2,gr:false}];
+var MAPS=[{g:mG0,f:[0x5aa02a,0x6fb533,0x4a8c22],fog:0xd9a07a,gr:true},{g:mD,f:[0x9a8a3a,0xb09a48,0x7d6e2e],fog:0xe8c08a,gr:false},{g:mS,f:[0x2e4e48,0x3b625a,0xdfe8ee],fog:0xc8d6e2,gr:false}];
 let mapI=0;function setMap(i){if(i==3&&!cityOn)buildCity();mapI=i;const m=MAPS[i];gr.material=m.g;lf.forEach((x,k)=>x.color.set(m.f[k]));scene.fog.color.set(night?0x0a1020:m.fog);gm.visible=m.gr&&!lowQ}
 // WARWORLD V5 — environmental realism layer (additive; original gameplay/collision stays intact)
 (()=>{
