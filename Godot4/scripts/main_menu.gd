@@ -233,7 +233,10 @@ func _select_mode(id: String) -> void:
         button.modulate = GOLD if key == id else WHITE
 
 func _launch_selected() -> void:
-    _launch_mode(selected_mode)
+    if selected_mode == "real_world":
+        _open_section("real_world")
+    else:
+        _launch_mode(selected_mode)
 
 func _add_action(parent: HFlowContainer, caption: String, section: String) -> void:
     var button := Button.new()
@@ -255,7 +258,7 @@ func _open_section(section: String) -> void:
     box.add_theme_constant_override("separation", 12)
     section_panel.add_child(box)
     var heading := Label.new()
-    var names := {"avatar":"🪖  MON AVATAR", "arsenal":"🔫  ATELIER D’ARMES", "settings":"⚙  PARAMÈTRES", "premium":"💎  BOUTIQUE PREMIUM", "support":"❤  SOUTENIR WARWORLD", "store":"🛍  BOUTIQUE WARWORLD", "social":"👥  AMIS & MESSAGES", "feedback":"✉  COMMENTAIRES"}
+    var names := {"avatar":"🪖  MON AVATAR", "arsenal":"🔫  ATELIER D’ARMES", "settings":"⚙  PARAMÈTRES", "premium":"💎  BOUTIQUE PREMIUM", "support":"❤  SOUTENIR WARWORLD", "store":"🛍  BOUTIQUE WARWORLD", "social":"👥  AMIS & MESSAGES", "feedback":"✉  COMMENTAIRES", "real_world":"🌍  REAL WORLD · CHOISIR UN LIEU"}
     heading.text = str(names.get(section, "WARWORLD"))
     heading.add_theme_font_size_override("font_size", 25)
     heading.add_theme_color_override("font_color", GOLD)
@@ -267,6 +270,7 @@ func _open_section(section: String) -> void:
         "store": _build_store_panel(box)
         "social": _build_social_panel(box)
         "feedback": _build_feedback_panel(box)
+        "real_world": _build_real_world_panel(box)
         "premium", "support": _build_payment_info(box, section)
     var back := Button.new()
     back.text = "← RETOUR AU MENU"
@@ -851,6 +855,77 @@ func _submit_player_feedback(category: OptionButton, message: TextEdit, status: 
         status.text = "Commentaire envoyé à l’équipe WARWORLD."
     else:
         status.text = str(result.get("data", {}).get("error", result.error))
+
+func _build_real_world_panel(parent: VBoxContainer) -> void:
+    _add_section_text(parent, "REAL WORLD · Terrain 3D construit avec les données IGN (orthophoto + relief) et OpenStreetMap (routes, bâtiments, arbres). La recherche manuelle fonctionne sans GPS.")
+    var location := LineEdit.new()
+    location.text = "Vendeuvre-du-Poitou, France"
+    location.placeholder_text = "Ville ou adresse en France…"
+    location.custom_minimum_size.y = 48
+    parent.add_child(location)
+    var status := Label.new()
+    status.text = "Lieu par défaut : Vendeuvre-du-Poitou · Vienne"
+    status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    status.add_theme_color_override("font_color", CYAN)
+    parent.add_child(status)
+    var search := Button.new()
+    search.text = "RECHERCHER LE LIEU"
+    search.custom_minimum_size.y = 46
+    search.pressed.connect(_geocode_real_world.bind(location, status))
+    parent.add_child(search)
+    var launch := Button.new()
+    launch.text = "LANCER REAL WORLD"
+    launch.custom_minimum_size.y = 52
+    launch.add_theme_color_override("font_color", Color("#15120c"))
+    launch.add_theme_stylebox_override("normal", _stylebox(GOLD, GOLD, 8))
+    launch.pressed.connect(_launch_real_world.bind(location, status))
+    parent.add_child(launch)
+
+func _geocode_real_world(location: LineEdit, status: Label) -> void:
+    var query := location.text.strip_edges()
+    if query.length() < 3:
+        status.text = "Saisis une ville ou une adresse."
+        return
+    status.text = "Recherche IGN en cours…"
+    var url := "https://data.geopf.fr/geocodage/search?q=" + query.uri_encode() + "&index=address%2Cpoi&limit=1"
+    var request := HTTPRequest.new()
+    request.timeout = 15.0
+    add_child(request)
+    var error := request.request(url)
+    if error != OK:
+        request.queue_free()
+        status.text = "Impossible de démarrer la recherche."
+        return
+    var response: Array = await request.request_completed
+    request.queue_free()
+    if int(response[1]) < 200 or int(response[1]) >= 300:
+        status.text = "Service de recherche IGN indisponible."
+        return
+    var parsed: Variant = JSON.parse_string((response[3] as PackedByteArray).get_string_from_utf8())
+    if not parsed is Dictionary or parsed.get("features", []).is_empty():
+        status.text = "Lieu introuvable. Essaie avec une ville et un département."
+        return
+    var feature: Dictionary = parsed.features[0]
+    var coordinates: Array = feature.get("geometry", {}).get("coordinates", [])
+    if coordinates.size() < 2:
+        status.text = "Coordonnées indisponibles pour ce lieu."
+        return
+    var label := str(feature.get("properties", {}).get("label", query))
+    get_tree().root.set_meta("real_world_lon", float(coordinates[0]))
+    get_tree().root.set_meta("real_world_lat", float(coordinates[1]))
+    get_tree().root.set_meta("real_world_name", label)
+    status.text = "Lieu sélectionné : " + label
+
+func _launch_real_world(location: LineEdit, status: Label) -> void:
+    if not get_tree().root.has_meta("real_world_lat") or location.text.strip_edges().to_lower().begins_with("vendeuvre"):
+        get_tree().root.set_meta("real_world_lat", 46.73464)
+        get_tree().root.set_meta("real_world_lon", 0.30899)
+        get_tree().root.set_meta("real_world_name", "Vendeuvre-du-Poitou")
+    elif str(get_tree().root.get_meta("real_world_name", "")) == "":
+        await _geocode_real_world(location, status)
+    if not get_tree().root.has_meta("real_world_lat"):
+        return
+    _launch_mode("real_world")
 
 func _build_payment_info(parent: VBoxContainer, section: String) -> void:
     if section == "premium":
