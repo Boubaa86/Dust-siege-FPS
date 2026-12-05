@@ -1,0 +1,68 @@
+name: Build and publish WARWORLD Windows EXE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: warworld-windows-exe
+  cancel-in-progress: false
+
+jobs:
+  build-exe:
+    name: Build WARWORLD Windows EXE
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop-wrapper
+    steps:
+      - name: Checkout WARWORLD
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-wrapper/package.json
+      - name: Install desktop dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build portable Windows EXE
+        run: npm run dist:win
+      - name: Verify executable
+        shell: pwsh
+        run: |
+          $exe = "dist/WARWORLD.exe"
+          if (!(Test-Path $exe)) { throw "WARWORLD.exe was not generated." }
+          $item = Get-Item $exe
+          if ($item.Length -lt 50000000) { throw "The generated EXE is unexpectedly small." }
+          Write-Host "WARWORLD.exe generated: $($item.Length) bytes"
+      - name: Upload EXE build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Windows-EXE-${{ github.run_number }}
+          path: desktop-wrapper/dist/WARWORLD.exe
+          if-no-files-found: error
+      - name: Publish or replace the Hub EXE
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-latest
+          name: WARWORLD Windows — dernière version
+          target_commitish: main
+          body: |
+            Application Windows portable WARWORLD générée automatiquement.
+            Elle ouvre le jeu en ligne et nécessite Internet.
+            Build GitHub : ${{ github.run_number }}
+            Commit : ${{ github.sha }}
+          files: desktop-wrapper/dist/WARWORLD.exe
+          overwrite_files: true
+          make_latest: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
