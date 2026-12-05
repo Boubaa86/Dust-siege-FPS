@@ -945,8 +945,11 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
     var data: Dictionary = result.get("data", {})
     var team: Variant = data.get("team")
     if is_instance_valid(social_nickname_input):
-        social_nickname_input.text = str(data.get("nickname", ProfileStore.profile.get("display_name", "Soldat")))
-        ProfileStore.profile["display_name"] = social_nickname_input.text
+        var server_nickname := str(data.get("nickname", "")).strip_edges()
+        if server_nickname.is_empty():
+            server_nickname = str(ProfileStore.profile.get("display_name", "Soldat"))
+        social_nickname_input.text = server_nickname
+        ProfileStore.profile["display_name"] = server_nickname
         ProfileStore.save_profile()
     status.text = "Amis : %d · demandes reçues : %d" % [data.get("friends", []).size(), data.get("incoming", []).size()]
     var section := VBoxContainer.new()
