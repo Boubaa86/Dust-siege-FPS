@@ -1560,7 +1560,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   ['#b59a6d',['#dfc58f','#806443','#e8d5a7','#9d774a','#69553d'],919,0.10],
   ['#d9e2e4',['#ffffff','#a9bbc1','#7c9097','#f2f5f3','#c3d0d3'],1020,0.055]
  ];
- MAPS.forEach((m,i)=>{
+ MAPS.slice(0,groundDefs.length).forEach((m,i)=>{
   const p=pbrGround(...groundDefs[i]);
   m.g.map=p.map;m.g.bumpMap=p.bumpMap;m.g.bumpScale=groundDefs[i][3];m.g.roughness=.94;m.g.roughnessMap=p.roughnessMap;m.g.needsUpdate=true;
  });
