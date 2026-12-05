@@ -4,13 +4,14 @@ This folder begins the native Unity 6 port. It is separate from the production b
 
 ## Current native foundation
 - Unity 6 project and pinned package manifest.
-- Native local 3D scene, CharacterController movement and two-thumb mobile touch input.
+- Native local 3D scene, CharacterController movement and split-zone two-thumb mobile controls.
+- Local hitscan training weapon with magazine, reload, hit detection, five target dummies and neutralised-target counter.
 - glTFast package for the original GLB soldier asset.
 - A safe importer extracts local 3D/audio/image resources from the historical ZIP into Unity `StreamingAssets`, so runtime resources are packaged with the app and do not depend on a web page.
 - Editor build entry points for Android APK and Windows EXE.
 
 ## Porting status
-The first soldier model is loaded locally in the native test scene. The original walk/run animation GLBs are packaged too, but are not yet wired into an Animator. The existing game modes, maps, shop, progression, multiplayer and saved profiles are not yet fully ported. Do not publish a native APK/EXE until parity and device tests pass.
+The first soldier model is loaded locally in the native test scene. The original walk/run animation GLBs are packaged too, but are not yet wired into an Animator. The native training range is a systems test, not one of the final game modes. The existing game modes, maps, shop, progression, multiplayer and saved profiles are not yet fully ported. Do not publish a native APK/EXE until parity and device tests pass.
 
 Before opening Unity, run `python scripts/import-warworld-assets.py --clean` from the repository root; this copies the original GLB files into the local `StreamingAssets` folder. Then open the `Unity6` folder with Unity Hub using Unity 6. The editor build menu is under **WARWORLD > Native Build**.
 

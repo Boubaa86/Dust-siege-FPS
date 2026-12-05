@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 using UnityEngine.UI;
 
-/// <summary>Local Unity runtime proof with the original soldier model loaded from packaged assets.</summary>
+/// <summary>Local Unity runtime proof with packaged soldier model and a basic training range.</summary>
 public sealed class NativeBootstrap : MonoBehaviour
 {
     private GameObject player;
@@ -27,6 +27,8 @@ public sealed class NativeBootstrap : MonoBehaviour
         sun.intensity = 1.15f;
         sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
 
+        CreateTrainingRange();
+
         player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         player.name = "Native_Player";
         player.transform.position = new Vector3(0f, 1f, 0f);
@@ -46,7 +48,23 @@ public sealed class NativeBootstrap : MonoBehaviour
         controller.radius = .34f;
         controller.center = Vector3.zero;
         player.AddComponent<NativeWalkController>();
+        player.AddComponent<NativeCombatController>();
         AddStatusCanvas();
+    }
+
+    private static void CreateTrainingRange()
+    {
+        float[] distances = { 9f, 14f, 20f, 27f, 35f };
+        float[] lanes = { -3f, 0f, 3f, -1.5f, 1.5f };
+        for (int i = 0; i < distances.Length; i++)
+        {
+            GameObject target = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            target.name = "Native_Target_" + (i + 1);
+            target.transform.position = new Vector3(lanes[i], 1f, distances[i]);
+            target.transform.localScale = new Vector3(.72f, 1.05f, .72f);
+            target.GetComponent<Renderer>().material = MaterialFor(new Color(.42f, .19f, .12f));
+            target.AddComponent<NativeTargetDummy>();
+        }
     }
 
     private async void Start()
