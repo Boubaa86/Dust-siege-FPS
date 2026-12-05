@@ -36,7 +36,29 @@ func _build_menu() -> void:
     var glow := ColorRect.new()
     glow.color = Color(0.10, 0.17, 0.22, 0.35)
     glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
     add_child(glow)
+    var gradient := Gradient.new()
+    gradient.colors = PackedColorArray([Color(0.08, 0.24, 0.31, 0.42), Color(0.03, 0.08, 0.12, 0.0)])
+    gradient.offsets = PackedFloat32Array([0.0, 1.0])
+    var gradient_texture := GradientTexture2D.new()
+    gradient_texture.gradient = gradient
+    gradient_texture.fill = GradientTexture2D.FILL_RADIAL
+    gradient_texture.fill_from = Vector2(0.5, 0.12)
+    gradient_texture.fill_to = Vector2(0.5, 0.88)
+    gradient_texture.width = 1024
+    gradient_texture.height = 1024
+    var glow_texture := TextureRect.new()
+    glow_texture.texture = gradient_texture
+    glow_texture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    glow_texture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(glow_texture)
+    var accent := ColorRect.new()
+    accent.color = CYAN
+    accent.anchor_right = 1.0
+    accent.offset_bottom = 2.0
+    accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    add_child(accent)
 
     var scroll := ScrollContainer.new()
     menu_scroll = scroll
@@ -62,8 +84,11 @@ func _build_menu() -> void:
     var title := Label.new()
     title.text = "WARWORLD"
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    title.add_theme_font_size_override("font_size", 62 if get_viewport_rect().size.x > 600.0 else 44)
-    title.add_theme_color_override("font_color", Color("#edbd70"))
+    title.add_theme_font_size_override("font_size", 72 if get_viewport_rect().size.x > 600.0 else 44)
+    title.add_theme_color_override("font_color", WHITE)
+    title.add_theme_color_override("font_shadow_color", Color("#70d9ee", 0.55))
+    title.add_theme_constant_override("shadow_offset_x", 0)
+    title.add_theme_constant_override("shadow_offset_y", 2)
     body.add_child(title)
     var subtitle := Label.new()
     subtitle.text = "F P S   T A C T I Q U E"
@@ -283,8 +308,8 @@ func _add_action(parent: HFlowContainer, caption: String, section: String) -> vo
     button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     button.add_theme_font_size_override("font_size", 13)
     button.add_theme_color_override("font_color", WHITE)
-    button.add_theme_stylebox_override("normal", _stylebox(Color("#142432"), Color("#456174"), 8))
-    button.add_theme_stylebox_override("hover", _stylebox(Color("#233b4a"), CYAN, 8))
+    button.add_theme_stylebox_override("normal", _stylebox(Color("#111e29"), Color("#70d9ee"), 16))
+    button.add_theme_stylebox_override("hover", _stylebox(Color("#203b49"), CYAN, 16))
     button.pressed.connect(_open_section.bind(section))
     parent.add_child(button)
 
@@ -1124,7 +1149,10 @@ func _launch_mode(mode_id: String) -> void:
     get_tree().change_scene_to_file(GAME_SCENE)
 
 func _style_panel(panel: PanelContainer) -> void:
-    panel.add_theme_stylebox_override("panel", _stylebox(Color("#0c1721"), Color("#385568"), 12))
+    var style := _stylebox(Color("#0d1822"), Color("#3d6475"), 14)
+    style.shadow_color = Color(0, 0, 0, 0.35)
+    style.shadow_size = 8
+    panel.add_theme_stylebox_override("panel", style)
 
 func _stylebox(fill: Color, border: Color, radius: int) -> StyleBoxFlat:
     var style := StyleBoxFlat.new()
