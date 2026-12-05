@@ -1,6 +1,9 @@
 name: WARWORLD Godot 4 native builds
 
 on:
+  push:
+    branches:
+      - "migration/godot4-combat-core-v1"
   pull_request:
     paths:
       - "Godot4/**"
