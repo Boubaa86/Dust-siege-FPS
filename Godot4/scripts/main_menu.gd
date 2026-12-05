@@ -559,7 +559,7 @@ func _rebuild_avatar_model() -> void:
             var soldier := packed.instantiate() as Node3D
             if soldier:
                 soldier.rotation.x = -PI * 0.5
-                soldier.scale = Vector3.ONE * 1.9
+                soldier.scale = Vector3.ONE
                 avatar_model.add_child(soldier)
                 return
     _build_procedural_preview_soldier(gear)
