@@ -14,6 +14,9 @@ var target: Node3D
 var attack_timer := 0.0
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var dead := false
+var imported_soldier: Node3D
+var animation_player: AnimationPlayer
+var infected := false
 
 func _ready() -> void:
     health = max_health
@@ -43,6 +46,7 @@ func _physics_process(delta: float) -> void:
     if dead or not is_instance_valid(target):
         velocity.x = move_toward(velocity.x, 0.0, move_speed * 4.0 * delta)
         velocity.z = move_toward(velocity.z, 0.0, move_speed * 4.0 * delta)
+        SoldierAnimation.set_motion(animation_player, false)
         move_and_slide()
         return
 
@@ -68,6 +72,7 @@ func _physics_process(delta: float) -> void:
         velocity.y -= gravity * delta
     else:
         velocity.y = 0.0
+    SoldierAnimation.set_motion(animation_player, velocity.length() > 0.1, velocity.length() > move_speed * 0.8)
     move_and_slide()
 
 func set_infected(enabled: bool) -> void:
