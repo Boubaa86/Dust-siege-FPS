@@ -1894,11 +1894,25 @@ const dsBaseGadget=gadget;gadget=function(){if(drv||dsNearestVehicle()){dsVehicl
 
 // Custom modes do not start enemy waves. Existing modes keep their original wave logic.
 const dsBaseNextWave=nextWave;
-nextWave=function(){if(mode==='parcours'||mode==='creative'){wave=0;toSpawn=-1;$('wave').textContent=mode==='parcours'?'PARCOURS':'CRÉATIF';hud();return}return dsBaseNextWave()};
+nextWave=function(){
+ if(mode==='parcours'||mode==='creative'||mode==='training'){wave=0;toSpawn=-1;$('wave').textContent=mode==='parcours'?'PARCOURS':mode==='creative'?'CRÉATIF':'ENTRAÎNEMENT';hud();return}
+ const result=dsBaseNextWave();
+ if(mode==='survieplus')toSpawn+=Math.max(3,wave*2);
+ if(mode==='extraction')toSpawn=6+wave*2;
+ if(mode==='specialops')toSpawn=5+wave;
+ if(mode==='totalwar')toSpawn=5+wave*2;
+ hud();return result;
+};
 function dsModeButton(label,key,emoji,description,mapIndex){const b=document.createElement('button');b.className='mc';b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+description+'</small></span>';b.onclick=()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}mode=key;setMap(mapIndex);ac=ac||new (window.AudioContext||window.webkitAudioContext)();$('go').onclick()};document.getElementById('modes').appendChild(b)}
 // WARWORLD V36 — conserver les 10 modes natifs et placer les modes créatifs en premier.
 dsModeButton('PARCOURS','parcours','🏁','Checkpoint, sauts et chrono',5);
 dsModeButton('CRÉATIF','creative','🛠','Construis librement ta base',6);
+/* WARWORLD ULTIMATE — nouveaux modes jouables, réutilisant le moteur et les commandes existants. */
+dsModeButton('SURVIE EXTRÊME','survieplus','🔥','Vagues renforcées, ennemis plus résistants',0);
+dsModeButton('EXTRACTION','extraction','🚁','Survis aux vagues puis rejoins la zone d’extraction',0);
+dsModeButton('GUERRE TOTALE','totalwar','🚩','Capture trois secteurs stratégiques',0);
+dsModeButton('OPÉRATIONS SPÉCIALES','specialops','🎯','Mission tactique : élimine 15 ennemis',0);
+dsModeButton('ENTRAÎNEMENT','training','🎓','Terrain de tir avec cibles immobiles',0);
 const dsModeList=document.getElementById('modes');
 if(dsModeList){
   const dsAdded=Array.from(dsModeList.querySelectorAll('.mc')).slice(-2);
@@ -1906,6 +1920,52 @@ if(dsModeList){
 }
 const dsBaseGo=$('go').onclick;
 $('go').onclick=function(e){const chosen=mode;if(chosen==='parcours')setMap(5);else if(chosen==='creative')setMap(6);const out=dsBaseGo.call(this,e);dsClearCourse();dsBuildPanel.style.display='none';if(chosen==='parcours'){dsCreativeRemoveAll();pos.set(0,1.7,0);yaw=0;wave=0;toSpawn=-1;dsBuildCourse();$('wave').textContent='PARCOURS';hud()}else if(chosen==='creative'){dsCreativeLoad();pos.set(0,1.7,0);yaw=0;wave=0;toSpawn=-1;dsBuildPanel.style.display='block';$('wave').textContent='CRÉATIF';hud()}else{dsCreativeRemoveAll();}dsSprintBtn.style.display=dsVehicleBtn.style.display=dsMedkitBtn.style.display='flex';return out};
+/* Modes Ultimate : préparation des objectifs sans remplacer les commandes de base. */
+const wwMission={kind:'',startKills:0,progress:0,index:0,extract:false,done:false,marker:null,targets:[]};
+function wwMissionHud(text){
+ let el=document.getElementById('wwMissionHud');
+ if(!el){el=document.createElement('div');el.id='wwMissionHud';el.style.cssText='position:fixed;z-index:18;top:calc(112px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);max-width:90vw;padding:9px 13px;border:1px solid #d9a441aa;border-radius:10px;background:#07131de8;color:#fff;text-align:center;font:700 12px Arial;pointer-events:none;box-shadow:0 4px 16px #0008';document.body.appendChild(el)}
+ el.textContent=text;el.style.display='block';
+}
+function wwMissionMarker(x,z,color){
+ if(wwMission.marker){scene.remove(wwMission.marker);wwMission.marker=null}
+ const g=new T.Group(),mat=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.7,metalness:.35,roughness:.35});
+ const ring=new T.Mesh(new T.TorusGeometry(3,.13,8,32),mat);ring.rotation.x=Math.PI/2;ring.position.y=.18;g.add(ring);
+ const beam=new T.Mesh(new T.CylinderGeometry(.08,.2,3.8,8),new T.MeshBasicMaterial({color,transparent:true,opacity:.22}));beam.position.y=2;g.add(beam);
+ const light=new T.PointLight(color,1.8,14);light.position.y=2;g.add(light);
+ g.position.set(x,0,z);scene.add(g);wwMission.marker=g;
+}
+function wwMissionReset(kind){
+ if(wwMission.marker)scene.remove(wwMission.marker);
+ wwMission.kind=kind;wwMission.startKills=kills;wwMission.progress=0;wwMission.index=0;wwMission.extract=false;wwMission.done=false;wwMission.targets=[];
+ const h=document.getElementById('wwMissionHud');if(h)h.style.display='none';
+ if(kind==='totalwar'){wwMissionMarker(0,-22,0x55d6a5);wwMissionHud('GUERRE TOTALE · Secteur 1/3 · Capture la zone');}
+ if(kind==='extraction')wwMissionHud('EXTRACTION · Termine les vagues pour débloquer l’extraction');
+ if(kind==='specialops')wwMissionHud('OPÉRATIONS SPÉCIALES · Éliminations : 0/15');
+ if(kind==='training')wwMissionHud('ENTRAÎNEMENT · Tire sur les cibles et entraîne-toi');
+}
+function wwMissionFinish(message,reward){
+ if(wwMission.done)return;wwMission.done=true;toSpawn=-1;
+ if(wwMission.marker){scene.remove(wwMission.marker);wwMission.marker=null}
+ score+=reward;cash+=Math.round(reward*.4);saveAcct();hud();wwMissionHud('MISSION RÉUSSIE · '+message+' · +'+reward+' XP');
+ banner('🏆 '+message);
+}
+const wwBaseMissionUpgrades=upgrades;
+upgrades=function(){
+ if(mode==='extraction'&&wave>=3&&!wwMission.extract&&!wwMission.done){
+   wwMission.extract=true;toSpawn=-1;wwMission.progress=0;wwMissionMarker(0,-44,0x4bd5a5);
+   wwMissionHud('EXTRACTION DÉBLOQUÉE · Rejoins la zone verte et tiens 5 secondes');say('Point d’extraction disponible. Rejoignez la zone.');
+   return;
+ }
+ return wwBaseMissionUpgrades();
+};
+const wwBaseMissionMkEn=mkEn;
+mkEn=function(x,z,boss){
+ wwBaseMissionMkEn(x,z,boss);
+ const e=en[en.length-1];
+ if(e&&mode==='survieplus'){e.hp=Math.round(e.hp*1.35);e.mh=e.hp;e.sp*=1.16;}
+};
+
 
 // Add a small creative-mode hint and keep the new buttons from covering the menu.
 const dsModeHint=document.createElement('p');dsModeHint.textContent='SPRINT : Maj / bouton tactile · Véhicules : Y / bouton AUTO · Soins : K / bouton + SOIN';dsModeHint.style.cssText='font:11px Arial;color:#d8d8d8;opacity:.75;max-width:430px;text-align:center';document.getElementById('menu').appendChild(dsModeHint);
@@ -1913,6 +1973,37 @@ const dsModeHint=document.createElement('p');dsModeHint.textContent='SPRINT : Ma
 // Post-physics features: walk up the boulder ramp, trigger course gates and collect secrets.
 const dsBaseUpdate=update;
 update=function(dt){dsBaseUpdate(dt);const ground=dsRockHeight(pos.x,pos.z);if(ground>=0&&jy<ground){jy=ground;jv=0;pos.y=1.7+jy}dsCourseUpdate();dsSecretUpdate();if(dsRockHeight(pos.x,pos.z)>=0&&document.body.classList.contains('touch')&&playing){const h=document.getElementById('dsRockHint');if(h)h.style.display='block'}else{const h=document.getElementById('dsRockHint');if(h)h.style.display='none'}};
+const wwBaseMissionUpdate=update;
+update=function(dt){
+ wwBaseMissionUpdate(dt);
+ if(!playing||wwMission.done)return;
+ if(mode==='totalwar'){
+   const sectors=[[0,-22],[25,18],[-28,25]],p=sectors[wwMission.index];
+   if(!p)return;
+   const d=Math.hypot(pos.x-p[0],pos.z-p[1]);
+   if(d<7)wwMission.progress=Math.min(18,wwMission.progress+dt);
+   else wwMission.progress=Math.max(0,wwMission.progress-dt*.45);
+   wwMissionHud('GUERRE TOTALE · Secteur '+(wwMission.index+1)+'/3 · '+Math.floor(wwMission.progress/18*100)+'%');
+   if(wwMission.progress>=18){
+     wwMission.index++;wwMission.progress=0;
+     if(wwMission.index>=3)wwMissionFinish('Trois secteurs capturés',900);
+     else{const q=sectors[wwMission.index];wwMissionMarker(q[0],q[1],0x55d6a5);banner('SECTEUR CAPTURÉ');}
+   }
+ }else if(mode==='extraction'&&wwMission.extract){
+   const alive=en.filter(e=>!e.dead).length,d=Math.hypot(pos.x,pos.z+44);
+   if(alive===0&&d<6)wwMission.progress=Math.min(5,wwMission.progress+dt);
+   else wwMission.progress=Math.max(0,wwMission.progress-dt*.8);
+   wwMissionHud('EXTRACTION · '+(alive?'Zone contestée · élimine les ennemis':d>=6?'Rejoins la zone verte':'Extraction en cours · '+Math.floor(wwMission.progress/5*100)+'%'));
+   if(wwMission.progress>=5)wwMissionFinish('Extraction réussie',750);
+ }else if(mode==='specialops'){
+   const n=kills-wwMission.startKills;
+   wwMissionHud('OPÉRATIONS SPÉCIALES · Éliminations : '+Math.min(15,n)+'/15');
+   if(n>=15)wwMissionFinish('Objectif prioritaire neutralisé',800);
+ }else if(mode==='training'){
+   const remaining=en.filter(e=>!e.dead).length;
+   wwMissionHud('ENTRAÎNEMENT · Cibles restantes : '+remaining+' · Déplace-toi, vise et tire');
+ }
+};
 
 // Hide custom touch controls outside the active game; original HUD remains untouched.
 const dsBaseHud=hud;
@@ -1964,6 +2055,19 @@ dsCreativePlace=function(kind){
 };
 
 // Affiche clairement le meilleur temps et masque l'interface de course hors du mode Parcours.
+const wwBaseUltimateGo=$('go').onclick;
+$('go').onclick=function(e){
+ const result=wwBaseUltimateGo.call(this,e);
+ wwMissionReset(mode);
+ if(mode==='training'){
+   toSpawn=-1;wave=0;
+   for(const [x,z] of [[-8,-15],[0,-19],[8,-15],[-14,-28],[14,-28]]){
+     mkEn(x,z,false);const target=en[en.length-1];if(target){target.sp=0;target.t=1e9;target.hp=150;target.mh=150;target.ty='training';target.g.scale.setScalar(.82);}
+   }
+   $('wave').textContent='ENTRAÎNEMENT';hud();
+ }
+ return result;
+};
 const dsV22Go=$('go').onclick;
 $('go').onclick=function(e){const result=dsV22Go.call(this,e);if(mode!=='parcours')dsCourseInfo.style.display='none';else{dsCourseInfo.style.display='block';dsV22FinishSeen=false}return result};
 const dsV24BaseGadget=gadget;
