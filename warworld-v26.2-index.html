@@ -1768,6 +1768,31 @@ const dsBaseGadget=gadget;gadget=function(){if(drv||dsNearestVehicle()){dsVehicl
 const dsBaseNextWave=nextWave;
 nextWave=function(){if(mode==='parcours'||mode==='creative'){wave=0;toSpawn=-1;$('wave').textContent=mode==='parcours'?'PARCOURS':'CRÉATIF';hud();return}return dsBaseNextWave()};
 function dsModeButton(label,key,emoji,description,mapIndex){const b=document.createElement('button');b.className='mc';b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+description+'</small></span>';b.onclick=()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}mode=key;setMap(mapIndex);ac=ac||new (window.AudioContext||window.webkitAudioContext)();$('go').onclick()};document.getElementById('modes').appendChild(b)}
+// WARWORLD V35 — restauration du sélecteur complet de modes sans toucher aux modes existants.
+function dsRestoreModeButton(label,key,emoji,description,mapIndex){
+  if(document.querySelector('#modes [data-ww-mode="'+key+'"]'))return;
+  const b=document.createElement('button');b.type='button';b.className='mc';b.dataset.wwMode=key;
+  b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+description+'</small></span>';
+  b.addEventListener('click',()=>{
+    if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}
+    mode=key;setMap(mapIndex);ac=ac||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);
+    $('go').onclick();
+  });
+  const realWorld=document.getElementById('ds-real-world-launch');
+  document.getElementById('modes').insertBefore(b,realWorld||null);
+}
+[
+ ['SURVIE','survie','🛡️','Survis aux vagues et améliore ton équipement',0],
+ ['BLITZ','blitz','⚡','Combats rapides et rythme intense',1],
+ ['CONTRÔLE DE ZONE','zone','🎯','Défends les secteurs et repousse les ennemis',3],
+ ['INFECTION','zombie','🧟','Affronte les vagues infectées',3],
+ ['CAMPAGNE','camp','🎖️','Progression et missions en solo',0],
+ ['BOSS RUSH','boss','☠️','Affronte des boss plus résistants',4],
+ ['DUEL','pvp','⚔️','Affrontement joueur contre joueur',2],
+ ['ARÈNE','arena','🏟️','Combat dans l’arène urbaine',3],
+ ['COOP','coop','🤝','Affronte les vagues avec tes alliés',0],
+ ['COOP SERVEUR','coopS','🌐','Partie coop via le serveur',4]
+].forEach(v=>dsRestoreModeButton(...v));
 dsModeButton('PARCOURS','parcours','🏁','Checkpoint, sauts et chrono',5);
 dsModeButton('CRÉATIF','creative','🛠','Construis librement ta base',6);
 const dsBaseGo=$('go').onclick;
