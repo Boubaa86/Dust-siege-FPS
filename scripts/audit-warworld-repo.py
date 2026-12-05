@@ -53,6 +53,23 @@ def parse_html(path, text):
             check_js(code, f"{path} inline script #{index + 1}", attrs.get("type", "").lower() == "module")
     return parser.scripts
 
+# Ensure the heavy V6 environment pass does not monopolize the startup thread.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    required_mobile_yields = (
+        "(async()=>{",
+        "async function pbrGround(",
+        "const size=512",
+        "if(i%1000===999)await new Promise(resolve=>setTimeout(resolve,0))",
+        "const p=await pbrGround(...groundDefs[i])",
+    )
+    missing = [marker for marker in required_mobile_yields if marker not in game_source]
+    if missing:
+        failures += 1
+        print("FAIL V6 mobile startup work is not chunked:", ", ".join(missing))
+    else:
+        print("PASS V6 mobile startup work is asynchronous and chunked")
+
 # Detect the V6 callback shape that returns an inner function instead of coordinates.
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
