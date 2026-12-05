@@ -2,36 +2,34 @@
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class NativeBuild
 {
     [MenuItem("WARWORLD/Native Build/Build Android APK")]
-    public static void BuildAndroid() => Build(BuildTarget.Android, "Builds/Android/WARWORLD.apk");
+    public static void BuildAndroid()
+    {
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        Build(BuildTarget.Android, "Builds/Android/WARWORLD.apk");
+    }
 
     [MenuItem("WARWORLD/Native Build/Build Windows EXE")]
-    public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/WARWORLD.exe");
-
-    private static void EnsureNativeScene()
-    {
-        const string scenePath = "Assets/Warworld/Scenes/NativeTest.unity";
-        if (AssetDatabase.LoadAssetAtPath<SceneAsset>(scenePath) != null) return;
-        if (!AssetDatabase.IsValidFolder("Assets/Warworld/Scenes"))
-            AssetDatabase.CreateFolder("Assets/Warworld", "Scenes");
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        new GameObject("WARWORLD_Native_Bootstrap").AddComponent<NativeBootstrap>();
-        EditorSceneManager.SaveScene(scene, scenePath);
-        AssetDatabase.Refresh();
-    }
+    public static void BuildWindows() =>
+        Build(BuildTarget.StandaloneWindows64, "Builds/Windows/WARWORLD.exe");
 
     private static void Build(BuildTarget target, string output)
     {
-        EnsureNativeScene();
+        NativeSceneSetup.CreateOrRepairScene();
+        if (!BuildPipeline.IsBuildTargetSupported(BuildPipeline.GetBuildTargetGroup(target), target))
+            throw new System.Exception("The Unity Build Support module for " + target + " is not installed.");
+
         Directory.CreateDirectory(Path.GetDirectoryName(output));
-        var options = new BuildPlayerOptions {
-            scenes = new[] { "Assets/Warworld/Scenes/NativeTest.unity" },
-            locationPathName = output, target = target, options = BuildOptions.StrictMode
+        var options = new BuildPlayerOptions
+        {
+            scenes = new[] { NativeSceneSetup.ScenePath },
+            locationPathName = output,
+            target = target,
+            options = BuildOptions.StrictMode
         };
         BuildReport report = BuildPipeline.BuildPlayer(options);
         if (report.summary.result != BuildResult.Succeeded)
