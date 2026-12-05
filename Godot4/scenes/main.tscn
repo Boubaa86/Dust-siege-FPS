@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 
@@ -8,6 +8,24 @@ size = Vector2(100, 100)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.16, 0.22, 0.17, 1)
 roughness = 0.92
+
+[sub_resource type="Environment" id="Environment_world"]
+background_mode = 1
+background_color = Color(0.43, 0.57, 0.68, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.78, 0.82, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(100, 0.3, 100)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.38
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
+radius = 0.38
+height = 1.8
 
 [node name="WarworldPrototype" type="Node3D"]
 
@@ -64,21 +82,3 @@ offset_top = 16.0
 offset_right = 440.0
 offset_bottom = 48.0
 text = "WARWORLD — GODOT 4 MIGRATION PROTOTYPE"
-
-[sub_resource type="Environment" id="Environment_world"]
-background_mode = 1
-background_color = Color(0.43, 0.57, 0.68, 1)
-ambient_light_source = 3
-ambient_light_color = Color(0.72, 0.78, 0.82, 1)
-ambient_light_energy = 0.55
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
-size = Vector3(100, 0.3, 100)
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
-radius = 0.38
-height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_player"]
-radius = 0.38
-height = 1.8
