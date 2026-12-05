@@ -101,7 +101,7 @@ if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
     mobile_markers = (
         "const wwMobile=('ontouchstart' in window)",
-        "const grassCount=wwMobile?4500:14000",
+        "const grassCount=wwMobile?7000:18000",
         "const size=wwMobile?256:512",
         "const mottleCount=wwMobile?1000:4000,grainCount=wwMobile?3000:12000",
         "count=Math.max(1,Math.round(count*(wwMobile?.65:1)))",
