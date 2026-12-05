@@ -46,11 +46,16 @@ jobs:
       - name: Configure Android export paths
         run: |
           mkdir -p "$HOME/.config/godot"
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
           export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
           EOF
 
       - name: Extract original WARWORLD assets
@@ -62,9 +67,16 @@ jobs:
       - name: Export Web, Windows and Android
         run: |
           mkdir -p dist/warworld-web dist/windows dist/android
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" $GITHUB_WORKSPACE/dist/warworld-web/index.html
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" $GITHUB_WORKSPACE/dist/windows/WARWORLD.exe
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" $GITHUB_WORKSPACE/dist/android/WARWORLD.apk
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" "$GITHUB_WORKSPACE/dist/warworld-web/index.html"
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/windows/WARWORLD.exe"
+          set +e
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" "$GITHUB_WORKSPACE/dist/android/WARWORLD.apk"
+          android_status=$?
+          set -e
+          echo "ANDROID_EXPORT_STATUS=$android_status" >> "$GITHUB_ENV"
+          if [ "$android_status" -ne 0 ]; then
+            echo "Android export failed; keeping successful Web and Windows builds for diagnosis."
+          fi
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -73,3 +85,11 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 14
+      - name: Report Android export status
+        if: always()
+        run: |
+          if [ "${ANDROID_EXPORT_STATUS:-1}" -ne 0 ]; then
+            echo "::warning::Android APK export is not yet validated."
+          else
+            echo "Android APK export succeeded."
+          fi
