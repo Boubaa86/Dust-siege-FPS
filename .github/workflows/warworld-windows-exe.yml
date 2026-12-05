@@ -5,7 +5,8 @@ on:
 
 jobs:
   disabled:
-    if: ${{ false }}
-    runs-on: windows-latest
+    name: No-op — legacy wrapper retired
+    runs-on: ubuntu-latest
     steps:
-      - run: echo "Disabled: this old Electron package only opens the online website; it is not a native WARWORLD game build."
+      - name: Explain retirement
+        run: echo "Disabled. This old Electron package only opens the online website; native Unity build will replace it after feature parity."
