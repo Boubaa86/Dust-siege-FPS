@@ -14,8 +14,9 @@ public sealed class NativeBootstrap : MonoBehaviour
 
     private void Awake()
     {
-        Application.targetFrameRate = 60;
+        ConfigureRuntimeQuality();
         Screen.sleepTimeout = SleepTimeout.NeverSleep;
+
         var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
         ground.name = "Native_Test_Ground";
         ground.transform.localScale = new Vector3(12f, 1f, 12f);
@@ -25,7 +26,8 @@ public sealed class NativeBootstrap : MonoBehaviour
         var sun = sunObject.AddComponent<Light>();
         sun.type = LightType.Directional;
         sun.intensity = 1.15f;
-        sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);\n        NativeEnvironmentBuilder.Build(ground, sun);
+        sunObject.transform.rotation = Quaternion.Euler(48f, -32f, 0f);
+        NativeEnvironmentBuilder.Build(ground, sun);
 
         CreateTrainingRange();
 
@@ -41,15 +43,35 @@ public sealed class NativeBootstrap : MonoBehaviour
         cameraObject.transform.SetParent(player.transform, false);
         cameraObject.transform.localPosition = new Vector3(0f, .65f, 0f);
         cameraObject.tag = "MainCamera";
-        cameraObject.AddComponent<Camera>();
+        var camera = cameraObject.AddComponent<Camera>();
+        camera.fieldOfView = 76f;
+        camera.nearClipPlane = .08f;
+        camera.farClipPlane = 180f;
+        camera.allowHDR = !Application.isMobilePlatform;
         cameraObject.AddComponent<AudioListener>();
+
         var controller = player.AddComponent<CharacterController>();
         controller.height = 1.8f;
         controller.radius = .34f;
         controller.center = Vector3.zero;
+        controller.stepOffset = .32f;
+        controller.slopeLimit = 48f;
         player.AddComponent<NativeWalkController>();
         player.AddComponent<NativeCombatController>();
         AddStatusCanvas();
+    }
+
+    private static void ConfigureRuntimeQuality()
+    {
+        QualitySettings.vSyncCount = 0;
+        QualitySettings.antiAliasing = Application.isMobilePlatform ? 2 : 4;
+        QualitySettings.shadowDistance = Application.isMobilePlatform ? 45f : 75f;
+        QualitySettings.shadowResolution = Application.isMobilePlatform
+            ? ShadowResolution.Low : ShadowResolution.Medium;
+        QualitySettings.lodBias = Application.isMobilePlatform ? .8f : 1.25f;
+        QualitySettings.maximumLODLevel = 0;
+        QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
+        Application.targetFrameRate = Application.isMobilePlatform ? 60 : 120;
     }
 
     private static void CreateTrainingRange()
@@ -74,8 +96,19 @@ public sealed class NativeBootstrap : MonoBehaviour
 
     private async Task LoadLocalSoldier()
     {
-        string relativePath = "Warworld/assets/Military_Male_03.glb";
-        string uri = Path.Combine(Application.streamingAssetsPath, relativePath).Replace("\\", "/");
+        const string relativePath = "Warworld/assets/Military_Male_03.glb";
+        string uri;
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            // StreamingAssets is inside the APK/JAR on Android; preserve its jar:file URI.
+            uri = Application.streamingAssetsPath.TrimEnd('/') + "/" + relativePath;
+        }
+        else
+        {
+            string fullPath = Path.GetFullPath(Path.Combine(Application.streamingAssetsPath, relativePath));
+            uri = new Uri(fullPath).AbsoluteUri;
+        }
+
         try
         {
             using (var request = UnityWebRequest.Get(uri))
