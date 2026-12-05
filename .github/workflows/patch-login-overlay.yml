@@ -63,7 +63,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip
+          git add WARWORLD-V25-Historique-Render-Postgres.zip
           if git diff --cached --quiet; then
             echo "Archive already contains the corrected script"
             exit 0
