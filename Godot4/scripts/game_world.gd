@@ -199,14 +199,6 @@ func _make_barriers() -> void:
 
 
 func _build_real_world_environment() -> void:
-    var fallback := StaticBody3D.new()
-    var collision := CollisionShape3D.new()
-    var shape := BoxShape3D.new()
-    shape.size = Vector3(3000, 1, 3000)
-    collision.shape = shape
-    collision.position.y = -0.5
-    fallback.add_child(collision)
-    add_child(fallback)
     var builder := Node3D.new()
     builder.set_script(load("res://scripts/real_world_builder.gd"))
     builder.set("latitude", float(get_tree().root.get_meta("real_world_lat", 46.73464)))
@@ -215,6 +207,15 @@ func _build_real_world_environment() -> void:
     builder.set("name", "RealWorldTerrain")
     add_child(builder)
     builder.connect("status_changed", Callable(self, "_on_real_world_status"))
+    builder.connect("world_ready", Callable(self, "_on_real_world_ready"))
+
+func _on_real_world_ready() -> void:
+    if is_instance_valid(player):
+        player.global_position = Vector3(0, 3, 4)
+        player.set_physics_process(true)
+    if is_instance_valid(status_label):
+        status_label.text = "REAL WORLD · terrain chargé"
+
 
 func _on_real_world_status(message: String) -> void:
     if is_instance_valid(status_label):
@@ -620,6 +621,8 @@ func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0, 3 if mode_id == "real_world" else 1, 4)
     add_child(player)
+    if mode_id == "real_world":
+        player.set_physics_process(false)
     player.health_changed.connect(_on_player_health_changed)
 
 func _build_hud() -> void:
