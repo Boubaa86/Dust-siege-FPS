@@ -1,0 +1,62 @@
+extends CharacterBody3D
+## Lightweight close-combat AI used while the original WARWORLD enemy systems are ported.
+
+signal defeated
+
+@export var max_health := 100
+@export var move_speed := 2.7
+@export var attack_damage := 8
+@export var attack_range := 1.65
+@export var attack_cooldown := 1.15
+
+var health := 100
+var target: Node3D
+var attack_timer := 0.0
+var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
+var dead := false
+
+func _ready() -> void:
+    health = max_health
+
+func set_target(value: Node3D) -> void:
+    target = value
+
+func _physics_process(delta: float) -> void:
+    if dead or not is_instance_valid(target):
+        velocity.x = move_toward(velocity.x, 0.0, move_speed * 4.0 * delta)
+        velocity.z = move_toward(velocity.z, 0.0, move_speed * 4.0 * delta)
+        move_and_slide()
+        return
+
+    attack_timer = maxf(0.0, attack_timer - delta)
+    var offset := target.global_position - global_position
+    offset.y = 0.0
+    var distance := offset.length()
+
+    if distance > attack_range:
+        var direction := offset.normalized()
+        velocity.x = direction.x * move_speed
+        velocity.z = direction.z * move_speed
+        if direction.length_squared() > 0.001:
+            look_at(global_position + direction, Vector3.UP)
+    else:
+        velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
+        velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
+        if attack_timer <= 0.0 and target.has_method("take_damage"):
+            target.call("take_damage", attack_damage)
+            attack_timer = attack_cooldown
+
+    if not is_on_floor():
+        velocity.y -= gravity * delta
+    else:
+        velocity.y = 0.0
+    move_and_slide()
+
+func take_damage(amount: int) -> void:
+    if dead:
+        return
+    health = maxi(0, health - maxi(0, amount))
+    if health <= 0:
+        dead = true
+        defeated.emit()
+        queue_free()
