@@ -405,6 +405,8 @@ detail(bx(.25,.32,.16),armorAccent,0,1.39,-.31);detail(bx(.19,.08,.07),armorEdge
 detail(cy(.008,.008,.28,6),armorEdge,-.09,1.58,-.27,'b').rotation.z=-.12;
 ad(cy(.06,.07,.1,8),skn,0,1.62,0,'h');ad(sp(.125),skn,0,1.76,0,'h');ad(new T.SphereGeometry(.17,16,10,0,6.3,0,1.55),m,0,1.8,0,'h');ad(cy(.2,.2,.02,16),dkm,0,1.8,0,'h');
 ad(bx(.17,.06,.05),dkm,0,1.77,.12,'h');ad(bx(.05,.1,.09),dkm,-.16,1.76,0,'h');ad(bx(.05,.1,.09),dkm,.16,1.76,0,'h');
+// WARWORLD V35 : visière et écouteurs de casque, détails purement visuels (hit tag tête conservé).
+detail(bx(.19,.035,.025),armorEdge,0,1.825,.155,'h');detail(cy(.025,.025,.025,8),armorEdge,-.19,1.76,0,'h');detail(cy(.025,.025,.025,8),armorEdge,.19,1.76,0,'h');
 // Bras articulés : pivots aux épaules pour animer la marche et la visée.
 const arm=(sx)=>{const a=new T.Group();a.position.set(sx*.26,1.5,0);g.add(a);const upper=new T.Mesh(cy(.065,.052,.30,10),m);upper.position.set(-sx*.025,-.16,.12);upper.rotation.x=-.55;upper.castShadow=true;a.add(upper);const elbow=new T.Group();elbow.position.set(-sx*.05,-.29,.24);a.add(elbow);const fore=new T.Mesh(cy(.052,.043,.28,10),m);fore.position.set(sx*.08,-.02,.13);fore.rotation.x=-.45;fore.castShadow=true;elbow.add(fore);const glove=new T.Mesh(sp(.05),dkm);glove.position.set(sx*.08,-.06,.27);glove.castShadow=true;elbow.add(glove);return {pivot:a,elbow};};
 const a1=arm(-1),a2=arm(1);
