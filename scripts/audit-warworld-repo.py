@@ -62,7 +62,7 @@ if GAME_HTML.is_file():
         "const size=wwMobile?256:512",
         "const mottleCount=wwMobile?1000:4000,grainCount=wwMobile?3000:12000",
         "count=Math.max(1,Math.round(count*(wwMobile?.65:1)))",
-        "minFrameMs=wwMobile?1000/30:0",
+        "frameLimit=wwMobile?(playing?1000/30:1000/12):0",
         "sun.castShadow=!wwMobile",
         "ren.shadowMap.enabled=!mobile&&v==='high'",
         "state.graphics==='high'?1.1:1",
