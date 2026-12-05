@@ -53,6 +53,30 @@ def parse_html(path, text):
             check_js(code, f"{path} inline script #{index + 1}", attrs.get("type", "").lower() == "module")
     return parser.scripts
 
+# Keep the initial network critical path limited to the engine, model loader, and auth SDK.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    unused_three_addons = (
+        "examples/js/shaders/CopyShader.js",
+        "examples/js/shaders/LuminosityHighPassShader.js",
+        "examples/js/postprocessing/EffectComposer.js",
+        "examples/js/postprocessing/MaskPass.js",
+        "examples/js/postprocessing/RenderPass.js",
+        "examples/js/postprocessing/ShaderPass.js",
+        "examples/js/postprocessing/UnrealBloomPass.js",
+    )
+    loaded_unused = [name for name in unused_three_addons if name in game_source]
+    if loaded_unused:
+        failures += 1
+        print("FAIL unused Three.js add-ons are still blocking startup:", ", ".join(loaded_unused))
+    else:
+        print("PASS unused Three.js add-ons are not loaded during startup")
+    if 'rel="preload"' not in game_source or 'as="style" onload=' not in game_source:
+        failures += 1
+        print("FAIL Google Fonts stylesheet is render-blocking")
+    else:
+        print("PASS Google Fonts stylesheet is loaded without blocking first paint")
+
 # Ensure the heavy V6 environment pass does not monopolize the startup thread.
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
