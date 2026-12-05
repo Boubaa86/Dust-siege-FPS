@@ -394,9 +394,11 @@ func _build_avatar_panel(parent: VBoxContainer) -> void:
     var colors := HFlowContainer.new()
     parent.add_child(colors)
     var palette := {"desert":Color("#b58a55"), "forest":Color("#526b3b"), "black":Color("#292d31"), "arctic":Color("#9cb8c8"), "olive":Color("#68734a"), "urban":Color("#73777b")}
+    var owned_colors: Array = ProfileStore.profile.get("owned_avatar_colors", ["desert"])
     for id in palette:
         var button := Button.new()
-        button.text = ("✓ " if str(ProfileStore.profile.get("avatar_color", "desert")) == id else "") + id.to_upper()
+        button.text = ("✓ " if str(ProfileStore.profile.get("avatar_color", "desert")) == id else "") + id.to_upper() + ("" if owned_colors.has(id) else " · VERROUILLÉ")
+        button.disabled = not owned_colors.has(id)
         button.custom_minimum_size = Vector2(100, 44)
         button.add_theme_stylebox_override("normal", _stylebox(palette[id], Color("#d9a441"), 7))
         button.pressed.connect(func():
@@ -535,7 +537,7 @@ func _material(color: Color, roughness: float) -> StandardMaterial3D:
     return material
 
 func _build_arsenal_panel(parent: VBoxContainer) -> void:
-    _add_section_text(parent, "Choisis ton arme, sa peinture et ses accessoires. Le choix de l’arme et ses caractéristiques sont appliqués au contrôleur FPS ; les pièces visuelles restent des modèles procéduraux temporaires.")
+    _add_section_text(parent, "Choisis ton arme, sa peinture et ses accessoires. Le fusil d’assaut utilise le modèle 3D original avec bras en vue FPS ; les autres armes utilisent des modèles natifs provisoires.")
     var weapons := {"rifle":"Fusil d’assaut", "smg":"Pistolet-mitrailleur", "shotgun":"Fusil à pompe", "sniper":"Fusil de précision"}
     var owned: Array = ProfileStore.profile.get("owned_weapons", ["rifle"])
     selected_weapon = str(ProfileStore.profile.get("selected_weapon", "rifle"))
@@ -556,12 +558,14 @@ func _build_arsenal_panel(parent: VBoxContainer) -> void:
     skin_title.add_theme_color_override("font_color", GOLD)
     parent.add_child(skin_title)
     var skins := {"steel":"Acier", "desert":"Désert", "forest":"Forêt", "black":"Noir mat", "gold":"Or", "arctic":"Arctique", "red":"Rouge tactique", "purple":"Violet"}
+    var owned_skins: Array = ProfileStore.profile.get("owned_weapon_skins", ["steel"])
     var skin_grid := HFlowContainer.new()
     parent.add_child(skin_grid)
     for id in skins:
         var button := Button.new()
-        button.text = str(skins[id])
+        button.text = str(skins[id]) + ("" if owned_skins.has(id) else " · VERROUILLÉ")
         button.custom_minimum_size = Vector2(105, 44)
+        button.disabled = not owned_skins.has(id)
         button.modulate = GOLD if str(ProfileStore.profile.get("weapon_skin", "steel")) == id else WHITE
         button.pressed.connect(func():
             ProfileStore.profile["weapon_skin"] = id
@@ -646,6 +650,36 @@ func _build_store_panel(parent: VBoxContainer) -> void:
     parent.add_child(list)
     _load_store(list, status)
 
+func _apply_owned_shop_items(purchases: Array) -> void:
+    var weapons: Array = ["rifle"]
+    var weapon_skins: Array = ["steel"]
+    var avatar_colors: Array = ["desert"]
+    var valid_weapons := ["smg", "shotgun", "sniper"]
+    var valid_skins := ["desert", "forest", "black", "gold", "arctic", "red", "purple"]
+    var valid_colors := ["forest", "black", "arctic", "olive", "urban"]
+    for item in purchases:
+        var data: Dictionary = item.get("itemData", {})
+        var unlock: Variant = data.get("unlock", {})
+        if unlock is Dictionary:
+            data.merge(unlock, true)
+        var category := str(item.get("category", data.get("category", ""))).to_lower()
+        var weapon_id := str(data.get("weaponId", data.get("weapon_id", data.get("weapon", "")))).to_lower()
+        if weapon_id.is_empty() and category == "weapon":
+            weapon_id = str(data.get("id", data.get("value", ""))).to_lower()
+        if valid_weapons.has(weapon_id) and not weapons.has(weapon_id):
+            weapons.append(weapon_id)
+        var skin_id := str(data.get("weaponSkin", data.get("weapon_skin", data.get("skin", "")))).to_lower()
+        if valid_skins.has(skin_id) and not weapon_skins.has(skin_id):
+            weapon_skins.append(skin_id)
+        var color_id := str(data.get("avatarColor", data.get("avatar_color", data.get("camouflage", "")))).to_lower()
+        if valid_colors.has(color_id) and not avatar_colors.has(color_id):
+            avatar_colors.append(color_id)
+    ProfileStore.profile["owned_weapons"] = weapons
+    ProfileStore.profile["owned_weapon_skins"] = weapon_skins
+    ProfileStore.profile["owned_avatar_colors"] = avatar_colors
+    ProfileStore.profile["owned_shop_items"] = purchases
+    ProfileStore.save_profile()
+
 func _load_store(list: VBoxContainer, status: Label) -> void:
     for child in list.get_children():
         child.queue_free()
@@ -660,10 +694,14 @@ func _load_store(list: VBoxContainer, status: Label) -> void:
         var owned_result: Dictionary = await NetworkService.api_get("/api/shop/purchases")
         if owned_result.ok and owned_result.data is Dictionary:
             var purchases: Array = owned_result.data.get("items", [])
-            ProfileStore.profile["owned_shop_items"] = purchases
+            _apply_owned_shop_items(purchases)
             for item in purchases:
                 owned_ids[str(item.get("id", ""))] = true
-            ProfileStore.save_profile()
+    var collection: Array = ProfileStore.profile.get("owned_shop_items", [])
+    if not collection.is_empty():
+        _add_section_text(list, "MA COLLECTION · %d article(s)" % collection.size())
+        for owned_item in collection:
+            _add_section_text(list, "✓ " + str(owned_item.get("name", owned_item.get("id", "Article WARWORLD"))) + " · " + str(owned_item.get("category", "équipement")))
     status.text = "%d articles · crédits et achats vérifiés par le serveur" % offers.size()
     if offers.is_empty():
         _add_section_text(list, "Aucun article n’est actuellement proposé.")
