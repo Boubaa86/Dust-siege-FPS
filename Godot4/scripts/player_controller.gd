@@ -29,6 +29,7 @@ var ammo := 30
 var magazine_size := 30
 var health := 100
 signal health_changed(current: int, maximum: int)
+signal weapon_fired(direction: Vector3, weapon_index: int)
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -223,11 +224,19 @@ func fire_weapon() -> void:
     ammo -= 1
     var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_basis.z * weapon_range)
     query.exclude = [get_rid()]
+    var mode_id := str(get_tree().root.get_meta("selected_mode", ""))
+    var direction := -camera.global_basis.z
+    if mode_id == "arena" and NetworkService.socket_active:
+        var weapon_index := 0 if selected_weapon in ["rifle", "smg"] else (1 if selected_weapon == "shotgun" else 2)
+        NetworkService.send_multiplayer_event("shot", {"w":weapon_index, "dx":direction.x, "dz":direction.z})
+        weapon_fired.emit(direction, weapon_index)
+        return
     var hit := get_world_3d().direct_space_state.intersect_ray(query)
     if not hit.is_empty():
         var collider: Object = hit.get("collider")
         if collider != null and collider.has_method("take_damage"):
             collider.call("take_damage", damage)
+    weapon_fired.emit(direction, 0 if selected_weapon in ["rifle", "smg"] else (1 if selected_weapon == "shotgun" else 2))
 
 func get_ammo_text() -> String:
     return str(ammo) + " / " + str(magazine_size)
