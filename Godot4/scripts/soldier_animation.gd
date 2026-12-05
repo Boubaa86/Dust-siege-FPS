@@ -2,13 +2,11 @@ extends RefCounted
 class_name SoldierAnimation
 ## Retargets the original Bip01 walk/run clips onto the imported WARWORLD soldier rig.
 
-static func attach(model: Node3D) -> AnimationPlayer:
-    if model == null:
-        return null
-    var player := AnimationPlayer.new()
-    player.name = "SoldierAnimationPlayer"
-    player.root_node = NodePath("..")
-    model.add_child(player)
+static var _cached_library: AnimationLibrary
+
+static func _load_library() -> AnimationLibrary:
+    if _cached_library:
+        return _cached_library
     var library := AnimationLibrary.new()
     var sources := {
         "walk":"res://assets/imported/assets/m_walk_neutral_01.glb",
@@ -25,14 +23,28 @@ static func attach(model: Node3D) -> AnimationPlayer:
         var source_player := source_root.find_child("*", "AnimationPlayer", true, false) as AnimationPlayer
         if source_player and source_player.has_animation("Take 001"):
             var clip := source_player.get_animation("Take 001").duplicate(true) as Animation
+            clip.loop_mode = Animation.LOOP_LINEAR
+            for track_index in range(clip.get_track_count() - 1, -1, -1):
+                if str(clip.track_get_path(track_index)) == "RootNode/Bip01":
+                    clip.remove_track(track_index)
             library.add_animation(animation_name, clip)
         source_root.free()
-    if library.has_animation("walk") or library.has_animation("run"):
-        player.add_animation_library("", library)
-        player.play("walk" if library.has_animation("walk") else "run")
-        return player
-    player.queue_free()
-    return null
+    _cached_library = library
+    return library
+
+static func attach(model: Node3D) -> AnimationPlayer:
+    if model == null:
+        return null
+    var library := _load_library()
+    if not library.has_animation("walk") and not library.has_animation("run"):
+        return null
+    var player := AnimationPlayer.new()
+    player.name = "SoldierAnimationPlayer"
+    player.root_node = NodePath("..")
+    model.add_child(player)
+    player.add_animation_library("", library)
+    player.play("walk" if library.has_animation("walk") else "run")
+    return player
 
 static func set_motion(player: AnimationPlayer, moving: bool, running := false) -> void:
     if not is_instance_valid(player):
