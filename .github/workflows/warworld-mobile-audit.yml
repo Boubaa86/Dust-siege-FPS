@@ -38,3 +38,11 @@ jobs:
         run: python scripts/audit-warworld-repo.py
       - name: Check mobile performance and accessibility safeguards
         run: node scripts/check-warworld-mobile-optimizations.mjs
+      - name: Import legacy assets into the Unity 6 project
+        run: python scripts/import-warworld-assets.py --clean
+      - name: Upload imported native art assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Unity6-Legacy-Assets
+          path: Unity6/Assets/Warworld/LegacyAssets/
+          if-no-files-found: warn
