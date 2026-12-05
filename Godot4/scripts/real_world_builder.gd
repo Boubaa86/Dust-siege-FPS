@@ -4,7 +4,7 @@ class_name RealWorldBuilder
 signal status_changed(message: String)
 
 const HALF_SIZE := 1450.0
-const GRID := 33
+const GRID := 49
 const IGN_BASE := "https://data.geopf.fr"
 const OVERPASS_URL := "https://overpass-api.de/api/interpreter"
 var latitude := 46.73464
@@ -68,6 +68,9 @@ func _load_real_world() -> void:
             elif element.get("type") == "way" and tags.has("highway") and roads < 450:
                 if _add_road(element):
                     roads += 1
+            elif element.get("type") == "way" and (tags.get("natural") == "wood" or tags.get("landuse") == "forest") and trees < 350:
+                _add_forest(element)
+                trees += 1
             elif element.get("type") == "node" and tags.get("natural") == "tree" and trees < 350:
                 _add_tree(element)
                 trees += 1
@@ -151,7 +154,7 @@ func _fetch_elevations(bounds: Dictionary) -> Dictionary:
 
 func _fetch_osm(bounds: Dictionary) -> Dictionary:
     var box := "%f,%f,%f,%f" % [bounds.south, bounds.west, bounds.north, bounds.east]
-    var query := "[out:json][timeout:30];(way[\"building\"](" + box + ");way[\"highway\"](" + box + ");node[\"natural\"=\"tree\"](" + box + "););out body geom;"
+    var query := "[out:json][timeout:35];(way[\"building\"](" + box + ");way[\"highway\"](" + box + ");way[\"natural\"=\"wood\"](" + box + ");way[\"landuse\"=\"forest\"](" + box + ");node[\"natural\"=\"tree\"](" + box + "););out body geom;"
     var headers := PackedStringArray(["Content-Type: application/x-www-form-urlencoded;charset=UTF-8", "Accept: application/json"])
     var result: Dictionary = await _request(OVERPASS_URL, HTTPClient.METHOD_POST, headers, "data=" + query.uri_encode(), 12582912)
     if not result.ok:
@@ -243,19 +246,27 @@ func _add_building(element: Dictionary) -> bool:
     var geometry: Array = element.get("geometry", [])
     if geometry.size() < 3:
         return false
+    var polygon := PackedVector2Array()
+    var center := Vector2.ZERO
     var min_x := INF
     var max_x := -INF
     var min_z := INF
     var max_z := -INF
-    var center := Vector2.ZERO
     for point in geometry:
         var local := _local_point(point)
-        min_x = minf(min_x, local.x)
-        max_x = maxf(max_x, local.x)
-        min_z = minf(min_z, local.y)
-        max_z = maxf(max_z, local.y)
-        center += local
-    center /= float(geometry.size())
+        if polygon.is_empty() or polygon[polygon.size() - 1].distance_to(local) > 0.05:
+            polygon.append(local)
+            center += local
+            min_x = minf(min_x, local.x)
+            max_x = maxf(max_x, local.x)
+            min_z = minf(min_z, local.y)
+            max_z = maxf(max_z, local.y)
+    if polygon.size() > 2 and polygon[0].distance_to(polygon[polygon.size() - 1]) < 0.05:
+        center -= polygon[polygon.size() - 1]
+        polygon.remove_at(polygon.size() - 1)
+    if polygon.size() < 3:
+        return false
+    center /= float(polygon.size())
     if max_x - min_x < 2.0 or max_z - min_z < 2.0:
         return false
     var tags: Dictionary = element.get("tags", {})
@@ -263,26 +274,77 @@ func _add_building(element: Dictionary) -> bool:
     if height <= 0.0:
         height = float(tags.get("building:levels", 2.0)) * 2.8
     height = clampf(height, 3.0, 38.0)
-    var width := clampf(max_x - min_x, 3.0, 45.0)
-    var depth := clampf(max_z - min_z, 3.0, 45.0)
-    var body := StaticBody3D.new()
-    body.position = Vector3(center.x, _sample_height(center.x, center.y) - center_elevation + height * 0.5, center.y)
-    var mesh := MeshInstance3D.new()
-    var box := BoxMesh.new()
-    box.size = Vector3(width, height, depth)
-    mesh.mesh = box
+    var triangles := Geometry2D.triangulate_polygon(polygon)
+    if triangles.is_empty():
+        return false
+    var surface := SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(0, triangles.size(), 3):
+        var p0 := polygon[triangles[i]]
+        var p1 := polygon[triangles[i + 1]]
+        var p2 := polygon[triangles[i + 2]]
+        surface.add_vertex(Vector3(p0.x, height, p0.y))
+        surface.add_vertex(Vector3(p2.x, height, p2.y))
+        surface.add_vertex(Vector3(p1.x, height, p1.y))
+    for i in range(polygon.size()):
+        var p0 := polygon[i]
+        var p1 := polygon[(i + 1) % polygon.size()]
+        surface.add_vertex(Vector3(p0.x, 0, p0.y))
+        surface.add_vertex(Vector3(p1.x, 0, p1.y))
+        surface.add_vertex(Vector3(p1.x, height, p1.y))
+        surface.add_vertex(Vector3(p0.x, 0, p0.y))
+        surface.add_vertex(Vector3(p1.x, height, p1.y))
+        surface.add_vertex(Vector3(p0.x, height, p0.y))
+    surface.generate_normals()
+    var mesh := surface.commit()
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color("#9c988d") if tags.get("building") in ["industrial", "warehouse"] else Color("#c1b6a4")
-    material.roughness = 0.92
-    mesh.material_override = material
-    body.add_child(mesh)
-    var shape := CollisionShape3D.new()
+    var kind := str(tags.get("building", ""))
+    material.albedo_color = Color("#8f9695") if kind in ["industrial", "warehouse"] else (Color("#b9a990") if kind in ["house", "residential", "apartments"] else Color("#a49d8d"))
+    material.roughness = 0.93
+    var body := StaticBody3D.new()
+    var mesh_instance := MeshInstance3D.new()
+    mesh_instance.mesh = mesh
+    mesh_instance.material_override = material
+    body.add_child(mesh_instance)
+    var collision := CollisionShape3D.new()
     var box_shape := BoxShape3D.new()
-    box_shape.size = box.size
-    shape.shape = box_shape
-    body.add_child(shape)
+    box_shape.size = Vector3(clampf(max_x - min_x, 3.0, 45.0), height, clampf(max_z - min_z, 3.0, 45.0))
+    collision.shape = box_shape
+    collision.position = Vector3(center.x, height * 0.5, center.y)
+    body.add_child(collision)
     world_root.add_child(body)
     return true
+
+func _add_forest(element: Dictionary) -> void:
+    var geometry: Array = element.get("geometry", [])
+    if geometry.size() < 4:
+        return
+    var polygon := PackedVector2Array()
+    for point in geometry:
+        var local := _local_point(point)
+        if absf(local.x) <= HALF_SIZE and absf(local.y) <= HALF_SIZE:
+            polygon.append(local)
+    if polygon.size() < 3:
+        return
+    var triangles := Geometry2D.triangulate_polygon(polygon)
+    if triangles.is_empty():
+        return
+    var surface := SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(0, triangles.size(), 3):
+        for j in [triangles[i], triangles[i + 2], triangles[i + 1]]:
+            var point := polygon[j]
+            surface.add_vertex(Vector3(point.x, _sample_height(point.x, point.y) - center_elevation + 0.18, point.y))
+    surface.generate_normals()
+    var forest := MeshInstance3D.new()
+    forest.mesh = surface.commit()
+    var material := StandardMaterial3D.new()
+    material.albedo_color = Color("#355d37")
+    material.roughness = 1.0
+    material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    material.albedo_color.a = 0.78
+    forest.material_override = material
+    world_root.add_child(forest)
 
 func _add_road(element: Dictionary) -> bool:
     var geometry: Array = element.get("geometry", [])
