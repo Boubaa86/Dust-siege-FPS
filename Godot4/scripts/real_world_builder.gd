@@ -325,8 +325,11 @@ func _add_forest(element: Dictionary) -> void:
     var polygon := PackedVector2Array()
     for point in geometry:
         var local := _local_point(point)
-        if absf(local.x) <= HALF_SIZE and absf(local.y) <= HALF_SIZE:
-            polygon.append(local)
+        if absf(local.x) > HALF_SIZE or absf(local.y) > HALF_SIZE:
+            return
+        polygon.append(local)
+    if polygon.size() > 2 and polygon[0].distance_to(polygon[polygon.size() - 1]) < 0.05:
+        polygon.remove_at(polygon.size() - 1)
     if polygon.size() < 3:
         return
     var triangles := Geometry2D.triangulate_polygon(polygon)
