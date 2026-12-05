@@ -146,6 +146,27 @@ if GAME_HTML.is_file():
     else:
         print("PASS Google Fonts stylesheet is loaded without blocking first paint")
 
+# Verify that the blocking game dependencies are fetched in parallel before parser execution.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    critical_preloads = (
+        '<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous" fetchpriority="high">',
+        '<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js" crossorigin="anonymous" fetchpriority="high">',
+        '<link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous" fetchpriority="low">',
+    )
+    missing_preloads = [item for item in critical_preloads if item not in game_source]
+    if missing_preloads:
+        failures += 1
+        print("FAIL critical startup libraries are not preloaded:", len(missing_preloads))
+    else:
+        print("PASS Three.js, GLTFLoader and Supabase startup libraries are preloaded")
+    for library in ("three.min.js", "GLTFLoader.js", "@supabase/supabase-js@2"):
+        if f'crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/{library}' not in game_source:
+            failures += 1
+            print("FAIL preload/fetch CORS mode mismatch:", library)
+        else:
+            print("PASS preload/fetch CORS mode matches:", library)
+
 # Ensure the heavy V6 environment pass does not monopolize the startup thread.
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
