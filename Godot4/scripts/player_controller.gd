@@ -17,6 +17,9 @@ var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var pitch := 0.0
 var invert_y := false
 var weapon_visual: Node3D
+var weapon_base_position := Vector3(0.28, -0.24, -0.52)
+var weapon_bob_time := 0.0
+var weapon_recoil := 0.0
 var selected_weapon := "rifle"
 var move_finger := -1
 var look_finger := -1
@@ -66,8 +69,11 @@ func _build_first_person_weapon() -> void:
     if is_instance_valid(weapon_visual):
         weapon_visual.queue_free()
     weapon_visual = Node3D.new()
-    weapon_visual.position = Vector3(0.28, -0.24, -0.52)
+    weapon_visual.position = weapon_base_position
     camera.add_child(weapon_visual)
+    if selected_weapon == "rifle" and ResourceLoader.exists("res://assets/imported/assets/dust_siege_soldat.glb"):
+        _build_imported_rifle()
+        return
     var skin_colors := {
         "steel":Color("#65737d"), "desert":Color("#a98755"), "forest":Color("#53694a"),
         "black":Color("#20262b"), "gold":Color("#c79b42"), "arctic":Color("#b7cbd4"),
@@ -102,6 +108,66 @@ func _build_first_person_weapon() -> void:
         _weapon_box(weapon_visual, Vector3(0.10, 0.10, 0.25), Vector3(0, 0.01, -0.88), dark)
     if bool(mods.get("grip", false)):
         _weapon_box(weapon_visual, Vector3(0.09, 0.17, 0.11), Vector3(0, -0.13, -0.23), polymer)
+
+func _build_imported_rifle() -> void:
+    var packed := load("res://assets/imported/assets/dust_siege_soldat.glb") as PackedScene
+    if packed == null:
+        return
+    var model := packed.instantiate() as Node3D
+    if model == null:
+        return
+    model.name = "OriginalRifleAndArms"
+    model.rotation.x = -PI * 0.5
+    model.position = Vector3(0, -1.0, 0)
+    weapon_visual.add_child(model)
+    var mods: Dictionary = ProfileStore.profile.get("weapon_mods", {})
+    var colors := {
+        "steel":Color("#65737d"), "desert":Color("#a98755"), "forest":Color("#53694a"),
+        "black":Color("#20262b"), "gold":Color("#c79b42"), "arctic":Color("#b7cbd4"),
+        "red":Color("#8c3434"), "purple":Color("#624b83")
+    }
+    var tint: Color = colors.get(str(ProfileStore.profile.get("weapon_skin", "steel")), colors.steel)
+    for node in model.find_children("*", "MeshInstance3D", true, false):
+        var part := node as MeshInstance3D
+        var part_name := part.name.to_lower()
+        var is_rifle_part := part_name.begins_with("rifle_")
+        var is_arm_part := part_name in ["left_shoulder", "right_shoulder", "left_upper_arm", "left_forearm", "left_glove", "right_upper_arm", "right_forearm", "right_glove"]
+        part.visible = is_rifle_part or is_arm_part
+        if part_name == "rifle_optic":
+            part.visible = bool(mods.get("optic", false)) or bool(mods.get("scope", false))
+            if bool(mods.get("scope", false)):
+                part.scale = Vector3(1.2, 1.2, 1.35)
+        elif part_name == "rifle_grip":
+            part.visible = bool(mods.get("grip", false))
+        elif part_name == "rifle_magazine" and bool(mods.get("mag", false)):
+            part.scale = Vector3(1.0, 1.35, 1.0)
+        if is_rifle_part:
+            var active := part.get_active_material(0)
+            if active is StandardMaterial3D:
+                var material := active.duplicate() as StandardMaterial3D
+                material.albedo_color = material.albedo_color.lerp(tint, 0.38)
+                part.material_override = material
+    if bool(mods.get("suppressor", false)):
+        _weapon_cylinder(weapon_visual, 0.047, 0.30, Vector3(0, 0.06, -1.58), Color("#252b30"))
+    elif bool(mods.get("brake", false)):
+        _weapon_cylinder(weapon_visual, 0.052, 0.13, Vector3(0, 0.06, -1.48), Color("#343c42"))
+    if bool(mods.get("laser", false)):
+        var laser_material := _weapon_material(Color("#d84b45"), 0.35)
+        laser_material.emission_enabled = true
+        laser_material.emission = Color("#d84b45")
+        _weapon_box(weapon_visual, Vector3(0.07, 0.06, 0.15), Vector3(0.13, -0.02, -0.70), laser_material)
+
+func _weapon_cylinder(parent: Node3D, radius: float, length: float, pos: Vector3, color: Color) -> void:
+    var part := MeshInstance3D.new()
+    var mesh := CylinderMesh.new()
+    mesh.top_radius = radius
+    mesh.bottom_radius = radius
+    mesh.height = length
+    part.mesh = mesh
+    part.position = pos
+    part.rotation.x = PI * 0.5
+    part.material_override = _weapon_material(color, 0.42)
+    parent.add_child(part)
 
 func _weapon_box(parent: Node3D, dimensions: Vector3, pos: Vector3, material: Material) -> void:
     var part := MeshInstance3D.new()
@@ -181,6 +247,16 @@ func _rotate_view(delta: Vector2) -> void:
     pitch = clampf(pitch + delta.y * vertical_sign, deg_to_rad(-82), deg_to_rad(82))
     camera_pivot.rotation.x = pitch
 
+func _process(delta: float) -> void:
+    if not is_instance_valid(weapon_visual):
+        return
+    var moving := Vector2(velocity.x, velocity.z).length() > 0.2
+    if moving:
+        weapon_bob_time += delta * (11.0 if sprint_toggled else 8.0)
+    var bob := Vector3(sin(weapon_bob_time) * 0.012, absf(cos(weapon_bob_time)) * 0.012 if moving else 0.0, 0.0)
+    weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.18)
+    weapon_visual.position = weapon_base_position + bob + Vector3(0, 0, weapon_recoil)
+
 func _physics_process(delta: float) -> void:
     if look_finger != -1 and touch_look.length_squared() > 0.0:
         _rotate_view(touch_look * touch_sensitivity)
@@ -222,6 +298,7 @@ func fire_weapon() -> void:
         return
     next_fire_time = now + fire_rate
     ammo -= 1
+    weapon_recoil = 0.045 if selected_weapon == "sniper" else 0.025
     var query := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_basis.z * weapon_range)
     query.exclude = [get_rid()]
     var mode_id := str(get_tree().root.get_meta("selected_mode", ""))
