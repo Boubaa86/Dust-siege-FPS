@@ -61,15 +61,15 @@ jobs:
 
       - name: Export Web, Windows and Android
         run: |
-          mkdir -p Godot4/dist/warworld-web Godot4/dist/windows Godot4/dist/android
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" Godot4/dist/warworld-web/index.html
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" Godot4/dist/windows/WARWORLD.exe
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" Godot4/dist/android/WARWORLD.apk
+          mkdir -p dist/warworld-web dist/windows dist/android
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" $GITHUB_WORKSPACE/dist/warworld-web/index.html
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" $GITHUB_WORKSPACE/dist/windows/WARWORLD.exe
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" $GITHUB_WORKSPACE/dist/android/WARWORLD.apk
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
           name: warworld-godot4-builds
-          path: Godot4/dist/
+          path: dist/
           if-no-files-found: error
           retention-days: 14
