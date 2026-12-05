@@ -3,9 +3,11 @@ extends Node3D
 
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const TARGET_SCRIPT := preload("res://scripts/target_dummy.gd")
+const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 var mode_id := "training"
 var player
 var ammo_label: Label
+var health_label: Label
 var status_label: Label
 var mission_label: Label
 var presence_timer := 0.0
@@ -215,29 +217,48 @@ func _spawn_wave_targets(count: int) -> void:
     wave_target_count = count
     wave_kills = 0
     for i in range(count):
-        var target := StaticBody3D.new()
-        target.set_script(TARGET_SCRIPT)
-        target.max_health = _target_health()
-        target.position = Vector3(lanes[i % lanes.size()], 1.0, -12.0 - (i % lanes.size()) * 5.0)
+        var spawn_position := Vector3(lanes[i % lanes.size()], 1.0, -12.0 - (i % lanes.size()) * 5.0)
+        var target: Node3D
+        if mode_id == "training":
+            var dummy := StaticBody3D.new()
+            dummy.set_script(TARGET_SCRIPT)
+            dummy.max_health = _target_health()
+            var mesh := MeshInstance3D.new()
+            var capsule := CapsuleMesh.new()
+            capsule.radius = 0.36
+            capsule.height = 1.9
+            mesh.mesh = capsule
+            var mat := StandardMaterial3D.new()
+            mat.albedo_color = Color(0.22, 0.34, 0.20)
+            mat.roughness = 0.92
+            mesh.material_override = mat
+            dummy.add_child(mesh)
+            var shape := CollisionShape3D.new()
+            var capsule_shape := CapsuleShape3D.new()
+            capsule_shape.radius = 0.36
+            capsule_shape.height = 1.9
+            shape.shape = capsule_shape
+            dummy.add_child(shape)
+            target = dummy
+        else:
+            target = ENEMY_SCENE.instantiate()
+            target.set("max_health", _target_health())
+            target.call("set_target", player)
+            if mode_id == "extreme_survival":
+                target.set("move_speed", 3.8)
+            elif mode_id == "boss_rush":
+                target.set("move_speed", 1.7)
+            var body_mesh := target.get_node_or_null("BodyVisual") as MeshInstance3D
+            if body_mesh:
+                var uniform := StandardMaterial3D.new()
+                uniform.albedo_color = Color(0.19, 0.25, 0.18) if mode_id != "boss_rush" else Color(0.42, 0.29, 0.12)
+                uniform.roughness = 0.94
+                body_mesh.material_override = uniform
+        target.position = spawn_position
         if mode_id == "boss_rush":
             target.scale = Vector3(2.2, 2.2, 2.2)
         target.defeated.connect(_on_target_defeated)
         add_child(target)
-        var mesh := MeshInstance3D.new()
-        var capsule := CapsuleMesh.new()
-        capsule.radius = 0.36
-        capsule.height = 1.9
-        mesh.mesh = capsule
-        var mat := StandardMaterial3D.new()
-        mat.albedo_color = Color(0.72, 0.48, 0.12) if mode_id == "boss_rush" else Color(0.45, 0.18, 0.12)
-        mesh.material_override = mat
-        target.add_child(mesh)
-        var shape := CollisionShape3D.new()
-        var capsule_shape := CapsuleShape3D.new()
-        capsule_shape.radius = 0.36
-        capsule_shape.height = 1.9
-        shape.shape = capsule_shape
-        target.add_child(shape)
     _refresh_mission_label()
 
 func _on_target_defeated() -> void:
@@ -277,6 +298,7 @@ func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0, 1, 4)
     add_child(player)
+    player.health_changed.connect(_on_player_health_changed)
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
@@ -305,8 +327,13 @@ func _build_hud() -> void:
     root.add_child(crosshair)
 
     ammo_label = Label.new()
-    ammo_label.position = Vector2(18, 48)
+    ammo_label.position = Vector2(18, 68)
     root.add_child(ammo_label)
+
+    health_label = Label.new()
+    health_label.position = Vector2(18, 90)
+    health_label.text = "SANTÉ 100 / 100"
+    root.add_child(health_label)
 
     var fire := Button.new()
     fire.text = "TIR"
@@ -355,6 +382,10 @@ func _build_hud() -> void:
     menu.position = Vector2(18, 80)
     root.add_child(menu)
     menu.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
+
+func _on_player_health_changed(current: int, maximum: int) -> void:
+    if is_instance_valid(health_label):
+        health_label.text = "SANTÉ %d / %d" % [current, maximum]
 
 func _connect_mode_network() -> void:
     if mode_id not in ["duel", "arena", "coop", "server_coop", "total_war"]:
