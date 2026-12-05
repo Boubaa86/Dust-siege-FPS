@@ -1596,7 +1596,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   // Three overlapping crowns per tree create a fuller silhouette.
   for(let layer=0;layer<3;layer++){
    const geo=new T.IcosahedronGeometry(1,2),mat=[leafA,leafB,leafC][layer],arr=Array.from({length:trees},(_,i)=>pos(2200+layer*900+i*11,112,17));
-   makeInst(g,geo,mat,trees,(i)=>{const p=arr[i];return{x:p.x,y:4.2+layer*.72,z:p.z,ry:p.r*6.28}}},()=>({x:2.3+R()*.9,y:1.8+R()*.9,z:2.1+R()*.8}),false);
+   makeInst(g,geo,mat,trees,(i)=>{const p=arr[i];return{x:p.x,y:4.2+layer*.72,z:p.z,ry:p.r*6.28}},()=>({x:2.3+R()*.9,y:1.8+R()*.9,z:2.1+R()*.8}),false);
   }
   makeInst(g,new T.ConeGeometry(.4,1.3,5),leafA,210,()=>{const p=pos(3300+(R()*100000|0),112,13);return{x:p.x,y:.55,z:p.z,ry:p.r*6.28}},()=>({x:.5+R()*.9,y:.45+R()*.65,z:.5+R()*.9}));
   makeInst(g,new T.IcosahedronGeometry(.45,1),new T.MeshStandardMaterial({color:0x6c6b5b,roughness:1}),115,()=>{const p=pos(4400+(R()*100000|0));return{x:p.x,y:.22,z:p.z,ry:p.r*6.28}},()=>({x:.6+R()*1.2,y:.3+R()*.5,z:.5+R()*1.1}));
@@ -1614,7 +1614,7 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   makeInst(g,new T.ConeGeometry(.28,1.2,5),dry,180,()=>{const p=pos(9100+(R()*100000|0),114,13);return{x:p.x,y:.5,z:p.z,ry:p.r*6.28}},()=>({x:.3+R()*.7,y:.4+R()*.5,z:.3+R()*.7}));
   // Sparse cactus silhouettes, kept away from the spawn area.
   const cpos=Array.from({length:24},(_,i)=>pos(10100+i*19,110,23));
-  makeInst(g,new T.CylinderGeometry(.16,.22,1.8,7),cactus,24,(i)=>{const p=cpos[i];return{x:p.x,y:.9,z:p.z}}},()=>({x:.75,y:.8+R()*.7,z:.75}));
+  makeInst(g,new T.CylinderGeometry(.16,.22,1.8,7),cactus,24,(i)=>{const p=cpos[i];return{x:p.x,y:.9,z:p.z}},()=>({x:.75,y:.8+R()*.7,z:.75}));
   v6Groups.push(g);scene.add(g);
  }
  // SNOW: alpine firs, wind lips, ice and sparse winter ground cover.
@@ -1622,8 +1622,8 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   const g=new T.Group();g.name='v6-snow-biome';
   const trunk=new T.MeshStandardMaterial({color:0x4b4035,roughness:1}),pine=new T.MeshStandardMaterial({color:0x263f3a,roughness:1}),ice=new T.MeshStandardMaterial({color:0x829ba4,roughness:.35,metalness:.08}),snow=new T.MeshStandardMaterial({color:0xeaf0ef,roughness:.9});
   const ps=Array.from({length:62},(_,i)=>pos(11100+i*23,112,18));
-  makeInst(g,new T.CylinderGeometry(.12,.23,5,7),trunk,62,(i)=>{const p=ps[i];return{x:p.x,y:2.5,z:p.z}}},()=>({x:.7,y:.8,z:.7}));
-  for(let k=0;k<3;k++){const arr=Array.from({length:62},(_,i)=>pos(12100+k*800+i*13,112,18));makeInst(g,new T.ConeGeometry(1,2.5,8),pine,62,(i)=>{const p=arr[i];return{x:p.x,y:2.5+k*.85,z:p.z,ry:p.r*6.28}}},()=>({x:1.7-k*.25,y:1.15,z:1.7-k*.25}))}
+  makeInst(g,new T.CylinderGeometry(.12,.23,5,7),trunk,62,(i)=>{const p=ps[i];return{x:p.x,y:2.5,z:p.z}},()=>({x:.7,y:.8,z:.7}));
+  for(let k=0;k<3;k++){const arr=Array.from({length:62},(_,i)=>pos(12100+k*800+i*13,112,18));makeInst(g,new T.ConeGeometry(1,2.5,8),pine,62,(i)=>{const p=arr[i];return{x:p.x,y:2.5+k*.85,z:p.z,ry:p.r*6.28}},()=>({x:1.7-k*.25,y:1.15,z:1.7-k*.25}))}
   makeInst(g,new T.IcosahedronGeometry(.5,1),ice,150,()=>{const p=pos(13100+(R()*100000|0),112,14);return{x:p.x,y:.18,z:p.z,ry:p.r*6.28}},()=>({x:.5+R()*1.4,y:.3+R()*.5,z:.5+R()*1.3}));
   for(let i=0;i<24;i++){const p=pos(14100+i*29,110,18),d=new T.Mesh(new T.SphereGeometry(1,18,10),snow);d.position.set(p.x,-.15,p.z);d.scale.set(2+p.r*4,.2+p.r*.18,2+p.r*3);d.rotation.y=p.r*6.28;g.add(d)}
   v6Groups.push(g);scene.add(g);
