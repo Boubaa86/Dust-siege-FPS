@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -64,7 +67,15 @@ jobs:
         working-directory: .
         run: cp android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk WARWORLD.apk
 
+      - name: Save APK build artifact for verification
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-APK-build-${{ github.run_number }}
+          path: WARWORLD.apk
+          if-no-files-found: error
+
       - name: Publish or replace the Hub APK
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
