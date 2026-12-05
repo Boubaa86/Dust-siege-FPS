@@ -160,12 +160,17 @@ if GAME_HTML.is_file():
         print("FAIL critical startup libraries are not preloaded:", len(missing_preloads))
     else:
         print("PASS Three.js, GLTFLoader and Supabase startup libraries are preloaded")
-    for library in ("three.min.js", "GLTFLoader.js", "@supabase/supabase-js@2"):
-        if f'crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/{library}' not in game_source:
+    critical_script_tags = (
+        '<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"',
+        '<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"',
+        '<script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"',
+    )
+    for script_tag in critical_script_tags:
+        if script_tag not in game_source:
             failures += 1
-            print("FAIL preload/fetch CORS mode mismatch:", library)
+            print("FAIL preload/fetch CORS mode mismatch:", script_tag)
         else:
-            print("PASS preload/fetch CORS mode matches:", library)
+            print("PASS preload/fetch CORS mode matches:", script_tag.split("src=")[-1])
 
 # Ensure the heavy V6 environment pass does not monopolize the startup thread.
 if GAME_HTML.is_file():
