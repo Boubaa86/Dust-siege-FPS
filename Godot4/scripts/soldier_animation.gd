@@ -21,7 +21,9 @@ static func _load_library() -> AnimationLibrary:
             continue
         var source_root := packed.instantiate()
         var source_players := source_root.find_children("*", "AnimationPlayer", true, false)
-        var source_player := source_players[0] as AnimationPlayer if not source_players.is_empty() else null
+        var source_player: AnimationPlayer = null
+        if not source_players.is_empty():
+            source_player = source_players[0] as AnimationPlayer
         if source_player and source_player.has_animation("Take 001"):
             var clip := source_player.get_animation("Take 001").duplicate(true) as Animation
             clip.loop_mode = Animation.LOOP_LINEAR
