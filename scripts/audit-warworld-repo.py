@@ -162,7 +162,24 @@ else:
             print("FAIL archive CRC:", bad_member)
         else:
             print("PASS archive integrity")
-        members = set(archive.namelist())
+        names = archive.namelist()
+        members = set(names)
+        # Keep the login-overlay patch workflow aligned with the archive actually
+        # used by Render, and ensure its target file exists exactly once.
+        login_workflow = ROOT / ".github" / "workflows" / "patch-login-overlay.yml"
+        if login_workflow.is_file():
+            workflow_source = login_workflow.read_text(encoding="utf-8")
+            if 'Path("WARWORLD-V25-Historique-Render-Postgres.zip")' not in workflow_source:
+                failures += 1
+                print("FAIL login overlay workflow targets the wrong game archive")
+            elif "Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip" in workflow_source:
+                failures += 1
+                print("FAIL stale login overlay archive path remains in workflow")
+            elif sum(1 for name in archive.namelist() if name == "v20_login_fix.js") != 1:
+                failures += 1
+                print("FAIL current Render archive does not contain exactly one v20_login_fix.js")
+            else:
+                print("PASS login overlay workflow targets the current Render archive")
         html = GAME_HTML.read_text(encoding="utf-8")
         scripts = parse_html(GAME_HTML.relative_to(ROOT), html)
         for item in scripts:
