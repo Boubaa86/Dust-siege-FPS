@@ -865,7 +865,7 @@ document.getElementById('acx').onclick=()=>aov.style.display='none';
 const tov=mkOv('<h1 style="font-size:34px">COMMENT JOUER</h1><div style="width:min(420px,92vw);font-family:Arial,sans-serif;font-size:14px;line-height:1.7;text-align:left"><p>🎯 <b>Vise la tête</b> : elle tue plus vite et déclenche un ralenti.</p><p>🔫 <b>Armes</b> : change avec ⇄ (ou 1 à 6), recharge avec R.</p><p>💣 <b>Grenades</b> (G) et <b>mines</b> (M) : attention, elles te blessent aussi.</p><p>💰 Chaque élimination rapporte de l’argent : dépense-le dans la <b>boutique</b> entre les vagues.</p><p>🔥 Enchaîne les éliminations sans être touché : <b>séries</b> avec grenade, tourelle et frappe aérienne.</p><p>🏆 Les <b>défis du jour</b> et les <b>succès</b> rapportent de l’argent.</p><p>📱 <b>Mobile</b> : joystick à gauche, glisse à droite pour viser. 🖥 <b>PC</b> : ZQSD, souris, clic droit pour viser. 🎮 Manette compatible.</p></div><button id="tux" style="font-size:20px;margin-top:14px">COMPRIS</button>');
 const tbt=document.createElement('button');tbt.textContent='ℹ️ COMMENT JOUER';document.getElementById('dnb').after(tbt);
 tbt.onclick=()=>tov.style.display='flex';document.getElementById('tux').onclick=()=>{tov.style.display='none';try{localStorage.setItem('dst','1')}catch(e){}};
-try{if(!localStorage.getItem('dst'))tov.style.display='flex'}catch(e){}
+// Le tutoriel reste accessible depuis le menu, sans bloquer les commandes au premier lancement.
 let deaths=0,qmi=0,shd=0,wires=0,smk=0,shT=0,gy=0;const wr=[],sm=[],MSGS=['À couvert !','Bien joué !','Besoin d’aide !'];
 const tm=id=>hs(String(id))%2;
 function qmsg(i){if(!MSGS[i])return;kf('💬 '+MSGS[i]);if(room)room.emit('msg',{i}).catch(()=>{})}
@@ -1768,33 +1768,14 @@ const dsBaseGadget=gadget;gadget=function(){if(drv||dsNearestVehicle()){dsVehicl
 const dsBaseNextWave=nextWave;
 nextWave=function(){if(mode==='parcours'||mode==='creative'){wave=0;toSpawn=-1;$('wave').textContent=mode==='parcours'?'PARCOURS':'CRÉATIF';hud();return}return dsBaseNextWave()};
 function dsModeButton(label,key,emoji,description,mapIndex){const b=document.createElement('button');b.className='mc';b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+description+'</small></span>';b.onclick=()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}mode=key;setMap(mapIndex);ac=ac||new (window.AudioContext||window.webkitAudioContext)();$('go').onclick()};document.getElementById('modes').appendChild(b)}
-// WARWORLD V35 — restauration du sélecteur complet de modes sans toucher aux modes existants.
-function dsRestoreModeButton(label,key,emoji,description,mapIndex){
-  if(document.querySelector('#modes [data-ww-mode="'+key+'"]'))return;
-  const b=document.createElement('button');b.type='button';b.className='mc';b.dataset.wwMode=key;
-  b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+description+'</small></span>';
-  b.addEventListener('click',()=>{
-    if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}
-    mode=key;setMap(mapIndex);ac=ac||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);
-    $('go').onclick();
-  });
-  const realWorld=document.getElementById('ds-real-world-launch');
-  document.getElementById('modes').insertBefore(b,realWorld||null);
-}
-[
- ['SURVIE','survie','🛡️','Survis aux vagues et améliore ton équipement',0],
- ['BLITZ','blitz','⚡','Combats rapides et rythme intense',1],
- ['CONTRÔLE DE ZONE','zone','🎯','Défends les secteurs et repousse les ennemis',3],
- ['INFECTION','zombie','🧟','Affronte les vagues infectées',3],
- ['CAMPAGNE','camp','🎖️','Progression et missions en solo',0],
- ['BOSS RUSH','boss','☠️','Affronte des boss plus résistants',4],
- ['DUEL','pvp','⚔️','Affrontement joueur contre joueur',2],
- ['ARÈNE','arena','🏟️','Combat dans l’arène urbaine',3],
- ['COOP','coop','🤝','Affronte les vagues avec tes alliés',0],
- ['COOP SERVEUR','coopS','🌐','Partie coop via le serveur',4]
-].forEach(v=>dsRestoreModeButton(...v));
+// WARWORLD V36 — conserver les 10 modes natifs et placer les modes créatifs en premier.
 dsModeButton('PARCOURS','parcours','🏁','Checkpoint, sauts et chrono',5);
 dsModeButton('CRÉATIF','creative','🛠','Construis librement ta base',6);
+const dsModeList=document.getElementById('modes');
+if(dsModeList){
+  const dsAdded=Array.from(dsModeList.querySelectorAll('.mc')).slice(-2);
+  dsAdded.reverse().forEach(button=>dsModeList.prepend(button));
+}
 const dsBaseGo=$('go').onclick;
 $('go').onclick=function(e){const chosen=mode;if(chosen==='parcours')setMap(5);else if(chosen==='creative')setMap(6);const out=dsBaseGo.call(this,e);dsClearCourse();dsBuildPanel.style.display='none';if(chosen==='parcours'){dsCreativeRemoveAll();pos.set(0,1.7,0);yaw=0;wave=0;toSpawn=-1;dsBuildCourse();$('wave').textContent='PARCOURS';hud()}else if(chosen==='creative'){dsCreativeLoad();pos.set(0,1.7,0);yaw=0;wave=0;toSpawn=-1;dsBuildPanel.style.display='block';$('wave').textContent='CRÉATIF';hud()}else{dsCreativeRemoveAll();}dsSprintBtn.style.display=dsVehicleBtn.style.display=dsMedkitBtn.style.display='flex';return out};
 
@@ -2515,4 +2496,13 @@ setUi();
   document.addEventListener('visibilitychange', () => { if (!document.hidden && token() && Date.now() - lastLoad > 30000) load(); });
 })();
 </script>
+
+<style id="warworld-v36-mobile-menu-fix">
+/* Mobile: keep menu controls tappable and avoid an invisible tutorial overlay blocking them. */
+#menu{z-index:20!important;pointer-events:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov:not(#menu){z-index:21!important}
+#menu button,#menu .mc{pointer-events:auto!important;touch-action:manipulation!important;position:relative}
+#menu #modes{position:relative;z-index:2}
+#menu>button:not(.mc){position:relative;z-index:3;min-height:44px}
+</style>
 </body></html>
