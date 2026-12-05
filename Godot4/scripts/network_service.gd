@@ -16,7 +16,6 @@ var user_id := ""
 var peer_id := ""
 var socket := WebSocketPeer.new()
 var socket_active := false
-var _http_busy := false
 var _join_pending := false
 var _room := "salon"
 var _display_name := "Soldat"
@@ -145,7 +144,7 @@ func send_multiplayer_event(event_type: String, payload: Dictionary) -> bool:
 
 
 func _send_presence() -> void:
-    if access_token.is_empty() or _http_busy:
+    if access_token.is_empty():
         return
     var headers := _auth_headers()
     headers["Content-Type"] = "application/json"
@@ -158,9 +157,6 @@ func _auth_headers() -> Dictionary:
     return headers
 
 func _http_json(url: String, method: int, headers: Dictionary, body: Variant) -> Dictionary:
-    if _http_busy:
-        return {"ok": false, "status": 0, "data": null, "error": "Une requête est déjà en cours."}
-    _http_busy = true
     var request := HTTPRequest.new()
     add_child(request)
     var header_list := PackedStringArray()
@@ -170,11 +166,9 @@ func _http_json(url: String, method: int, headers: Dictionary, body: Variant) ->
     var err := request.request(url, header_list, method, body_text)
     if err != OK:
         request.queue_free()
-        _http_busy = false
         return {"ok": false, "status": 0, "data": null, "error": "Échec de démarrage HTTP: " + str(err)}
     var response: Array = await request.request_completed
     request.queue_free()
-    _http_busy = false
     var response_code := int(response[1])
     var raw := (response[3] as PackedByteArray).get_string_from_utf8()
     var data: Variant = JSON.parse_string(raw)
