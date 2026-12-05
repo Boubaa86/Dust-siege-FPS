@@ -89,7 +89,6 @@ public static class NativeEnvironmentBuilder
         {
             float x = Range(random, -55f, 55f);
             float z = Range(random, -55f, 55f);
-            // Keep the firing lanes and immediate player spawn clear.
             if (Mathf.Abs(x) < 5.2f && z > -3f && z < 40f) continue;
 
             int type = random.Next(0, 3);
@@ -135,6 +134,7 @@ public static class NativeEnvironmentBuilder
     private static void CreateRocks()
     {
         var random = new System.Random(1773);
+        Material rockMaterial = CreateRockMaterial();
         for (int i = 0; i < 18; i++)
         {
             float angle = (float)i / 18f * Mathf.PI * 2f;
@@ -144,7 +144,7 @@ public static class NativeEnvironmentBuilder
             rock.transform.position = new Vector3(Mathf.Cos(angle) * radius, .25f, Mathf.Sin(angle) * radius);
             rock.transform.localScale = new Vector3(Range(random, .5f, 1.5f), Range(random, .3f, .85f), Range(random, .55f, 1.3f));
             rock.transform.rotation = Quaternion.Euler(Range(random, -12f, 12f), Range(random, 0f, 360f), Range(random, -10f, 10f));
-            rock.GetComponent<Renderer>().material = CreateRockMaterial();
+            rock.GetComponent<Renderer>().sharedMaterial = rockMaterial;
         }
     }
 
@@ -159,21 +159,22 @@ public static class NativeEnvironmentBuilder
 
     private static void CreateFieldBarriers()
     {
+        Material barrierMaterial = CreateBarrierMaterial();
         for (int i = 0; i < 6; i++)
         {
             float z = 7f + i * 5.2f;
-            CreateBarrier(new Vector3(-7.2f, .58f, z), new Vector3(1.3f, 1.15f, 2.8f), i);
-            CreateBarrier(new Vector3(7.2f, .58f, z + 1.5f), new Vector3(1.3f, 1.15f, 2.8f), i + 6);
+            CreateBarrier(new Vector3(-7.2f, .58f, z), new Vector3(1.3f, 1.15f, 2.8f), i, barrierMaterial);
+            CreateBarrier(new Vector3(7.2f, .58f, z + 1.5f), new Vector3(1.3f, 1.15f, 2.8f), i + 6, barrierMaterial);
         }
     }
 
-    private static void CreateBarrier(Vector3 position, Vector3 scale, int index)
+    private static void CreateBarrier(Vector3 position, Vector3 scale, int index, Material material)
     {
         var barrier = GameObject.CreatePrimitive(PrimitiveType.Cube);
         barrier.name = "Native_Concrete_Barrier_" + index;
         barrier.transform.position = position;
         barrier.transform.localScale = scale;
-        barrier.GetComponent<Renderer>().material = CreateBarrierMaterial();
+        barrier.GetComponent<Renderer>().sharedMaterial = material;
     }
 
     private static Material CreateBarrierMaterial()
