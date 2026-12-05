@@ -1,0 +1,25 @@
+name: Godot 4 validation
+
+on:
+  pull_request:
+    paths:
+      - "Godot4/**"
+      - ".github/workflows/godot-validation.yml"
+  push:
+    branches:
+      - "migration/godot4-combat-core-v1"
+
+jobs:
+  import-and-parse:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          chmod +x Godot_v4.3-stable_linux.x86_64
+      - name: Import project and parse scripts
+        run: |
+          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit --verbose
