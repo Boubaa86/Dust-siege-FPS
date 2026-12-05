@@ -1,0 +1,33 @@
+name: WARWORLD Unity native foundation audit
+on:
+  pull_request:
+    paths:
+      - "Unity6/**"
+      - "scripts/check-warworld-unity-project.py"
+      - "scripts/import-warworld-assets.py"
+      - ".github/workflows/warworld-unity-foundation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Unity6/**"
+      - "scripts/check-warworld-unity-project.py"
+      - "scripts/import-warworld-assets.py"
+      - ".github/workflows/warworld-unity-foundation.yml"
+jobs:
+  project-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity project structure
+        run: python scripts/check-warworld-unity-project.py
+      - name: Import legacy local game assets into Unity project
+        run: python scripts/import-warworld-assets.py --clean
+      - name: Upload imported native art assets for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Unity6-Legacy-Assets
+          path: Unity6/Assets/StreamingAssets/Warworld/
+          if-no-files-found: warn
