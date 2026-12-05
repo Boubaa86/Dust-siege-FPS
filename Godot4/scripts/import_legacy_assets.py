@@ -40,7 +40,12 @@ def main() -> None:
             total += item.file_size
             if total > MAX_TOTAL:
                 raise SystemExit("Extraction refusée : limite totale de 1 Gio dépassée.")
-            destination = (OUT / Path(*rel.parts)).resolve()
+            relative_output = Path(*rel.parts)
+            # Godot 4.3 cannot import the source archive's meshopt-compressed GLBs.
+            # Preserve them as deferred source assets until a compatible conversion step is added.
+            if rel.suffix.lower() == ".glb":
+                relative_output = relative_output.with_suffix(".glb.pending")
+            destination = (OUT / relative_output).resolve()
             if OUT.resolve() not in destination.parents:
                 raise SystemExit(f"Chemin d'archive refusé : {item.filename}")
             destination.parent.mkdir(parents=True, exist_ok=True)
@@ -55,6 +60,7 @@ def main() -> None:
             entries.append({
                 "archive_path": item.filename,
                 "path": destination.relative_to(OUT).as_posix(),
+                "import_status": "deferred_gltf_compression" if rel.suffix.lower() == ".glb" else "copied",
                 "bytes": item.file_size,
                 "sha256": digest.hexdigest(),
                 "extension": rel.suffix.lower()
