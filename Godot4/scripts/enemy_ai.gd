@@ -70,6 +70,23 @@ func _physics_process(delta: float) -> void:
         velocity.y = 0.0
     move_and_slide()
 
+func set_infected(enabled: bool) -> void:
+    infected = enabled
+    if is_instance_valid(imported_soldier):
+        for node in imported_soldier.find_children("*", "MeshInstance3D", true, false):
+            var mesh_node := node as MeshInstance3D
+            var active := mesh_node.get_active_material(0)
+            if active is StandardMaterial3D:
+                var material := active.duplicate() as StandardMaterial3D
+                material.albedo_color = material.albedo_color.lerp(Color("#557b38"), 0.38)
+                mesh_node.material_override = material
+    else:
+        var body := get_node_or_null("BodyVisual") as MeshInstance3D
+        if body:
+            var material := StandardMaterial3D.new()
+            material.albedo_color = Color("#557b38")
+            body.material_override = material
+
 func take_damage(amount: int) -> void:
     if dead:
         return
