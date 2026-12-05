@@ -7,7 +7,7 @@ required = [
     "Packages/manifest.json",
     "Assets/Warworld/Scripts/NativeBootstrap.cs",
     "Assets/Warworld/Scripts/NativeWalkController.cs",
-    "Assets/Warworld/Scripts/NativeCombatController.cs",
+    "Assets/Warworld/Scripts/NativeCombatController.cs",\n    "Assets/Warworld/Scripts/NativeEnvironmentBuilder.cs",
     "Assets/Warworld/Scripts/NativeTargetDummy.cs",
     "Assets/Warworld/Editor/NativeSceneSetup.cs",
     "Assets/Warworld/Editor/NativeBuild.cs",
@@ -39,4 +39,4 @@ for feature in ("Physics.Raycast", "KeyCode.R", "NativeTargetDummy", "GUI.Button
 print("Unity native project structure: OK")
 print("Unity editor version:", version.splitlines()[0])
 print("Packages:", len(manifest["dependencies"]))
-print("Native training combat source checks: OK")
+\nenvironment = (root / "Assets/Warworld/Scripts/NativeEnvironmentBuilder.cs").read_text(encoding="utf-8")\nfor feature in ("CreateGrass", "CreateRocks", "CreateFieldBarriers", "RenderSettings.fog", "CreateSoilTexture"):\n    if feature not in environment:\n        raise SystemExit("Native environment is missing: " + feature)\n\nprint("Native training combat source checks: OK")\nprint("Native procedural environment source checks: OK")
