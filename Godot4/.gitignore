@@ -1,0 +1,6 @@
+/.godot/
+/.export/
+builds/
+assets/imported/
+*.tmp
+*.log
