@@ -2500,6 +2500,7 @@ setUi();
 <style id="warworld-v36-mobile-menu-fix">
 /* Mobile: keep menu controls tappable and avoid an invisible tutorial overlay blocking them. */
 #menu{z-index:20!important;pointer-events:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ov:not(#menu){z-index:21!important}
 #menu button,#menu .mc{pointer-events:auto!important;touch-action:manipulation!important;position:relative}
 #menu #modes{position:relative;z-index:2}
 #menu>button:not(.mc){position:relative;z-index:3;min-height:44px}
