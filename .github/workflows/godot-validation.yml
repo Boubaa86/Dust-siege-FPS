@@ -21,5 +21,11 @@ jobs:
           unzip -q Godot_v4.3-stable_linux.x86_64.zip
           chmod +x Godot_v4.3-stable_linux.x86_64
       - name: Import project and parse scripts
+        shell: bash
         run: |
-          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit --verbose
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit --verbose 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR|Parse Error|ERROR: Failed to load script" /tmp/godot-import.log; then
+            echo "Godot reported script parse errors."
+            exit 1
+          fi
