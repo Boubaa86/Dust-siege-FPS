@@ -53,13 +53,13 @@ func _run_probe() -> void:
     var soldier := soldier_scene.instantiate() as Node3D
     get_root().add_child(soldier)
     var animation_player := SoldierAnimation.attach(soldier)
-    if animation_player == null or not animation_player.has_animation("walk"):
-        push_error("ASSET_PROBE_FAIL Bip01 walk animation did not attach to soldier")
+    if animation_player == null or not animation_player.has_animation("walk") or not animation_player.has_animation("run"):
+        push_error("ASSET_PROBE_FAIL Bip01 walk/run animations did not attach to soldier")
         quit(2)
         return
     animation_player.play("walk")
     await process_frame
-    print("ASSET_PROBE_ANIMATION_RETARGET_OK current=", animation_player.current_animation, " playing=", animation_player.is_playing())
+    print("ASSET_PROBE_ANIMATION_RETARGET_OK clips=", animation_player.get_animation_list(), " current=", animation_player.current_animation, " playing=", animation_player.is_playing())
     soldier.queue_free()
     print("ASSET_PROBE_OK all original GLB assets and retargeted animation")
     quit(0)
