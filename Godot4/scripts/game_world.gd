@@ -154,8 +154,9 @@ func _make_trees() -> void:
         add_child(trunk)
         var crown := MeshInstance3D.new()
         if map_id == "snow":
-            var cone := ConeMesh.new()
-            cone.radius = rng.randf_range(1.3, 2.0)
+            var cone := CylinderMesh.new()
+            cone.top_radius = 0.0
+            cone.bottom_radius = rng.randf_range(1.3, 2.0)
             cone.height = height * 0.9
             crown.mesh = cone
             crown.position = Vector3(x, height * 0.68, z)
