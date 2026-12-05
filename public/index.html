@@ -408,7 +408,7 @@ function tex(a,b,rep,n){
  for(let i=0;i<(wwMobile?90:260);i++){x.fillStyle='rgba(225,213,180,'+(R()*.07)+')';x.fillRect(R()*size,R()*size,scale*(1+R()*2),scale*(1+R()*2))}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(wwMobile?2:12,ren.capabilities.getMaxAnisotropy());return t
 }
-const M=(a,b,r,n,ro,me)=>{const t=tex(a,b,r,n);return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:2.5,roughness:ro,metalness:me||0})};
+const M=(a,b,r,n,ro,me)=>{const t=tex(a,b,r,n);return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:.18,roughness:ro,metalness:me||0})};
 function wwVehicleTexture(hex){
  const size=wwMobile?256:512,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
  const col='#'+Number(hex).toString(16).padStart(6,'0');x.fillStyle=col;x.fillRect(0,0,size,size);
@@ -822,7 +822,7 @@ function refreshAvatarPreview(){
  if(!avScene)return;
  if(avPreviewModel){
   avScene.remove(avPreviewModel);
-  avPreviewModel.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.dispose)m.dispose()})});
+  avPreviewModel.traverse(o=>{if(!o.isMesh)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{if(m&&m.dispose)m.dispose()});if(o.geometry)o.geometry.dispose()});
   avPreviewModel=null;
  }
  const source=plModel||pl?.g;
@@ -1209,7 +1209,7 @@ const lamp=new T.MeshStandardMaterial({color:0xffe5a6,emissive:0xffbd55,emissive
 const redLamp=new T.MeshStandardMaterial({color:0x8b2119,emissive:0x5b1009,emissiveIntensity:.3});
 jm.color.set(0xffffff);jm.map=wwVehicleTexture(0x46583a);jm.bumpMap=jm.map;jm.bumpScale=.025;
 armor.color.set(0xffffff);armor.map=wwVehicleTexture(0x59654a);armor.bumpMap=armor.map;armor.bumpScale=.018;
-steel.map=wwVehicleTexture(0x30383a);steel.bumpMap=steel.map;steel.bumpScale=.012;
+steel.color.set(0xffffff);steel.map=wwVehicleTexture(0x30383a);steel.bumpMap=steel.map;steel.bumpScale=.012;
 
 const jpart=(g,m,x,y,z)=>{const b=new T.Mesh(g,m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;jeep.add(b);return b};
 // Châssis bas, caisse blindée et cabine anguleuse.
