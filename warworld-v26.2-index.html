@@ -139,7 +139,7 @@ body > canvas { z-index: 0 !important; }
 @media(max-width:520px){#ww-briefing{padding:11px 10px}#ww-field-intel{padding:9px 10px}.wwfi-grid{gap:5px}.wwfi-grid>div{padding:6px}.wwfi-grid span{font-size:10px}.wwb-grid{gap:5px}.wwb-grid>div{padding:8px 6px}.wwb-grid small{font-size:8px}.wwb-bottom{font-size:8px;letter-spacing:1px}}
 @media(prefers-reduced-motion:reduce){#menu h1,#ww-briefing:after,.wwb-bars i,.wwfi-signal i{animation:none!important}.mc,#menu>button:not(.mc){transition:none}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preload" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" as="style" onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
 <style id="warworld-identity-v27">
 :root{--ww-amber:#ffb44d;--ww-cyan:#70d9ee;--ww-panel:rgba(8,15,23,.94);--ww-line:rgba(112,217,238,.34)}
 html,body{font-family:'Rajdhani','Arial Narrow',sans-serif;letter-spacing:.025em}
@@ -293,13 +293,6 @@ window.dsShowFatalError=function(title,detail){
 </script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/MaskPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="warworld-overlay-bootstrap">
 /* Global overlay factory is available before the game engine initializes. */
