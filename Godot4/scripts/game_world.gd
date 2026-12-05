@@ -31,6 +31,8 @@ var match_started_at := 0
 var match_recorded := false
 var remote_players: Dictionary = {}
 var remote_enemies: Dictionary = {}
+var remote_player_animations: Dictionary = {}
+var remote_enemy_animations: Dictionary = {}
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
@@ -734,9 +736,11 @@ func _create_remote_soldier(is_enemy := false) -> Node3D:
         if packed:
             var imported := packed.instantiate() as Node3D
             if imported:
+                imported.name = "ImportedSoldier"
                 imported.rotation.x = -PI * 0.5
                 imported.scale = Vector3.ONE * 1.9
                 root.add_child(imported)
+                root.set_meta("soldier_animation", SoldierAnimation.attach(imported))
                 if is_enemy:
                     for mesh_node in imported.find_children("*", "MeshInstance3D", true, false):
                         var material := (mesh_node as MeshInstance3D).get_active_material(0)
@@ -794,12 +798,15 @@ func _on_server_event(payload: Variant) -> void:
             if remote_players.has(peer_id):
                 remote_players[peer_id].queue_free()
                 remote_players.erase(peer_id)
+                remote_player_animations.erase(peer_id)
         "p":
             var peer_id := str(payload.get("from", ""))
             if peer_id != NetworkService.peer_id and not peer_id.is_empty():
                 var remote := _ensure_remote_player(peer_id)
+                var old_position := remote.position
                 remote.position = Vector3(float(payload.get("x", 0.0)), 0.0, float(payload.get("z", 0.0)))
                 remote.rotation.y = float(payload.get("ya", 0.0))
+                SoldierAnimation.set_motion(remote_player_animations.get(peer_id), old_position.distance_to(remote.position) > 0.03)
         "st":
             _apply_authoritative_state(payload)
         "kill":
@@ -833,6 +840,7 @@ func _ensure_remote_player(peer_id: String) -> Node3D:
     avatar.name = "Remote_" + peer_id
     add_child(avatar)
     remote_players[peer_id] = avatar
+    remote_player_animations[peer_id] = avatar.get_meta("soldier_animation", null)
     return avatar
 
 func _ensure_remote_enemy(enemy_id: String) -> Node3D:
@@ -842,6 +850,7 @@ func _ensure_remote_enemy(enemy_id: String) -> Node3D:
     enemy.name = "ServerEnemy_" + enemy_id
     add_child(enemy)
     remote_enemies[enemy_id] = enemy
+    remote_enemy_animations[enemy_id] = enemy.get_meta("soldier_animation", null)
     return enemy
 
 func _apply_authoritative_state(payload: Dictionary) -> void:
@@ -855,10 +864,12 @@ func _apply_authoritative_state(payload: Dictionary) -> void:
             continue
         seen_players[peer_id] = true
         var avatar := _ensure_remote_player(peer_id)
+        var old_position := avatar.position
         var target_position := Vector3(float(row[1]), 0.0, float(row[2]))
         avatar.position = avatar.position.lerp(target_position, 0.35)
         avatar.rotation.y = float(row[3])
         avatar.visible = int(row[7]) == 1
+        SoldierAnimation.set_motion(remote_player_animations.get(peer_id), old_position.distance_to(avatar.position) > 0.03)
     var seen_enemies: Dictionary = {}
     for row in payload.get("en", []):
         if row.size() < 8:
@@ -868,13 +879,16 @@ func _apply_authoritative_state(payload: Dictionary) -> void:
             if remote_enemies.has(enemy_id):
                 remote_enemies[enemy_id].queue_free()
                 remote_enemies.erase(enemy_id)
+                remote_enemy_animations.erase(enemy_id)
             continue
         seen_enemies[enemy_id] = true
         var enemy := _ensure_remote_enemy(enemy_id)
+        var old_position := enemy.position
         var target_position := Vector3(float(row[1]), 0.0, float(row[2]))
         enemy.position = enemy.position.lerp(target_position, 0.45)
         enemy.rotation.y = float(row[3])
         enemy.scale = Vector3.ONE * (2.0 if int(row[6]) == 1 else 1.0)
+        SoldierAnimation.set_motion(remote_enemy_animations.get(enemy_id), old_position.distance_to(enemy.position) > 0.03, old_position.distance_to(enemy.position) > 0.15)
     if is_instance_valid(mission_label):
         mission_label.text = "ARÈNE SERVEUR · VAGUE %d · %d JOUEUR(S) · %d MENACES" % [wave_number, payload.get("pl", []).size(), payload.get("en", []).size()]
 
