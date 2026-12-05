@@ -24,6 +24,8 @@ var sprint_toggled := false
 var next_fire_time := 0.0
 var ammo := 30
 var magazine_size := 30
+var health := 100
+signal health_changed(current: int, maximum: int)
 
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -115,6 +117,15 @@ func toggle_sprint() -> void:
 
 func reload_weapon() -> void:
     ammo = magazine_size
+
+func take_damage(amount: int) -> void:
+    health = maxi(0, health - maxi(0, amount))
+    health_changed.emit(health, 100)
+    if health <= 0:
+        health = 100
+        global_position = Vector3(0, 1, 4)
+        velocity = Vector3.ZERO
+        health_changed.emit(health, 100)
 
 func fire_weapon() -> void:
     var now := float(Time.get_ticks_msec()) / 1000.0
