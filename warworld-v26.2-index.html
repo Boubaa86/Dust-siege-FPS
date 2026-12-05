@@ -385,6 +385,15 @@ const cy=(a,b,h,n)=>new T.CylinderGeometry(a,b,h,n||10),sp=r=>new T.SphereGeomet
 const limb=(a,b,r1,r2,mat)=>{const d=new V(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),q=new T.Mesh(cy(r1,r2,L,8),mat);q.position.set((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);q.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());q.castShadow=true;q.userData={e:g,tag:'b'};g.add(q)};
 ad(cy(.2,.17,.55),m,0,1.3,0,'b').scale.z=.7;ad(cy(.18,.2,.22),m,0,1.02,0,'b').scale.z=.75;
 ad(bx(.46,.4,.24),vt,0,1.37,.02,'b');for(const i of [-1,0,1])ad(bx(.12,.14,.07),vt,i*.15,1.2,.16,'b');ad(bx(.38,.46,.14),vt,0,1.35,-.17,'b');
+// WARWORLD V31 : petits détails d’équipement tactique (géométrie légère, sans changer les hitboxes).
+const armorAccent=new T.MeshStandardMaterial({color:0x343b36,roughness:.82,metalness:.12});
+const armorEdge=new T.MeshStandardMaterial({color:0x77745d,roughness:.76,metalness:.18});
+const detail=(geo,mat,px,py,pz,tag='b')=>ad(geo,mat,px,py,pz,tag);
+detail(bx(.18,.11,.17),armorAccent,-.25,1.53,.015);detail(bx(.18,.11,.17),armorAccent,.25,1.53,.015);
+detail(bx(.22,.16,.055),armorEdge,0,1.43,.155);
+detail(bx(.13,.22,.11),armorAccent,-.13,1.27,.205);detail(bx(.13,.22,.11),armorAccent,.13,1.27,.205);
+detail(bx(.22,.3,.13),armorAccent,0,1.38,-.235);
+detail(cy(.008,.008,.28,6),armorEdge,-.09,1.58,-.27,'b').rotation.z=-.12;
 ad(cy(.06,.07,.1,8),skn,0,1.62,0,'h');ad(sp(.125),skn,0,1.76,0,'h');ad(new T.SphereGeometry(.17,16,10,0,6.3,0,1.55),m,0,1.8,0,'h');ad(cy(.2,.2,.02,16),dkm,0,1.8,0,'h');
 ad(bx(.17,.06,.05),dkm,0,1.77,.12,'h');ad(bx(.05,.1,.09),dkm,-.16,1.76,0,'h');ad(bx(.05,.1,.09),dkm,.16,1.76,0,'h');
 // Bras articulés : pivots aux épaules pour animer la marche et la visée.
