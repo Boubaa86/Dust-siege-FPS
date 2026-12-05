@@ -32,7 +32,7 @@ for path in required[2:]:
         raise SystemExit("Native Unity runtime must not wrap the browser game")
 
 combat = (root / "Assets/Warworld/Scripts/NativeCombatController.cs").read_text(encoding="utf-8")
-for feature in ("Physics.Raycast", "KeyCode.R", "NativeTargetDummy", "Input.touchCount"):
+for feature in ("Physics.Raycast", "KeyCode.R", "NativeTargetDummy", "GUI.Button", "RECHARGER", "TIR"):
     if feature not in combat:
         raise SystemExit("Native training combat is missing: " + feature)
 

@@ -5,7 +5,7 @@ This folder begins the native Unity 6 port. It is separate from the production b
 ## Current native foundation
 - Unity 6 project and pinned package manifest.
 - Native local 3D scene, CharacterController movement and split-zone two-thumb mobile controls.
-- Local hitscan training weapon with magazine, reload, hit detection, five target dummies and neutralised-target counter.
+- Local hitscan training weapon with magazine, keyboard reload, touch-friendly on-screen fire/reload buttons, hit detection, five target dummies and neutralised-target counter.
 - glTFast package for the original GLB soldier asset.
 - A safe importer extracts local 3D/audio/image resources from the historical ZIP into Unity `StreamingAssets`, so runtime resources are packaged with the app and do not depend on a web page.
 - Editor build entry points for Android APK and Windows EXE.
