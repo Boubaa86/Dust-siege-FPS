@@ -14,6 +14,7 @@ var wave_number := 1
 var total_waves := 1
 var targets_per_wave := 5
 var wave_kills := 0
+var wave_target_count := 0
 var mission_complete := false
 var blitz_time_left := 60.0
 
