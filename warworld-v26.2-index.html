@@ -291,7 +291,7 @@ window.dsShowFatalError=function(title,detail){
   setTimeout(showFallback,2200);
 })();
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -302,9 +302,24 @@ window.dsShowFatalError=function(title,detail){
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const T=THREE,$=i=>document.getElementById(i),R=Math.random;
+if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
+const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
 if('ontouchstart' in window)document.body.classList.add('touch');
-const ren=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false});ren.setPixelRatio(Math.min(devicePixelRatio||1,('ontouchstart' in window)?1.1:1.5));ren.setSize(innerWidth,innerHeight);
+let ren;
+const rendererOptions={antialias:false,alpha:false,powerPreference:('ontouchstart' in window)?'low-power':'high-performance',failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false};
+try{ren=new T.WebGLRenderer(rendererOptions)}catch(firstRendererError){
+  console.warn('[WARWORLD] Premier démarrage WebGL refusé, nouvelle tentative en mode compatibilité.',firstRendererError);
+  try{
+    const fallbackCanvas=document.createElement('canvas');
+    const fallbackContext=fallbackCanvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false})||fallbackCanvas.getContext('webgl',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false})||fallbackCanvas.getContext('experimental-webgl',{alpha:false,antialias:false,depth:true,stencil:false,preserveDrawingBuffer:false});
+    if(!fallbackContext)throw new Error('WebGL 1 et WebGL 2 sont indisponibles dans ce navigateur.');
+    ren=new T.WebGLRenderer({canvas:fallbackCanvas,context:fallbackContext,antialias:false,alpha:false,failIfMajorPerformanceCaveat:false,depth:true,stencil:false,preserveDrawingBuffer:false});
+  }catch(secondRendererError){
+    window.dsShowFatalError('Impossible de démarrer le moteur 3D WebGL.',(secondRendererError&&secondRendererError.stack)||String(secondRendererError)+' | Première tentative : '+String(firstRendererError));
+    throw secondRendererError;
+  }
+}
+ren.setPixelRatio(Math.min(devicePixelRatio||1,('ontouchstart' in window)?1.1:1.5));ren.setSize(innerWidth,innerHeight);
 ren.shadowMap.enabled=!('ontouchstart' in window);ren.shadowMap.type=T.PCFSoftShadowMap;ren.toneMapping=T.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;ren.outputEncoding=T.sRGBEncoding;
 ren.domElement.style.cssText='position:fixed;inset:0;width:100vw;height:100dvh;z-index:0;display:block;pointer-events:none';
 document.body.appendChild(ren.domElement);
