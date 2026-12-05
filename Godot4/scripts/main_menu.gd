@@ -552,9 +552,12 @@ func _load_store(list: VBoxContainer, status: Label) -> void:
     var owned_ids: Dictionary = {}
     if not NetworkService.access_token.is_empty():
         var owned_result: Dictionary = await NetworkService.api_get("/api/shop/purchases")
-        if owned_result.ok:
-            for item in owned_result.data.get("items", []):
+        if owned_result.ok and owned_result.data is Dictionary:
+            var purchases: Array = owned_result.data.get("items", [])
+            ProfileStore.profile["owned_shop_items"] = purchases
+            for item in purchases:
                 owned_ids[str(item.get("id", ""))] = true
+            ProfileStore.save_profile()
     status.text = "%d articles · crédits et achats vérifiés par le serveur" % offers.size()
     if offers.is_empty():
         _add_section_text(list, "Aucun article n’est actuellement proposé.")
@@ -917,11 +920,12 @@ func _geocode_real_world(location: LineEdit, status: Label) -> void:
     status.text = "Lieu sélectionné : " + label
 
 func _launch_real_world(location: LineEdit, status: Label) -> void:
-    if not get_tree().root.has_meta("real_world_lat") or location.text.strip_edges().to_lower().begins_with("vendeuvre"):
+    var query := location.text.strip_edges()
+    if query.to_lower().begins_with("vendeuvre"):
         get_tree().root.set_meta("real_world_lat", 46.73464)
         get_tree().root.set_meta("real_world_lon", 0.30899)
         get_tree().root.set_meta("real_world_name", "Vendeuvre-du-Poitou")
-    elif str(get_tree().root.get_meta("real_world_name", "")) == "":
+    elif str(get_tree().root.get_meta("real_world_name", "")) != query:
         await _geocode_real_world(location, status)
     if not get_tree().root.has_meta("real_world_lat"):
         return
@@ -975,6 +979,7 @@ func _login() -> void:
     status_label.text = "Connexion réussie." if result.ok else "Connexion impossible : " + str(result.error)
     if result.ok:
         password_input.clear()
+        await _sync_profile_from_cloud()
 
 func _create_account() -> void:
     if email_input.text.strip_edges().is_empty() or password_input.text.length() < 6:
@@ -988,6 +993,22 @@ func _create_account() -> void:
         status_label.text = "Compte créé et connecté." if result.ok else "Création impossible : " + str(result.error)
     if result.ok:
         password_input.clear()
+        if not NetworkService.access_token.is_empty():
+            await _sync_profile_from_cloud()
+
+func _sync_profile_from_cloud() -> void:
+    var result: Dictionary = await NetworkService.load_cloud_save()
+    if not result.ok:
+        status_label.text = "Compte connecté · sauvegarde cloud indisponible."
+        return
+    var payload: Dictionary = result.get("data", {})
+    var cloud: Dictionary = payload.get("data", {})
+    ProfileStore.profile["currency"] = int(cloud.get("bank", ProfileStore.profile.get("currency", 0)))
+    ProfileStore.profile["xp"] = int(cloud.get("xp", ProfileStore.profile.get("xp", 0)))
+    ProfileStore.profile["best_score"] = int(cloud.get("best", ProfileStore.profile.get("best_score", 0)))
+    ProfileStore.profile["display_name"] = str(cloud.get("nickname", ProfileStore.profile.get("display_name", "Soldat")))
+    ProfileStore.save_profile()
+    status_label.text = "Compte connecté · progression synchronisée."
 
 func _launch_mode(mode_id: String) -> void:
     get_tree().root.set_meta("selected_mode", mode_id)
