@@ -1,0 +1,23 @@
+name: WARWORLD Unity native foundation audit
+on:
+  pull_request:
+    paths:
+      - "Unity6/**"
+      - "scripts/check-warworld-unity-project.py"
+      - ".github/workflows/warworld-unity-foundation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Unity6/**"
+      - "scripts/check-warworld-unity-project.py"
+      - ".github/workflows/warworld-unity-foundation.yml"
+jobs:
+  project-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate Unity project structure
+        run: python scripts/check-warworld-unity-project.py
