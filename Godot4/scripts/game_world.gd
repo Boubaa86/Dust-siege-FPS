@@ -615,6 +615,7 @@ func _spawn_wave_targets(count: int) -> void:
             elif mode_id == "infection":
                 target.set("move_speed", 2.9)
                 target.set("attack_damage", 12)
+                target.call("set_infected", true)
             var body_mesh := target.get_node_or_null("BodyVisual") as MeshInstance3D
             if body_mesh:
                 var uniform := StandardMaterial3D.new()
