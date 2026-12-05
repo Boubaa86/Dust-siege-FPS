@@ -2,13 +2,15 @@
 
 This folder begins the native Unity 6 port. It is separate from the production browser game so the existing online game and player data remain untouched.
 
-## Current status
-- Unity project skeleton and package manifest.
-- Native runtime bootstrap for a local 3D test scene.
-- Editor build entry points for Android (APK) and Windows (EXE).
-- The historical ZIP remains the source reference; its gameplay/assets still need to be migrated and mapped to Unity systems.
+## Current native foundation
+- Unity 6 project and pinned package manifest.
+- Native local 3D scene, CharacterController movement and two-thumb mobile touch input.
+- glTFast package for the original GLB soldier asset.
+- A safe importer extracts local 3D/audio/image resources from the historical ZIP into Unity `StreamingAssets`, so runtime resources are packaged with the app and do not depend on a web page.
+- Editor build entry points for Android APK and Windows EXE.
 
-**Not yet a playable port:** browser modes, online services, progression, shop, maps and saved profiles have not been fully ported. Do not publish a native APK/EXE until parity checks pass.
+## Porting status
+The first soldier model is loaded locally in the native test scene. The original walk/run animation GLBs are packaged too, but are not yet wired into an Animator. The existing game modes, maps, shop, progression, multiplayer and saved profiles are not yet fully ported. Do not publish a native APK/EXE until parity and device tests pass.
 
 Open this `Unity6` folder with Unity Hub using Unity 6. The editor build menu is under **WARWORLD > Native Build**.
 
