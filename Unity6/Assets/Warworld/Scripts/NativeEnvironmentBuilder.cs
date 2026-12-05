@@ -22,7 +22,9 @@ public static class NativeEnvironmentBuilder
             sun.color = new Color(1f, .94f, .83f);
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = .78f;
-            sun.shadowResolution = UnityEngine.Rendering.LightShadowResolution.High;
+            sun.shadowResolution = Application.isMobilePlatform
+                ? UnityEngine.Rendering.LightShadowResolution.Medium
+                : UnityEngine.Rendering.LightShadowResolution.High;
         }
 
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
@@ -64,12 +66,12 @@ public static class NativeEnvironmentBuilder
 
     private static Texture2D CreateSurfaceTexture(Color tint, int seed)
     {
-        const int size = 512;
+        int size = Application.isMobilePlatform ? 256 : 512;
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, true);
         texture.name = "WARWORLD_Procedural_Surface_" + seed;
         texture.wrapMode = TextureWrapMode.Repeat;
         texture.filterMode = FilterMode.Trilinear;
-        texture.anisoLevel = 8;
+        texture.anisoLevel = Application.isMobilePlatform ? 2 : 8;
         var random = new System.Random(seed);
         var pixels = new Color[size * size];
 
@@ -120,7 +122,7 @@ public static class NativeEnvironmentBuilder
         if (sky.HasProperty("_SkyTint")) sky.SetColor("_SkyTint", new Color(.58f, .68f, .78f));
         if (sky.HasProperty("_GroundColor")) sky.SetColor("_GroundColor", new Color(.30f, .34f, .30f));
         RenderSettings.skybox = sky;
-        DynamicGI.UpdateEnvironment();
+        if (!Application.isMobilePlatform) DynamicGI.UpdateEnvironment();
     }
 
     private static void CreateGrass()
