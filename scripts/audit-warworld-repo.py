@@ -53,6 +53,15 @@ def parse_html(path, text):
             check_js(code, f"{path} inline script #{index + 1}", attrs.get("type", "").lower() == "module")
     return parser.scripts
 
+# Detect the V6 callback shape that returns an inner function instead of coordinates.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    if "()=>{(i)=>{" in game_source or "()=>{ (i)=>{" in game_source:
+        failures += 1
+        print("FAIL V6 instanced placement callback returns a function instead of coordinates")
+    else:
+        print("PASS V6 instanced placement callbacks return coordinate objects")
+
 # Parse every tracked JavaScript source file.
 for path in sorted(ROOT.rglob("*")):
     if not path.is_file() or path.suffix not in (".js", ".mjs"):
