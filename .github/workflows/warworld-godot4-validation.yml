@@ -1,0 +1,33 @@
+name: WARWORLD Godot 4 validation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - migration/godot4-foundation
+    paths:
+      - "Godot4/**"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download Godot 4.3
+        run: |
+          curl -L https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -o godot.zip
+          unzip -q godot.zip -d godot-bin
+          chmod +x godot-bin/Godot_v4.3-stable_linux.x86_64
+      - name: Parse project and import resources
+        run: |
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit
+      - name: Verify required migration files
+        run: |
+          test -f Godot4/project.godot
+          test -f Godot4/scenes/main.tscn
+          test -f Godot4/scenes/game.tscn
+          test -f Godot4/scenes/player.tscn
+          test -f Godot4/scripts/game_catalog.gd
+          test -f Godot4/scripts/network_service.gd
+          test -f Godot4/scripts/profile_store.gd
+          echo "Godot project files present."
