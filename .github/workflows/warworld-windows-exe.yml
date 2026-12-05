@@ -1,73 +1,11 @@
-name: Build and publish WARWORLD Windows EXE
+name: DEPRECATED — WARWORLD Windows website wrapper (disabled)
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
-    branches:
-      - main
   workflow_dispatch:
 
-permissions:
-  contents: write
-
-concurrency:
-  group: warworld-windows-exe
-  cancel-in-progress: false
-
 jobs:
-  build-windows:
-    name: Build WARWORLD Windows installer
+  disabled:
+    if: ${{ false }}
     runs-on: windows-latest
-    timeout-minutes: 40
-    defaults:
-      run:
-        working-directory: windows-wrapper
-
     steps:
-      - name: Checkout WARWORLD
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install Windows desktop dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build Windows installer
-        run: npm run dist
-
-      - name: Verify installer exists
-        shell: pwsh
-        run: |
-          $installer = Get-ChildItem -Path dist -Filter "WARWORLD-Setup-*.exe" | Select-Object -First 1
-          if (-not $installer) { throw "WARWORLD Windows installer was not generated." }
-          Write-Host "Installer generated: $($installer.FullName) ($($installer.Length) bytes)"
-
-      - name: Save Windows installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: WARWORLD-Windows-EXE-${{ github.run_number }}
-          path: windows-wrapper/dist/WARWORLD-Setup-*.exe
-          if-no-files-found: error
-
-      - name: Publish or replace the Hub Windows installer
-        if: github.event_name != 'pull_request'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: windows-latest
-          name: WARWORLD Windows — dernière version
-          target_commitish: main
-          body: |
-            Installateur Windows WARWORLD généré automatiquement par GitHub Actions.
-            Cette application ouvre la version en ligne du jeu et nécessite Internet.
-            Build GitHub : ${{ github.run_number }}
-            Commit : ${{ github.sha }}
-          files: windows-wrapper/dist/WARWORLD-Setup-*.exe
-          overwrite_files: true
-          make_latest: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - run: echo "Disabled: this old Electron package only opens the online website; it is not a native WARWORLD game build."
