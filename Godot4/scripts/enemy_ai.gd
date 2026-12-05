@@ -29,7 +29,7 @@ func _ready() -> void:
             if imported_soldier:
                 imported_soldier.name = "ImportedSoldier"
                 imported_soldier.rotation.x = -PI * 0.5
-                imported_soldier.scale = Vector3.ONE * 1.9
+                imported_soldier.scale = Vector3.ONE
                 add_child(imported_soldier)
                 var body_visual := get_node_or_null("BodyVisual")
                 if body_visual:
