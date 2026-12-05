@@ -3,6 +3,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import zipfile
+import json
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 GAME_HTML = ROOT / "warworld-v26.2-index.html"
@@ -14,7 +16,16 @@ class HtmlScripts(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.scripts = []
         self.current = None
+        self.ids = []
+        self.local_refs = []
     def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if values.get("id"):
+            self.ids.append(values["id"])
+        for attr in ("src", "href"):
+            value = (values.get(attr) or "").strip()
+            if value:
+                self.local_refs.append((tag.lower(), attr, value))
         if tag.lower() == "script":
             self.current = {"attrs": dict(attrs), "parts": []}
             self.scripts.append(self.current)
@@ -40,8 +51,24 @@ def check_js(source, label, module=False):
         print("PASS JavaScript:", label)
 
 def parse_html(path, text):
+    global failures
     parser = HtmlScripts()
     parser.feed(text)
+    duplicates = sorted({value for value in parser.ids if parser.ids.count(value) > 1})
+    if duplicates:
+        failures += 1
+        print("FAIL duplicate HTML IDs:", path, ", ".join(duplicates))
+    else:
+        print("PASS unique HTML IDs:", path)
+    page = ROOT / path
+    for tag, attr, value in parser.local_refs:
+        if value.startswith(("#", "http://", "https://", "//", "data:", "mailto:", "tel:", "javascript:")):
+            continue
+        parsed = urlsplit(value)
+        target = (page.parent / parsed.path).resolve()
+        if parsed.path and not target.is_file():
+            failures += 1
+            print("FAIL broken local HTML reference:", path, f"{tag}[{attr}]={value}")
     for index, item in enumerate(parser.scripts):
         attrs = item["attrs"]
         if attrs.get("src"):
@@ -193,6 +220,29 @@ else:
                 continue
             if local.lower().endswith((".js", ".mjs")):
                 check_js(archive.read(local).decode("utf-8"), f"archive/{local}", local.lower().endswith(".mjs"))
+
+# Validate package manifests and execute the isolated cloud gateway smoke test.
+for package_path in (ROOT / "cloud-gaming/gateway/package.json", ROOT / "warworld-ai-api/package.json"):
+    if package_path.is_file():
+        try:
+            manifest = json.loads(package_path.read_text(encoding="utf-8"))
+            if not isinstance(manifest.get("scripts", {}), dict):
+                raise ValueError("scripts must be an object")
+            print("PASS package manifest:", package_path.relative_to(ROOT))
+        except Exception as error:
+            failures += 1
+            print("FAIL package manifest:", package_path.relative_to(ROOT), error)
+
+gateway = ROOT / "cloud-gaming/gateway"
+if (gateway / "test-smoke.mjs").is_file():
+    result = subprocess.run(["node", "test-smoke.mjs"], cwd=gateway, capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        failures += 1
+        print("FAIL cloud gateway smoke test")
+        print((result.stderr or result.stdout).strip())
+    else:
+        print("PASS cloud gateway smoke test")
+        print((result.stdout or "").strip())
 
 if failures:
     raise SystemExit(f"{failures} WARWORLD audit check(s) failed")
