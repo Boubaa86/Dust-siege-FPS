@@ -119,6 +119,7 @@ func connect_multiplayer(room: String = "salon", require_arena_authority: bool =
     if socket_active:
         socket.close()
     _room = room
+    peer_id = ""
     _require_arena_authority = require_arena_authority
     _join_pending = true
     var err := socket.connect_to_url(WS_BASE)
