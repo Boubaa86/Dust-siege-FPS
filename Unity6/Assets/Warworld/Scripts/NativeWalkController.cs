@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Keyboard/mouse and two-thumb touch movement for the native test scene.</summary>
+/// <summary>Keyboard/mouse and split-zone two-thumb mobile movement.</summary>
 [RequireComponent(typeof(CharacterController))]
 public sealed class NativeWalkController : MonoBehaviour
 {
@@ -62,7 +62,8 @@ public sealed class NativeWalkController : MonoBehaviour
                     moveFinger = touch.fingerId;
                     moveOrigin = touch.position;
                 }
-                else if (touch.position.x >= Screen.width * .48f && lookFinger == -1)
+                else if (touch.position.x >= Screen.width * .48f &&
+                         touch.position.y >= Screen.height * .30f && lookFinger == -1)
                 {
                     lookFinger = touch.fingerId;
                 }
