@@ -17,6 +17,24 @@ var dead := false
 
 func _ready() -> void:
     health = max_health
+    add_to_group("enemies")
+    add_to_group("warworld_enemies")
+    if ResourceLoader.exists("res://assets/imported/assets/Military_Male_03.glb"):
+        var packed := load("res://assets/imported/assets/Military_Male_03.glb") as PackedScene
+        if packed:
+            imported_soldier = packed.instantiate() as Node3D
+            if imported_soldier:
+                imported_soldier.name = "ImportedSoldier"
+                imported_soldier.rotation.x = -PI * 0.5
+                imported_soldier.scale = Vector3.ONE * 1.9
+                add_child(imported_soldier)
+                var body_visual := get_node_or_null("BodyVisual")
+                if body_visual:
+                    body_visual.visible = false
+                var head_visual := get_node_or_null("Head")
+                if head_visual:
+                    head_visual.visible = false
+                animation_player = SoldierAnimation.attach(imported_soldier)
 
 func set_target(value: Node3D) -> void:
     target = value
