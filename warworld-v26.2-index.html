@@ -241,6 +241,40 @@ var savedD = (window.__dsSaveData && typeof window.__dsSaveData === 'object') ? 
 window.__dsSaveData = savedD;
 </script>
 <script>window.dsShowFatalError=function(){};</script>
+<script id="warworld-v37-startup-guard">
+(()=>{
+  if(window.__wwV37Guard)return;window.__wwV37Guard=true;
+  let startupError='';
+  addEventListener('error',e=>{if(!window.__wwMainReady)startupError=String(e.message||'Erreur JavaScript')},true);
+  addEventListener('unhandledrejection',e=>{if(!window.__wwMainReady)startupError=String(e.reason&&e.reason.message||e.reason||'Erreur asynchrone')});
+  const showFallback=()=>{
+    if(window.__wwMainReady||document.getElementById('ww-v37-recovery'))return;
+    const menu=document.getElementById('menu'),modes=document.getElementById('modes');
+    if(!menu||!modes)return;
+    const panel=document.createElement('section');panel.id='ww-v37-recovery';
+    panel.style.cssText='position:fixed;z-index:100000;inset:10px 10px auto;max-height:42vh;overflow:auto;padding:12px;border:1px solid #d9a441;background:#17120df2;color:#fff;border-radius:12px;font:14px Arial;box-shadow:0 8px 30px #000b';
+    panel.innerHTML='<b style="color:#e7bd69">WARWORLD — MODE DE SECOURS</b><p style="margin:7px 0">Le moteur 3D ne s’est pas initialisé. Les menus restent accessibles ; le lancement des parties attend la réparation du moteur.</p><div id="ww-v37-error" style="font-size:11px;color:#ffcf9c;overflow-wrap:anywhere"></div><button id="ww-v37-retry" style="font-size:14px;padding:8px 14px">RECHARGER LE JEU</button><button id="ww-v37-close" style="font-size:14px;padding:8px 14px">FERMER</button>';
+    panel.querySelector('#ww-v37-error').textContent=startupError?'Erreur détectée : '+startupError:'Aucun détail d’erreur transmis par le navigateur.';
+    document.body.appendChild(panel);
+    panel.querySelector('#ww-v37-retry').onclick=()=>location.reload();
+    panel.querySelector('#ww-v37-close').onclick=()=>panel.remove();
+    const entries=[
+      ['SURVIE','survie','🪖'],['BLITZ','blitz','⚡'],['CONTRÔLE DE ZONE','zone','📍'],['INFECTION','zombie','🧟'],['CAMPAGNE','camp','🎖'],['BOSS RUSH','boss','💀'],['DUEL','pvp','⚔️'],['ARÈNE','arena','🏟️'],['COOP','coop','🤝'],['COOP SERVEUR','coopS','🛰'],['PARCOURS','parcours','🏁'],['CRÉATIF','creative','🛠'],['REAL WORLD','realworld','🌍']
+    ];
+    entries.forEach(([label,key,emoji])=>{
+      if(modes.querySelector('[data-ww-fallback="'+key+'"]'))return;
+      const b=document.createElement('button');b.className='mc';b.dataset.wwFallback=key;
+      b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>Mode disponible après le démarrage du moteur 3D</small></span>';
+      b.onclick=()=>{const msg=document.getElementById('ww-v37-recovery');if(msg){msg.querySelector('p').textContent='Mode choisi : '+label+'. Le moteur 3D doit être rétabli avant de lancer une partie.'}};
+      modes.appendChild(b);
+    });
+    const settings=document.getElementById('stb');
+    if(settings&&!settings.dataset.wwFallbackBound){settings.dataset.wwFallbackBound='1';settings.addEventListener('click',()=>{let p=document.getElementById('ww-v37-settings');if(p){p.remove();return}p=document.createElement('div');p.id='ww-v37-settings';p.style.cssText='position:fixed;z-index:100001;inset:12% 8%;padding:20px;background:#17120d;color:white;border:1px solid #d9a441;border-radius:14px;font:16px Arial;overflow:auto';p.innerHTML='<h2>PARAMÈTRES</h2><p>Le moteur 3D n’a pas démarré. Les réglages de partie seront réactivés dès que son initialisation sera réparée.</p><button id="ww-v37-settings-close">FERMER</button>';document.body.appendChild(p);p.querySelector('button').onclick=()=>p.remove()})}
+    document.querySelectorAll('#menu>button:not([data-ww-fallback-bound])').forEach(b=>{if(b.id==='go')return;b.dataset.wwFallbackBound='1';b.addEventListener('click',()=>{if(!window.__wwMainReady){const p=document.getElementById('ww-v37-recovery');if(p)p.querySelector('p').textContent='Le menu est protégé, mais cette fonction nécessite le moteur 3D, qui n’a pas démarré.'}})});
+  };
+  setTimeout(showFallback,2200);
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
@@ -1989,6 +2023,7 @@ dsCreativePlace=function(kind){
  if(saveD.wwSkinId)applyWarworldSkin(saveD.wwSkinId);
  const hudRoot=$('hud');if(hudRoot&&!$('wwHudIntel')){const intel=document.createElement('div');intel.id='wwHudIntel';intel.innerHTML='<b>WARWORLD // TACTICAL LINK</b><span>SECTEUR 04 · COMMS ACTIVES</span>';hudRoot.appendChild(intel)}
 })();
+window.__wwMainReady=true;
 </script>
 <script>
 /* WARWORLD V8 — stabilité mobile, état réseau et récupération WebGL */
