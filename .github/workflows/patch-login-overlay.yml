@@ -29,7 +29,7 @@ jobs:
           import os
           import zipfile
 
-          archive = Path("Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip")
+          archive = Path("WARWORLD-V25-Historique-Render-Postgres.zip")
           corrected_script = Path("v20_login_fix.js").read_bytes()
           if not archive.is_file():
               raise SystemExit(f"Archive not found: {archive}")
