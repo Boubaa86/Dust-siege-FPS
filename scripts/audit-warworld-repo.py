@@ -65,7 +65,7 @@ if GAME_HTML.is_file():
         "minFrameMs=wwMobile?1000/30:0",
         "sun.castShadow=!wwMobile",
         "ren.shadowMap.enabled=!mobile&&v==='high'",
-        "wwMobile?1.1:1",
+        "state.graphics==='high'?1.1:1",
     )
     missing_mobile = [marker for marker in mobile_markers if marker not in game_source]
     if missing_mobile:
