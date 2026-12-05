@@ -176,18 +176,20 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
   <div class="download-copy">
    <div class="eyebrow">WARWORLD // INSTALLATION</div>
    <h2>TÉLÉCHARGE WARWORLD</h2>
-   <p class="lead">Récupère le fichier du jeu ou lance directement la version en ligne. Le fichier téléchargé est une version HTML qui nécessite une connexion Internet.</p>
-<p class="download-note"><strong>Dernière version : V60 · 5 décembre 2026.</strong> Aperçu 3D en direct du soldat dans le vestiaire, avec rotation automatique et personnalisation visible immédiatement.</p>
+   <p class="lead">Télécharge l'application Android WARWORLD ou lance directement le jeu dans ton navigateur. L'application se connecte au jeu en ligne et nécessite Internet.</p>
+<p class="download-note"><strong>Dernière version du jeu : V60 · 5 décembre 2026.</strong> Aperçu 3D en direct du soldat dans le vestiaire, avec rotation automatique et personnalisation visible immédiatement.</p>
    <div class="download-actions">
-    <a class="btn" href="./warworld-download.html" download="WARWORLD.html">⬇ Télécharger le jeu (.html)</a>
+    <a class="btn" id="warworld-apk-download" href="https://github.com/Boubaa86/Dust-siege-FPS/releases/download/android-latest/WARWORLD.apk" aria-disabled="true" tabindex="-1">⏳ Préparation de l'APK Android…</a>
     <a class="btn alt" href="https://dust-siege-game-v9.onrender.com/">▶ Jouer dans le navigateur</a>
-    <button class="btn alt" id="warworld-share-download" type="button">↗ Partager le téléchargement</button>
+    <a class="btn alt" href="./warworld-download.html" download="WARWORLD.html">⬇ Version navigateur (.html)</a>
+    <button class="btn alt" id="warworld-share-download" type="button">↗ Partager le Hub</button>
    </div>
-   <p class="download-note"><strong>Android :</strong> pour jouer tout de suite, ouvre le jeu dans Chrome. Dans le menu ⋮, choisis « Ajouter à l'écran d'accueil » pour créer un raccourci. Ce n'est pas un APK.</p>
-   <p class="download-note"><strong>Important :</strong> aucun fichier APK Android officiel n'est encore publié. Ne télécharge pas d'APK WARWORLD depuis un site tiers.</p>
+   <p class="download-note"><strong>APK automatique :</strong> une nouvelle compilation est lancée à chaque mise à jour publiée. Le bouton devient actif dès que le fichier Android est disponible.</p>
+   <p class="download-note"><strong>À savoir :</strong> l'application Android charge le jeu en ligne ; une connexion Internet est nécessaire. Autorise l'installation depuis cette source sur Android si ton téléphone le demande.</p>
+   <p class="download-note" id="warworld-apk-status" role="status" aria-live="polite">Vérification de la disponibilité de l'APK…</p>
    <p class="download-note" id="warworld-share-status" role="status" aria-live="polite"></p>
   </div>
-  <div class="download-mark" aria-hidden="true">⬇<span>WARWORLD</span><small>V60 · BROWSER</small></div>
+  <div class="download-mark" aria-hidden="true">⬇<span>WARWORLD</span><small>ANDROID APK</small></div>
  </div>
 </section>
 <section id="ww-ops-briefing" class="hub-page" aria-label="Briefing des opérations">
@@ -1310,5 +1312,34 @@ window.addEventListener('message', async (event) => {
 <script>
 (()=>{const btn=document.getElementById('warworld-share-download');const status=document.getElementById('warworld-share-status');if(!btn)return;const url=new URL('./warworld-download.html',location.href).href;btn.addEventListener('click',async()=>{try{if(navigator.share){await navigator.share({title:'Télécharger WARWORLD',text:'Télécharge la version navigateur de WARWORLD depuis le Hub officiel.',url});if(status)status.textContent='Lien de partage ouvert.';}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);if(status)status.textContent='Lien de téléchargement copié !';}else{const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();const ok=document.execCommand('copy');field.remove();if(status)status.textContent=ok?'Lien de téléchargement copié !':'Copie impossible sur ce navigateur.';}}catch(err){if(status)status.textContent=err?.name==='AbortError'?'Partage annulé.':'Impossible de partager le lien pour le moment.';}});})();
 </script>
+<script id="warworld-apk-availability">
+(async function(){
+  const button=document.getElementById('warworld-apk-download');
+  const status=document.getElementById('warworld-apk-status');
+  if(!button||!status)return;
+  const releaseApi='https://api.github.com/repos/Boubaa86/Dust-siege-FPS/releases/tags/android-latest';
+  try{
+    const response=await fetch(releaseApi,{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(!response.ok)throw new Error('release-not-ready');
+    const release=await response.json();
+    const apk=(release.assets||[]).find(asset=>asset.name==='WARWORLD.apk'&&asset.state==='uploaded');
+    if(!apk)throw new Error('apk-not-found');
+    button.href='https://github.com/Boubaa86/Dust-siege-FPS/releases/download/android-latest/WARWORLD.apk';
+    button.removeAttribute('aria-disabled');
+    button.removeAttribute('tabindex');
+    button.textContent='⬇ Télécharger WARWORLD en APK';
+    status.textContent='APK Android disponible · build '+(release.body?.match(/Build GitHub : (\\d+)/)?.[1]||'prêt')+'.';
+  }catch(error){
+    button.setAttribute('aria-disabled','true');
+    button.setAttribute('tabindex','-1');
+    button.textContent='⏳ APK en cours de préparation';
+    status.textContent='La première compilation Android peut prendre quelques minutes. Recharge cette page pour vérifier.';
+  }
+})();
+</script>
+<style>
+#warworld-apk-download[aria-disabled="true"]{opacity:.55;cursor:wait;pointer-events:none;filter:saturate(.55)}
+#warworld-apk-download:not([aria-disabled="true"]){box-shadow:0 0 0 1px #5de0a866,0 8px 26px #5de0a822}
+</style>
 <a class="hub-mobile-play" href="https://dust-siege-game-v9.onrender.com" aria-label="Lancer le jeu WARWORLD">▶ JOUER</a>
 </body></html>
