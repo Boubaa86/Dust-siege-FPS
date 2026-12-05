@@ -5,6 +5,7 @@ const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const TARGET_SCRIPT := preload("res://scripts/target_dummy.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
 var mode_id := "training"
+var map_id := "forest"
 var player
 var ammo_label: Label
 var health_label: Label
@@ -33,6 +34,7 @@ var remote_enemies: Dictionary = {}
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
+    map_id = str(get_tree().root.get_meta("selected_map", "forest"))
     match_started_at = int(Time.get_unix_time_from_system())
     _configure_mission()
     if mode_id == "real_world":
@@ -50,7 +52,7 @@ func _build_environment() -> void:
     var world_env := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.43, 0.57, 0.68)
+    env.background_color = Color("#d6c6a0") if map_id == "desert" else (Color("#b7cbd4") if map_id == "snow" else (Color("#8b9295") if map_id == "city" else Color(0.43, 0.57, 0.68)))
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.66, 0.73, 0.78)
     env.ambient_light_energy = 0.65
@@ -71,7 +73,7 @@ func _build_environment() -> void:
     plane.size = Vector2(120, 120)
     mesh_instance.mesh = plane
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.19, 0.25, 0.16)
+    material.albedo_color = Color("#b99a62") if map_id == "desert" else (Color("#dce5e8") if map_id == "snow" else (Color("#45494b") if map_id == "city" else Color(0.19, 0.25, 0.16)))
     material.roughness = 0.96
     mesh_instance.material_override = material
     ground.add_child(mesh_instance)
@@ -81,10 +83,17 @@ func _build_environment() -> void:
     collision.shape = box_shape
     ground.add_child(collision)
 
-    _make_grass()
+    if map_id == "forest":
+        _make_grass()
     _make_trees()
     _make_rocks()
     _make_barriers()
+    if map_id == "desert":
+        _make_desert_props()
+    elif map_id == "snow":
+        _make_snow_props()
+    elif map_id == "city":
+        _make_city_blocks()
 
 func _make_grass() -> void:
     var multimesh_instance := MultiMeshInstance3D.new()
@@ -381,6 +390,93 @@ func _submit_match_result() -> void:
             ProfileStore.profile["currency"] = int(cloud["bank"])
             ProfileStore.profile["xp"] = int(cloud["xp"])
             ProfileStore.save_profile()
+
+
+func _make_desert_props() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 3011
+    var sand := StandardMaterial3D.new()
+    sand.albedo_color = Color("#c2a16a")
+    sand.roughness = 1.0
+    var cactus := StandardMaterial3D.new()
+    cactus.albedo_color = Color("#3d6040")
+    cactus.roughness = 0.95
+    for i in range(24):
+        var dune := MeshInstance3D.new()
+        var sphere := SphereMesh.new()
+        sphere.radius = rng.randf_range(3.0, 7.0)
+        sphere.height = sphere.radius * 0.35
+        dune.mesh = sphere
+        dune.position = Vector3(rng.randf_range(-50, 50), -0.1, rng.randf_range(-50, 50))
+        dune.scale = Vector3(1.7, 0.45, 1.2)
+        dune.material_override = sand
+        add_child(dune)
+    for i in range(34):
+        var root := Node3D.new()
+        root.position = Vector3(rng.randf_range(-50, 50), 0.0, rng.randf_range(-50, 50))
+        var stem := MeshInstance3D.new()
+        var stem_mesh := CylinderMesh.new()
+        stem_mesh.top_radius = 0.22
+        stem_mesh.bottom_radius = 0.3
+        stem_mesh.height = rng.randf_range(1.8, 3.8)
+        stem.mesh = stem_mesh
+        stem.position.y = stem_mesh.height * 0.5
+        stem.material_override = cactus
+        root.add_child(stem)
+        add_child(root)
+
+func _make_snow_props() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 8812
+    var snow := StandardMaterial3D.new()
+    snow.albedo_color = Color("#eef4f4")
+    snow.roughness = 0.95
+    var ice := StandardMaterial3D.new()
+    ice.albedo_color = Color("#8da8b4")
+    ice.roughness = 0.5
+    for i in range(70):
+        var mound := MeshInstance3D.new()
+        var sphere := SphereMesh.new()
+        sphere.radius = rng.randf_range(1.0, 3.2)
+        sphere.height = sphere.radius * 0.5
+        mound.mesh = sphere
+        mound.position = Vector3(rng.randf_range(-54, 54), -0.12, rng.randf_range(-54, 54))
+        mound.scale = Vector3(1.5, 0.4, 1.2)
+        mound.material_override = snow if i % 4 != 0 else ice
+        add_child(mound)
+
+func _make_city_blocks() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 7119
+    var materials: Array[StandardMaterial3D] = []
+    for color in [Color("#8b8b85"), Color("#b2a58f"), Color("#656d70"), Color("#9c806c")]:
+        var material := StandardMaterial3D.new()
+        material.albedo_color = color
+        material.roughness = 0.92
+        materials.append(material)
+    for x in range(-4, 5):
+        for z in range(-4, 5):
+            if abs(x) <= 1 and abs(z) <= 1:
+                continue
+            if rng.randf() < 0.22:
+                continue
+            var width := rng.randf_range(4.0, 7.0)
+            var depth := rng.randf_range(4.0, 8.0)
+            var height := rng.randf_range(4.0, 13.0)
+            var building := StaticBody3D.new()
+            building.position = Vector3(float(x) * 12.0, height * 0.5, float(z) * 12.0)
+            add_child(building)
+            var mesh := MeshInstance3D.new()
+            var box := BoxMesh.new()
+            box.size = Vector3(width, height, depth)
+            mesh.mesh = box
+            mesh.material_override = materials[rng.randi_range(0, materials.size() - 1)]
+            building.add_child(mesh)
+            var collision := CollisionShape3D.new()
+            var shape := BoxShape3D.new()
+            shape.size = box.size
+            collision.shape = shape
+            building.add_child(collision)
 
 func _configure_mission() -> void:
     match mode_id:
