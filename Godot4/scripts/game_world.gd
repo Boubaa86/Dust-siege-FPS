@@ -6,12 +6,15 @@ const TARGET_SCRIPT := preload("res://scripts/target_dummy.gd")
 var mode_id := "training"
 var player
 var ammo_label: Label
+var status_label: Label
+var presence_timer := 0.0
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
     _build_environment()
     _spawn_player()
     _build_hud()
+    _connect_mode_network()
 
 func _build_environment() -> void:
     var world_env := WorldEnvironment.new()
@@ -190,11 +193,11 @@ func _build_hud() -> void:
     root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     layer.add_child(root)
 
-    var status := Label.new()
-    status.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · TEST DE MIGRATION"
+    status_label = Label.new()
+    status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · TEST DE MIGRATION"
     status.position = Vector2(18, 18)
     status.add_theme_font_size_override("font_size", 17)
-    root.add_child(status)
+    root.add_child(status_label)
 
     var crosshair := Label.new()
     crosshair.text = "+"
@@ -255,6 +258,28 @@ func _build_hud() -> void:
     root.add_child(menu)
     menu.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/main.tscn"))
 
-func _process(_delta: float) -> void:
+func _connect_mode_network() -> void:
+    if mode_id not in ["duel", "arena", "coop", "server_coop", "total_war"]:
+        return
+    NetworkService.connection_changed.connect(_on_network_status)
+    NetworkService.connect_multiplayer("duel" if mode_id == "duel" or mode_id == "arena" else "coop", mode_id == "arena")
+    status_label.text += " · CONNEXION RÉSEAU"
+
+func _on_network_status(online: bool, message: String) -> void:
+    if is_instance_valid(status_label):
+        status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · " + message
+
+func _process(delta: float) -> void:
     if is_instance_valid(player) and is_instance_valid(ammo_label):
         ammo_label.text = "MUNITIONS  " + player.get_ammo_text()
+    if mode_id in ["duel", "arena", "coop", "server_coop", "total_war"] and NetworkService.socket_active and is_instance_valid(player):
+        presence_timer += delta
+        if presence_timer >= 0.12:
+            presence_timer = 0.0
+            NetworkService.send_multiplayer_event("p", {
+                "x": snappedf(player.global_position.x, 0.1),
+                "z": snappedf(player.global_position.z, 0.1),
+                "ya": snappedf(player.rotation.y, 0.01),
+                "k": 0,
+                "d": 0
+            })
