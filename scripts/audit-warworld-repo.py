@@ -112,8 +112,8 @@ if GAME_HTML.is_file():
         "for(let i=0;i<120;i++){x.strokeStyle=colors[(rnd()*colors.length)|0]",
         "(async()=>{",
         "async function pbrGround(",
-        "const size=512",
-        "if(i%1000===999)await new Promise(resolve=>setTimeout(resolve,0))",
+        "const size=wwMobile?256:512",
+        "if(i%(wwMobile?250:1000)===(wwMobile?249:999))await new Promise(resolve=>setTimeout(resolve,0))",
         "const p=await pbrGround(...groundDefs[i])",
     )
     missing = [marker for marker in required_mobile_yields if marker not in game_source]
