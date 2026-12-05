@@ -1,35 +1,28 @@
-# WARWORLD — Godot 4 migration foundation
+# WARWORLD — Godot 4
 
-This folder is an isolated migration branch. It does not replace the live browser game, the existing Hub, the backend, or the previous Unity 6 experiment.
+This is the isolated Godot 4 migration project. It does not replace the live browser game, the Hub, the Render backend, Supabase data or the earlier Unity 6 experiment.
 
-## Current state
+## Open locally
+1. Install Godot 4.3.
+2. Open this `Godot4` folder in Godot Project Manager.
+3. Press F6/F5 to run the project.
+4. In the temporary test range: WASD to move, mouse to look, Shift to sprint, Space to jump, R to reload and left mouse to fire. On Android, the left half of the screen moves, the right half looks, and the on-screen buttons fire/reload/sprint.
 
-- Godot 4 project configuration using the Compatibility renderer as the common baseline for WebGL 2, Android and Windows.
-- Minimal 3D test scene with a ground plane, directional light, environment, temporary first-person camera and crosshair.
-- Temporary keyboard/mouse controller for smoke testing.
-- No production game systems have been ported yet.
+## Import original art assets
+Run from the repository root:
+`python3 Godot4/scripts/import_legacy_assets.py`
 
-## Non-regression rules
+This extracts the original model, animation, texture and audio files into the ignored `Godot4/assets/imported` folder and writes a SHA-256 manifest. The extraction validates the ZIP CRC and rejects unsafe paths or oversized content.
 
-Keep the existing browser game and its release process intact until feature parity is demonstrated. Do not remove or overwrite the existing modes, maps, player profiles, currency, shop, weapons, HUD, touch controls, multiplayer, backend or Hub download workflow.
+## Export
+Export presets are provided for Web, Windows Desktop and Android. The manual GitHub Actions workflow can build all three and publish the resulting files as a temporary Actions artifact. These artifacts are not automatically sent to the public Hub.
 
-## Required migration sequence
+## Current migration boundary
+The Godot project currently contains a migration foundation and a local FPS test range. The mode catalogue and service adapters are present, but listing a mode does not mean its complete game rules have been ported. Production parity is still required for every mode, map, weapon, AI, vehicle, shop, skin, profile, progression, social feature, Real World map workflow and multiplayer event before release.
 
-1. Inventory the current browser game, existing Unity 6 project, asset archive and server contracts.
-2. Extract and catalogue local 3D/audio/image assets; verify licences and formats.
-3. Port the shared data model and API client without changing server authority.
-4. Port player movement, camera, touch controls, weapons and HUD.
-5. Port every existing mode and map, then the shop, inventory, currency, profiles and progression.
-6. Port multiplayer using the existing backend protocol; server remains authoritative for competitive state.
-7. Build Android APK and Windows EXE; build the Web version with the Compatibility renderer.
-8. Run feature-parity, browser, Android and Windows tests. Publish only verified artifacts to the Hub.
-
-## Controls in the temporary test scene
-
-- WASD: move
-- Mouse: look
-- Shift: sprint
-- Space: jump
-- Escape: release mouse
-
-This scene is a technical smoke test only, not a playable replacement for WARWORLD.
+## Non-regression
+- Keep the production browser game and current Hub downloads unchanged.
+- Keep the previous Unity 6 experiment intact.
+- Keep Render and Supabase as shared services.
+- The server remains authoritative for online money, inventory, match outcomes and progression.
+- Do not publish APK/EXE/Web builds as player downloads until real device/browser tests and feature-parity checks pass.
