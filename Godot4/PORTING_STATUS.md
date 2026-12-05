@@ -47,3 +47,17 @@ Ne pas remplacer le site, le Hub ni les APK/EXE existants. Ne pas modifier les U
 - Conservation de l'écran de connexion au compte et de la sélection de mode.
 - Limite : les panneaux secondaires sont pour l'instant des écrans de navigation provisoires ; leurs systèmes complets (aperçu 3D, inventaire, achats, social et paramètres persistants) restent à porter. L'interface est une reproduction native inspirée du menu original, pas une copie pixel-perfect.
 - Compilation et test visuel Godot non exécutés ici.
+
+
+## Deuxième incrément — menu natif fonctionnel et validation automatisée
+- Recomposition du menu principal autour d'une largeur maximale de 720 px, avec une grille de modes en une colonne sur petit écran et une présentation en colonnes sur grand écran.
+- Panneau Avatar : aperçu 3D natif Godot, rotation tactile/souris, choix de camouflage, casque, gilet et sac ; préférences sauvegardées localement.
+- Panneau Arsenal : sélection des armes déjà possédées, peintures et accessoires enregistrés dans le profil. L'application de ces choix au modèle d'arme en partie reste à connecter.
+- Paramètres natifs : qualité (MSAA), sensibilité, inversion verticale et volume général ; sensibilité et inversion verticale sont lues par le contrôleur FPS.
+- Boutique : affichage informatif seulement. Les achats restent bloqués tant que le serveur ne fournit pas la validation d'inventaire/monnaie adaptée.
+- Social : vérification du serveur et demande de connexion au salon WebSocket ; liste d'amis et messagerie non encore portées.
+- Commentaires : enregistrement d'un brouillon local ; aucun envoi réseau fictif.
+- Paiements Premium / soutien volontairement non activés tant qu'un fournisseur de paiement natif n'est pas configuré.
+- Ajout d'une action GitHub qui importe le projet et parse les scripts avec Godot 4.3 headless.
+- L'aperçu du soldat est encore un modèle procédural provisoire, pas le modèle 3D original. La parité pixel-perfect et la parité complète des fonctions ne sont donc pas atteintes.
+- APK/EXE, test visuel réel et validation sur Samsung A53 non effectués. La production web/Render/Hub reste inchangée.
