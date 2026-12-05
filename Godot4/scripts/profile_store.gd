@@ -14,6 +14,9 @@ var profile: Dictionary = {
     "avatar_gear": {"helmet":"standard", "vest":"light", "pack":"small"},
     "owned_weapons": ["rifle"],
     "selected_weapon": "rifle",
+    "owned_weapon_skins": ["steel"],
+    "owned_avatar_colors": ["desert"],
+    "owned_shop_items": [],
     "weapon_skin": "steel",
     "weapon_mods": {},
     "settings": {
