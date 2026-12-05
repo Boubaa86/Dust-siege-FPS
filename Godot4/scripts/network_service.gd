@@ -19,6 +19,7 @@ var _http_busy := false
 var _join_pending := false
 var _room := "salon"
 var _display_name := "Soldat"
+var _require_arena_authority := false
 var _device_id := ""
 
 func _ready() -> void:
@@ -43,7 +44,7 @@ func _process(_delta: float) -> void:
                 "name": _display_name,
                 "uid": _device_id,
                 "token": access_token,
-                "auth": false
+                "auth": _require_arena_authority
             }
             socket.send_text(JSON.stringify(join_message))
             _join_pending = false
@@ -111,10 +112,11 @@ func check_server() -> Dictionary:
     connection_changed.emit(result.ok, "Serveur accessible" if result.ok else "Serveur indisponible")
     return result
 
-func connect_multiplayer(room: String = "salon") -> bool:
+func connect_multiplayer(room: String = "salon", require_arena_authority: bool = false) -> bool:
     if socket_active:
         socket.close()
     _room = room
+    _require_arena_authority = require_arena_authority
     _join_pending = true
     var err := socket.connect_to_url(WS_BASE)
     if err != OK:
