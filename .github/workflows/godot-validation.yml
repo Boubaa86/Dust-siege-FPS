@@ -15,6 +15,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install Node and glTF Transform
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Meshopt-compatible glTF tools
+        run: npm install --global @gltf-transform/cli@4.5.0
+      - name: Extract and convert original WARWORLD assets
+        run: |
+          python3 Godot4/scripts/import_legacy_assets.py
+          python3 Godot4/scripts/convert_meshopt_assets.py
       - name: Install Godot 4.3
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
@@ -27,5 +37,12 @@ jobs:
           ./Godot_v4.3-stable_linux.x86_64 --headless --editor --path Godot4 --quit --verbose 2>&1 | tee /tmp/godot-import.log
           if grep -E "SCRIPT ERROR|Parse Error|ERROR: Failed to load script" /tmp/godot-import.log; then
             echo "Godot reported script parse errors."
+            exit 1
+          fi
+      - name: Verify original soldier and animation imports
+        run: |
+          set -o pipefail
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --script res://scripts/asset_probe.gd 2>&1 | tee /tmp/asset-probe.log
+          if grep -q "ASSET_PROBE_FAIL" /tmp/asset-probe.log; then
             exit 1
           fi
