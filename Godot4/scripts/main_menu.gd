@@ -406,7 +406,8 @@ func _search_real_world_location(location: LineEdit, status: Label) -> void:
     if response_code != 200:
         status.text = "Recherche impossible (HTTP %d)." % response_code
         return
-    var parsed: Variant = JSON.parse_string((response[3] as PackedByteArray).get_string_from_utf8())
+    var response_body: PackedByteArray = response[3]
+    var parsed: Variant = JSON.parse_string(response_body.get_string_from_utf8())
     if not parsed is Dictionary:
         status.text = "Réponse de recherche invalide."
         return
