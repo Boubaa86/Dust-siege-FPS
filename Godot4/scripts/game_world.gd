@@ -857,7 +857,7 @@ func _apply_authoritative_state(payload: Dictionary) -> void:
     wave_number = int(payload.get("w", wave_number))
     var seen_players: Dictionary = {}
     for row in payload.get("pl", []):
-        if row.size() < 7:
+        if row.size() < 8:
             continue
         var peer_id := str(row[0])
         if peer_id == NetworkService.peer_id:
