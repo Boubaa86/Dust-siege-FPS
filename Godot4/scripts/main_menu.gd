@@ -14,6 +14,7 @@ var password_input: LineEdit
 var selected_mode := "survival"
 var mode_buttons: Dictionary = {}
 var section_panel: PanelContainer
+var menu_scroll: ScrollContainer
 var avatar_preview_root: Node3D
 var avatar_model: Node3D
 var avatar_yaw := 0.0
@@ -34,6 +35,7 @@ func _build_menu() -> void:
     add_child(glow)
 
     var scroll := ScrollContainer.new()
+    menu_scroll = scroll
     scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
     scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
     add_child(scroll)
@@ -269,6 +271,8 @@ func _open_section(section: String) -> void:
     back.custom_minimum_size.y = 48
     back.pressed.connect(func(): section_panel.visible = false)
     box.add_child(back)
+    if is_instance_valid(menu_scroll):
+        menu_scroll.call_deferred("ensure_control_visible", section_panel)
 
 func _add_section_text(parent: VBoxContainer, value: String) -> void:
     var label := Label.new()
