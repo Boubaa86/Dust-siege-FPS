@@ -15,6 +15,7 @@ var selected_mode := "survival"
 var selected_map := "forest"
 var mode_buttons: Dictionary = {}
 var map_buttons: Dictionary = {}
+var social_nickname_input: LineEdit
 var section_panel: PanelContainer
 var menu_scroll: ScrollContainer
 var avatar_preview_root: Node3D
@@ -759,6 +760,8 @@ func _build_social_panel(parent: VBoxContainer) -> void:
     var profile_row := HFlowContainer.new()
     social_list.add_child(profile_row)
     var nickname := LineEdit.new()
+    social_nickname_input = nickname
+    nickname.text = str(ProfileStore.profile.get("display_name", "Soldat"))
     nickname.placeholder_text = "Ton pseudo (3 à 20 caractères)"
     nickname.custom_minimum_size.x = 220
     profile_row.add_child(nickname)
@@ -799,6 +802,9 @@ func _api_error(result: Dictionary, fallback: String) -> String:
 
 func _save_social_nickname(input: LineEdit, status: Label) -> void:
     var result: Dictionary = await NetworkService.api_post("/api/social/profile", {"nickname": input.text.strip_edges()})
+    if result.ok:
+        ProfileStore.profile["display_name"] = input.text.strip_edges()
+        ProfileStore.save_profile()
     status.text = "Pseudo enregistré." if result.ok else _api_error(result, "Action impossible.")
 
 func _search_social_players(input: LineEdit, status: Label, list: VBoxContainer) -> void:
@@ -846,6 +852,10 @@ func _load_social_data(status: Label, list: VBoxContainer) -> void:
         return
     var data: Dictionary = result.get("data", {})
     var team: Variant = data.get("team")
+    if is_instance_valid(social_nickname_input):
+        social_nickname_input.text = str(data.get("nickname", ProfileStore.profile.get("display_name", "Soldat")))
+        ProfileStore.profile["display_name"] = social_nickname_input.text
+        ProfileStore.save_profile()
     status.text = "Amis : %d · demandes reçues : %d" % [data.get("friends", []).size(), data.get("incoming", []).size()]
     var section := VBoxContainer.new()
     section.name = "SocialSnapshot"
