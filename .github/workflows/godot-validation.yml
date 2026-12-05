@@ -21,6 +21,16 @@ jobs:
           node-version: 20
       - name: Install Meshopt-compatible glTF tools
         run: npm install --global @gltf-transform/cli@4.5.0
+      - name: Validate admin console JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("admin-site/admin.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, flags=re.IGNORECASE)
+          Path("/tmp/warworld-admin.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/warworld-admin.js
       - name: Extract and convert original WARWORLD assets
         run: |
           python3 Godot4/scripts/import_legacy_assets.py
