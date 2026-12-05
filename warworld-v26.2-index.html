@@ -305,7 +305,7 @@ window.dsShowFatalError=function(title,detail){
 if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
 const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
 // État du hit marker et des effets : initialisé avant les callbacks susceptibles de l'utiliser.
-let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];let klr=null,kc=0;let dro=0,drv=false,prevTp=false,hinted=false,cityOn=false;
+let ts=0,ks=0,mus=true,mqi=0,lowQ=false,mines=0;const mn=[],ppv=[];let shot=false;let klr=null,kc=0;let dro=0,drv=false,prevTp=false,hinted=false,cityOn=false;
 // Variables de l'aperçu avatar initialisées avant la boucle de rendu.
 let avRenderer=null,avScene=null,avCamera=null,avPreviewModel=null,avYaw=0,avDragX=null;
 if('ontouchstart' in window)document.body.classList.add('touch');
@@ -988,7 +988,7 @@ function trNode(n){if(n.nodeType==3){const v=n.nodeValue,t=tr(v);if(t!==v)n.node
 let trObs=null;function startTr(){if(trObs)return;const st=document.createElement('style');st.textContent="#menu h1::after{content:'TACTICAL FPS'}";document.head.appendChild(st);trNode(document.body);trObs=new MutationObserver(ms=>{for(const m of ms){if(m.type=='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)}});trObs.observe(document.body,{childList:true,subtree:true,characterData:true})}
 mkRow('Langue / Language',sel(['Français','English'],i=>{LANG=i?'en':'fr';try{localStorage.setItem('dsl',LANG)}catch(e){}if(LANG=='en')startTr();else location.reload()})).value=LANG=='en'?1:0;
 if(LANG=='en')startTr();
-let cls=0,shot=false,reviveAd=0,zn=null,zt=0,zmv=0,fogT=.008,lw=0;const CLN=['Assaut','Médecin','Ingénieur','Éclaireur'];
+let cls=0,reviveAd=0,zn=null,zt=0,zmv=0,fogT=.008,lw=0;const CLN=['Assaut','Médecin','Ingénieur','Éclaireur'];
 mkRow('Classe',sel(CLN,i=>cls=i));
 const att={sp:1,rt:1,dm:1},ATT=[['Lunette','sp',.7],['Chargeur rapide','rt',.75],['Canon long','dm',1.15]];
 function gainAtt(r){const a=ATT[R()*3|0],k=1+r*.5,v=a[2]<1?1-(1-a[2])*k:1+(a[2]-1)*k;att[a[1]]*=v;att.sp=Math.max(.4,att.sp);att.rt=Math.max(.4,att.rt);att.dm=Math.min(2,att.dm);say('Équipement trouvé : '+a[0]+' ('+['commun','rare','épique'][r]+')')}
