@@ -188,14 +188,6 @@ func _make_barriers() -> void:
 
 func _build_real_world_environment() -> void:
     var fallback := StaticBody3D.new()
-    var floor := MeshInstance3D.new()
-    var plane := PlaneMesh.new()
-    plane.size = Vector2(3000, 3000)
-    floor.mesh = plane
-    var material := StandardMaterial3D.new()
-    material.albedo_color = Color("#71846b")
-    floor.material_override = material
-    fallback.add_child(floor)
     var collision := CollisionShape3D.new()
     var shape := BoxShape3D.new()
     shape.size = Vector3(3000, 1, 3000)
@@ -372,6 +364,21 @@ func _submit_match_result() -> void:
     })
     if not result.ok:
         push_warning("WARWORLD : résultat de partie non synchronisé : " + str(result.error))
+    var cloud_result: Dictionary = await NetworkService.load_cloud_save()
+    if cloud_result.ok:
+        var payload: Dictionary = cloud_result.get("data", {})
+        var cloud: Dictionary = payload.get("data", {})
+        cloud["bank"] = int(cloud.get("bank", 0)) + mission_kills * 5
+        cloud["xp"] = int(cloud.get("xp", 0)) + mission_kills * 100
+        cloud["best"] = maxi(int(cloud.get("best", 0)), mission_kills * 100)
+        cloud["bestWave"] = maxi(int(cloud.get("bestWave", 0)), wave_number)
+        cloud["games"] = int(cloud.get("games", 0)) + 1
+        cloud["kills"] = int(cloud.get("kills", 0)) + mission_kills
+        var saved: Dictionary = await NetworkService.save_cloud_save(cloud)
+        if saved.ok:
+            ProfileStore.profile["currency"] = int(cloud["bank"])
+            ProfileStore.profile["xp"] = int(cloud["xp"])
+            ProfileStore.save_profile()
 
 func _configure_mission() -> void:
     match mode_id:
@@ -488,6 +495,9 @@ func _complete_mission() -> void:
     mission_complete = true
     var xp_reward := 25 + mission_kills * 2
     ProfileStore.add_local_xp(xp_reward)
+    if NetworkService.access_token.is_empty():
+        ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + mission_kills * 5
+        ProfileStore.save_profile()
     _submit_match_result()
     if is_instance_valid(mission_label):
         mission_label.text = "MISSION ACCOMPLIE · %d éliminations · +%d XP" % [mission_kills, xp_reward]
