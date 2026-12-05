@@ -351,6 +351,91 @@ func _add_section_text(parent: VBoxContainer, value: String) -> void:
     label.add_theme_color_override("font_color", MUTED)
     parent.add_child(label)
 
+func _build_real_world_panel(parent: VBoxContainer) -> void:
+    var root := get_tree().root
+    if not root.has_meta("real_world_lat"):
+        root.set_meta("real_world_lat", 46.73464)
+        root.set_meta("real_world_lon", 0.30899)
+        root.set_meta("real_world_name", "Vendeuvre-du-Poitou, France")
+        root.set_meta("real_world_query", "Vendeuvre-du-Poitou, France")
+    _add_section_text(parent, "Choisis une ville ou une adresse en France. Le terrain 3D sera construit avec le relief IGN, l'imagerie aérienne et les données OpenStreetMap disponibles.")
+    var location := LineEdit.new()
+    location.text = str(root.get_meta("real_world_query", "Vendeuvre-du-Poitou, France"))
+    location.placeholder_text = "Ville, code postal ou adresse…"
+    location.custom_minimum_size.y = 46
+    parent.add_child(location)
+    var status := Label.new()
+    status.text = "Lieu sélectionné : " + str(root.get_meta("real_world_name", "Vendeuvre-du-Poitou, France"))
+    status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    status.add_theme_color_override("font_color", CYAN)
+    parent.add_child(status)
+    var actions := HFlowContainer.new()
+    parent.add_child(actions)
+    var search := Button.new()
+    search.text = "RECHERCHER L’ADRESSE"
+    search.custom_minimum_size = Vector2(220, 48)
+    search.pressed.connect(_search_real_world_location.bind(location, status))
+    actions.add_child(search)
+    var launch := Button.new()
+    launch.text = "LANCER REAL WORLD"
+    launch.custom_minimum_size = Vector2(220, 48)
+    launch.add_theme_color_override("font_color", Color("#15120c"))
+    launch.add_theme_stylebox_override("normal", _stylebox(GOLD, GOLD, 12))
+    launch.pressed.connect(_launch_real_world.bind(location, status))
+    actions.add_child(launch)
+    _add_section_text(parent, "Position par défaut : Vendeuvre-du-Poitou. La localisation GPS Android n'est pas encore activée ; la recherche manuelle fonctionne sans autorisation GPS.")
+
+func _search_real_world_location(location: LineEdit, status: Label) -> void:
+    var query := location.text.strip_edges()
+    if query.length() < 3:
+        status.text = "Saisis une ville ou une adresse plus précise."
+        return
+    status.text = "Recherche de l’adresse…"
+    var request := HTTPRequest.new()
+    request.timeout = 20.0
+    add_child(request)
+    var url := "https://api-adresse.data.gouv.fr/search/?q=" + query.uri_encode() + "&limit=1"
+    var request_error := request.request(url)
+    if request_error != OK:
+        request.queue_free()
+        status.text = "Service de recherche indisponible."
+        return
+    var response: Array = await request.request_completed
+    request.queue_free()
+    var response_code := int(response[1])
+    if response_code != 200:
+        status.text = "Recherche impossible (HTTP %d)." % response_code
+        return
+    var parsed: Variant = JSON.parse_string((response[3] as PackedByteArray).get_string_from_utf8())
+    if not parsed is Dictionary:
+        status.text = "Réponse de recherche invalide."
+        return
+    var features: Array = parsed.get("features", [])
+    if features.is_empty():
+        status.text = "Aucun lieu trouvé. Essaie une autre adresse."
+        return
+    var feature: Dictionary = features[0]
+    var geometry: Dictionary = feature.get("geometry", {})
+    var coordinates: Array = geometry.get("coordinates", [])
+    if coordinates.size() < 2:
+        status.text = "Coordonnées du lieu indisponibles."
+        return
+    var root := get_tree().root
+    root.set_meta("real_world_lon", float(coordinates[0]))
+    root.set_meta("real_world_lat", float(coordinates[1]))
+    root.set_meta("real_world_name", str(feature.get("properties", {}).get("label", query)))
+    root.set_meta("real_world_query", query)
+    status.text = "Lieu trouvé : " + str(root.get_meta("real_world_name"))
+
+func _launch_real_world(location: LineEdit, status: Label) -> void:
+    var query := location.text.strip_edges()
+    var root := get_tree().root
+    if str(root.get_meta("real_world_query", "")) != query:
+        await _search_real_world_location(location, status)
+    if not root.has_meta("real_world_lat") or str(root.get_meta("real_world_query", "")) != query:
+        return
+    _launch_mode("real_world")
+
 func _build_avatar_panel(parent: VBoxContainer) -> void:
     _add_section_text(parent, "APERÇU 3D EN DIRECT · Fais glisser dans la fenêtre pour tourner ton soldat. Les changements sont enregistrés dans ton profil local.")
     var preview := SubViewportContainer.new()
