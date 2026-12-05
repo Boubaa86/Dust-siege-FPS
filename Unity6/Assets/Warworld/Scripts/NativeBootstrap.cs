@@ -23,9 +23,12 @@ public sealed class NativeBootstrap : MonoBehaviour
         player.name = "Native_Player_Preview";
         player.transform.position = new Vector3(0f, 1f, 0f);
         player.GetComponent<Renderer>().material = MaterialFor(new Color(.28f, .34f, .31f));
+        var primitiveCollider = player.GetComponent<CapsuleCollider>();
+        if (primitiveCollider != null) Destroy(primitiveCollider);
+
         var cameraObject = new GameObject("Native_Player_Camera");
         cameraObject.transform.SetParent(player.transform, false);
-        cameraObject.transform.localPosition = new Vector3(0f, .55f, 0f);
+        cameraObject.transform.localPosition = new Vector3(0f, .65f, 0f);
         cameraObject.tag = "MainCamera";
         cameraObject.AddComponent<Camera>();
         cameraObject.AddComponent<AudioListener>();
@@ -50,7 +53,7 @@ public sealed class NativeBootstrap : MonoBehaviour
         var canvasObject = new GameObject("Native_Status_UI", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
         var scaler = canvasObject.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.uiScaleMode = CanvasScaler.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
         var label = new GameObject("Native_Status", typeof(RectTransform), typeof(Text));
         label.transform.SetParent(canvasObject.transform, false);
