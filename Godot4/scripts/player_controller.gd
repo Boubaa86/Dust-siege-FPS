@@ -15,6 +15,7 @@ extends CharacterBody3D
 
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var pitch := 0.0
+var invert_y := false
 var move_finger := -1
 var look_finger := -1
 var move_origin := Vector2.ZERO
@@ -30,6 +31,10 @@ signal health_changed(current: int, maximum: int)
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _ensure_actions()
+    var sensitivity := float(ProfileStore.get_setting("sensitivity", 1.0))
+    mouse_sensitivity *= sensitivity
+    touch_sensitivity *= sensitivity
+    invert_y = bool(ProfileStore.get_setting("invert_y", false))
 
 func _ensure_actions() -> void:
     _add_key_action("move_forward", KEY_W)
@@ -89,7 +94,8 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 
 func _rotate_view(delta: Vector2) -> void:
     rotate_y(-delta.x)
-    pitch = clampf(pitch - delta.y, deg_to_rad(-82), deg_to_rad(82))
+    var vertical_sign := 1.0 if invert_y else -1.0
+    pitch = clampf(pitch + delta.y * vertical_sign, deg_to_rad(-82), deg_to_rad(82))
     camera_pivot.rotation.x = pitch
 
 func _physics_process(delta: float) -> void:
