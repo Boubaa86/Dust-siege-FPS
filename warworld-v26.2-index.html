@@ -1534,7 +1534,7 @@ const launch=document.createElement('button');launch.textContent='⚔ CENTRE DE 
 // Mise à jour des contrats à partir des compteurs du jeu, sans remplacer les systèmes existants.
 let prev={kills:Number(kills)||0,wave:Number(wave)||0,score:Number(score)||0};setInterval(()=>{if(panel.style.display!=='flex')return;const now={kills:Number(kills)||0,wave:Number(wave)||0,score:Number(score)||0};if(now.kills!==prev.kills||now.wave!==prev.wave||now.score!==prev.score){prev=now;draw()}},1200);
 requestAnimationFrame(()=>applyGraphics(state.graphics));
-window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{const dpr=state.graphics==='low'?.75:state.graphics==='balanced'?Math.min(devicePixelRatio||1,1.15):Math.min(devicePixelRatio||1,1.6);ren.setPixelRatio(dpr);ren.setSize(innerWidth,innerHeight,false);if(typeof comp!=='undefined'&&comp){comp.setPixelRatio(dpr);comp.setSize(innerWidth,innerHeight)}}catch(e){}}},{passive:true});
+window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{const dpr=state.graphics==='low'?.75:wwMobile?Math.min(devicePixelRatio||1,state.graphics==='high'?1.1:1):state.graphics==='balanced'?Math.min(devicePixelRatio||1,1.15):Math.min(devicePixelRatio||1,1.6);ren.setPixelRatio(dpr);ren.setSize(innerWidth,innerHeight,false);if(typeof comp!=='undefined'&&comp){comp.setPixelRatio(dpr);comp.setSize(innerWidth,innerHeight)}}catch(e){}}},{passive:true});
 })();
 
 
