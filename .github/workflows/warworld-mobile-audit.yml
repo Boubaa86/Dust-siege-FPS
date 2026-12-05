@@ -5,6 +5,7 @@ on:
     paths:
       - "warworld-v26.2-index.html"
       - "scripts/check-warworld-mobile-optimizations.mjs"
+      - "scripts/audit-warworld-repo.py"
       - ".github/workflows/warworld-mobile-audit.yml"
   push:
     branches:
@@ -24,3 +25,5 @@ jobs:
           node-version: 22
       - name: Check Warworld mobile optimization safeguards
         run: node scripts/check-warworld-mobile-optimizations.mjs
+      - name: Audit repository scripts, HTML and Render game archive
+        run: python scripts/audit-warworld-repo.py
