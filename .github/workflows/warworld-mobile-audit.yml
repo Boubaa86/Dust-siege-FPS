@@ -1,32 +1,38 @@
-name: Warworld mobile optimization checks
+name: Warworld full repository audit
 
 on:
   pull_request:
     paths:
-      - "warworld-v26.2-index.html"
-      - "scripts/check-warworld-mobile-optimizations.mjs"
-      - "scripts/audit-warworld-repo.py"
+      - "**/*.html"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.json"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "WARWORLD-V25-Historique-Render-Postgres.zip"
       - ".github/workflows/warworld-mobile-audit.yml"
   push:
     branches:
       - main
-      - audit/warworld-repo-cleanup-v57b
-      - warworld-mobile-optimization
     paths:
-      - "warworld-v26.2-index.html"
-      - "scripts/check-warworld-mobile-optimizations.mjs"
-      - "scripts/audit-warworld-repo.py"
+      - "**/*.html"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.json"
+      - "**/*.yml"
+      - "**/*.yaml"
+      - "WARWORLD-V25-Historique-Render-Postgres.zip"
       - ".github/workflows/warworld-mobile-audit.yml"
 
 jobs:
-  static-mobile-audit:
+  full-repository-audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check Warworld mobile optimization safeguards
-        run: node scripts/check-warworld-mobile-optimizations.mjs
-      - name: Audit repository scripts, HTML and Render game archive
+      - name: Audit all HTML pages, JavaScript, local references, archive and gateway smoke test
         run: python scripts/audit-warworld-repo.py
+      - name: Check mobile performance and accessibility safeguards
+        run: node scripts/check-warworld-mobile-optimizations.mjs
