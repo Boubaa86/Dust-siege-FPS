@@ -301,6 +301,17 @@ window.dsShowFatalError=function(title,detail){
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script id="warworld-overlay-bootstrap">
+/* Global overlay factory is available before the game engine initializes. */
+window.mkOv=window.mkov=window.mkOv||function(html){
+ const panel=document.createElement('div');
+ panel.className='ov';
+ panel.style.cssText='display:none;overflow-y:auto;justify-content:flex-start;touch-action:pan-y';
+ panel.innerHTML=html;
+ document.body.appendChild(panel);
+ return panel;
+};
+</script>
 <script>
 if(!window.THREE||!window.THREE.WebGLRenderer){throw new Error('Three.js n’a pas été chargé. Vérifie la connexion aux bibliothèques graphiques.');}
 const T=window.THREE,$=i=>document.getElementById(i),R=Math.random;
