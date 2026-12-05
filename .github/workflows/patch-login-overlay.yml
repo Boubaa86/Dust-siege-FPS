@@ -1,4 +1,4 @@
-name: Patch Dust Siege login overlay
+name: Patch WARWORLD login overlay
 
 on:
   push:
@@ -22,14 +22,14 @@ jobs:
       - name: Validate corrected login script
         run: node --check v20_login_fix.js
 
-      - name: Replace login fix inside the game archive
+      - name: Replace login fix inside the current game archive
         run: |
           python - <<'PY'
           from pathlib import Path
           import os
           import zipfile
 
-          archive = Path("Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip")
+          archive = Path("WARWORLD-V25-Historique-Render-Postgres.zip")
           corrected_script = Path("v20_login_fix.js").read_bytes()
           if not archive.is_file():
               raise SystemExit(f"Archive not found: {archive}")
@@ -38,7 +38,7 @@ jobs:
           with zipfile.ZipFile(archive, "r") as source:
               names = source.namelist()
               if names.count("v20_login_fix.js") != 1:
-                  raise SystemExit("Expected exactly one v20_login_fix.js in archive")
+                  raise SystemExit("Expected exactly one v20_login_fix.js in current archive")
               with zipfile.ZipFile(temp, "w", compression=zipfile.ZIP_DEFLATED) as target:
                   for info in source.infolist():
                       data = corrected_script if info.filename == "v20_login_fix.js" else source.read(info.filename)
@@ -57,16 +57,16 @@ jobs:
               if len(check.namelist()) != len(names):
                   raise SystemExit("Unexpected file-count change")
           os.replace(temp, archive)
-          print(f"Validated archive with {len(names)} preserved entries")
+          print(f"Validated current archive with {len(names)} preserved entries")
 
       - name: Commit patched archive
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Dust-Siege-Ultimate-War-Project-V23_2-CORRIGE.zip
+          git add WARWORLD-V25-Historique-Render-Postgres.zip
           if git diff --cached --quiet; then
             echo "Archive already contains the corrected script"
             exit 0
           fi
-          git commit -m "Fix login overlay reopening after close"
+          git commit -m "Fix login overlay reopening in current WARWORLD archive"
           git push
