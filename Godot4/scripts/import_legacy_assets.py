@@ -15,7 +15,11 @@ MAX_TOTAL = 1024 * 1024 * 1024
 
 def main() -> None:
     if not ARCHIVE.is_file():
-        raise SystemExit(f"Archive introuvable : {ARCHIVE}")
+        OUT.mkdir(parents=True, exist_ok=True)
+        manifest = {"source_archive": None, "asset_count": 0, "total_bytes": 0, "assets": [], "status": "archive_not_provided"}
+        (OUT / "legacy-assets-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+        print("Archive historique absente : export du prototype procédural sans anciens modèles.")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
     entries = []
     total = 0
