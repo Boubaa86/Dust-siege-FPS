@@ -2910,4 +2910,51 @@ setUi();
  };
 })();
 </script>
+
+<script id="ww-live-menu-groups">
+/* Regroupement non destructif des menus : les boutons existants et leurs handlers sont conservés. */
+(()=>{
+ const menu=document.getElementById('menu'); if(!menu||menu.dataset.wwGrouped==='1')return;
+ menu.dataset.wwGrouped='1';
+ const style=document.createElement('style');
+ style.textContent=`
+ #ww-menu-groups{width:min(520px,94vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px auto}
+ #ww-menu-groups details{min-width:0;border:1px solid #d9a44188;border-radius:12px;background:linear-gradient(145deg,#17212bF2,#090d12F5);overflow:hidden}
+ #ww-menu-groups details[open]{grid-column:1/-1}
+ #ww-menu-groups summary{list-style:none;cursor:pointer;padding:13px 10px;color:#f5d58b;font:700 14px Arial,sans-serif;text-align:center}
+ #ww-menu-groups summary::-webkit-details-marker{display:none}
+ #ww-menu-groups .wwmg-items{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 10px}
+ #ww-menu-groups .wwmg-items button{width:100%;margin:0!important;font-size:14px!important}
+ #ww-menu-groups details[open] summary{border-bottom:1px solid #d9a44155}
+ @media(max-width:380px){#ww-menu-groups{grid-template-columns:1fr}}
+ `;
+ document.head.appendChild(style);
+ const groups=[
+  {id:'player',title:'🎽 PERSONNAGE & ARMES',ids:['avb','arsb','dsWardrobeOpen']},
+  {id:'shops',title:'🛒 TOUTES LES BOUTIQUES',ids:['wwStoreOpen','dsShopOpen','pmb','dnb']},
+  {id:'community',title:'👥 COMMUNAUTÉ',ids:['wwSocialOpen','wwFeedbackOpen']},
+  {id:'settings',title:'⚙ PARAMÈTRES',ids:['stb']},
+  {id:'hq',title:'🏢 QUARTIER GÉNÉRAL',ids:['dsDevOpen']}
+ ];
+ const host=document.createElement('div');host.id='ww-menu-groups';host.setAttribute('aria-label','Menus regroupés');
+ for(const g of groups){
+  const d=document.createElement('details');d.dataset.group=g.id;
+  const s=document.createElement('summary');s.textContent=g.title;d.appendChild(s);
+  const items=document.createElement('div');items.className='wwmg-items';d.appendChild(items);
+  for(const id of g.ids){const b=document.getElementById(id);if(b)items.appendChild(b)}
+  if(items.children.length)host.appendChild(d);
+ }
+ const anchor=document.getElementById('modes')||document.getElementById('go');
+ if(anchor&&anchor.parentNode===menu)anchor.after(host);else menu.appendChild(host);
+ const collect=()=>{
+  for(const g of groups){const d=host.querySelector('[data-group="'+g.id+'"]');if(!d)continue;const items=d.querySelector('.wwmg-items');
+   for(const id of g.ids){const b=document.getElementById(id);if(b&&b.parentNode!==items)items.appendChild(b)}
+   d.hidden=!items.children.length;
+  }
+ };
+ collect();
+ const obs=new MutationObserver(collect);obs.observe(menu,{childList:true,subtree:true});
+ setTimeout(()=>{collect();obs.disconnect()},5000);
+})();
+</script>
 </body></html>
