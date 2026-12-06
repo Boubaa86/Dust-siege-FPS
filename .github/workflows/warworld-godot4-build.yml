@@ -9,7 +9,7 @@ on:
     paths:
       - "Godot4/**"
       - "WARWORLD-V25-Historique-Render-Postgres.zip"
-      - ".github/workflows/godot-native-exports.yml"
+      - ".github/workflows/warworld-godot4-build.yml"
   workflow_dispatch:
 
 jobs:
