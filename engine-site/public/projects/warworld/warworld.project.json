@@ -9,9 +9,9 @@
     "branch": "main",
     "path": "dust-siege-hub/warworld-download.html",
     "gitBlobSha": "85c6d205cea57b55e06f895d57f88915cca265b1",
-    "bytes": 434481,
     "encoding": "utf-8",
-    "preservation": "Exact unmodified copy of the source HTML at integration time"
+    "preservation": "Exact unmodified copy of the source HTML at integration time",
+    "characters": 434481
   },
   "runtime": {
     "type": "web-html",
