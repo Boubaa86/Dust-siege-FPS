@@ -17,12 +17,12 @@ Demarrage:
 1. Extraire cette archive.
 2. Ouvrir index.html dans un navigateur moderne avec acces Internet.
 3. Three.js est charge depuis jsDelivr.
-4. Importer des modeles GLB, construire une scene, puis exporter JSON ou Godot .tscn.
+4. Importer des modeles GLB, construire une scene, puis exporter JSON ou le projet propriétaire .wproj.
 
 Limites actuelles:
 - Les exports natifs APK et EXE ne sont pas encore integres.
-- Les scenes JSON sont propres a cet editeur.
-- Les modeles GLB sont des ressources a conserver separement.
+- Le fichier .wproj est un conteneur JSON versionné propre au studio.
+- Les modèles GLB sont des ressources à conserver séparément.\n- Le runtime natif et les compilateurs APK/EXE restent à développer.
 """
 
 SAMPLE_SCENE = """{
