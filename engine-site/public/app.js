@@ -278,3 +278,92 @@ function titanGpuTelemetry(){
  const info=renderer.info.render;gpuStatus.title=gpu+' · '+info.calls+' draw calls · '+info.triangles.toLocaleString('fr-FR')+' triangles affichés';
 }
 setInterval(titanGpuTelemetry,1200);
+
+
+// TITAN CREATOR SUITE — functional local tools that operate on the active scene.
+const byId=id=>document.getElementById(id);
+const blueprintNodes=[];let blueprintSequence=0;
+function drawBlueprint(){
+ const c=byId('blueprint-graph'),ctx=c?.getContext('2d');if(!ctx)return;
+ ctx.fillStyle='#0b1421';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#1b3045';ctx.lineWidth=1;
+ for(let x=0;x<c.width;x+=30){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,c.height);ctx.stroke();}
+ for(let y=0;y<c.height;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(c.width,y);ctx.stroke();}
+ blueprintNodes.forEach((n,i)=>{const x=28+(i%4)*215,y=24+Math.floor(i/4)*112;ctx.fillStyle=n.type==='start'?'#174e52':'#203a58';ctx.strokeStyle=n.type==='start'?'#56d8bd':'#4b91c5';ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(x,y,180,68,8);ctx.fill();ctx.stroke();ctx.fillStyle='#e7f4ff';ctx.font='bold 14px sans-serif';ctx.fillText(n.title,x+12,y+25);ctx.fillStyle='#9bb7d1';ctx.font='11px sans-serif';ctx.fillText('Bloc '+(i+1)+' · sortie →',x+12,y+48);if(i){ctx.strokeStyle='#63bce9';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-35,y+34);ctx.lineTo(x,y+34);ctx.stroke();}});
+}
+function addBlueprintNode(type){const labels={start:'Événement démarrer',move:'Déplacer objet',rotate:'Tourner objet',jump:'Sauter',log:'Afficher message'};blueprintNodes.push({id:'node-'+(++blueprintSequence),type,title:labels[type]||type});drawBlueprint();byId('blueprint-output').textContent=blueprintNodes.length+' bloc(s) dans le graphe. Ordre d’exécution : de gauche à droite.';}
+byId('blueprint-add')?.addEventListener('click',()=>addBlueprintNode(byId('blueprint-node-type').value));
+byId('blueprint-run')?.addEventListener('click',()=>{
+ if(!blueprintNodes.length){byId('blueprint-output').textContent='Ajoute au moins un bloc.';return;}
+ const log=[];for(const n of blueprintNodes){if(n.type==='move'&&selected){selected.position.x+=1;log.push('Déplacement de '+selected.name+' (+1 X)');}else if(n.type==='rotate'&&selected){selected.rotation.y+=Math.PI/4;log.push('Rotation de '+selected.name+' (+45°)');}else if(n.type==='jump'&&selected){selected.position.y+=1;log.push('Saut de '+selected.name+' (+1 Y)');}else if(n.type==='log')log.push('Message : test Blueprint exécuté');else if(n.type==='start')log.push('Événement démarrer');}
+ refresh();inspect();byId('blueprint-output').textContent='Test exécuté :\n'+log.join('\n');
+});
+byId('blueprint-export')?.addEventListener('click',()=>download('titan-blueprint.json',{format:'titan-blueprint',version:1,nodes:blueprintNodes}));
+
+byId('terrain-generate')?.addEventListener('click',()=>{
+ const segments=Number(byId('terrain-detail').value),amplitude=Number(byId('terrain-height').value)/10,size=30;
+ const geometry=new THREE.PlaneGeometry(size,size,segments,segments);geometry.rotateX(-Math.PI/2);
+ const pos=geometry.attributes.position;
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i);const y=(Math.sin(x*.31)*Math.cos(z*.27)*.55+Math.sin((x+z)*.13)*.32+Math.cos(z*.63+x*.09)*.12)*amplitude;pos.setY(i,y);}
+ geometry.computeVertexNormals();const colors=[];for(let i=0;i<pos.count;i++){const y=pos.getY(i);const color=new THREE.Color(y<-.18?0x526d7c:y>.65*amplitude?0xb7b9a2:0x527b51);colors.push(color.r,color.g,color.b);}geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+ const terrain=new THREE.Mesh(geometry,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.96}));terrain.name='Terrain_procedural_'+(counter+1);terrain.position.set(0,-.08,0);terrain.receiveShadow=true;terrain.castShadow=false;counter++;terrain.userData={id:'o'+counter,type:'terrain',procedural:true};objects.push(terrain);scene.add(terrain);select(terrain);
+ byId('terrain-output').textContent='Terrain ajouté à la scène · '+(segments+1)*(segments+1)+' sommets · '+(segments*segments*2).toLocaleString('fr-FR')+' triangles.';
+});
+
+let physicsRunning=false,physicsLast=0;const physicsVelocity=new Map();
+byId('physics-toggle')?.addEventListener('click',()=>{
+ physicsRunning=!physicsRunning;byId('physics-toggle').textContent=physicsRunning?'⏸ Arrêter la simulation':'Démarrer la simulation';
+ if(physicsRunning){objects.forEach(o=>{if(o.userData.type!=='terrain')physicsVelocity.set(o,0);});byId('physics-output').textContent='Simulation active · gravité '+byId('physics-gravity').value+' m/s² (approximation visuelle).';}
+ else byId('physics-output').textContent='Simulation arrêtée.';
+});
+byId('physics-reset')?.addEventListener('click',()=>{physicsRunning=false;physicsVelocity.clear();byId('physics-toggle').textContent='Démarrer la simulation';byId('physics-output').textContent='Simulation réinitialisée. Les objets ne sont pas replacés automatiquement.';});
+function titanPhysicsStep(dt){
+ if(!physicsRunning)return;const g=Number(byId('physics-gravity')?.value||10);
+ for(const o of objects){if(o.userData.type==='terrain'||o.userData.type==='light')continue;let v=physicsVelocity.get(o)||0;v-=g*dt;o.position.y+=v*dt;if(o.position.y<.72){o.position.y=.72;v=0;}physicsVelocity.set(o,v);}
+}
+
+let animationA=null,animationB=null,animationStart=0,animationPlaying=false;
+byId('keyframe-a')?.addEventListener('click',()=>{if(!selected){byId('timeline-output').textContent='Sélectionne un objet.';return;}animationA=selected.position.clone();byId('timeline-output').textContent='Image-clé de départ enregistrée pour '+selected.name+'.';});
+byId('keyframe-b')?.addEventListener('click',()=>{if(!selected){byId('timeline-output').textContent='Sélectionne un objet.';return;}animationB=selected.position.clone();byId('timeline-output').textContent='Image-clé d’arrivée enregistrée pour '+selected.name+'.';});
+byId('titan-timeline')?.addEventListener('input',e=>{if(selected&&animationA&&animationB){const t=Number(e.target.value)/100;selected.position.lerpVectors(animationA,animationB,t);}});
+byId('timeline-preview')?.addEventListener('click',()=>{if(!selected||!animationA||!animationB){byId('timeline-output').textContent='Enregistre les deux images-clés avant de lire.';return;}animationStart=performance.now();animationPlaying=true;byId('timeline-output').textContent='Lecture de l’animation · durée 2 secondes.';});
+byId('timeline-stop')?.addEventListener('click',()=>{animationPlaying=false;byId('timeline-output').textContent='Lecture arrêtée.';});
+function titanAnimationStep(now){if(!animationPlaying||!selected||!animationA||!animationB)return;const t=Math.min(1,(now-animationStart)/2000);selected.position.lerpVectors(animationA,animationB,t);if(t>=1)animationPlaying=false;}
+
+let playMode=false;const playKeys=new Set();let playLast=0,playSavedCamera=null;
+byId('play-toggle')?.addEventListener('click',()=>{
+ playMode=!playMode;byId('play-toggle').textContent=playMode?'■ Quitter Play Mode':'▶ Lancer le test';byId('play-toggle').classList.toggle('play-active',playMode);
+ controls.enabled=!playMode;playSavedCamera=playMode?{position:camera.position.clone(),target:controls.target.clone()}:playSavedCamera;
+ byId('play-output').textContent=playMode?'Play Mode actif · ZQSD / WASD pour se déplacer · souris pour regarder (caméra libre limitée).':'Mode édition · caméra orbitale.';
+});
+window.addEventListener('keydown',e=>{if(playMode&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName)){playKeys.add(e.code);}});
+window.addEventListener('keyup',e=>playKeys.delete(e.code));
+function titanPlayStep(dt){if(!playMode)return;const speed=7*dt;const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0)).normalize();if(playKeys.has('KeyW')||playKeys.has('KeyZ'))camera.position.addScaledVector(forward,speed);if(playKeys.has('KeyS'))camera.position.addScaledVector(forward,-speed);if(playKeys.has('KeyA')||playKeys.has('KeyQ'))camera.position.addScaledVector(right,-speed);if(playKeys.has('KeyD'))camera.position.addScaledVector(right,speed);}
+byId('play-reset')?.addEventListener('click',()=>{if(playSavedCamera){camera.position.copy(playSavedCamera.position);controls.target.copy(playSavedCamera.target);}});
+let profilerFrames=0,profilerStart=performance.now(),profilerFps=0;
+function titanProfilerStep(now,delta){profilerFrames++;if(now-profilerStart>=500){profilerFps=Math.round(profilerFrames*1000/(now-profilerStart));profilerFrames=0;profilerStart=now;const info=renderer.info.render;byId('profiler-fps').textContent=profilerFps+' FPS';byId('profiler-ms').textContent=(delta*1000).toFixed(1)+' ms';byId('profiler-output').textContent=info.calls+' draw calls · '+info.triangles.toLocaleString('fr-FR')+' triangles · '+info.points+' points · '+info.lines+' lignes';}}
+
+byId('lab-apply')?.addEventListener('click',()=>{
+ if(!selected){byId('lab-output').textContent='Sélectionne un objet maillé.';return;}
+ const color=byId('lab-color').value,rough=Number(byId('lab-roughness').value)/100,metal=Number(byId('lab-metal').value)/100;let count=0;
+ selected.traverse(o=>{if(!o.isMesh)return;const apply=m=>{const clone=m.clone();if(clone.color)clone.color.set(color);if('roughness'in clone)clone.roughness=rough;if('metalness'in clone)clone.metalness=metal;clone.needsUpdate=true;return clone;};o.material=Array.isArray(o.material)?o.material.map(apply):apply(o.material);count++;});
+ byId('lab-output').textContent='Matériau appliqué à '+count+' maillage(s). Modifications visibles dans le viewport.';
+});
+byId('build-manifest')?.addEventListener('click',()=>{
+ const manifest={format:'titan-build-manifest',version:1,project:byId('build-name').value.trim()||'Mon jeu',target:byId('build-platform').value,scene:data(),requirements:{web:'Export de scène JSON prêt pour le runtime web',android:'Nécessite Android SDK/Gradle et runtime natif',windows:'Nécessite compilateur natif et runtime Windows'},status:'manifest-only-no-native-binary-generated'};
+ download('titan-build-manifest.json',manifest);byId('build-output').textContent='Manifeste exporté. Ce fichier ne contient pas un APK ou EXE compilé.';
+});
+byId('net-export')?.addEventListener('click',()=>{
+ const config={format:'titan-network-config',version:1,session:byId('net-session').value.trim()||'TitanSession',maxPlayers:Math.max(2,Math.min(64,Number(byId('net-players').value)||8)),tickRate:Number(byId('net-rate').value),transport:'not-configured',server:'not-connected'};
+ download('titan-network-config.json',config);byId('net-output').textContent='Configuration exportée. Aucun serveur ou matchmaking réel n’est encore connecté.';
+});
+let titanAudioContext=null,titanOscillator=null,titanGain=null;
+byId('audio-start')?.addEventListener('click',async()=>{
+ try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('Web Audio non disponible');if(!titanAudioContext)titanAudioContext=new AudioCtx();await titanAudioContext.resume();if(titanOscillator)titanOscillator.stop();titanOscillator=titanAudioContext.createOscillator();titanGain=titanAudioContext.createGain();titanOscillator.type='sine';titanOscillator.frequency.value=Number(byId('audio-frequency').value);titanGain.gain.value=Number(byId('audio-volume').value)/100;titanOscillator.connect(titanGain).connect(titanAudioContext.destination);titanOscillator.start();byId('audio-output').textContent='Préécoute active · '+titanOscillator.frequency.value+' Hz.';}catch(e){byId('audio-output').textContent='Audio indisponible : '+e.message;}
+});
+byId('audio-stop')?.addEventListener('click',()=>{if(titanOscillator){titanOscillator.stop();titanOscillator=null;}byId('audio-output').textContent='Préécoute arrêtée.';});
+
+// Wrap the existing render loop without altering its renderer or scene lifecycle.
+const titanOriginalRender=renderer.render.bind(renderer);
+let titanFrameTime=performance.now();
+renderer.render=(...args)=>{const now=performance.now(),dt=Math.min(.05,(now-titanFrameTime)/1000);titanFrameTime=now;titanPhysicsStep(dt);titanAnimationStep(now);titanPlayStep(dt);titanProfilerStep(now,dt);return titanOriginalRender(...args);};
+drawBlueprint();
