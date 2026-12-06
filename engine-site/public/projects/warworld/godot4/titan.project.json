@@ -1,0 +1,40 @@
+{
+  "format": "titan-warworld-godot-project",
+  "formatVersion": 1,
+  "projectId": "warworld-godot4-migration",
+  "name": "WARWORLD Godot 4 migration",
+  "engine": "Godot 4.3",
+  "projectFile": "project.godot",
+  "source": {
+    "repository": "Boubaa86/Dust-siege-FPS",
+    "branch": "main",
+    "root": "Godot4",
+    "integrationBranch": "warworld-engine-studio"
+  },
+  "files": [
+    ".gitignore",
+    "PORTING_STATUS.md",
+    "README.md",
+    "export_presets.cfg",
+    "project.godot",
+    "scenes/game.tscn",
+    "scenes/main.tscn",
+    "scenes/player.tscn",
+    "scripts/game_catalog.gd",
+    "scripts/game_world.gd",
+    "scripts/import_legacy_assets.py",
+    "scripts/main_menu.gd",
+    "scripts/network_service.gd",
+    "scripts/player_controller.gd",
+    "scripts/profile_store.gd",
+    "scripts/target_dummy.gd"
+  ],
+  "status": "migration-foundation-not-feature-parity",
+  "knownBlockers": [
+    "This is an isolated Godot 4 migration foundation, not a complete port of all production game modes.",
+    "A missing target_dummy.gd dependency was repaired additively on main and included in this workspace.",
+    "import_legacy_assets.py expects WARWORLD-V25-Historique-Render-Postgres.zip at repository root; the archive was not imported into this Titan workspace.",
+    "Maps, missions, AI, bosses, vehicles, full inventory/economy/shop/skins and complete multiplayer protocol remain unported according to PORTING_STATUS.md."
+  ],
+  "nativeRuntimeMigration": "Godot source project is included in Titan's project workspace and source browser; Titan C++ runtime does not execute Godot scenes natively."
+}
