@@ -2705,4 +2705,38 @@ setUi();
 #menu #modes{position:relative;z-index:2}
 #menu>button:not(.mc){position:relative;z-index:3;min-height:44px}
 </style>
+
+<style id="warworld-v26.2-quality-panel">
+#wwQualityButton{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:99990;background:#101a25;color:#b9f4ff;border:1px solid #28c8e8;border-radius:12px;padding:10px 13px;font:700 13px system-ui;box-shadow:0 4px 18px #0008;touch-action:manipulation}
+#wwQualityPanel{position:fixed;right:12px;bottom:calc(60px + env(safe-area-inset-bottom));z-index:99991;width:min(310px,calc(100vw - 24px));background:#0b111b;color:#eaf8ff;border:1px solid #28c8e8;border-radius:14px;padding:14px;font:14px system-ui;box-shadow:0 8px 30px #000b;display:none}
+#wwQualityPanel h3{margin:0 0 10px;color:#75eaff;font-size:16px}
+#wwQualityPanel label{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #ffffff18}
+#wwQualityPanel input{width:22px;height:22px;accent-color:#18b8d5}
+#wwQualityPanel button{background:#152435;color:#fff;border:1px solid #4b7188;border-radius:8px;padding:8px 12px}
+body.ww-low-effects *{animation-duration:0s!important;transition-duration:0s!important;filter:none!important;box-shadow:none!important}
+body.ww-big-touch button,body.ww-big-touch .mc{min-height:48px!important;min-width:48px!important;touch-action:manipulation!important}
+body.ww-high-contrast #menu button,body.ww-high-contrast #menu .mc{outline:1px solid #7beaff!important;text-shadow:0 0 3px #000!important}
+</style>
+<script id="warworld-v26.2-quality-panel">
+(function(){
+ 'use strict';
+ try{
+  if(document.getElementById('wwQualityButton'))return;
+  var prefs={lowEffects:false,bigTouch:false,highContrast:false};
+  try{var saved=JSON.parse(localStorage.getItem('wwQualityPrefs')||'{}');Object.keys(prefs).forEach(function(k){prefs[k]=saved[k]===true;});}catch(_){}
+  function apply(){document.body.classList.toggle('ww-low-effects',prefs.lowEffects);document.body.classList.toggle('ww-big-touch',prefs.bigTouch);document.body.classList.toggle('ww-high-contrast',prefs.highContrast);try{localStorage.setItem('wwQualityPrefs',JSON.stringify(prefs));}catch(_){}}
+  function make(tag,attrs,text){var el=document.createElement(tag);Object.keys(attrs||{}).forEach(function(k){el.setAttribute(k,attrs[k]);});if(text!==undefined)el.textContent=text;return el;}
+  var button=make('button',{id:'wwQualityButton','aria-expanded':'false','aria-controls':'wwQualityPanel'},'⚙ Réglages rapides');
+  var panel=make('section',{id:'wwQualityPanel','aria-label':'Réglages rapides'});
+  panel.appendChild(make('h3',{},'WARWORLD · Réglages rapides'));
+  var labels={lowEffects:'Mode performance (effets réduits)',bigTouch:'Commandes tactiles agrandies',highContrast:'Contraste renforcé du menu'};
+  Object.keys(prefs).forEach(function(key){var row=make('label',{},labels[key]);var check=make('input',{type:'checkbox'});check.checked=prefs[key];check.addEventListener('change',function(){prefs[key]=check.checked;apply();});row.appendChild(check);panel.appendChild(row);});
+  var close=make('button',{},'Fermer');close.addEventListener('click',function(){panel.style.display='none';button.setAttribute('aria-expanded','false');});
+  panel.appendChild(close);
+  button.addEventListener('click',function(){var open=panel.style.display!=='block';panel.style.display=open?'block':'none';button.setAttribute('aria-expanded',String(open));});
+  document.body.appendChild(button);document.body.appendChild(panel);apply();
+ }catch(err){console.warn('[WARWORLD quick settings]',err);}
+})();
+</script>
+
 </body></html>
