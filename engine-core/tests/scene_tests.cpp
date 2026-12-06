@@ -2,10 +2,14 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include "warworld/scene.hpp"
+#include "warworld/component_registry.hpp"
 
 using nlohmann::json;
 
 int main() {
+    assert(warworld::ComponentRegistry::find("Camera") != nullptr);
+    assert(warworld::ComponentRegistry::find("RigidBody") != nullptr);
+    assert(warworld::ComponentRegistry::find("UnknownRuntimeSystem") == nullptr);
     const json legacy = {
         {"format", "indie-engine-scene"}, {"version", 2},
         {"objects", json::array({
