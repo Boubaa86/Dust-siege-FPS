@@ -26,20 +26,36 @@ $('#duplicate').onclick=()=>{if(!selected)return;let clone=selected.clone(true);
 const sceneFile=$('#scene-file');
 $('#import-scene').onclick=()=>sceneFile.click();
 sceneFile.onchange=async()=>{const f=sceneFile.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.format!=='warworld-engine-scene'||!Array.isArray(d.objects))throw Error('Format de scène non reconnu');clearScene();for(const x of d.objects){const supported=['cube','sphere','cylinder','tree','light'].includes(x.type);add(supported?x.type:'cube');const o=selected;o.name=String(x.name||'Objet').slice(0,60);if(x.type==='model'){o.userData.type='model';o.userData.sourceFile=x.sourceFile||'';}if(Array.isArray(x.position))o.position.fromArray(x.position);if(Array.isArray(x.rotation))o.rotation.set(...x.rotation);if(Array.isArray(x.scale))o.scale.fromArray(x.scale);if(x.sourceFile)o.userData.sourceFile=x.sourceFile;}refresh();inspect();alert('Scène importée. Les modèles GLB doivent être réimportés si tu veux les prévisualiser ou les exporter.');}catch(e){alert('Import JSON impossible : '+e.message);}sceneFile.value='';};
-function godotString(v){return JSON.stringify(String(v).replace(/[\\\\]/g,'/'));}
+function godotString(v){return JSON.stringify(String(v));}
 function godotVec(v){return 'Vector3('+v.map(n=>Number(n||0).toFixed(4)).join(', ')+')';}
-function exportGodotScene(){const resources=[],nodes=[],external=new Map();let rid=0;
- for(const o of objects){const type=o.userData.type,name=o.name.replace(/[\\[\\]\\n\\r]/g,'_')||'Objet',p=o.position.toArray(),r=[o.rotation.x,o.rotation.y,o.rotation.z],sc=o.scale.toArray(),transform='position = '+godotVec(p)+'\\nrotation = '+godotVec(r)+'\\nscale = '+godotVec(sc);
- if(type==='model'&&o.userData.sourceFile){const file=String(o.userData.sourceFile).replace(/[^a-zA-Z0-9._-]/g,'_');let id=external.get(file);if(!id){id='Model_'+(++rid);external.set(file,id);resources.push('[ext_resource type="PackedScene" path="res://assets/imported/'+file+'" id="'+id+'"]');}nodes.push('[node name='+godotString(name)+' parent="." instance=ExtResource("'+id+'")]\\n'+transform);continue;}
- if(type==='light'){nodes.push('[node name='+godotString(name)+' type="OmniLight3D" parent="."]\\n'+transform+'\\nomni_range = 12.0\\nlight_energy = 2.0');continue;}
- if(type==='tree'){const a='TreeTrunk_'+(++rid),b='TreeLeaves_'+(++rid);resources.push('[sub_resource type="CylinderMesh" id="'+a+'"]\\ntop_radius = 0.14\\nbottom_radius = 0.2\\nheight = 1.8\\n[sub_resource type="SphereMesh" id="'+b+'"]\\nradius = 0.95\\nheight = 1.9');nodes.push('[node name='+godotString(name)+' type="Node3D" parent="."]\\n'+transform+'\\n[node name="Tronc" type="MeshInstance3D" parent='+godotString(name)+']\\nmesh = SubResource("'+a+'")\\nposition = Vector3(0, 0.9, 0)\\n[node name="Feuillage" type="MeshInstance3D" parent='+godotString(name)+']\\nmesh = SubResource("'+b+'")\\nposition = Vector3(0, 2.2, 0)');continue;}
- const id='Mesh_'+(++rid),mesh=type==='sphere'?'SphereMesh':type==='cylinder'?'CylinderMesh':'BoxMesh';
- let props=type==='sphere'?'radius = 0.8\\nheight = 1.6\\nradial_segments = 28\\nrings = 18':type==='cylinder'?'top_radius = 0.65\\nbottom_radius = 0.65\\nheight = 1.6\\nradial_segments = 24':'size = Vector3(1.4, 1.4, 1.4)';
- resources.push('[sub_resource type="'+mesh+'" id="'+id+'"]\\n'+props);
- nodes.push('[node name='+godotString(name)+' type="MeshInstance3D" parent="."]\\nmesh = SubResource("'+id+'")\\n'+transform);
+function exportGodotScene(){
+ const resources=[],nodes=[],external=new Map();let rid=0,subresourceCount=0;
+ for(const o of objects){
+  const type=o.userData.type,name=o.name.replace(/[\[\]\r\n]/g,'_')||'Objet';
+  const p=o.position.toArray(),r=[o.rotation.x,o.rotation.y,o.rotation.z],sc=o.scale.toArray();
+  const transform='position = '+godotVec(p)+'\nrotation = '+godotVec(r)+'\nscale = '+godotVec(sc);
+  if(type==='model'&&o.userData.sourceFile){
+   const file=String(o.userData.sourceFile).replace(/[^a-zA-Z0-9._-]/g,'_');let id=external.get(file);
+   if(!id){id='Model_'+(++rid);external.set(file,id);resources.push('[ext_resource type="PackedScene" path="res://assets/imported/'+file+'" id="'+id+'"]');}
+   nodes.push('[node name='+godotString(name)+' parent="." instance=ExtResource("'+id+'")]\n'+transform);continue;
+  }
+  if(type==='light'){nodes.push('[node name='+godotString(name)+' type="OmniLight3D" parent="."]\n'+transform+'\nomni_range = 12.0\nlight_energy = 2.0');continue;}
+  if(type==='tree'){
+   const a='TreeTrunk_'+(++rid),b='TreeLeaves_'+(++rid);subresourceCount+=2;
+   resources.push('[sub_resource type="CylinderMesh" id="'+a+'"]\ntop_radius = 0.14\nbottom_radius = 0.2\nheight = 1.8\n[sub_resource type="SphereMesh" id="'+b+'"]\nradius = 0.95\nheight = 1.9');
+   nodes.push('[node name='+godotString(name)+' type="Node3D" parent="."]\n'+transform+'\n[node name="Tronc" type="MeshInstance3D" parent='+godotString(name)+']\nmesh = SubResource("'+a+'")\nposition = Vector3(0, 0.9, 0)\n[node name="Feuillage" type="MeshInstance3D" parent='+godotString(name)+']\nmesh = SubResource("'+b+'")\nposition = Vector3(0, 2.2, 0)');continue;
+  }
+  const id='Mesh_'+(++rid),mesh=type==='sphere'?'SphereMesh':type==='cylinder'?'CylinderMesh':'BoxMesh';subresourceCount++;
+  const props=type==='sphere'?'radius = 0.8\nheight = 1.6\nradial_segments = 28\nrings = 18':type==='cylinder'?'top_radius = 0.65\nbottom_radius = 0.65\nheight = 1.6\nradial_segments = 24':'size = Vector3(1.4, 1.4, 1.4)';
+  resources.push('[sub_resource type="'+mesh+'" id="'+id+'"]\n'+props);
+  nodes.push('[node name='+godotString(name)+' type="MeshInstance3D" parent="."]\nmesh = SubResource("'+id+'")\n'+transform);
  }
- const loadSteps=1+resources.length+external.size;const tscn='[gd_scene load_steps='+loadSteps+' format=3]\\n\\n'+resources.join('\\n\\n')+'\\n\\n[node name="WARWORLDScene" type="Node3D"]\\n\\n'+nodes.join('\\n\\n')+'\\n';
- download('WARWORLD-Scene.tscn',tscn);const models=objects.filter(o=>o.userData.type==='model'&&o.userData.sourceFile);if(models.length)alert('Scène Godot exportée. Place aussi les GLB sources dans Godot4/assets/imported/ avec leurs noms d’origine. Sélectionne chaque modèle dans l’inspecteur pour télécharger son GLB.');else alert('Scène Godot .tscn exportée. Importe-la dans ton projet Godot4.');
+ const loadSteps=1+subresourceCount+external.size;
+ const tscn='[gd_scene load_steps='+loadSteps+' format=3]\n\n'+resources.join('\n\n')+'\n\n[node name="WARWORLDScene" type="Node3D"]\n\n'+nodes.join('\n\n')+'\n';
+ download('WARWORLD-Scene.tscn',tscn);
+ const models=objects.filter(o=>o.userData.type==='model'&&o.userData.sourceFile);
+ if(models.length)alert('Scène Godot exportée. Place les GLB sources dans Godot4/assets/imported/ avec leurs noms d’origine. Sélectionne chaque modèle dans l’inspecteur pour télécharger son GLB.');
+ else alert('Scène Godot .tscn exportée. Importe-la dans ton projet Godot4.');
 }
 $('#export-godot').onclick=exportGodotScene;
 $('#home').onclick=()=>{camera.position.set(9,8,12);controls.target.set(0,.8,0);controls.update();};
