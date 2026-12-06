@@ -74,6 +74,7 @@ int main() {
 
     editable.reparent("weapon", "world");
     assert(editable.entities[2].parent == "world");
+    editable.reparent("weapon", "player");
     editable.remove_entity("player", true);
     assert(editable.entities.size() == 1);
     assert(editable.entities[0].id == "world");
