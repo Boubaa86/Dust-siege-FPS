@@ -3,16 +3,60 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.1.0",
-  "genre": ["adventure", "survival", "exploration", "construction"],
+  "version": "0.2.0",
+  "genre": [
+    "adventure",
+    "survival",
+    "exploration",
+    "construction"
+  ],
   "camera": "third-person",
-  "platforms": ["android", "desktop-web"],
-  "runtime": {"type":"webgl","renderer":"Three.js 0.170.0","entry":"index.html"},
-  "controls": {
-    "desktop": {"move":"WASD / arrows","sprint":"Shift","interact":"E","camera":"drag mouse"},
-    "mobile": {"move":"virtual joystick","interact":"touch buttons"}
+  "platforms": [
+    "android",
+    "desktop-web"
+  ],
+  "runtime": {
+    "type": "webgl",
+    "renderer": "Three.js 0.170.0",
+    "entry": "index.html"
   },
-  "systems": ["procedural terrain","third-person character","touch movement","resource gathering","shelter construction","wandering deer","day-night cycle","local save"],
+  "controls": {
+    "desktop": {
+      "move": "WASD / arrows",
+      "sprint": "Shift",
+      "interact": "E",
+      "camera": "drag mouse"
+    },
+    "mobile": {
+      "move": "virtual joystick",
+      "interact": "touch buttons"
+    }
+  },
+  "systems": [
+    "procedural terrain",
+    "third-person character",
+    "touch movement",
+    "resource gathering",
+    "shelter construction",
+    "wandering deer",
+    "day-night cycle",
+    "local save",
+    "AAA production architecture",
+    "cross-platform quality profiles",
+    "asset validation requirements"
+  ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "playable prototype"
+  "status": "AAA production foundation — prototype, not release",
+  "aaaTarget": true,
+  "aaaComplete": false,
+  "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
+  "assetPipeline": "asset-pipeline.json",
+  "productionGates": [
+    "prototype-hardening",
+    "vertical-slice",
+    "world-production",
+    "content-progression",
+    "platform-production",
+    "release-candidate"
+  ]
 }
