@@ -70,13 +70,37 @@ jobs:
           godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Web" "$GITHUB_WORKSPACE/dist/warworld-web/index.html"
           godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Windows Desktop" "$GITHUB_WORKSPACE/dist/windows/WARWORLD.exe"
           set +e
-          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" "$GITHUB_WORKSPACE/dist/android/WARWORLD.apk"
+          godot-bin/Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-debug "Android" "$GITHUB_WORKSPACE/dist/android/WARWORLD-unsigned-or-debug.apk"
           android_status=$?
           set -e
           echo "ANDROID_EXPORT_STATUS=$android_status" >> "$GITHUB_ENV"
           if [ "$android_status" -ne 0 ]; then
             echo "Android export failed; keeping successful Web and Windows builds for diagnosis."
           fi
+
+      - name: Align and sign Android APK with v2/v3 schemes
+        if: env.ANDROID_EXPORT_STATUS == '0'
+        run: |
+          set -euo pipefail
+          APK="$GITHUB_WORKSPACE/dist/android/WARWORLD-unsigned-or-debug.apk"
+          ALIGNED="$GITHUB_WORKSPACE/dist/android/WARWORLD-aligned.apk"
+          FINAL="$GITHUB_WORKSPACE/dist/android/WARWORLD.apk"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          test -s "$APK"
+          "$BUILD_TOOLS/zipalign" -f -v 4 "$APK" "$ALIGNED"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$HOME/.android/debug.keystore" \
+            --ks-pass pass:android \
+            --key-pass pass:android \
+            --ks-key-alias androiddebugkey \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$FINAL" "$ALIGNED"
+          "$BUILD_TOOLS/zipalign" -c -v 4 "$FINAL"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$FINAL"
+          "$BUILD_TOOLS/aapt" dump badging "$FINAL" | grep -E '^package:|^sdkVersion:|^targetSdkVersion:'
+          rm -f "$APK" "$ALIGNED"
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -91,5 +115,5 @@ jobs:
           if [ "${ANDROID_EXPORT_STATUS:-1}" -ne 0 ]; then
             echo "::warning::Android APK export is not yet validated."
           else
-            echo "Android APK export succeeded."
+            echo "Android APK export and signing checks succeeded."
           fi
