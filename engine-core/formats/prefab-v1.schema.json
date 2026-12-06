@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warworld-engine.local/formats/prefab-v1.schema.json",
+  "title": "WARWORLD ENGINE STUDIO Prefab",
+  "type": "object",
+  "required": ["format", "version", "name", "nodes"],
+  "properties": {
+    "format": { "const": "warworld-engine-prefab" },
+    "version": { "const": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "parent", "transform", "components"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "parent": { "type": ["string", "null"] },
+          "transform": {
+            "type": "object",
+            "properties": {
+              "position": { "$ref": "#/$defs/vector3" },
+              "rotation": { "$ref": "#/$defs/vector3" },
+              "scale": { "$ref": "#/$defs/vector3" }
+            }
+          },
+          "components": { "type": "array", "items": { "type": "object", "required": ["type", "properties"] } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "vector3": {
+      "type": "array", "prefixItems": [
+        { "type": "number" }, { "type": "number" }, { "type": "number" }
+      ], "minItems": 3, "maxItems": 3
+    }
+  }
+}
