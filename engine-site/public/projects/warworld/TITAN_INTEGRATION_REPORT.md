@@ -46,3 +46,7 @@ The source branch's CI reported successful Godot 4.3 validation and Android ARM6
 The Titan editor now browses the advanced Godot source, loads individual GDScript/scene files for local editing/export, and checks `res://` references while recognizing generated `assets/imported/` resources. Titan's C++ runtime still does not execute Godot scenes natively; Godot 4.3 remains the runtime for this project.
 
 A separate Titan-branch build issue in the older `weapon_fx.gd` source was identified and corrected with an explicit type annotation; its follow-up native CI run is pending.
+
+## Publication safety
+
+The existing native workflow previously attempted to create a GitHub Release and publish the Hub automatically on pushes. Its first post-fix run completed both native build jobs but the release step returned HTTP 403 due to GitHub integration permissions; the Hub checkout/publish steps were skipped, so production Hub content was not modified. The workflow is now gated: only a manual dispatch with publish_to_hub=true can attempt public publication.
