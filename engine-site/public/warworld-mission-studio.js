@@ -133,7 +133,7 @@
   }
   function canvasCoords(e) {
     const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2),side=Math.min(canvas.width,canvas.height)-28*dpr,ox=(canvas.width-side)/2,oy=(canvas.height-side)/2;
-    return {x:clamp((e.clientX-r.left)*dpr-ox)/side*1000,y:clamp((e.clientY-r.top)*dpr-oy)/side*1000};
+    return {x:clamp(((e.clientX-r.left)*dpr-ox)/side*1000),y:clamp(((e.clientY-r.top)*dpr-oy)/side*1000)};
   }
   function hitTest(p) {
     const side=Math.min(canvas.width,canvas.height)-28*Math.min(window.devicePixelRatio||1,2);
