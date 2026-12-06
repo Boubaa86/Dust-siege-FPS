@@ -27,11 +27,12 @@ if(BUILD_TESTING)
   add_executable(warworld-math-tests tests/math_tests.cpp)
   add_executable(warworld-physics-tests tests/physics_tests.cpp)
   add_executable(warworld-render-types-tests tests/render_types_tests.cpp)
+  add_executable(titan-module-graph-tests tests/module_graph_tests.cpp)
 
   set(WARWORLD_TEST_TARGETS
       warworld-scene-tests warworld-prefab-tests warworld-asset-tests
       warworld-scanner-tests warworld-renderer-tests warworld-math-tests
-      warworld-physics-tests warworld-render-types-tests)
+      warworld-physics-tests warworld-render-types-tests titan-module-graph-tests)
 
   foreach(target IN LISTS WARWORLD_TEST_TARGETS)
     target_include_directories(${target} PRIVATE include)
