@@ -225,7 +225,7 @@ button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
 @media(max-width:600px){#menu{padding-left:12px;padding-right:12px;gap:8px}#modes{grid-template-columns:1fr;gap:8px}#menu .mc{min-height:66px;padding:10px 12px}#ammo{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}#hpw{left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}.ov:not(#menu) button{padding:10px 13px;font-size:15px}#stc select{width:min(170px,45vw)}}
 @media(prefers-reduced-motion:reduce){#hp,.mc,button{transition:none!important;animation:none!important}}
 </style>
-<meta name="warworld-release" content="V65 — diagnostic détaillé du démarrage moteur"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
+<meta name="warworld-release" content="V66 — correctif variable playing et diagnostic"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
@@ -2746,7 +2746,7 @@ setUi();
     } finally { button.disabled = false; }
   });
   setInterval(() => {
-    const inMatch = typeof playing !== 'undefined' && playing;
+    const inMatch = window.__wwGamePlaying === true;
     $('wwNewsBell').style.display = inMatch ? 'none' : 'block';
     if (token() && !inMatch && Date.now() - lastLoad > 120000) load();
   }, 5000);
