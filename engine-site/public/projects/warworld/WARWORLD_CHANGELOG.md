@@ -20,3 +20,9 @@
 - Added a Titan Godot source browser/editor with dependency-reference inspection and single-file export.
 - Added a separate downloadable Godot source archive to the Titan build pipeline.
 - Added the missing `target_dummy.gd` dependency to the Godot migration source on the original project branch; it implements local target health and destruction only.
+
+- Added the advanced Godot 4 Combat Core snapshot from open PR #76 / branch `migration/godot4-combat-core-v1` (33 project/source files) as the primary native source workspace; the earlier Godot foundation snapshot remains preserved separately.
+- Imported the APC, recon drone, destructible cover, enemy AI, squad allies, tactical HUD/radar, killcam, secret caches, progression/daily challenges, Real World builder and original asset pipeline sources.
+- Updated Titan's Godot source browser to inspect the advanced project and its `res://` references, while treating generated `assets/imported/` files as import outputs.
+- Updated the build pipeline to create `WARWORLD-Godot4-source.zip` with the original historical asset archive included.
+- Corrected the stale Titan-branch Godot warning-as-error in `weapon_fx.gd` by explicitly typing the casing queue value.
