@@ -441,3 +441,6 @@ canvas.addEventListener('mousemove',e=>{
  camera.rotation.y-=e.movementX*.002;
  camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-e.movementY*.002,-1.45,1.45);
 });
+
+byId('new').onclick=clearScene;
+byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCaptureHistory();});
