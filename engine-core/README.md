@@ -10,6 +10,7 @@ Independent C++20 engine foundation. It does not embed or require another game e
 - **Prefab System v1:** versioned `.wprefab` format, validated local hierarchy, round-trip serialization and transactional instantiation with unique instance IDs.
 - **Asset Database v1:** stable asset IDs, paths, types, content fingerprints, import settings and dependency graph validation; atomic upserts and safe removal.
 - **Asset Scanner v1:** recursive project file scan, extension-based asset classification, stable path IDs, content fingerprints, generated-folder exclusions and preservation of import settings.
+- **CPU Rasterizer v0:** deterministic triangle rasterization, barycentric color/depth interpolation, depth testing and PPM image output for headless reference tests.
 
 ## Build
 Requires CMake 3.20+, a C++20 compiler and nlohmann-json 3.11+ (for example via vcpkg on Windows).
@@ -28,8 +29,9 @@ On Windows, run the executable from `build/Release/warworld-engine.exe`.
 - Prefabs: `docs/PREFABS.md`, `formats/prefab-v1.schema.json`.
 - Asset database: `docs/ASSET_DATABASE.md`, `formats/assets-v1.schema.json`.
 - Filesystem scanner: `docs/ASSET_SCANNER.md`.
+- CPU renderer reference: `docs/RENDERER.md`.
 
-Asset fingerprints use FNV-1a 64-bit for local change detection only; they are not cryptographic. The scanner indexes and classifies files but does not yet decode or convert their contents.
+Asset fingerprints use FNV-1a 64-bit for local change detection only; they are not cryptographic. The scanner indexes and classifies files but does not yet decode or convert their contents. The CPU rasterizer is a reference implementation, not a real-time GPU renderer.
 
 ## Not implemented yet
-Rendering, GPU resource management, material/shader compilation, physics simulation, audio playback, animation evaluation, scripting execution, live prefab overrides, actual model/texture/audio importers, content cache/hot reload, visual editor hierarchy/gizmos/undo-redo and native Android/Windows game packaging are still future milestones. APK/EXE compilation is not yet available.
+GPU rendering, camera/model matrices, clipping, meshes, materials, shaders, lighting, shadows, physics simulation, audio playback, animation evaluation, scripting execution, live prefab overrides, actual model/texture/audio importers, content cache/hot reload, visual editor hierarchy/gizmos/undo-redo and native Android/Windows game packaging are still future milestones. APK/EXE compilation is not yet available.
