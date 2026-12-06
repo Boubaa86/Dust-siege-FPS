@@ -140,6 +140,7 @@ func _build_menu() -> void:
     _add_action(actions, "🛍  BOUTIQUES & CARRIÈRE", "shops")
     _add_action(actions, "👥  COMMUNAUTÉ", "community")
     _add_action(actions, "⚙  PARAMÈTRES", "settings")
+    _add_action(actions, "🧠  AI COMMANDER", "commander")
 
     _build_account(body)
     section_panel = PanelContainer.new()
@@ -344,6 +345,7 @@ func _open_section(section: String) -> void:
         "shops":"🛍  BOUTIQUES & CARRIÈRE",
         "community":"👥  COMMUNAUTÉ WARWORLD",
         "settings":"⚙  PARAMÈTRES",
+        "commander":"🧠  WARWORLD AI COMMANDER",
         "real_world":"🌍  REAL WORLD · CHOISIR UN LIEU"
     }
     heading.text = str(names.get(section, "WARWORLD"))
@@ -353,6 +355,7 @@ func _open_section(section: String) -> void:
     if not _build_grouped_tabs(box, section, preferred_tab):
         match section:
             "settings": _build_settings_panel(box)
+            "commander": _build_commander_panel(box)
             "real_world": _build_real_world_panel(box)
     var back := Button.new()
     back.text = "← RETOUR AU MENU"
@@ -361,6 +364,85 @@ func _open_section(section: String) -> void:
     box.add_child(back)
     if is_instance_valid(menu_scroll):
         menu_scroll.call_deferred("ensure_control_visible", section_panel)
+
+func _build_commander_panel(parent: VBoxContainer) -> void:
+    var intro := Label.new()
+    intro.text = "ASSISTANT TACTIQUE EMBARQUÉ · Analyse locale de ton opération, sans connexion à un service externe."
+    intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    intro.add_theme_color_override("font_color", MUTED)
+    parent.add_child(intro)
+
+    var report := Label.new()
+    report.name = "CommanderReport"
+    report.custom_minimum_size.y = 150
+    report.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    report.add_theme_color_override("font_color", WHITE)
+    report.add_theme_font_size_override("font_size", 15)
+    parent.add_child(report)
+
+    var actions := HFlowContainer.new()
+    actions.add_theme_constant_override("h_separation", 8)
+    actions.add_theme_constant_override("v_separation", 8)
+    parent.add_child(actions)
+    for item in [
+        {"title":"📋 BRIEFING", "kind":"brief"},
+        {"title":"🎯 CONSEIL DE MODE", "kind":"mode"},
+        {"title":"🗺 ANALYSE TERRAIN", "kind":"terrain"},
+        {"title":"🏅 PROGRESSION", "kind":"progress"}
+    ]:
+        var button := Button.new()
+        button.text = str(item.title)
+        button.custom_minimum_size.y = 44
+        button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        button.pressed.connect(_refresh_commander_report.bind(report, str(item.kind)))
+        actions.add_child(button)
+    report.text = _commander_report("brief")
+
+func _refresh_commander_report(target: Label, kind: String) -> void:
+    if is_instance_valid(target):
+        target.text = _commander_report(kind)
+
+func _commander_report(kind: String) -> String:
+    var mode_names := {
+        "survival":"Survie", "blitz":"Blitz", "zone_control":"Contrôle de zone",
+        "infection":"Infection", "campaign":"Campagne", "boss_rush":"Boss Rush",
+        "duel":"Duel", "arena":"Arène serveur", "coop":"Coop", "server_coop":"Coop serveur",
+        "parkour":"Parcours", "creative":"Créatif", "real_world":"Real World",
+        "extreme_survival":"Survie extrême", "extraction":"Extraction",
+        "total_war":"Guerre totale", "special_ops":"Opérations spéciales", "training":"Entraînement"
+    }
+    var mode_name := str(mode_names.get(selected_mode, selected_mode))
+    match kind:
+        "brief":
+            return "BRIEFING DU COMMANDANT\\nMode : %s\\nCarte : %s\\nOrdre : équipe-toi, vérifie tes munitions et identifie les couverts avant le départ." % [mode_name, selected_map.capitalize()]
+        "mode":
+            match selected_mode:
+                "extraction":
+                    return "EXTRACTION\\nTiens les vagues, attends l'ouverture du point d'extraction puis rejoins la zone et sécurise-la."
+                "total_war":
+                    return "GUERRE TOTALE\\nCapture les secteurs dans l'ordre. Reste dans la zone jusqu'à validation et avance avec prudence."
+                "training":
+                    return "ENTRAÎNEMENT\\nTravaille la précision, les tirs à la tête, les rechargements et les déplacements entre les cibles."
+                "special_ops":
+                    return "OPÉRATIONS SPÉCIALES\\nPriorise les menaces et termine les objectifs de mission avant de prendre des risques inutiles."
+                "extreme_survival", "survival", "blitz", "infection", "boss_rush":
+                    return "SURVIE & COMBAT\\nÉconomise les munitions, garde une voie de repli et concentre le feu sur les ennemis prioritaires."
+                _:
+                    return "CONSEIL\\nAdapte ton équipement au mode sélectionné et garde un couvert proche pendant les engagements."
+        "terrain":
+            if selected_map == "city":
+                return "ANALYSE VILLE\\nUtilise les bâtiments comme couverts, vérifie les angles et évite les longues traversées à découvert."
+            if selected_map == "snow":
+                return "ANALYSE NEIGE\\nLes silhouettes ressortent davantage. Utilise les arbres et les rochers pour casser les lignes de vue."
+            if selected_map == "desert":
+                return "ANALYSE DÉSERT\\nLes couverts sont rares. Déplace-toi entre les rochers et évite de rester sur les crêtes."
+            if selected_mode == "real_world":
+                return "REAL WORLD\\nLa carte est générée à partir du lieu choisi. Repère les bâtiments, routes et obstacles avant de lancer l'opération."
+            return "ANALYSE FORÊT\\nUtilise les arbres et les rochers pour masquer tes déplacements et éviter les lignes de tir directes."
+        "progress":
+            var profile: Dictionary = ProfileStore.profile
+            return "PROGRESSION\\nNiveau : %d\\nXP : %d\\nCrédits : %d\\nContinue les défis quotidiens pour faire progresser ton soldat." % [int(profile.get("level", 1)), int(profile.get("xp", 0)), int(profile.get("currency", 0))]
+    return "Commandant prêt. Sélectionne une analyse."
 
 func _build_grouped_tabs(parent: VBoxContainer, section: String, preferred_tab: int = 0) -> bool:
     var definitions: Array = []
