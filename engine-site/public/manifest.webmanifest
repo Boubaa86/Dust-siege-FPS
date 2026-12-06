@@ -1,1 +1,1 @@
-{"name":"WARWORLD ENGINE STUDIO","short_name":"WW Engine","description":"Éditeur 3D tactile et compagnon WARWORLD Engine","start_url":"/","display":"standalone","background_color":"#07111f","theme_color":"#07111f","icons":[]}
+{"name":"WARWORLD ENGINE STUDIO","short_name":"WW Engine","description":"Éditeur 3D tactile et compagnon WARWORLD Engine","start_url":"/","display":"standalone","background_color":"#07111f","theme_color":"#07111f","icons":[{"src":"/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
