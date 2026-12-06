@@ -3,7 +3,7 @@ const crypto = require("node:crypto");
 
 const PORT = process.env.PORT || 10000;
 const SITE_ORIGIN = process.env.SITE_ORIGIN || "https://dust-siege-control.onrender.com";
-const ALLOWED_ORIGINS = new Set([SITE_ORIGIN, "https://dust-siege-game-v9.onrender.com"]);
+const ALLOWED_ORIGINS = new Set([SITE_ORIGIN, "https://dust-siege-game-v9.onrender.com", "https://warworld-engine-studio.onrender.com"]);
 const MAX_BODY = 12000;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_REQUESTS = 8;
