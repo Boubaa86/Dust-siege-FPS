@@ -12,6 +12,7 @@ extends CharacterBody3D
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var camera: Camera3D = $CameraPivot/Camera3D
+@onready var body_collision: CollisionShape3D = $CollisionShape3D
 
 var gravity := float(ProjectSettings.get_setting("physics/3d/default_gravity"))
 var pitch := 0.0
@@ -20,6 +21,15 @@ var weapon_visual: Node3D
 var weapon_base_position := Vector3(0.28, -0.24, -0.52)
 var weapon_bob_time := 0.0
 var weapon_recoil := 0.0
+var weapon_animation_offset := Vector3.ZERO
+var weapon_animation_rotation := Vector3.ZERO
+var weapon_animation_tween: Tween
+var is_crouched := false
+var is_sliding := false
+var slide_time_left := 0.0
+var slide_direction := Vector3.ZERO
+const CROUCH_SPEED := 2.8
+const SLIDE_SPEED := 10.4
 var selected_weapon := "rifle"
 var move_finger := -1
 var look_finger := -1
@@ -38,6 +48,8 @@ signal weapon_fired(direction: Vector3, weapon_index: int)
 func _ready() -> void:
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
     _ensure_actions()
+    if body_collision.shape is CapsuleShape3D:
+        body_collision.shape = (body_collision.shape as CapsuleShape3D).duplicate()
     var sensitivity := float(ProfileStore.get_setting("sensitivity", 1.0))
     mouse_sensitivity *= sensitivity
     touch_sensitivity *= sensitivity
@@ -71,6 +83,8 @@ func _build_first_person_weapon() -> void:
         weapon_visual.queue_free()
     weapon_visual = Node3D.new()
     weapon_visual.position = weapon_base_position
+    weapon_animation_offset = Vector3.ZERO
+    weapon_animation_rotation = Vector3.ZERO
     camera.add_child(weapon_visual)
     if selected_weapon == "rifle" and ResourceLoader.exists("res://assets/imported/assets/dust_siege_soldat.glb"):
         _build_imported_rifle()
@@ -194,6 +208,8 @@ func _ensure_actions() -> void:
     _add_key_action("jump", KEY_SPACE)
     _add_key_action("sprint", KEY_SHIFT)
     _add_key_action("reload", KEY_R)
+    _add_key_action("crouch", KEY_C)
+    _add_key_action("inspect", KEY_I)
 
 func _add_key_action(action: String, key: Key) -> void:
     if not InputMap.has_action(action):
@@ -249,40 +265,125 @@ func _rotate_view(delta: Vector2) -> void:
     camera_pivot.rotation.x = pitch
 
 func _process(delta: float) -> void:
+    if Input.is_action_just_pressed("inspect"):
+        inspect_weapon()
     if not is_instance_valid(weapon_visual):
         return
     var moving := Vector2(velocity.x, velocity.z).length() > 0.2
+    var sprinting := Input.is_action_pressed("sprint") or sprint_toggled
     if moving:
-        weapon_bob_time += delta * (11.0 if sprint_toggled else 8.0)
-    var bob := Vector3(sin(weapon_bob_time) * 0.012, absf(cos(weapon_bob_time)) * 0.012 if moving else 0.0, 0.0)
+        weapon_bob_time += delta * (13.5 if sprinting else (5.5 if is_crouched else 8.0))
+    var bob_scale := 0.58 if is_crouched else 1.0
+    var bob := Vector3(sin(weapon_bob_time) * 0.012, absf(cos(weapon_bob_time)) * 0.012 if moving else 0.0, 0.0) * bob_scale
+    if sprinting and moving:
+        bob.y -= 0.025
     weapon_recoil = move_toward(weapon_recoil, 0.0, delta * 0.18)
-    weapon_visual.position = weapon_base_position + bob + Vector3(0, 0, weapon_recoil)
+    weapon_visual.position = weapon_base_position + bob + Vector3(0, 0, weapon_recoil) + weapon_animation_offset
+    weapon_visual.rotation_degrees = weapon_animation_rotation
 
 func _physics_process(delta: float) -> void:
     if look_finger != -1 and touch_look.length_squared() > 0.0:
         _rotate_view(touch_look * touch_sensitivity)
         touch_look = Vector2.ZERO
 
+    if Input.is_action_just_pressed("crouch"):
+        _toggle_crouch_or_slide()
+
     if not is_on_floor():
         velocity.y -= gravity * delta
-    elif Input.is_action_just_pressed("jump"):
+    elif Input.is_action_just_pressed("jump") and not is_sliding:
         velocity.y = jump_velocity
 
-    var input_axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-    if move_finger != -1:
-        input_axis = move_input
-    var direction := (transform.basis * Vector3(input_axis.x, 0.0, input_axis.y)).normalized()
-    var speed := sprint_speed if Input.is_action_pressed("sprint") or sprint_toggled else walk_speed
-    var horizontal := direction * speed
-    velocity.x = move_toward(velocity.x, horizontal.x, 24.0 * delta)
-    velocity.z = move_toward(velocity.z, horizontal.z, 24.0 * delta)
+    if is_sliding:
+        slide_time_left -= delta
+        velocity.x = move_toward(velocity.x, slide_direction.x * SLIDE_SPEED, 10.0 * delta)
+        velocity.z = move_toward(velocity.z, slide_direction.z * SLIDE_SPEED, 10.0 * delta)
+        if slide_time_left <= 0.0:
+            is_sliding = false
+            velocity.x *= 0.55
+            velocity.z *= 0.55
+            _set_crouched(false)
+    else:
+        var input_axis := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+        if move_finger != -1:
+            input_axis = move_input
+        var direction := (transform.basis * Vector3(input_axis.x, 0.0, input_axis.y)).normalized()
+        var sprinting := Input.is_action_pressed("sprint") or sprint_toggled
+        var speed := CROUCH_SPEED if is_crouched else (sprint_speed if sprinting else walk_speed)
+        var horizontal := direction * speed
+        velocity.x = move_toward(velocity.x, horizontal.x, 24.0 * delta)
+        velocity.z = move_toward(velocity.z, horizontal.z, 24.0 * delta)
     move_and_slide()
 
 func toggle_sprint() -> void:
     sprint_toggled = not sprint_toggled
 
+func _toggle_crouch_or_slide() -> void:
+    var sprinting := Input.is_action_pressed("sprint") or sprint_toggled
+    if sprinting and is_on_floor() and not is_crouched:
+        _begin_slide()
+    else:
+        _set_crouched(not is_crouched)
+
+func _begin_slide() -> void:
+    var horizontal_velocity := Vector3(velocity.x, 0.0, velocity.z)
+    slide_direction = horizontal_velocity.normalized() if horizontal_velocity.length() > 0.25 else -global_basis.z
+    slide_direction.y = 0.0
+    slide_direction = slide_direction.normalized()
+    is_sliding = true
+    slide_time_left = 0.68
+    velocity.x = slide_direction.x * SLIDE_SPEED
+    velocity.z = slide_direction.z * SLIDE_SPEED
+    _set_crouched(true)
+
+func _set_crouched(enabled: bool) -> void:
+    if is_crouched == enabled:
+        return
+    is_crouched = enabled
+    var capsule := body_collision.shape as CapsuleShape3D
+    if capsule:
+        capsule.height = 1.25 if enabled else 1.8
+    body_collision.position.y = -0.26 if enabled else 0.0
+    var target_height := 1.02 if enabled else 1.55
+    var camera_tween := create_tween()
+    camera_tween.set_trans(Tween.TRANS_SINE)
+    camera_tween.set_ease(Tween.EASE_OUT)
+    camera_tween.tween_property(camera_pivot, "position", Vector3(0.0, target_height, 0.0), 0.16)
+
+func _animate_weapon(action: String) -> void:
+    if not is_instance_valid(weapon_visual):
+        return
+    if is_instance_valid(weapon_animation_tween) and weapon_animation_tween.is_running():
+        weapon_animation_tween.kill()
+    weapon_animation_offset = Vector3.ZERO
+    weapon_animation_rotation = Vector3.ZERO
+    weapon_animation_tween = create_tween()
+    weapon_animation_tween.set_trans(Tween.TRANS_SINE)
+    weapon_animation_tween.set_ease(Tween.EASE_IN_OUT)
+    if action == "reload":
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3(0.0, -0.48, 0.18), 0.2)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3(28.0, 0.0, -13.0), 0.2)
+        weapon_animation_tween.tween_interval(0.12)
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3(0.02, -0.08, 0.02), 0.14)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3(8.0, -8.0, 4.0), 0.14)
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3.ZERO, 0.22)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3.ZERO, 0.22)
+    else:
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3(0.22, 0.02, 0.10), 0.24)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3(12.0, 34.0, -24.0), 0.24)
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3(-0.12, -0.04, 0.03), 0.26)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3(-9.0, -22.0, 13.0), 0.26)
+        weapon_animation_tween.tween_property(self, "weapon_animation_offset", Vector3.ZERO, 0.25)
+        weapon_animation_tween.parallel().tween_property(self, "weapon_animation_rotation", Vector3.ZERO, 0.25)
+
 func reload_weapon() -> void:
+    if ammo >= magazine_size:
+        return
     ammo = magazine_size
+    _animate_weapon("reload")
+
+func inspect_weapon() -> void:
+    _animate_weapon("inspect")
 
 func take_damage(amount: int) -> void:
     health = maxi(0, health - maxi(0, amount))
