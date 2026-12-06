@@ -1391,6 +1391,7 @@ func _sync_profile_from_cloud() -> void:
     ProfileStore.profile["xp"] = int(cloud.get("xp", ProfileStore.profile.get("xp", 0)))
     ProfileStore.profile["best_score"] = int(cloud.get("best", ProfileStore.profile.get("best_score", 0)))
     ProfileStore.profile["display_name"] = str(cloud.get("nickname", ProfileStore.profile.get("display_name", "Soldat")))
+    ProfileStore.recalculate_level()
     ProfileStore.save_profile()
     status_label.text = "Compte connecté · progression synchronisée."
 
