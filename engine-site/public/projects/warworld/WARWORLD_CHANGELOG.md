@@ -26,3 +26,6 @@
 - Updated Titan's Godot source browser to inspect the advanced project and its `res://` references, while treating generated `assets/imported/` files as import outputs.
 - Updated the build pipeline to create `WARWORLD-Godot4-source.zip` with the original historical asset archive included.
 - Corrected the stale Titan-branch Godot warning-as-error in `weapon_fx.gd` by explicitly typing the casing queue value.
+
+- Changed the native build workflow so the public Hub publication job runs only after a manual workflow dispatch with publish_to_hub=true; ordinary pushes no longer publish production builds automatically.
+- The first post-fix native build completed Windows and Android export successfully; GitHub release creation was blocked by connector permission (403), and the Hub checkout/publish steps were skipped.
