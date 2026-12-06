@@ -2202,6 +2202,8 @@ dsCreativePlace=function(kind){
 // WARWORLD V27 — shared shop, synced collection, social and player feedback.
 (function(){
  'use strict';
+ const mkOv = window.mkOv || window.mkov;
+ if (typeof mkOv !== 'function') { console.error('WARWORLD V27: constructeur de fenêtres indisponible'); return; }
  const $=id=>document.getElementById(id);
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const store=mkOv('<div class="ww-v27-panel"><h1>WARWORLD ARMORY</h1><p class="ww-v27-muted">Boutique officielle · même catalogue et même inventaire que le Hub.</p><div id="wwStoreStatus" class="ww-v27-status">Connexion au catalogue…</div><div class="ww-v27-row"><b id="wwStoreBalance" class="ww-v27-price">— crédits</b><span class="ww-v27-muted">Rotation automatique · 7 jours</span></div><div id="wwStoreItems" class="ww-v27-grid"></div><hr style="border-color:#29485b;margin:14px 0"><h3 style="font-family:Orbitron,sans-serif;font-size:15px">CODE PROMOTIONNEL</h3><div class="ww-v27-row"><input id="wwStoreCode" placeholder="ENTRER UN CODE" maxlength="80" autocomplete="off" style="flex:1;min-width:150px"><button id="wwStoreRedeem" class="ww-v27-primary">VALIDER</button></div><div id="wwStoreCodeStatus" class="ww-v27-status"></div><h3 style="font-family:Orbitron,sans-serif;font-size:15px">MON INVENTAIRE</h3><div id="wwStoreOwned" class="ww-v27-grid"></div><div class="ww-v27-row" style="justify-content:center;margin-top:12px"><button id="wwStoreRefresh" class="ww-v27-secondary">ACTUALISER</button><button id="wwStoreClose" class="ww-v27-secondary">RETOUR</button></div></div>');
@@ -2428,6 +2430,26 @@ window.__wwMainReady=true;
 <script src="v15_input_guard.js"></script>
 <script src="v16_save_recovery.js"></script>
 <script src="v17_save_integrity.js"></script>
+<script>
+/* WARWORLD V18 safety: some older builds expose fewer map entries.
+   Reuse an existing terrain material instead of dereferencing MAPS[1].g blindly. */
+(function(){
+  try {
+    if (typeof MAPS === 'undefined' || !Array.isArray(MAPS)) return;
+    const fallbackMap = MAPS.find(entry => entry && entry.g);
+    if (fallbackMap && (!MAPS[1] || !MAPS[1].g)) {
+      MAPS[1] = {
+        g: fallbackMap.g,
+        f: [0x9a8a3a, 0xb09a48, 0x7d6e2e],
+        fog: 0xc4a477,
+        gr: false
+      };
+    }
+  } catch (error) {
+    console.warn('[WARWORLD V18] Préparation de la carte de secours impossible.', error);
+  }
+})();
+</script>
 <script src="v18_base_outpost.js"></script>
 <script src="v20_login_fix.js"></script>
 <script src="v25_touch_click_repair.js"></script>
