@@ -3,7 +3,10 @@
 #include <stdexcept>
 using namespace titan::workbench;
 static bool fails(auto&& fn){try{fn();}catch(const std::runtime_error&){return true;}return false;}
-static LibraryAsset asset(std::string id,std::string name){return {id,name,"Assets/"+id+".glb",std::string(64,'a'),"glb","CC-BY-4.0","Original asset","Characters",{"soldier","human"},1000,500,120000};}
+static LibraryAsset asset(std::string id,std::string name){
+ auto tags=id=="body"?std::vector<std::string>{"soldier","human"}:std::vector<std::string>{"equipment"};
+ return {id,name,"Assets/"+id+".glb",std::string(64,'a'),"glb","CC-BY-4.0","Original asset","Characters",tags,1000,500,120000};
+}
 int main(){
  AssetLibrary lib; lib.add(asset("body","Soldier body")); lib.add(asset("helmet","Combat helmet"));
  assert(lib.entries().size()==2); assert(lib.search("soldier").size()==1); assert(lib.find("body"));
