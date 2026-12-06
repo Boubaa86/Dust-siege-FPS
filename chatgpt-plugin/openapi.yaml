@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: WARWORLD GitHub Read-only Inspector
+  version: 1.0.0
+  description: Read-only access to the WARWORLD Godot 4 migration branch.
+servers:
+  - url: https://api.github.com
+paths:
+  /repos/Boubaa86/Dust-siege-FPS/git/trees/warworld-engine-studio:
+    get:
+      operationId: inspectWarworldProjectTree
+      summary: List files in the WARWORLD project branch
+      description: Returns the Git tree for the WARWORLD Engine Studio branch. Use this to locate scenes, scripts, addons, assets and build workflows. Read-only.
+      parameters:
+        - name: recursive
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: ['1']
+            default: '1'
+      responses:
+        '200':
+          description: Git tree
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sha: {type: string}
+                  tree:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        path: {type: string}
+                        type: {type: string}
+                        sha: {type: string}
+                        size: {type: integer}
+                        url: {type: string}
+                  truncated: {type: boolean}
+  /repos/Boubaa86/Dust-siege-FPS/contents/{path}:
+    get:
+      operationId: readWarworldProjectFile
+      summary: Read a file from the WARWORLD project
+      description: Fetches one text file from the WARWORLD Engine Studio branch. The content is base64 encoded by GitHub; decode it before analysis. Read-only.
+      parameters:
+        - name: path
+          in: path
+          required: true
+          schema: {type: string}
+          description: Repository-relative file path, such as Godot4/scripts/player.gd
+        - name: ref
+          in: query
+          required: false
+          schema:
+            type: string
+            default: warworld-engine-studio
+      responses:
+        '200':
+          description: File metadata and base64 content
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name: {type: string}
+                  path: {type: string}
+                  sha: {type: string}
+                  size: {type: integer}
+                  encoding: {type: string}
+                  content: {type: string}
+                  html_url: {type: string}
