@@ -1,11 +1,13 @@
 #pragma once
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <limits>
+#include <cmath>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -20,6 +22,8 @@ struct ImportedPrimitive {
 struct ImportedMesh {
     std::string name;
     std::vector<float> positions; // tightly packed XYZ
+    std::vector<float> normals;   // tightly packed XYZ when present
+    std::vector<float> uv0;       // tightly packed UV when present
     std::vector<std::uint32_t> indices;
     std::vector<ImportedPrimitive> primitives;
 };
@@ -160,6 +164,26 @@ public:
                     }
                 }
                 (void)pos_base;
+                auto read_float_attribute = [&](const char* attribute, std::size_t components, std::vector<float>& destination) {
+                    const auto& attrs=primitive["attributes"];
+                    if(!attrs.contains(attribute)) return;
+                    const auto& accessor=array_item(root,"accessors",number(attrs,attribute));
+                    if(accessor.value("type",std::string{}) != (components==3?"VEC3":"VEC2") ||
+                       number(accessor,"componentType")!=5126)
+                        throw std::runtime_error(std::string(attribute)+" must use FLOAT vector data");
+                    const auto n=number(accessor,"count");
+                    if(n!=vertex_n) throw std::runtime_error(std::string(attribute)+" count must match POSITION");
+                    const auto start=accessor_offset(root,accessor,bin,components,4);
+                    const auto& view=array_item(root,"bufferViews",number(accessor,"bufferView"));
+                    const auto stride=number(view,"byteStride",components*4);
+                    for(std::size_t v=0;v<n;++v) for(std::size_t c=0;c<components;++c) {
+                        float f; std::memcpy(&f,bin.data()+start+v*stride+c*4,4);
+                        if(!std::isfinite(f)) throw std::runtime_error(std::string(attribute)+" contains non-finite values");
+                        destination.push_back(f);
+                    }
+                };
+                read_float_attribute("NORMAL",3,mesh.normals);
+                read_float_attribute("TEXCOORD_0",2,mesh.uv0);
                 const auto first = static_cast<std::uint32_t>(mesh.indices.size());
                 if (primitive.contains("indices")) {
                     const auto& ia = array_item(root,"accessors",number(primitive,"indices"));
