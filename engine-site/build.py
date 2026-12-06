@@ -16,13 +16,14 @@ Il ne contient aucun fichier du jeu Warworld et ne necessite aucun serveur Warwo
 Demarrage:
 1. Extraire cette archive.
 2. Ouvrir index.html dans un navigateur moderne avec acces Internet.
-3. Three.js est charge depuis jsDelivr.
-4. Importer des modeles GLB, construire une scene, puis exporter JSON ou le projet propriétaire .wproj.
+3. Le viewport 3D charge sa couche graphique web depuis jsDelivr.
+4. Importer des modeles GLB, construire une scene, puis exporter JSON ou le projet proprietaire .wproj.
 
 Limites actuelles:
 - Les exports natifs APK et EXE ne sont pas encore integres.
-- Le fichier .wproj est un conteneur JSON versionné propre au studio.
-- Les modèles GLB sont des ressources à conserver séparément.\n- Le runtime natif et les compilateurs APK/EXE restent à développer.
+- Le fichier .wproj est un conteneur JSON versionne propre au studio.
+- Les modeles GLB sont des ressources a conserver separement.
+- Le runtime natif et les compilateurs APK/EXE restent a developper.
 """
 
 SAMPLE_SCENE = """{
