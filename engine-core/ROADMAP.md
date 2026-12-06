@@ -11,7 +11,8 @@
 - [x] **Transform/Camera Math v0** — vector math, matrix transforms, camera view and perspective projection.
 - [x] **CPU Rasterizer v0** — reference triangle rasterization, color/depth interpolation, depth testing and PPM output.
 - [ ] **GPU Renderer** — homogeneous clipping, indexed meshes, materials, shaders, lighting and native GPU backend.
-- [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
+- [x] **Collision Queries v0** — AABB overlap, validated collider lifecycle and nearest-hit raycasts.
+- [ ] **Physics Simulation** — rigid bodies, gravity, friction, continuous collision and character controller.
 - [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
 - [ ] **Scripting** — documented engine API, sandboxed runtime and visual graph editor.
 - [ ] **Editor UX** — real hierarchy tree, inspector, transform gizmos, undo/redo and autosave.
