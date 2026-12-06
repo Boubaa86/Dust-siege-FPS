@@ -13,3 +13,19 @@
 ## État honnête du projet
 
 Cette version améliore les fondations du prototype WebGL. Elle ne constitue pas encore un jeu AAA terminé : les animations avancées, les assets 3D de production, l'IA écologique, les quêtes, l'audio, les builds Android/PC natifs et les tests sur appareils réels restent à produire.
+
+
+# WILD FRONTIER — Version 0.5.0
+
+## Personnage et endurance
+
+- Animation procédurale de marche et de course : jambes et bras se balancent ensemble.
+- Le sprint est plus rapide mais consomme une jauge d'endurance.
+- L'endurance remonte progressivement à l'arrêt et pendant la marche.
+- La récolte de baies redonne un petit regain d'énergie.
+- Nouvelle jauge d'endurance dans l'interface, compatible avec les écrans mobiles.
+- Correction d'une expression de déplacement qui pouvait empêcher le module de démarrer.
+
+## État de production
+
+Ces ajouts sont des systèmes de gameplay procéduraux sur le prototype WebGL. Ils ne remplacent pas encore un rig de personnage professionnel, des animations mocap, des assets AAA ou des exécutables natifs Android/PC.
