@@ -1,6 +1,20 @@
 {
   "releases": [
     {
+      "version": "63",
+      "date": "6 décembre 2026",
+      "title": "Présentation cinématique AAA et HUD tactique",
+      "details": [
+        "Refonte visuelle de l’interface de combat : panneaux tactiques translucides, meilleure hiérarchie visuelle et lisibilité renforcée.",
+        "Amélioration de l’ambiance à l’écran avec vignettage cinématique discret et finition visuelle plus cohérente.",
+        "Menus et cartes de modes retravaillés avec reflets subtils, profondeur, transitions et détails premium.",
+        "Commandes tactiles mieux intégrées visuellement, sans modifier leurs zones de clic ni leur logique.",
+        "Effets visuels réduits automatiquement avec le réglage faible effets et respect des préférences de mouvement réduit.",
+        "Le module de présentation reste séparé du gameplay : aucune arme, économie, progression, carte ou commande n’est remplacée."
+      ],
+      "note": "Mise à jour additive du module visuel. Le code a été publié sur le Hub ; un test visuel réel en partie sur Android et ordinateur reste nécessaire pour confirmer le rendu et les performances."
+    },
+    {
       "version": "62",
       "date": "6 décembre 2026",
       "title": "Prairie AAA et végétation vivante",
