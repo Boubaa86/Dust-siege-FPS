@@ -1,16 +1,36 @@
 {
   "releases": [
     {
-      "version": "26.2",
+      "version": "62",
       "date": "6 décembre 2026",
-      "title": "Édition V26.2 — outils et confort de jeu",
+      "title": "Prairie AAA et végétation vivante",
       "details": [
-        "Ajout d’options de confort et d’accessibilité : réduction des animations, compteur FPS et réglage de l’échelle du HUD.",
-        "Ajout de l’export et de l’import des réglages au format JSON.",
-        "Ajout d’un éditeur tactique 2D : placement de points de départ, objectifs, bases, zones dangereuses, véhicules et couvertures.",
-        "Ajout de l’annulation du dernier placement, de sauvegardes locales, de l’import/export des plans et d’un diagnostic de l’appareil."
+        "Refonte de l’herbe 3D : cinq brins courbés et effilés par touffe, avec plusieurs segments pour des silhouettes plus naturelles.",
+        "Animation au vent sur deux axes, synchronisée avec le temps du jeu.",
+        "Variations de couleurs et de hauteur pour casser l’effet de tapis uniforme.",
+        "Répartition en quatre secteurs pour améliorer le culling et éviter de dessiner toute la prairie hors champ.",
+        "Ajout de petites fleurs sauvages instanciées, avec densité réduite sur mobile.",
+        "Correction du chargement en double du module de réglages rapides."
       ],
-      "note": "L’éditeur tactique sert à préparer des plans 2D indépendants ; il ne modifie pas encore les cartes 3D du jeu."
+      "note": "Les menus, modes, cartes, armes, HUD, viseur, commandes tactiles, économie, boutique et systèmes multijoueur sont conservés. Le code est vérifié, mais un test graphique réel sur téléphone reste nécessaire."
+    },
+    {
+      "version": "61",
+      "date": "5 décembre 2026",
+      "title": "Première amélioration de la végétation",
+      "details": [
+        "Ajout de touffes d’herbe 3D en brins croisés et de variations de teintes.",
+        "Cimes des arbres plus rondes et plus détaillées.",
+        "Densité d’instances adaptée aux appareils mobiles et aux ordinateurs."
+      ]
+    },
+    {
+      "version": "60",
+      "date": "5 décembre 2026",
+      "title": "Aperçu 3D du soldat",
+      "details": [
+        "Ajout d’un aperçu 3D du personnage dans le vestiaire, avec rotation et personnalisation visible."
+      ]
     }
   ]
 }
