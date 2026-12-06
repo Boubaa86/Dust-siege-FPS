@@ -10,12 +10,18 @@
 - [ ] **Asset Importers** — model/texture/audio decoders, import presets, content cache and hot reload.
 - [x] **Transform/Camera Math v0** — vector math, matrix transforms, camera view and perspective projection.
 - [x] **CPU Rasterizer v0** — reference triangle rasterization, color/depth interpolation, depth testing and PPM output.
-- [ ] **GPU Renderer** — homogeneous clipping, indexed meshes, materials, shaders, lighting and native GPU backend.
+- [x] **Render Data v0** — validated indexed mesh data, PBR material parameters, directional/point light data and draw packets.
+- [x] **Vulkan Device v0** — optional Vulkan 1.1 instance/device selection, graphics queue and command pool bootstrap.
+- [ ] **GPU Frame Renderer** — window surface/swapchain, frame synchronization, command submission, render pass and editor viewport.
+- [ ] **GPU Scene Rendering** — shader pipeline, vertex/index buffers, texture upload, depth buffer, PBR lighting, shadows and post-processing.
 - [x] **Collision Queries v0** — AABB overlap, validated collider lifecycle and nearest-hit raycasts.
 - [ ] **Physics Simulation** — rigid bodies, gravity, friction, continuous collision and character controller.
 - [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
+- [ ] **Audio** — spatial playback, mixing, streaming and listener controls.
 - [ ] **Scripting** — documented engine API, sandboxed runtime and visual graph editor.
 - [ ] **Editor UX** — real hierarchy tree, inspector, transform gizmos, undo/redo and autosave.
-- [ ] **Build pipeline** — Windows packaging, then Android APK via Android NDK/Gradle; reproducible builds and device testing.
+- [ ] **Asset Importers** — GLB/glTF, FBX, textures, materials, audio and hot reload.
+- [ ] **Build pipeline** — native Windows packaging, Android NDK build and device testing.
+- [ ] **Project Hub** — versioned templates, plugins, asset packs and verified HTML/APK/EXE releases.
 
-A milestone is complete only after a reproducible build and a test. Until then, UI labels must say “planned” or “in development”.
+A milestone is complete only after a reproducible build and a test. Until then, UI labels must say “planned” or “in development”. The current Vulkan milestone initializes a GPU device but does not yet render frames.
