@@ -2764,7 +2764,7 @@ function readStats(){
  const d=window.savedD||window.__dsSaveData||{};
  const n=(v)=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
  const stats=[
- ['CRÉDITS',n(d.bank??d.money??localStorage.getItem('dsMoney'))+' ],
+ ['CRÉDITS',n(d.bank??d.money??localStorage.getItem('dsMoney'))+' crédits'],
  ['NIVEAU',n(d.level??d.rank??localStorage.getItem('dsLevel'))||1],
  ['XP',n(d.xp??d.experience??localStorage.getItem('dsXP'))],
  ['ÉLIMINATIONS',n(d.kills??d.totalKills??localStorage.getItem('dsKills'))],
