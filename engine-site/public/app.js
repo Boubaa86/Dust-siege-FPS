@@ -78,7 +78,7 @@ function wbRender(){
 }
 if(wb('library-add'))wb('library-add').onclick=async()=>{
  if(!selected||!selected.userData.sourceFile){alert('Sélectionne d’abord un modèle GLB importé dans la scène.');return;}
- const file=importedFiles.get(selected.userData.sourceFile);if(!file){alert('Le fichier source n’est plus disponible dans cette session. Réimporte-le.');return;}
+ const file=importedFiles.get(selected.userData.sourceFile)||await titanGetFile(selected.userData.sourceFile);if(!file){alert('Le fichier source est absent du stockage local. Réimporte-le.');return;}importedFiles.set(selected.userData.sourceFile,file);
  if(wbLibrary.some(a=>a.sourceFile===file.name)){alert('Ce fichier est déjà indexé.');return;}
  const name=(wb('asset-name').value||selected.name||file.name).trim();
  const license=(wb('asset-license').value||'').trim();
@@ -110,7 +110,7 @@ if(wb('realism-run'))wb('realism-run').onclick=()=>{
  if(!m.uvMissing)warnings.push('UV présents sur toutes les géométries détectées ; vérifier les îlots et chevauchements dans un outil UV.');
  panel.textContent='RAPPORT GÉOMÉTRIQUE\nSommets : '+m.vertices.toLocaleString('fr-FR')+'\nTriangles : '+m.triangles.toLocaleString('fr-FR')+'\nTriangles dégénérés : '+m.degenerate+'\nMatériaux : '+m.materials+'\nGéométries avec UV : '+m.uvGeometries+' · sans UV : '+m.uvMissing+'\n'+(m.bounds?'Dimensions AABB : '+m.bounds.min.map((v,i)=>(m.bounds.max[i]-v).toFixed(3)).join(' × '):'Bounds indisponibles')+'\n\n'+(warnings.length?'RECOMMANDATIONS\n• '+warnings.join('\n• '):'Aucun défaut géométrique simple détecté.')+'\n\nNon évalué ici : qualité artistique, texture réelle, normal maps, rig, animations, collision, rendu photoréaliste et performances GPU.';
 };
-function parseFile(file){return new Promise(async(resolve,reject)=>{try{new GLTFLoader().parse(await file.arrayBuffer(),'',g=>resolve(g.scene),reject);}catch(e){reject(e);}});}
+function parseFile(file){return new Promise(async(resolve,reject)=>{try{if(typeof file==='string')file=importedFiles.get(file)||await titanGetFile(file);if(!file)throw Error('Fichier GLB introuvable dans le stockage local');new GLTFLoader().parse(await file.arrayBuffer(),'',g=>resolve(g.scene),reject);}catch(e){reject(e);}});}
 if(wb('character-create'))wb('character-create').onclick=async()=>{
  const name=(wb('character-name').value||'').trim(),bodyId=wb('character-body').value,headId=wb('character-head').value,gearId=wb('character-gear').value;
  if(!name||!bodyId){alert('Donne un nom et choisis un modèle de corps.');return;}
@@ -119,9 +119,9 @@ if(wb('character-create'))wb('character-create').onclick=async()=>{
  wbCharacters.push(preset);wbSave();download(name.replace(/[^a-z0-9_-]/gi,'_')+'.titancharacter.json',preset);
  try{
   const group=new THREE.Group();group.name='Character_'+name;group.userData={id:wbId(),type:'character-preview'};
-  const body=await parseFile(importedFiles.get(wbLibrary.find(a=>a.id===bodyId).sourceFile));group.add(body);
-  if(headId){const head=await parseFile(importedFiles.get(wbLibrary.find(a=>a.id===headId).sourceFile));head.position.y+=1.55;group.add(head);}
-  if(gearId){const gear=await parseFile(importedFiles.get(wbLibrary.find(a=>a.id===gearId).sourceFile));gear.position.y+=.75;group.add(gear);}
+  const body=await parseFile(wbLibrary.find(a=>a.id===bodyId).sourceFile);group.add(body);
+  if(headId){const head=await parseFile(wbLibrary.find(a=>a.id===headId).sourceFile);head.position.y+=1.55;group.add(head);}
+  if(gearId){const gear=await parseFile(wbLibrary.find(a=>a.id===gearId).sourceFile);gear.position.y+=.75;group.add(gear);}
   if(characterPreview)scene.remove(characterPreview);characterPreview=group;counter++;group.userData.id='o'+counter;objects.push(group);scene.add(group);select(group);
   wb('character-status').textContent='Preset créé et assemblage 3D de session ajouté à la scène. Les pièces utilisent leurs échelles et pivots sources ; un vrai système de rig/attaches reste à construire.';
  }catch(e){wb('character-status').textContent='Preset JSON créé. Aperçu assemblé indisponible : '+e.message;}
@@ -140,3 +140,16 @@ if(wb('market-create'))wb('market-create').onclick=()=>{
  wbListings.push({id:wbId(),title,assetId:id,assetName:asset.name,license,status:'draft-local',createdAt:new Date().toISOString()});wbSave();wbRender();alert('Brouillon local créé. Il n’est pas publié sur Internet.');
 };
 wbRender();
+
+async function titanRefreshStorage(){
+ const el=wb('titan-storage-stat');if(!el)return;
+ try{const x=await titanStorageInfo();const fmt=n=>n>=1073741824?(n/1073741824).toFixed(2)+' Go':(n/1048576).toFixed(1)+' Mo';
+ el.textContent=x.files.length+' fichier(s) 3D sauvegardé(s) · '+fmt(x.bytes)+' utilisés'+(x.quota?' · quota navigateur '+fmt(x.quota):' · quota non communiqué')+'\nStockage persistant : '+(await navigator.storage?.persisted?.()?'activé':'non garanti')+'.';
+ }catch(e){el.textContent='Mesure du stockage indisponible : '+e.message;}
+}
+window.titanRefreshStorage=titanRefreshStorage;
+if(wb('titan-storage-refresh'))wb('titan-storage-refresh').onclick=titanRefreshStorage;
+if(wb('titan-storage-persist'))wb('titan-storage-persist').onclick=async()=>{const ok=await titanRequestPersistentStorage();await titanRefreshStorage();alert(ok?'Le navigateur a accordé le stockage persistant.':'Le navigateur ne garantit pas le stockage persistant sur cet appareil.');};
+if(wb('titan-install'))wb('titan-install').onclick=titanInstall;
+if(wb('titan-storage-stat'))titanRefreshStorage();
+titanListFiles().then(files=>{for(const x of files)if(x.blob)importedFiles.set(x.name,x.blob);titanRefreshStorage();}).catch(e=>console.warn('Titan local asset store',e));
