@@ -526,7 +526,7 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
  const godotEditor=$id('ww-godot-editor'),godotSelect=$id('ww-godot-file');
  async function loadGodotManifest(){
   try{
-   const r=await fetch('/projects/warworld/godot4/titan.project.json',{cache:'no-store'});
+   const r=await fetch('/projects/warworld/godot4-combat-core/titan.project.json',{cache:'no-store'});
    if(!r.ok)throw new Error('HTTP '+r.status);
    godotManifest=await r.json();
    godotSelect.innerHTML='';
@@ -540,7 +540,7 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
   const path=godotSelect?.value;if(!path)return;
   say($id('ww-godot-status'),'Chargement de '+path+'…');
   try{
-   const r=await fetch('/projects/warworld/godot4/'+path,{cache:'no-store'});
+   const r=await fetch('/projects/warworld/godot4-combat-core/'+path,{cache:'no-store'});
    if(!r.ok)throw new Error('HTTP '+r.status);
    godotOriginal=await r.text();godotEditor.value=godotOriginal;
    say($id('ww-godot-status'),path+' chargé · '+godotOriginal.length.toLocaleString('fr-FR')+' caractères · copie locale modifiable');
