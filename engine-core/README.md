@@ -14,10 +14,10 @@ Independent C++20 engine foundation. The historical `warworld` C++ namespace and
 - Vulkan device v0: optional Vulkan 1.1 instance, physical/logical device selection, graphics queue and command pool.
 - Titan Infinity catalog: exactly 1,000 feature records across 50 categories, with IDs, priorities, difficulty, dependencies, tests, documentation paths and honest backlog statuses.
 - Titan asset metadata contract v0: validated source identity, SHA-256, license/provenance, mesh statistics, UV/material/texture references, skeleton/animation metadata, LODs and collider artifact references.
-- Titan GLB importer v0: parses GLB 2.0 chunks and JSON, extracts indexed/non-indexed triangle positions, normals and TEXCOORD_0 where present, and validates accessor bounds and material references.
+- Native mesh processing v0: finite/bounds/index validation, area-weighted vertex-normal generation and deterministic triangle-sampled preview LODs that preserve primitive/material ranges. The LOD sampler is a preview fallback, not a topology-aware production simplifier.\n- Titan GLB importer v0: parses GLB 2.0 chunks and JSON, extracts indexed/non-indexed triangle positions, normals and TEXCOORD_0 where present, and validates accessor bounds and material references.
 - Titan Asset Workbench v0: searchable in-memory asset library, character preset validation, geometry-only Realism Lab metrics, redistribution-license gate for Marketplace drafts, and provider-neutral AI generation artifact contract.
 
-## Build
+## Editor prototype additions\n- Scene undo/redo history with a 30-state cap, keyboard shortcuts (Ctrl/Cmd+Z and Ctrl/Cmd+Y) and local autosave snapshots. Imported object snapshots are session-memory only; the autosaved JSON scene does not embed GLB binaries.\n- The browser viewport remains Three.js/WebGL. The optional native Vulkan code is device bootstrap only, not a complete Vulkan renderer.\n\n## Build
 Requires CMake 3.20+, a C++20 compiler and nlohmann-json 3.11+. Vulkan support is optional and is enabled automatically when the Vulkan SDK/development package is found.
 
 ```sh
