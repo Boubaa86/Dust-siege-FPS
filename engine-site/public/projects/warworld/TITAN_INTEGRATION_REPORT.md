@@ -50,3 +50,7 @@ A separate Titan-branch build issue in the older `weapon_fx.gd` source was ident
 ## Publication safety
 
 The existing native workflow previously attempted to create a GitHub Release and publish the Hub automatically on pushes. Its first post-fix run completed both native build jobs but the release step returned HTTP 403 due to GitHub integration permissions; the Hub checkout/publish steps were skipped, so production Hub content was not modified. The workflow is now gated: only a manual dispatch with publish_to_hub=true can attempt public publication.
+
+## Admin console staging
+
+The Titan branch includes an additive player-feedback panel in `admin-site/admin.html`. It calls the existing developer-authenticated `/api/admin/player-feedback` endpoint and preserves the existing Control Center and owner-console navigation. A CI syntax check was added. The Render Admin Console service still deploys from `main`, so this change remains staged on the Titan branch and has not been pushed to the live admin site.
