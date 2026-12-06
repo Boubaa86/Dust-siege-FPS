@@ -46,7 +46,9 @@ func _draw_contacts(center: Vector2, radius: float) -> void:
     if not is_instance_valid(tracked_player):
         return
     var contacts := get_tree().get_nodes_in_group("warworld_enemies")
-    contacts.append_array(get_tree().get_nodes_in_group("warworld_targets"))
+    for candidate in get_tree().get_nodes_in_group("warworld_targets"):
+        if not contacts.has(candidate):
+            contacts.append(candidate)
     for node in contacts:
         if not is_instance_valid(node) or not node is Node3D:
             continue
