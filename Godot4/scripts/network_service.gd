@@ -13,14 +13,15 @@ const SUPABASE_ANON_KEY := "sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB"
 
 var access_token := ""
 var user_id := ""
+var peer_id := ""
 var socket := WebSocketPeer.new()
 var socket_active := false
-var _http_busy := false
 var _join_pending := false
 var _room := "salon"
 var _display_name := "Soldat"
 var _require_arena_authority := false
 var _device_id := ""
+var presence_timer := 0.0
 
 func _ready() -> void:
     _device_id = str(ProfileStore.profile.get("device_id", ""))
@@ -31,7 +32,12 @@ func _ready() -> void:
     _display_name = str(ProfileStore.profile.get("display_name", "Soldat"))
     set_process(true)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+    if not access_token.is_empty():
+        presence_timer += delta
+        if presence_timer >= 45.0:
+            presence_timer = 0.0
+            call_deferred("_send_presence")
     if not socket_active:
         return
     socket.poll()
@@ -53,11 +59,13 @@ func _process(_delta: float) -> void:
             var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
             if parsed != null:
                 if parsed is Dictionary and parsed.get("t") == "welcome":
+                    peer_id = str(parsed.get("id", ""))
                     connection_changed.emit(true, "Connecté à la salle " + _room)
                 server_event.emit(parsed)
     elif state == WebSocketPeer.STATE_CLOSED:
         socket_active = false
         _join_pending = false
+        peer_id = ""
         connection_changed.emit(false, "WebSocket déconnecté")
 
 func sign_in(email: String, password: String) -> Dictionary:
@@ -116,6 +124,7 @@ func connect_multiplayer(room: String = "salon", require_arena_authority: bool =
     if socket_active:
         socket.close()
     _room = room
+    peer_id = ""
     _require_arena_authority = require_arena_authority
     _join_pending = true
     var err := socket.connect_to_url(WS_BASE)
@@ -133,6 +142,14 @@ func send_multiplayer_event(event_type: String, payload: Dictionary) -> bool:
     message["t"] = event_type
     return socket.send_text(JSON.stringify(message)) == OK
 
+
+func _send_presence() -> void:
+    if access_token.is_empty():
+        return
+    var headers := _auth_headers()
+    headers["Content-Type"] = "application/json"
+    await _http_json(API_BASE + "/api/social/presence", HTTPClient.METHOD_POST, headers, {})
+
 func _auth_headers() -> Dictionary:
     var headers := {"Accept": "application/json"}
     if not access_token.is_empty():
@@ -140,9 +157,6 @@ func _auth_headers() -> Dictionary:
     return headers
 
 func _http_json(url: String, method: int, headers: Dictionary, body: Variant) -> Dictionary:
-    if _http_busy:
-        return {"ok": false, "status": 0, "data": null, "error": "Une requête est déjà en cours."}
-    _http_busy = true
     var request := HTTPRequest.new()
     add_child(request)
     var header_list := PackedStringArray()
@@ -152,13 +166,11 @@ func _http_json(url: String, method: int, headers: Dictionary, body: Variant) ->
     var err := request.request(url, header_list, method, body_text)
     if err != OK:
         request.queue_free()
-        _http_busy = false
         return {"ok": false, "status": 0, "data": null, "error": "Échec de démarrage HTTP: " + str(err)}
     var response: Array = await request.request_completed
     request.queue_free()
-    _http_busy = false
     var response_code := int(response[1])
     var raw := (response[3] as PackedByteArray).get_string_from_utf8()
     var data: Variant = JSON.parse_string(raw)
-    var ok := response[0] == HTTPRequest.RESULT_SUCCESS and response_code >= 200 and response_code < 300
+    var ok: bool = int(response[0]) == HTTPRequest.RESULT_SUCCESS and response_code >= 200 and response_code < 300
     return {"ok": ok, "status": response_code, "data": data if data != null else raw, "error": "" if ok else raw}

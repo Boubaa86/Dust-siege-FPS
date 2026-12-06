@@ -9,6 +9,7 @@ config/description="WARWORLD multiplatform migration"
 
 [autoload]
 ProfileStore="*res://scripts/profile_store.gd"
+ProgressionManager="*res://scripts/progression_manager.gd"
 NetworkService="*res://scripts/network_service.gd"
 
 [display]
@@ -22,6 +23,7 @@ renderer/rendering_method="forward_plus"
 renderer/rendering_method.mobile="mobile"
 renderer/rendering_method.web="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.055, 0.075, 0.09, 1)
 
 [physics]
