@@ -2,6 +2,18 @@
   "releases": [
     {
       "version": "66",
+      "date": "6 décembre 2026",
+      "title": "Correction de la variable playing",
+      "details": [
+        "Correction du widget d’actualités qui tentait de lire la variable interne playing depuis un autre script.",
+        "Le widget lit désormais un état de partie exposé explicitement sur window, sans dépendre de la portée lexicale du moteur.",
+        "L’état est actualisé par la boucle principale du jeu.",
+        "Le diagnostic détaillé V65 est conservé et les systèmes de jeu existants ne sont pas supprimés."
+      ],
+      "note": "Ce correctif élimine l’erreur secondaire « playing is not defined ». Si une autre erreur apparaît au démarrage, son diagnostic pourra maintenant être récupéré."
+    },
+    {
+      "version": "66",
       "date": "06/12/2026",
       "title": "Mise à jour WARWORLD V66",
       "details": [
