@@ -1,4 +1,7 @@
-name: WARWORLD Native compiler — APK Android + EXE Windows
+name: WARWORLD Native compiler — HTML + APK Android + EXE Windows + Hub publish
+
+permissions:
+  contents: write
 
 on:
   push:
@@ -56,6 +59,21 @@ jobs:
             dist/WARWORLD.pck
           if-no-files-found: error
           retention-days: 14
+
+      - name: Export WARWORLD Web HTML
+        run: |
+          mkdir -p dist/warworld-web
+          ./Godot_v4.3-stable_linux.x86_64 --headless --path Godot4 --export-release "Web" ../dist/warworld-web/index.html
+          test -s dist/warworld-web/index.html
+          (cd dist && zip -qr WARWORLD-Web.zip warworld-web)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Web-HTML
+          path: |
+            dist/warworld-web/**
+            dist/WARWORLD-Web.zip
+          if-no-files-found: error
+          retention-days: 30
 
   android:
     runs-on: ubuntu-latest
@@ -152,3 +170,103 @@ jobs:
             dist/WARWORLD.apk.sha256
           if-no-files-found: error
           retention-days: 30
+
+  publish-hub:
+    name: Publish tested HTML + APK + EXE to WARWORLD Hub
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download validated Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: WARWORLD-Android-ARM64-VALIDATED
+          path: dist/android
+      - name: Download Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: WARWORLD-Windows-x64
+          path: dist/windows
+      - name: Download Web export
+        uses: actions/download-artifact@v4
+        with:
+          name: WARWORLD-Web-HTML
+          path: dist/web
+      - name: Verify all publication files and package Windows build
+        run: |
+          set -euo pipefail
+          test -s dist/android/WARWORLD.apk
+          test -s dist/web/warworld-web/index.html
+          test -s dist/web/WARWORLD-Web.zip
+          test -s dist/windows/WARWORLD.exe
+          test -s dist/windows/WARWORLD.pck
+          (cd dist/windows && zip -q ../WARWORLD-Windows.zip WARWORLD.exe WARWORLD.pck)
+          sha256sum dist/android/WARWORLD.apk dist/web/WARWORLD-Web.zip dist/WARWORLD-Windows.zip > dist/SHA256SUMS.txt
+      - name: Publish versioned GitHub release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: warworld-build-${{ github.run_number }}
+          name: WARWORLD Native Build ${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            dist/android/WARWORLD.apk
+            dist/web/WARWORLD-Web.zip
+            dist/WARWORLD-Windows.zip
+            dist/SHA256SUMS.txt
+      - name: Checkout the Hub production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: hub
+          fetch-depth: 0
+      - name: Publish the Godot HTML build into the Hub
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          set -euo pipefail
+          mkdir -p hub/dust-siege-hub/beta
+          cp -R dist/web/warworld-web/. hub/dust-siege-hub/beta/
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, os
+          page = Path("hub/dust-siege-hub/index.html")
+          html = page.read_text(encoding="utf-8")
+          html = re.sub(
+              r'(<a class="btn" href=")[^"]+(" target="_blank" rel="noopener">⬇ Télécharger WARWORLD APK</a>)',
+              r'\\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD.apk\\g<2>',
+              html, count=1
+          )
+          html = re.sub(
+              r'(<a class="btn alt" href=")[^"]+(" target="_blank" rel="noopener">⬇ Télécharger WARWORLD EXE</a>)',
+              r'\\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD-Windows.zip\\g<2>',
+              html, count=1
+          )
+          start = "<!-- WARWORLD GODOT BETA LINKS START -->"
+          end = "<!-- WARWORLD GODOT BETA LINKS END -->"
+          html = re.sub(re.escape(start) + r".*?" + re.escape(end), "", html, flags=re.S)
+          marker = '<button class="btn alt" id="warworld-share-download" type="button">↗ Partager le Hub</button>'
+          links = f'''{marker}
+          {start}
+          <a class="btn alt" href="./beta/" target="_blank" rel="noopener">▶ Jouer à la bêta Godot 4 (HTML)</a>
+          <a class="btn alt" href="https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD-Web.zip" target="_blank" rel="noopener">⬇ Télécharger la version HTML (ZIP)</a>
+          <span class="download-note">Build natif ${{os.environ["BUILD_NUMBER"]}} · APK et HTML publiés après validation automatique.</span>
+          {end}'''
+          if marker not in html:
+              raise SystemExit("Hub download button not found; refusing to publish without Hub links.")
+          html = html.replace(marker, links, 1)
+          page.write_text(html, encoding="utf-8")
+          PY
+      - name: Deploy updated Hub page
+        run: |
+          set -euo pipefail
+          git -C hub config user.name "github-actions[bot]"
+          git -C hub config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C hub add dust-siege-hub/index.html dust-siege-hub/beta
+          if git -C hub diff --cached --quiet; then
+            echo "Hub already contains this build."
+          else
+            git -C hub commit -m "Publish WARWORLD native beta build ${{ github.run_number }}"
+            git -C hub push origin HEAD:main
+          fi
