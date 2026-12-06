@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "64",
+      "date": "6 décembre 2026",
+      "title": "Correctif du démarrage du moteur 3D",
+      "details": [
+        "Correction de la déclaration globale du constructeur d’overlays mkov avant l’initialisation du moteur.",
+        "Le correctif vise l’erreur JavaScript « mkov is not defined » qui empêchait le démarrage du jeu 3D.",
+        "Le menu, les modes, l’économie, les commandes et les autres systèmes existants sont conservés.",
+        "Le fichier du jeu sur le Hub est synchronisé avec la version V64."
+      ],
+      "note": "Correctif publié. Le démarrage réel du moteur doit encore être confirmé dans le navigateur ou sur le téléphone après actualisation."
+    },
+    {
       "version": "62",
       "date": "06/12/2026",
       "title": "Mise à jour WARWORLD V62",
