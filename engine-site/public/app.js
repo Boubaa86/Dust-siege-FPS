@@ -515,16 +515,12 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
  editor.addEventListener('input',updateStats);
  $id('ww-run-preview')?.addEventListener('click',()=>{
   if(!editor.value){say(status,'Charge le code avant de lancer l’aperçu.');return}
-  const blob=new Blob([editor.value],{type:'text/html'});
-  const url=URL.createObjectURL(blob);
-  preview.dataset.blobUrl&&URL.revokeObjectURL(preview.dataset.blobUrl);
-  preview.dataset.blobUrl=url;preview.src=url;preview.hidden=false;
-  say(status,'Aperçu lancé dans un cadre isolé. Authentification persistante et certaines API peuvent être limitées par le sandbox.');
+  preview.src=SOURCE+'?titanPreview='+Date.now();preview.hidden=false;
+  say(status,'Aperçu du snapshot WARWORLD lancé dans un cadre isolé. Pour tester une copie modifiée, exporte-la puis remplace-la dans ton environnement de développement. Authentification persistante et certaines API peuvent être limitées par le sandbox.');
  });
  $id('ww-stop-preview')?.addEventListener('click',()=>{
   preview.src='about:blank';preview.hidden=true;
-  if(preview.dataset.blobUrl)URL.revokeObjectURL(preview.dataset.blobUrl);
-  delete preview.dataset.blobUrl;say(status,'Aperçu arrêté.');
+  say(status,'Aperçu arrêté.');
  });
  loadManifest();
 })();
