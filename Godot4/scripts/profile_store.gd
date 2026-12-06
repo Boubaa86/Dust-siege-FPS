@@ -63,4 +63,17 @@ func set_setting(key: String, value: Variant) -> void:
 
 func add_local_xp(amount: int) -> void:
     profile["xp"] = maxi(0, int(profile.get("xp", 0)) + amount)
+    recalculate_level()
     save_profile()
+
+func recalculate_level() -> void:
+    var remaining_xp := maxi(0, int(profile.get("xp", 0)))
+    var level := 1
+    var required := 500
+    while remaining_xp >= required:
+        remaining_xp -= required
+        level += 1
+        required = 500 + (level - 1) * 250
+    profile["level"] = level
+    profile["level_xp"] = remaining_xp
+    profile["next_level_xp"] = required
