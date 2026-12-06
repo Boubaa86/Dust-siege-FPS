@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "project": "wild-frontier",
+  "target": "premium third-person open-world adventure",
+  "platforms": {
+    "android": {
+      "minimumProfile": "low",
+      "targetFps": 30,
+      "input": [
+        "touch",
+        "controller"
+      ]
+    },
+    "pc": {
+      "minimumProfile": "recommended",
+      "targetFps": 60,
+      "input": [
+        "keyboard-mouse",
+        "controller"
+      ]
+    }
+  },
+  "qualityProfiles": {
+    "android-low": {
+      "shadows": "low",
+      "foliage": "low",
+      "postProcessing": "minimal",
+      "dynamicResolution": true
+    },
+    "android-high": {
+      "shadows": "medium",
+      "foliage": "medium",
+      "postProcessing": "selective",
+      "dynamicResolution": true
+    },
+    "pc-high": {
+      "shadows": "high",
+      "foliage": "high",
+      "postProcessing": "high",
+      "dynamicResolution": false
+    },
+    "pc-cinematic": {
+      "shadows": "ultra",
+      "foliage": "ultra",
+      "postProcessing": "cinematic",
+      "dynamicResolution": false
+    }
+  },
+  "assetRules": {
+    "formats": [
+      "glb",
+      "gltf"
+    ],
+    "requirePbr": true,
+    "requireLods": true,
+    "requireCollisionProxy": true,
+    "requireLicenseMetadata": true,
+    "requireMobileBudget": true
+  },
+  "modules": [
+    "core",
+    "render",
+    "world",
+    "character",
+    "ecology",
+    "gameplay",
+    "audio",
+    "platform",
+    "tools"
+  ],
+  "productionGates": [
+    "prototype-hardening",
+    "vertical-slice",
+    "world-production",
+    "content-progression",
+    "platform-production",
+    "release-candidate"
+  ],
+  "currentStatus": "prototype-0.1.0",
+  "aaaComplete": false,
+  "preservation": "Standalone project. Does not overwrite WARWORLD or existing Titan Engine modules."
+}
