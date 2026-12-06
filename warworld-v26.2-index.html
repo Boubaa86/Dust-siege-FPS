@@ -225,7 +225,7 @@ button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
 @media(max-width:600px){#menu{padding-left:12px;padding-right:12px;gap:8px}#modes{grid-template-columns:1fr;gap:8px}#menu .mc{min-height:66px;padding:10px 12px}#ammo{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}#hpw{left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}.ov:not(#menu) button{padding:10px 13px;font-size:15px}#stc select{width:min(170px,45vw)}}
 @media(prefers-reduced-motion:reduce){#hp,.mc,button{transition:none!important;animation:none!important}}
 </style>
-<meta name="warworld-release" content="V67 — correctif portée du constructeur d’overlays"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
+<meta name="warworld-release" content="V68 — accès sécurisé à la session cloud"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
@@ -885,7 +885,7 @@ document.getElementById('pmx').onclick=()=>pm.style.display='none';document.getE
 document.getElementById('pmv').onclick=()=>{const i=document.getElementById('pmi'),id=CH[hs(i.value)];const m=document.getElementById('pmm');if(id){unlock(id);m.textContent='Code validé : '+id+' débloqué !';i.value=''}else m.textContent='Code invalide.'};
 applyPrem();
 const LOGIN=false; // L'accès au jeu est libre : le compte se gère depuis les paramètres.
-let uid=null,guest=false,cloudSession=null,saveTimer=null;const saveD={};window.__dsSaveData=saveD;savedD=saveD;
+let uid=null,guest=false,cloudSession=null,saveTimer=null;const saveD={};window.__dsSaveData=saveD;savedD=saveD;Object.defineProperty(window,'__wwCloudSession',{configurable:true,get:()=>cloudSession,set:value=>{cloudSession=value;}});
 const SUPABASE_URL='https://bkafwwkfosdqrhgummff.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB';
 const GAME_API='https://dust-siege-server-1.onrender.com';
@@ -2483,12 +2483,12 @@ document.body.appendChild(panel);
 function status(t){const n=el('dsVoiceStatus');if(n)n.textContent=t}
 function persist(){try{localStorage.setItem('dsVoicePrefs',JSON.stringify(voicePrefs))}catch(e){}try{saveD.voiceSettings={...voicePrefs};if(typeof syncCloud==='function')syncCloud()}catch(e){}}
 function setUi(){el('dsVoiceAuto').checked=!!voicePrefs.autoJoin;el('dsVoiceChannel').value=voicePrefs.channelMode||'match';el('dsVoiceMode').value=voicePrefs.micMode||'auto';el('dsVoiceMute').textContent=voicePrefs.muted?'Activer le micro':'Couper le micro';el('dsVoicePtt').style.display=voicePrefs.micMode==='ptt'&&voiceJoined?'block':'none';el('dsVoiceJoin').disabled=voiceJoined||voiceBusy;el('dsVoiceLeave').disabled=!voiceJoined&&!voiceBusy}
-function open(){try{if(cloudSession&&saveD.voiceSettings)voicePrefs={...voicePrefs,...saveD.voiceSettings}}catch(e){}panel.style.display='block';setUi();renderUsers()}
+function open(){try{if(window.__wwCloudSession&&window.__dsSaveData?.voiceSettings)voicePrefs={...voicePrefs,...window.__dsSaveData.voiceSettings}}catch(e){}panel.style.display='block';setUi();renderUsers()}
 async function loadSdk(){if(window.AgoraRTC)return window.AgoraRTC;await new Promise((resolve,reject)=>{const x=document.createElement('script');x.src='https://download.agora.io/sdk/release/AgoraRTC_N-4.24.0.js';x.onload=resolve;x.onerror=()=>reject(new Error('Impossible de charger le moteur vocal Agora.'));document.head.appendChild(x)});if(!window.AgoraRTC)throw new Error('Agora n’a pas démarré.');return window.AgoraRTC}
-async function accessToken(channel){let session=cloudSession;if(!session?.access_token&&sb){const r=await sb.auth.getSession();session=r.data?.session||null;cloudSession=session}if(!session?.access_token)throw new Error('Connecte-toi à ton compte WARWORLD pour utiliser le chat vocal.');const r=await fetch(GAME_API+'/api/agora/token',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({channel})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Le serveur vocal a refusé la connexion.');return d}
-async function makeChannel(){if(voicePrefs.channelMode==='match'){const room=String(typeof roomName==='function'?roomName():'salon').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||'salon';return 'match_'+room;}if(!cloudSession?.access_token)throw new Error('Connecte-toi pour rejoindre le canal de ton équipe.');const d=await socialRequest('/api/social');if(!d.team?.id)throw new Error('Tu dois rejoindre une équipe avant d’utiliser ce canal.');voiceTeamId=d.team.id;return (voicePrefs.channelMode==='clan'?'clan_':'team_')+d.team.id}
+async function accessToken(channel){let session=window.__wwCloudSession||null;if(!session?.access_token&&sb){const r=await sb.auth.getSession();session=r.data?.session||null;window.__wwCloudSession=session}if(!session?.access_token)throw new Error('Connecte-toi à ton compte WARWORLD pour utiliser le chat vocal.');const r=await fetch(GAME_API+'/api/agora/token',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+session.access_token},body:JSON.stringify({channel})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Le serveur vocal a refusé la connexion.');return d}
+async function makeChannel(){if(voicePrefs.channelMode==='match'){const room=String(typeof roomName==='function'?roomName():'salon').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40)||'salon';return 'match_'+room;}if(!window.__wwCloudSession?.access_token)throw new Error('Connecte-toi pour rejoindre le canal de ton équipe.');const d=await socialRequest('/api/social');if(!d.team?.id)throw new Error('Tu dois rejoindre une équipe avant d’utiliser ce canal.');voiceTeamId=d.team.id;return (voicePrefs.channelMode==='clan'?'clan_':'team_')+d.team.id}
 function renderUsers(){const box=el('dsVoicePlayers');if(!box)return;box.innerHTML='';if(!voiceUsers.size){box.innerHTML='<small>Aucun autre joueur connecté.</small>';return}for(const [uid,u] of voiceUsers){const row=document.createElement('div');row.className='vrow';const name=document.createElement('span');name.textContent='Joueur '+uid;const range=document.createElement('input');range.type='range';range.min='0';range.max='100';range.value=String(u.volume??100);range.oninput=()=>{u.volume=+range.value;try{u.track?.setVolume(u.volume)}catch(e){}};const mute=document.createElement('button');mute.className='secondary';mute.textContent=u.volume===0?'Son':'Muet';mute.onclick=()=>{u.volume=u.volume===0?100:0;try{u.track?.setVolume(u.volume)}catch(e){}renderUsers()};row.append(name,range,mute);box.appendChild(row)}}
-async function join(){if(voiceJoined||voiceBusy)return;voiceBusy=true;setUi();try{if(!cloudSession?.access_token&&typeof dsEnsureSupabase==='function')await dsEnsureSupabase();const channel=await makeChannel();const sdk=await loadSdk();const d=await accessToken(channel);rtc=sdk.createClient({mode:'rtc',codec:'vp8'});rtc.on('user-published',async(user,mediaType)=>{await rtc.subscribe(user,mediaType);if(mediaType==='audio'){user.audioTrack.play();voiceUsers.set(user.uid,{track:user.audioTrack,volume:100});renderUsers()}});rtc.on('user-unpublished',user=>{voiceUsers.delete(user.uid);renderUsers()});rtc.on('user-left',user=>{voiceUsers.delete(user.uid);renderUsers()});rtc.on('user-joined',user=>{voiceUsers.set(user.uid,{track:null,volume:100});renderUsers()});await rtc.join(d.appId,d.channel,d.token,d.uid);voiceJoined=true;voicePrefs.muted=voicePrefs.micMode==='listen';if(voicePrefs.micMode!=='listen'){localMic=await sdk.createMicrophoneAudioTrack();await localMic.setEnabled(voicePrefs.micMode==='auto'&&!voicePrefs.muted);await rtc.publish([localMic])}persist();status('Connecté · '+d.channel);setUi();}catch(e){status(e.message||'Connexion vocale impossible.');await leave(false)}finally{voiceBusy=false;setUi()}}
+async function join(){if(voiceJoined||voiceBusy)return;voiceBusy=true;setUi();try{if(!window.__wwCloudSession?.access_token&&typeof dsEnsureSupabase==='function')await dsEnsureSupabase();const channel=await makeChannel();const sdk=await loadSdk();const d=await accessToken(channel);rtc=sdk.createClient({mode:'rtc',codec:'vp8'});rtc.on('user-published',async(user,mediaType)=>{await rtc.subscribe(user,mediaType);if(mediaType==='audio'){user.audioTrack.play();voiceUsers.set(user.uid,{track:user.audioTrack,volume:100});renderUsers()}});rtc.on('user-unpublished',user=>{voiceUsers.delete(user.uid);renderUsers()});rtc.on('user-left',user=>{voiceUsers.delete(user.uid);renderUsers()});rtc.on('user-joined',user=>{voiceUsers.set(user.uid,{track:null,volume:100});renderUsers()});await rtc.join(d.appId,d.channel,d.token,d.uid);voiceJoined=true;voicePrefs.muted=voicePrefs.micMode==='listen';if(voicePrefs.micMode!=='listen'){localMic=await sdk.createMicrophoneAudioTrack();await localMic.setEnabled(voicePrefs.micMode==='auto'&&!voicePrefs.muted);await rtc.publish([localMic])}persist();status('Connecté · '+d.channel);setUi();}catch(e){status(e.message||'Connexion vocale impossible.');await leave(false)}finally{voiceBusy=false;setUi()}}
 async function leave(show=true){try{if(localMic){localMic.stop();localMic.close();localMic=null}if(rtc){await rtc.leave();rtc=null}}catch(e){}voiceJoined=false;voiceUsers.clear();renderUsers();setUi();if(show)status('Déconnecté')}
 async function toggleMute(){if(voicePrefs.micMode==='listen'){status('Mode écoute seulement : le micro est désactivé.');return}voicePrefs.muted=!voicePrefs.muted;if(localMic)await localMic.setEnabled(!voicePrefs.muted&&voicePrefs.micMode==='auto');persist();setUi()}
 function ptt(down){if(voicePrefs.micMode!=='ptt'||!localMic||!voiceJoined)return;localMic.setEnabled(!!down&&!voicePrefs.muted).catch(()=>{})}
@@ -2555,14 +2555,15 @@ setUi();
 
   async function loadHistory(){
     rows.innerHTML = '';
-    if (typeof cloudSession === 'undefined' || !cloudSession?.access_token) {
+    const accessToken = window.__wwCloudSession?.access_token || null;
+    if (!accessToken) {
       status.textContent = 'Connecte-toi à ton compte pour consulter ton historique synchronisé.';
       return;
     }
     status.textContent = 'Chargement de tes parties…';
     try {
       const response = await fetch(GAME_API + '/api/matches/history?limit=30', {
-        headers: {authorization:'Bearer '+cloudSession.access_token}, cache:'no-store'
+        headers: {authorization:'Bearer '+accessToken}, cache:'no-store'
       });
       const data = await response.json().catch(() => ({}));
       if (response.status === 503) throw new Error('La base Render PostgreSQL doit encore être activée. Tes sauvegardes actuelles ne sont pas touchées.');
@@ -2585,7 +2586,8 @@ setUi();
   }
 
   window.wwRecordMatch = async function(){
-    if (typeof cloudSession === 'undefined' || !cloudSession?.access_token) return;
+    const accessToken = window.__wwCloudSession?.access_token || null;
+    if (!accessToken) return;
     const payload = {
       mode: (typeof mode !== 'undefined' ? String(mode) : 'inconnu'),
       score: (typeof score !== 'undefined' ? Number(score) : 0),
@@ -2660,7 +2662,7 @@ setUi();
   const $ = id => document.getElementById(id);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let items = [], prefsReady = false, lastLoad = 0, busy = false;
-  const token = () => (typeof cloudSession !== 'undefined' ? cloudSession?.access_token : null);
+  const token = () => window.__wwCloudSession?.access_token || null;
   const request = async (path, options = {}) => {
     const access = token();
     if (!access) throw new Error('Connecte-toi à ton compte WARWORLD pour utiliser les notifications.');
