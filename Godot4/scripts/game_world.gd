@@ -7,10 +7,20 @@ var mode_id := "training"
 var player
 var ammo_label: Label
 var status_label: Label
+var mission_label: Label
 var presence_timer := 0.0
+var mission_kills := 0
+var wave_number := 1
+var total_waves := 1
+var targets_per_wave := 5
+var wave_kills := 0
+var wave_target_count := 0
+var mission_complete := false
+var blitz_time_left := 60.0
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
+    _configure_mission()
     _build_environment()
     _spawn_player()
     _build_hud()
@@ -158,12 +168,60 @@ func _make_barriers() -> void:
             shape.shape = box
             body.add_child(shape)
 
+func _configure_mission() -> void:
+    match mode_id:
+        "training":
+            total_waves = 1
+        "special_ops":
+            total_waves = 3
+        "extraction":
+            total_waves = 3
+        "survival":
+            total_waves = 5
+        "extreme_survival":
+            total_waves = 10
+        "boss_rush":
+            total_waves = 3
+            targets_per_wave = 1
+        "campaign":
+            total_waves = 5
+        "blitz":
+            total_waves = 999
+            blitz_time_left = 60.0
+        "infection":
+            total_waves = 5
+        "zone_control", "total_war":
+            total_waves = 3
+        "duel", "arena", "coop", "server_coop":
+            total_waves = 3
+        "parkour", "creative", "real_world":
+            total_waves = 0
+        _:
+            total_waves = 3
+
+func _targets_per_wave() -> int:
+    return targets_per_wave
+
+func _target_health() -> int:
+    return 600 if mode_id == "boss_rush" else (150 if mode_id == "extreme_survival" else 100)
+
 func _make_targets() -> void:
+    if total_waves <= 0:
+        return
+    _spawn_wave_targets(_targets_per_wave())
+
+func _spawn_wave_targets(count: int) -> void:
     var lanes := [-3.0, 0.0, 3.0, -1.5, 1.5]
-    for i in range(5):
+    wave_target_count = count
+    wave_kills = 0
+    for i in range(count):
         var target := StaticBody3D.new()
         target.set_script(TARGET_SCRIPT)
-        target.position = Vector3(lanes[i], 1.0, -12.0 - i * 5.0)
+        target.max_health = _target_health()
+        target.position = Vector3(lanes[i % lanes.size()], 1.0, -12.0 - (i % lanes.size()) * 5.0)
+        if mode_id == "boss_rush":
+            target.scale = Vector3(2.2, 2.2, 2.2)
+        target.defeated.connect(_on_target_defeated)
         add_child(target)
         var mesh := MeshInstance3D.new()
         var capsule := CapsuleMesh.new()
@@ -171,7 +229,7 @@ func _make_targets() -> void:
         capsule.height = 1.9
         mesh.mesh = capsule
         var mat := StandardMaterial3D.new()
-        mat.albedo_color = Color(0.45, 0.18, 0.12)
+        mat.albedo_color = Color(0.72, 0.48, 0.12) if mode_id == "boss_rush" else Color(0.45, 0.18, 0.12)
         mesh.material_override = mat
         target.add_child(mesh)
         var shape := CollisionShape3D.new()
@@ -180,6 +238,40 @@ func _make_targets() -> void:
         capsule_shape.height = 1.9
         shape.shape = capsule_shape
         target.add_child(shape)
+    _refresh_mission_label()
+
+func _on_target_defeated() -> void:
+    if mission_complete:
+        return
+    mission_kills += 1
+    wave_kills += 1
+    if wave_kills >= wave_target_count:
+        if wave_number >= total_waves:
+            _complete_mission()
+        else:
+            wave_number += 1
+            _spawn_wave_targets(_targets_per_wave())
+    else:
+        _refresh_mission_label()
+
+func _complete_mission() -> void:
+    if mission_complete:
+        return
+    mission_complete = true
+    var xp_reward := 25 + mission_kills * 2
+    ProfileStore.add_local_xp(xp_reward)
+    if is_instance_valid(mission_label):
+        mission_label.text = "MISSION ACCOMPLIE · %d éliminations · +%d XP" % [mission_kills, xp_reward]
+
+func _refresh_mission_label() -> void:
+    if not is_instance_valid(mission_label):
+        return
+    if total_waves <= 0:
+        mission_label.text = "EXPLORATION LIBRE · aucun objectif de combat"
+    elif mode_id == "blitz":
+        mission_label.text = "BLITZ · %d éliminations · %ds" % [mission_kills, ceili(blitz_time_left)]
+    else:
+        mission_label.text = "VAGUE %d/%d · ÉLIMINATIONS %d · TOTAL %d" % [wave_number, total_waves, wave_kills, mission_kills]
 
 func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
@@ -195,9 +287,15 @@ func _build_hud() -> void:
 
     status_label = Label.new()
     status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · TEST DE MIGRATION"
-    status.position = Vector2(18, 18)
-    status.add_theme_font_size_override("font_size", 17)
+    status_label.position = Vector2(18, 18)
+    status_label.add_theme_font_size_override("font_size", 17)
     root.add_child(status_label)
+
+    mission_label = Label.new()
+    mission_label.position = Vector2(18, 42)
+    mission_label.add_theme_font_size_override("font_size", 15)
+    root.add_child(mission_label)
+    _refresh_mission_label()
 
     var crosshair := Label.new()
     crosshair.text = "+"
@@ -270,6 +368,11 @@ func _on_network_status(online: bool, message: String) -> void:
         status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · " + message
 
 func _process(delta: float) -> void:
+    if mode_id == "blitz" and not mission_complete:
+        blitz_time_left = maxf(0.0, blitz_time_left - delta)
+        _refresh_mission_label()
+        if blitz_time_left <= 0.0:
+            _complete_mission()
     if is_instance_valid(player) and is_instance_valid(ammo_label):
         ammo_label.text = "MUNITIONS  " + player.get_ammo_text()
     if mode_id in ["duel", "arena", "coop", "server_coop", "total_war"] and NetworkService.socket_active and is_instance_valid(player):
