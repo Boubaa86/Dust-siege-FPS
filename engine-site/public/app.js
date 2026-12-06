@@ -552,11 +552,12 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
   const content=godotEditor.value;
   const refs=[...content.matchAll(/res:\/\/([^"'\s)]+)/g)].map(x=>x[1].replace(/^\/+/,'')); 
   const known=new Set(godotManifest.files);
-  const missing=[...new Set(refs.filter(x=>!known.has(x)))];
+  const generated=refs.filter(x=>x.startsWith('assets/imported/'));
+  const missing=[...new Set(refs.filter(x=>!known.has(x)&&!x.startsWith('assets/imported/')))];
   const host=$id('ww-godot-validation');
   host.innerHTML='<b>Validation des références Godot</b><div class="wb-status"></div>';
   const detail=host.querySelector('.wb-status');
-  say(detail,refs.length+' chemin(s) res:// analysé(s) · '+(missing.length?'références non incluses : '+missing.join(', '):'aucune référence manquante dans le fichier chargé'));
+  say(detail,refs.length+' chemin(s) res:// analysé(s) · '+generated.length+' ressource(s) générée(s) attendue(s) via l’importeur · '+(missing.length?'références non incluses : '+missing.join(', '):'aucune référence source manquante dans le fichier chargé'));
  }
  function exportGodotFile(){
   if(!godotEditor?.value||!godotSelect?.value){say($id('ww-godot-status'),'Charge un fichier avant l’export.');return}
