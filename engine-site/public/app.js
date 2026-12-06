@@ -522,6 +522,15 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
   preview.src='about:blank';preview.hidden=true;
   say(status,'Aperçu arrêté.');
  });
+ $id('ww-check-backend')?.addEventListener('click',async()=>{
+  const out=$id('ww-backend-status');say(out,'Vérification de l’API WARWORLD…');
+  try{
+   const r=await fetch('https://dust-siege-server-1.onrender.com/health',{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   const data=await r.json();
+   say(out,'API accessible · WebSocket : '+(data.websocket?'actif':'non confirmé')+' · Autorité d’arène : '+(data.arenaAuthority?'active':'non confirmée'));
+  }catch(e){say(out,'Serveur non vérifié depuis ce navigateur : '+e.message+'. Cela ne prouve pas que le serveur est hors ligne (CORS ou réseau possibles).')}
+ });
  loadManifest();
 })();
 
