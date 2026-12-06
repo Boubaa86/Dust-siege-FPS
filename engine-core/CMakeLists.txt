@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(WarworldEngineCore VERSION 0.9.0 LANGUAGES CXX)
+project(WarworldEngineCore VERSION 0.10.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -17,10 +17,12 @@ if(BUILD_TESTING)
   add_executable(warworld-scanner-tests tests/asset_scanner_tests.cpp)
   add_executable(warworld-renderer-tests tests/renderer_tests.cpp)
   add_executable(warworld-math-tests tests/math_tests.cpp)
+  add_executable(warworld-physics-tests tests/physics_tests.cpp)
 
   foreach(target
       warworld-scene-tests warworld-prefab-tests warworld-asset-tests
-      warworld-scanner-tests warworld-renderer-tests warworld-math-tests)
+      warworld-scanner-tests warworld-renderer-tests warworld-math-tests
+      warworld-physics-tests)
     target_include_directories(${target} PRIVATE include)
     target_link_libraries(${target} PRIVATE nlohmann_json::nlohmann_json)
     add_test(NAME ${target} COMMAND ${target})
@@ -32,7 +34,8 @@ if(MSVC)
   if(BUILD_TESTING)
     foreach(target
         warworld-scene-tests warworld-prefab-tests warworld-asset-tests
-        warworld-scanner-tests warworld-renderer-tests warworld-math-tests)
+        warworld-scanner-tests warworld-renderer-tests warworld-math-tests
+        warworld-physics-tests)
       target_compile_options(${target} PRIVATE /W4 /permissive- /UNDEBUG)
     endforeach()
   endif()
@@ -41,7 +44,8 @@ else()
   if(BUILD_TESTING)
     foreach(target
         warworld-scene-tests warworld-prefab-tests warworld-asset-tests
-        warworld-scanner-tests warworld-renderer-tests warworld-math-tests)
+        warworld-scanner-tests warworld-renderer-tests warworld-math-tests
+        warworld-physics-tests)
       target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -UNDEBUG)
     endforeach()
   endif()
