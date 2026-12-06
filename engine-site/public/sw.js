@@ -1,5 +1,5 @@
-const CACHE='titan-engine-offline-v5';
-const CORE=['/','/index.html','/app.js','/manifest.webmanifest','/icon.svg'];
+const CACHE='titan-engine-offline-v6';
+const CORE=['/','/index.html','/app.js','/manifest.webmanifest','/icon.svg','/projects/wild-frontier/index.html','/projects/wild-frontier/game.js'];
 const CDN_HOSTS=new Set(['cdn.jsdelivr.net']);
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('titan-engine-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
