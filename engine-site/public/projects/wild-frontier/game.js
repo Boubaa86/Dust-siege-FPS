@@ -49,6 +49,7 @@ function hud(){el('wood').textContent=state.wood;el('stone').textContent=state.s
 hud();
 function canOccupy(x,z){
   if(x < -88 || x > 88 || z < -88 || z > 88) return false;
+  if(state.built&&state.shelter){const dx=x-state.shelter[0],dz=z-state.shelter[1];if(dx*dx+dz*dz<1.35*1.35)return false;}
   for(const r of resources){
     if(!r.active || r.type==='berries') continue;
     const dx=x-r.mesh.position.x,dz=z-r.mesh.position.z;
@@ -80,8 +81,8 @@ const nz=player.position.z+(fz*forward+rz*right)/Math.max(1,mag)*speed;
 if(canOccupy(nx,player.position.z)) player.position.x=nx;
 if(canOccupy(player.position.x,nz)) player.position.z=nz;
 player.rotation.y=Math.atan2(fx*forward+rx*right,fz*forward+rz*right);legs.forEach((l,i)=>l.rotation.x=Math.sin(now*.012+i*Math.PI)*.65);}player.position.x=THREE.MathUtils.clamp(player.position.x,-88,88);player.position.z=THREE.MathUtils.clamp(player.position.z,-88,88);player.position.y=heightAt(player.position.x,player.position.z);
-const target=new THREE.Vector3(player.position.x,player.position.y+1.3,player.position.z);const dist=8.5;const desired=new THREE.Vector3(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+3+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
-if(!paused) deer.forEach(d=>{d.step+=dt;if(d.step>4+rand()*4){d.angle+=(rand()-.5)*2;d.step=0;}d.group.position.x+=Math.sin(d.angle)*dt*.7;d.group.position.z+=Math.cos(d.angle)*dt*.7;d.group.position.y=heightAt(d.group.position.x,d.group.position.z);d.group.rotation.y=d.angle;});
+const target=new THREE.Vector3(player.position.x,player.position.y+1.3,player.position.z);const dist=8.5;const desired=new THREE.Vector3(target.x+Math.sin(yaw)*Math.cos(pitch)*dist,target.y+3+Math.sin(pitch)*dist,target.z+Math.cos(yaw)*Math.cos(pitch)*dist);const camRay=new THREE.Raycaster(target,desired.clone().sub(target).normalize(),.25,dist+2);const blockers=worldObjects.concat(resources.filter(r=>r.active&&r.type!=='berries').map(r=>r.mesh));const hits=camRay.intersectObjects(blockers,true);if(hits.length){const safe=target.clone().addScaledVector(desired.clone().sub(target).normalize(),Math.max(1.2,hits[0].distance-.35));desired.copy(safe);}camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target);
+if(!paused) deer.forEach(d=>{d.step+=dt;if(d.step>4+rand()*4){d.angle+=(rand()-.5)*2;d.step=0;}d.group.position.x=THREE.MathUtils.clamp(d.group.position.x+Math.sin(d.angle)*dt*.7,-86,86);d.group.position.z=THREE.MathUtils.clamp(d.group.position.z+Math.cos(d.angle)*dt*.7,-86,86);d.group.position.y=heightAt(d.group.position.x,d.group.position.z);d.group.rotation.y=d.angle;});
 const daylight=Math.max(.12,Math.sin((state.day-6)/24*Math.PI*2)*.5+.55);sun.intensity=daylight*2.3;scene.background.setRGB(.12*daylight+.025,.22*daylight+.035,.24*daylight+.055);scene.fog.color.copy(scene.background);
 renderer.render(scene,camera);}
 requestAnimationFrame(animate);
