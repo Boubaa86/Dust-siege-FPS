@@ -32,6 +32,7 @@ var ammo := 30
 var magazine_size := 30
 var health := 100
 signal health_changed(current: int, maximum: int)
+signal player_died
 signal weapon_fired(direction: Vector3, weapon_index: int)
 
 func _ready() -> void:
@@ -287,6 +288,7 @@ func take_damage(amount: int) -> void:
     health = maxi(0, health - maxi(0, amount))
     health_changed.emit(health, 100)
     if health <= 0:
+        player_died.emit()
         health = 100
         global_position = Vector3(0, 1, 4)
         velocity = Vector3.ZERO
