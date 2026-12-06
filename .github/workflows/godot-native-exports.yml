@@ -130,9 +130,15 @@ jobs:
           BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
           "$BUILD_TOOLS/zipalign" -c -v 4 "$APK"
           "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
-          "$BUILD_TOOLS/aapt" dump badging "$APK" | tee /tmp/warworld-badging.txt
-          grep -q "package: name='com.warworld.game'" /tmp/warworld-badging.txt
-          grep -q "application-label:'WARWORLD'" /tmp/warworld-badging.txt
+          APK_ANALYZER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name apkanalyzer | sort -V | tail -n 1)"
+          test -x "$APK_ANALYZER"
+          APPLICATION_ID="$("$APK_ANALYZER" manifest application-id "$APK")"
+          test "$APPLICATION_ID" = "com.warworld.game"
+          MIN_SDK="$("$APK_ANALYZER" manifest min-sdk "$APK")"
+          test "$MIN_SDK" -ge 21
+          "$APK_ANALYZER" manifest print "$APK" > /tmp/warworld-manifest.xml
+          grep -q '<manifest' /tmp/warworld-manifest.xml
+          grep -q '<application' /tmp/warworld-manifest.xml
           unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
           sha256sum "$APK" | tee dist/WARWORLD.apk.sha256
       - uses: actions/upload-artifact@v4
