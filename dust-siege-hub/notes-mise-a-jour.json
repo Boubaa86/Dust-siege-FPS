@@ -2,6 +2,18 @@
   "releases": [
     {
       "version": "68",
+      "date": "6 décembre 2026",
+      "title": "Correction de la session cloud",
+      "details": [
+        "Les scripts complémentaires récupèrent maintenant le jeton Supabase via un pont global sécurisé au lieu de lire directement une variable locale du moteur.",
+        "Correction des appels aux notifications, à l’historique des parties et au chat vocal.",
+        "Le jeton de session reste synchronisé avec l’authentification du compte.",
+        "Fichier de téléchargement du Hub synchronisé avec la version V68."
+      ],
+      "note": "Ce correctif cible l’erreur « cloudSession is not defined ». Le déploiement Render doit être terminé avant le test."
+    },
+    {
+      "version": "68",
       "date": "06/12/2026",
       "title": "Mise à jour WARWORLD V68",
       "details": [
