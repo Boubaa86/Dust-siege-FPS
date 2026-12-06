@@ -522,6 +522,54 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
   preview.src='about:blank';preview.hidden=true;
   say(status,'Aperçu arrêté.');
  });
+ let godotManifest=null,godotOriginal='';
+ const godotEditor=$id('ww-godot-editor'),godotSelect=$id('ww-godot-file');
+ async function loadGodotManifest(){
+  try{
+   const r=await fetch('/projects/warworld/godot4/titan.project.json',{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   godotManifest=await r.json();
+   godotSelect.innerHTML='';
+   for(const file of godotManifest.files){
+    const option=document.createElement('option');option.value=file;option.textContent=file;godotSelect.appendChild(option);
+   }
+   say($id('ww-godot-status'),godotManifest.engine+' · '+godotManifest.files.length+' fichiers source intégrés · '+godotManifest.status);
+  }catch(e){say($id('ww-godot-status'),'Catalogue Godot indisponible : '+e.message)}
+ }
+ async function loadGodotFile(){
+  const path=godotSelect?.value;if(!path)return;
+  say($id('ww-godot-status'),'Chargement de '+path+'…');
+  try{
+   const r=await fetch('/projects/warworld/godot4/'+path,{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   godotOriginal=await r.text();godotEditor.value=godotOriginal;
+   say($id('ww-godot-status'),path+' chargé · '+godotOriginal.length.toLocaleString('fr-FR')+' caractères · copie locale modifiable');
+   validateGodotRefs();
+  }catch(e){say($id('ww-godot-status'),'Impossible de charger '+path+' : '+e.message)}
+ }
+ function validateGodotRefs(){
+  if(!godotManifest||!godotEditor?.value)return;
+  const content=godotEditor.value;
+  const refs=[...content.matchAll(/res:\/\/([^"'\s)]+)/g)].map(x=>x[1].replace(/^\/+/,'')); 
+  const known=new Set(godotManifest.files);
+  const missing=[...new Set(refs.filter(x=>!known.has(x)))];
+  const host=$id('ww-godot-validation');
+  host.innerHTML='<b>Validation des références Godot</b><div class="wb-status"></div>';
+  const detail=host.querySelector('.wb-status');
+  say(detail,refs.length+' chemin(s) res:// analysé(s) · '+(missing.length?'références non incluses : '+missing.join(', '):'aucune référence manquante dans le fichier chargé'));
+ }
+ function exportGodotFile(){
+  if(!godotEditor?.value||!godotSelect?.value){say($id('ww-godot-status'),'Charge un fichier avant l’export.');return}
+  const name=godotSelect.value.split('/').pop();
+  const url=URL.createObjectURL(new Blob([godotEditor.value],{type:'text/plain;charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download='WARWORLD-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  say($id('ww-godot-status'),'Copie '+name+' exportée. Le fichier du dépôt reste inchangé.');
+ }
+ $id('ww-godot-load')?.addEventListener('click',loadGodotFile);
+ $id('ww-godot-export')?.addEventListener('click',exportGodotFile);
+ $id('ww-godot-check')?.addEventListener('click',validateGodotRefs);
+ godotEditor?.addEventListener('input',validateGodotRefs);
+ loadGodotManifest();
  $id('ww-check-backend')?.addEventListener('click',async()=>{
   const out=$id('ww-backend-status');say(out,'Vérification de l’API WARWORLD…');
   try{
