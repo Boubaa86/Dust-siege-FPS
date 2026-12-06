@@ -2504,6 +2504,7 @@ setUi();
 (function(){
   'use strict';
   const menu = document.getElementById('menu');
+  const mkOv = window.mkOv;
   if (!menu || typeof mkOv !== 'function') return;
   let matchStartedAt = Date.now();
   const startButton = document.getElementById('go');
