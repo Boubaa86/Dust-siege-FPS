@@ -235,12 +235,12 @@ jobs:
           html = page.read_text(encoding="utf-8")
           html = re.sub(
               r'(<a class="btn" href=")[^"]+(" target="_blank" rel="noopener">⬇ Télécharger WARWORLD APK</a>)',
-              r'\\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD.apk\\g<2>',
+              r'\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD.apk\g<2>',
               html, count=1
           )
           html = re.sub(
               r'(<a class="btn alt" href=")[^"]+(" target="_blank" rel="noopener">⬇ Télécharger WARWORLD EXE</a>)',
-              r'\\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD-Windows.zip\\g<2>',
+              r'\g<1>https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD-Windows.zip\g<2>',
               html, count=1
           )
           start = "<!-- WARWORLD GODOT BETA LINKS START -->"
@@ -251,7 +251,7 @@ jobs:
           {start}
           <a class="btn alt" href="./beta/" target="_blank" rel="noopener">▶ Jouer à la bêta Godot 4 (HTML)</a>
           <a class="btn alt" href="https://github.com/Boubaa86/Dust-siege-FPS/releases/latest/download/WARWORLD-Web.zip" target="_blank" rel="noopener">⬇ Télécharger la version HTML (ZIP)</a>
-          <span class="download-note">Build natif ${{os.environ["BUILD_NUMBER"]}} · APK et HTML publiés après validation automatique.</span>
+          <span class="download-note">Build natif {os.environ["BUILD_NUMBER"]} · APK et HTML publiés après validation automatique.</span>
           {end}'''
           if marker not in html:
               raise SystemExit("Hub download button not found; refusing to publish without Hub links.")
