@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://warworld-engine-studio.onrender.com/schemas/wproj-v1.schema.json",
+  "title": "WARWORLD ENGINE STUDIO Project",
+  "type": "object",
+  "required": ["format", "formatVersion", "engine", "project", "scene", "assets", "settings"],
+  "properties": {
+    "format": { "const": "warworld-engine-project" },
+    "formatVersion": { "const": 1 },
+    "engine": {
+      "type": "object",
+      "required": ["name", "runtime"],
+      "properties": {
+        "name": { "const": "WARWORLD ENGINE STUDIO" },
+        "runtime": { "const": "proprietary" },
+        "minimumEditorVersion": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "project": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdWith": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "scene": {
+      "type": "object",
+      "required": ["format", "version", "objects"],
+      "properties": {
+        "format": { "enum": ["indie-engine-scene", "warworld-engine-scene"] },
+        "version": { "type": "integer", "minimum": 1 },
+        "objects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type", "position", "rotation", "scale"],
+            "properties": {
+              "name": { "type": "string" },
+              "type": { "enum": ["cube", "sphere", "cylinder", "tree", "light", "model"] },
+              "sourceFile": { "type": ["string", "null"] },
+              "position": { "$ref": "#/$defs/vec3" },
+              "rotation": { "$ref": "#/$defs/vec3" },
+              "scale": { "$ref": "#/$defs/vec3" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "assets": { "type": "array" },
+    "settings": { "type": "object" }
+  },
+  "$defs": {
+    "vec3": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }, { "type": "number" }],
+      "minItems": 3,
+      "maxItems": 3
+    }
+  },
+  "additionalProperties": true
+}
