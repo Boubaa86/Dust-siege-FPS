@@ -2910,4 +2910,107 @@ setUi();
  };
 })();
 </script>
+
+<script id="warworld-live-command-center-v1">
+(()=>{'use strict';
+if(window.__wwLiveCommandCenter)return;window.__wwLiveCommandCenter=true;
+const style=document.createElement('style');
+style.textContent=`
+#menu .ww-menu-groups{width:min(760px,100%);display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:2px 0 8px}
+#menu .ww-menu-group{min-width:0;padding:11px;border:1px solid #d9a44166;border-radius:13px;background:linear-gradient(145deg,#1b211aee,#0c100dee);box-shadow:0 8px 22px #0006}
+#menu .ww-menu-group h2{margin:0 0 8px;color:#e6bd67;font:800 12px Arial,sans-serif;letter-spacing:1.6px;text-align:left}
+#menu .ww-menu-group .ww-menu-items{display:grid;grid-template-columns:1fr;gap:7px}
+#menu .ww-menu-group button{width:100%;min-height:42px;margin:0!important;padding:9px 10px!important;border-radius:9px!important;transform:none!important;text-align:left;font-size:14px!important;letter-spacing:.5px!important;background:#f3e6cf12!important;border:1px solid #d9a44155!important;color:#f3e6cf!important}
+#menu .ww-menu-group button:active{background:#d9a441!important;color:#1a1208!important}
+#wwHQPanel,#wwCommanderPanel{position:fixed;inset:0;z-index:2147482500;display:none;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:#030806ed}
+#wwHQCard,#wwCommanderCard{width:min(560px,96vw);max-height:88dvh;overflow:auto;padding:18px;border:1px solid #d9a44199;border-radius:16px;background:linear-gradient(145deg,#1b241b,#090d0b);color:#f3e6cf;font-family:Arial,sans-serif;box-shadow:0 18px 55px #000b}
+#wwHQCard h2,#wwCommanderCard h2{margin:0 0 12px;color:#e6bd67;letter-spacing:2px}
+.ww-hq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ww-hq-stat{padding:12px;background:#ffffff0b;border:1px solid #d9a44144;border-radius:10px}
+.ww-hq-stat small{display:block;color:#b5bcae;font-size:10px;letter-spacing:1px;margin-bottom:6px}
+.ww-hq-stat b{font-size:20px;color:#fff}
+#wwHQCard button,#wwCommanderCard button{font:700 13px Arial,sans-serif;letter-spacing:.5px;transform:none;border-radius:9px;padding:10px 13px;margin:8px 6px 0 0}
+#wwCommanderAdvice{padding:14px;border-radius:10px;background:#ffffff0b;border:1px solid #d9a44155;line-height:1.55;white-space:pre-wrap}
+`;
+document.head.appendChild(style);
+const menu=document.getElementById('menu');if(!menu)return;
+const groupsRoot=document.createElement('div');groupsRoot.className='ww-menu-groups';groupsRoot.id='wwMenuGroups';
+const definitions=[
+ ['PERSONNALISATION','avb','arsb','dsWardrobeOpen'],
+ ['BOUTIQUES','dsShopOpen','wwStoreOpen','pmb','dnb'],
+ ['COMMUNAUTÉ','wwSocialOpen','wwFeedbackOpen'],
+ ['QG & COMMANDEMENT','wwHQOpen','wwCommanderOpen'],
+ ['PARAMÈTRES','stb']
+];
+const groupEls=new Map();
+for(const [title,...ids] of definitions){
+ const section=document.createElement('section');section.className='ww-menu-group';
+ const heading=document.createElement('h2');heading.textContent=title;
+ const items=document.createElement('div');items.className='ww-menu-items';
+ section.append(heading,items);groupsRoot.append(section);groupEls.set(title,{section,items,ids});
+}
+const modes=document.getElementById('modes');
+if(modes&&modes.parentNode===menu)modes.insertAdjacentElement('afterend',groupsRoot);else menu.appendChild(groupsRoot);
+function placeButtons(){
+ for(const [title,g] of groupEls){
+  for(const id of g.ids){const b=document.getElementById(id);if(b&&b.parentNode!==g.items)g.items.appendChild(b)}
+  g.section.style.display=g.items.children.length?'block':'none';
+ }
+}
+placeButtons();
+const observer=new MutationObserver(()=>placeButtons());observer.observe(menu,{childList:true,subtree:true});
+function panel(id,title,inner){
+ let p=document.getElementById(id);if(p)return p;
+ p=document.createElement('div');p.id=id;p.innerHTML='<section id="'+id.replace('Panel','Card')+'"><h2>'+title+'</h2>'+inner+'</section>';
+ document.body.appendChild(p);return p;
+}
+const hq=panel('wwHQPanel','QUARTIER GÉNÉRAL','<div id="wwHQStats" class="ww-hq-grid"></div><p id="wwHQMission" style="line-height:1.5;color:#d9d4c6"></p><button id="wwHQRefresh">ACTUALISER</button><button id="wwHQClose">RETOUR</button>');
+function readStats(){
+ const d=window.savedD||window.__dsSaveData||{};
+ const n=(v)=>Number.isFinite(Number(v))?Math.max(0,Number(v)):0;
+ const stats=[
+ ['CRÉDITS',n(d.bank??d.money??localStorage.getItem('dsMoney'))+' crédits'],
+ ['NIVEAU',n(d.level??d.rank??localStorage.getItem('dsLevel'))||1],
+ ['XP',n(d.xp??d.experience??localStorage.getItem('dsXP'))],
+ ['ÉLIMINATIONS',n(d.kills??d.totalKills??localStorage.getItem('dsKills'))],
+ ['PARTIES',n(d.matches??d.games??localStorage.getItem('dsMatches'))],
+ ['SECRETS',Array.isArray(d.dsSecrets)?d.dsSecrets.length:0]
+ ];
+ document.getElementById('wwHQStats').innerHTML=stats.map(([k,v])=>'<div class="ww-hq-stat"><small>'+k+'</small><b>'+String(v)+'</b></div>').join('');
+ const mission=document.getElementById('wwHQMission');
+ mission.textContent='ORDRE DU QG : équipe ton soldat, choisis une opération et termine une partie pour faire progresser ton profil. Les statistiques affichées dépendent des données enregistrées localement sur cet appareil.';
+}
+document.getElementById('wwHQClose').onclick=()=>hq.style.display='none';
+document.getElementById('wwHQRefresh').onclick=readStats;
+const commander=panel('wwCommanderPanel','COMMANDANT TACTIQUE','<div id="wwCommanderAdvice">Analyse de la situation…</div><button id="wwCommanderSpeak">🔊 LIRE L’ORDRE</button><button id="wwCommanderClose">RETOUR</button>');
+function advice(){
+ const m=typeof mode!=='undefined'?String(mode):'survie';
+ const w=typeof wave!=='undefined'?Number(wave):0;
+ const health=typeof hp!=='undefined'?Number(hp):100;
+ const tips=[];
+ if(health<35)tips.push('ALERTE SANTÉ : cherche un couvert et utilise une trousse de soin si tu en possèdes une.');
+ else tips.push('SANTÉ : conserve un couvert proche et évite de rester immobile.');
+ if(m==='extraction')tips.push('MISSION EXTRACTION : termine les vagues puis rejoins la zone d’extraction sans te laisser encercler.');
+ else if(m==='totalwar')tips.push('GUERRE TOTALE : avance avec prudence et sécurise les secteurs un par un.');
+ else if(m==='training')tips.push('ENTRAÎNEMENT : travaille la précision et les tirs à la tête avant de passer à un mode difficile.');
+ else if(m==='survie'||m==='survieplus'||m==='blitz')tips.push('SURVIE : garde tes distances, surveille les flancs et recharge entre deux vagues.');
+ else tips.push('OPÉRATION : observe les adversaires, adapte ton arme à la distance et reste mobile.');
+ tips.push('SITUATION : '+m.toUpperCase()+' · VAGUE '+w+' · VIE '+Math.round(health)+'%.');
+ return 'CENTRE DE COMMANDEMENT — ORDRE TACTIQUE\n\n'+tips.join('\n\n');
+}
+document.getElementById('wwCommanderClose').onclick=()=>commander.style.display='none';
+document.getElementById('wwCommanderSpeak').onclick=()=>{
+ const text=document.getElementById('wwCommanderAdvice').textContent;
+ if(!('speechSynthesis' in window)){document.getElementById('wwCommanderAdvice').textContent=text+'\n\nLecture vocale non prise en charge par ce navigateur.';return}
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='fr-FR';utterance.rate=.94;window.speechSynthesis.speak(utterance);
+};
+const hqBtn=document.createElement('button');hqBtn.id='wwHQOpen';hqBtn.type='button';hqBtn.textContent='🏢 QUARTIER GÉNÉRAL';hqBtn.className='ww-menu-action';
+const aiBtn=document.createElement('button');aiBtn.id='wwCommanderOpen';aiBtn.type='button';aiBtn.textContent='🧠 COMMANDANT TACTIQUE';aiBtn.className='ww-menu-action';
+groupEls.get('QG & COMMANDEMENT').items.append(hqBtn,aiBtn);
+hqBtn.onclick=()=>{readStats();hq.style.display='flex'};
+aiBtn.onclick=()=>{document.getElementById('wwCommanderAdvice').textContent=advice();commander.style.display='flex'};
+placeButtons();
+})();
+</script>
+
 </body></html>
