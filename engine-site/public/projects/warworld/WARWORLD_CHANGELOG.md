@@ -1,0 +1,17 @@
+# WARWORLD_CHANGELOG
+
+## TITAN ENGINE integration baseline — 2026-12-06
+
+- Imported an exact, unmodified snapshot of the WARWORLD browser client from `dust-siege-hub/warworld-download.html` on the `main` branch.
+- Added a versioned Titan project manifest identifying the original repository, branch, path, Git blob SHA and byte size.
+- Preserved the original browser architecture (HTML + Three.js + Supabase + WARWORLD API); no replacement demo was created.
+- Copied the existing root `v20_login_fix.js` patch next to the imported client.
+- Added a Titan source workspace for inspection, local editing/export and isolated preview.
+- No production game file, server, database, economy, account or public deployment was modified by this integration.
+
+## Not yet implemented
+
+- Native execution of WARWORLD inside Titan C++ runtime.
+- Full Unity 6 or Godot source project migration; the repository contains a Godot Web export, but this is a compiled export, not the original editable project source.
+- Recovery of missing local patch scripts referenced by the source HTML.
+- End-to-end gameplay and multiplayer regression tests.
