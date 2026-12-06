@@ -31,9 +31,9 @@ jobs:
           game_path = "warworld-v26.2-index.html"
           with open(game_path, encoding="utf-8") as f:
               html = f.read()
-          match = re.search(r"WW\\s*/\\s*V([0-9]+(?:\\.[0-9]+)*)", html)
+          match = re.search(r"WW\s*/\s*V([0-9]+(?:\.[0-9]+)*)", html)
           if not match:
-              match = re.search(r"WARWORLD\\s+V([0-9]+(?:\\.[0-9]+)*)", html, re.I)
+              match = re.search(r"WARWORLD\s+V([0-9]+(?:\.[0-9]+)*)", html, re.I)
           if not match:
               raise SystemExit("Impossible de détecter la version WARWORLD dans le fichier du jeu.")
           version = match.group(1)
@@ -69,7 +69,7 @@ jobs:
           data["releases"] = releases[:30]
           with open(path, "w", encoding="utf-8") as f:
               json.dump(data, f, ensure_ascii=False, indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
 
       - name: Publier l’historique sur le Hub
@@ -81,5 +81,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dust-siege-hub/notes-mise-a-jour.json
-          git commit -m "docs(hub): notes WARWORLD V$(grep -oE 'WW[[:space:]]*/[[:space:]]*V[0-9]+(\\.[0-9]+)?' warworld-v26.2-index.html | head -1 | sed -E 's/.*V//')"
+          git commit -m "docs(hub): notes WARWORLD V$(grep -oE 'WW[[:space:]]*/[[:space:]]*V[0-9]+(\.[0-9]+)?' warworld-v26.2-index.html | head -1 | sed -E 's/.*V//')"
           git push
