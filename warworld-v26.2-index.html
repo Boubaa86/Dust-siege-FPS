@@ -477,7 +477,7 @@ for(let i=0;i<grassCount;i++){
  const hue=.225+R()*.065,sat=.38+R()*.3,light=.2+R()*.13;
  mesh.setColorAt(slot,new T.Color().setHSL(hue,sat,light));
 }
-for(const mesh of grassPatches){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();}
+for(const mesh of grassPatches){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;if(typeof mesh.computeBoundingSphere==='function')mesh.computeBoundingSphere();else mesh.frustumCulled=false;}
 // Petites fleurs sauvages espacées : elles enrichissent le sol sans multiplier les appels de rendu.
 const wildflowerCount=wwMobile?64:210;
 const flowerStemMat=new T.MeshStandardMaterial({color:0x66833c,roughness:1});
