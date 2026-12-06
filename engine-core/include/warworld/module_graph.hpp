@@ -99,6 +99,6 @@ public:
         }
         return {std::move(order), {}};
     }
-\n};
+};
 
 } // namespace titan
