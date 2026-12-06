@@ -444,3 +444,88 @@ canvas.addEventListener('mousemove',e=>{
 
 byId('new').onclick=clearScene;
 byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCaptureHistory();});
+
+
+/* TITAN ↔ WARWORLD project source workspace.
+   This edits a local copy of the real web client; it does not claim native runtime migration. */
+(()=>{
+ const $id=id=>document.getElementById(id);
+ const editor=$id('ww-source-editor');
+ if(!editor)return;
+ const SOURCE='/projects/warworld/warworld.html';
+ const MANIFEST='/projects/warworld/warworld.project.json';
+ const status=$id('ww-project-status');
+ const stats=$id('ww-source-stats');
+ const report=$id('ww-dependency-report');
+ const preview=$id('ww-game-preview');
+ let original='';
+ let manifest=null;
+ const say=(node,message)=>{if(node)node.textContent=message};
+ async function loadManifest(){
+  try{
+   const r=await fetch(MANIFEST,{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   manifest=await r.json();
+   say($id('ww-project-meta'),manifest.name+' · '+manifest.source.repository+' · '+manifest.source.branch+':'+manifest.source.path+' · '+manifest.source.bytes.toLocaleString('fr-FR')+' octets');
+  }catch(e){say($id('ww-project-meta'),'Métadonnées indisponibles : '+e.message)}
+ }
+ async function loadSource(){
+  say(status,'Récupération du client WARWORLD depuis le workspace TITAN…');
+  try{
+   if(!manifest)await loadManifest();
+   const r=await fetch(SOURCE,{cache:'no-store'});
+   if(!r.ok)throw new Error('HTTP '+r.status);
+   original=await r.text();
+   editor.value=original;
+   say(status,'Client WARWORLD chargé. Copie locale prête à être inspectée et modifiée.');
+   updateStats();
+   validateDependencies();
+  }catch(e){say(status,'Échec du chargement : '+e.message)}
+ }
+ function updateStats(){
+  const value=editor.value||'';
+  say(stats,value.length.toLocaleString('fr-FR')+' caractères · '+new Blob([value]).size.toLocaleString('fr-FR')+' octets · '+(value===original?'source originale inchangée':'copie modifiée non publiée'));
+ }
+ function validateDependencies(){
+  const value=editor.value||'';
+  const tags=[...value.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"']+)["'][^>]*>/gi)].map(x=>x[1]);
+  const local=tags.filter(x=>! /^(?:https?:)?\/\//i.test(x)&&! /^(?:data:|blob:)/i.test(x));
+  const missing=local.filter(x=>!['v20_login_fix.js'].includes(x));
+  const lines=[
+   'Scripts externes : '+(tags.length-local.length),
+   'Dépendances locales : '+local.length,
+   'Script local présent dans le snapshot Titan : v20_login_fix.js',
+   missing.length?'Références locales non retrouvées lors de l’audit : '+missing.join(', '):'Aucune dépendance locale non résolue détectée.'
+  ];
+  say(report,lines.join('\n'));
+  return {local,missing};
+ }
+ function downloadCopy(){
+  if(!editor.value){say(status,'Charge le code avant de l’exporter.');return}
+  const blob=new Blob([editor.value],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='WARWORLD-TITAN-workcopy.html';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  say(status,'Copie HTML exportée sur ton appareil. Le dépôt original n’a pas été modifié.');
+ }
+ $id('ww-load-source')?.addEventListener('click',loadSource);
+ $id('ww-check-source')?.addEventListener('click',()=>{if(!editor.value){say(status,'Charge le code avant la vérification.');return}const result=validateDependencies();say(status,'Vérification terminée : '+result.local.length+' script(s) local(aux), '+result.missing.length+' référence(s) à retrouver.')});
+ $id('ww-download-source')?.addEventListener('click',downloadCopy);
+ $id('ww-reset-source')?.addEventListener('click',()=>{if(!original){loadSource();return}editor.value=original;updateStats();validateDependencies();say(status,'Copie réinitialisée depuis le snapshot GitHub.')});
+ editor.addEventListener('input',updateStats);
+ $id('ww-run-preview')?.addEventListener('click',()=>{
+  if(!editor.value){say(status,'Charge le code avant de lancer l’aperçu.');return}
+  const blob=new Blob([editor.value],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  preview.dataset.blobUrl&&URL.revokeObjectURL(preview.dataset.blobUrl);
+  preview.dataset.blobUrl=url;preview.src=url;preview.hidden=false;
+  say(status,'Aperçu lancé dans un cadre isolé. Authentification persistante et certaines API peuvent être limitées par le sandbox.');
+ });
+ $id('ww-stop-preview')?.addEventListener('click',()=>{
+  preview.src='about:blank';preview.hidden=true;
+  if(preview.dataset.blobUrl)URL.revokeObjectURL(preview.dataset.blobUrl);
+  delete preview.dataset.blobUrl;say(status,'Aperçu arrêté.');
+ });
+ loadManifest();
+})();
+
