@@ -56,3 +56,14 @@ Ces ajouts sont des systèmes de gameplay procéduraux sur le prototype WebGL. I
 ## État de production
 
 Ces systèmes rendent les ressources utiles au-delà du premier abri. Le projet reste un prototype WebGL évolutif : assets de production, animation squelettique, audio, monde détaillé, IA avancée et builds natifs Android/PC restent à réaliser.
+
+
+# WILD FRONTIER — Version 0.8.0
+
+## Quête d’expédition persistante
+
+- La première expédition devient une vraie progression en quatre étapes : construire l’abri, installer le feu, cuisiner un repas, puis le consommer.
+- Les objectifs et la barre de progression se mettent à jour après chaque action.
+- Le feu de camp est désormais débloqué après la construction de l’abri.
+- L’étape de quête est enregistrée et restaurée avec la sauvegarde, y compris pour les anciennes parties.
+- Une fois l’expédition terminée, le jeu encourage l’exploration libre.
