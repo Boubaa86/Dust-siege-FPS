@@ -11,7 +11,7 @@ int main(){
  CharacterPreset c{"char-1","Scout","body",{{"head","helmet"}},{}};
  c.validate(lib); c.parts.push_back({"head","helmet"}); assert(fails([&]{c.validate(lib);}));
  c.parts={{"head","missing"}}; assert(fails([&]{c.validate(lib);}));
- assets::ImportedMesh m; m.positions={0,0,0,1,0,0,0,1,0}; m.indices={0,1,2};
+ titan::assets::ImportedMesh m; m.positions={0,0,0,1,0,0,0,1,0}; m.indices={0,1,2};
  auto report=analyze_mesh(m); assert(report.vertices==3&&report.triangles==1&&report.has_bounds);
  m.indices={0,0,2}; assert(analyze_mesh(m).degenerate_triangles==1);
  MarketplaceListing listing{"listing-1","body","seller-1","CC-BY-4.0",0,false};
