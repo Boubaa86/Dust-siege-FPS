@@ -1,0 +1,13 @@
+{
+  "name":"TITAN: WILD FRONTIER",
+  "short_name":"Wild Frontier",
+  "description":"Exploration, survie douce et construction dans un monde ouvert.",
+  "lang":"fr",
+  "start_url":"./index.html",
+  "scope":"./",
+  "display":"standalone",
+  "orientation":"landscape",
+  "background_color":"#0b1713",
+  "theme_color":"#10251e",
+  "icons":[{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
