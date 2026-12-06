@@ -25,6 +25,7 @@ var avatar_yaw := 0.0
 var selected_weapon := "rifle"
 var social_list: VBoxContainer
 var social_peer_id := ""
+var menu_cinematic_soldier: Node3D
 
 func _ready() -> void:
     _build_menu()
@@ -98,6 +99,7 @@ func _build_menu() -> void:
     subtitle.add_theme_font_size_override("font_size", 12)
     subtitle.add_theme_color_override("font_color", CYAN)
     body.add_child(subtitle)
+    _build_menu_cinematic(body)
 
     body.add_child(_make_briefing())
     body.add_child(_make_intel())
@@ -134,14 +136,10 @@ func _build_menu() -> void:
     actions.add_theme_constant_override("h_separation", 8)
     actions.add_theme_constant_override("v_separation", 8)
     body.add_child(actions)
-    _add_action(actions, "🪖  MODIFIER MON AVATAR", "avatar")
-    _add_action(actions, "🔫  ARSENAL", "arsenal")
+    _add_action(actions, "🪖  VESTIAIRE & ARSENAL", "loadout")
+    _add_action(actions, "🛍  BOUTIQUES & CARRIÈRE", "shops")
+    _add_action(actions, "👥  COMMUNAUTÉ", "community")
     _add_action(actions, "⚙  PARAMÈTRES", "settings")
-    _add_action(actions, "💎  BOUTIQUE PREMIUM", "premium")
-    _add_action(actions, "❤  SOUTENIR LE JEU", "support")
-    _add_action(actions, "🛍  BOUTIQUE WARWORLD", "store")
-    _add_action(actions, "👥  AMIS & MESSAGES", "social")
-    _add_action(actions, "✉  ENVOYER UN COMMENTAIRE", "feedback")
 
     _build_account(body)
     section_panel = PanelContainer.new()
@@ -316,6 +314,24 @@ func _add_action(parent: HFlowContainer, caption: String, section: String) -> vo
     parent.add_child(button)
 
 func _open_section(section: String) -> void:
+    var preferred_tab := 0
+    if section == "arsenal":
+        preferred_tab = 1
+    elif section == "premium":
+        preferred_tab = 1
+    elif section == "support":
+        preferred_tab = 2
+    elif section == "career":
+        preferred_tab = 3
+    elif section == "feedback":
+        preferred_tab = 1
+    if section in ["avatar", "arsenal"]:
+        section = "loadout"
+    elif section in ["store", "premium", "support", "career"]:
+        section = "shops"
+    elif section in ["social", "feedback"]:
+        section = "community"
+
     section_panel.visible = true
     for child in section_panel.get_children():
         child.queue_free()
@@ -323,20 +339,21 @@ func _open_section(section: String) -> void:
     box.add_theme_constant_override("separation", 12)
     section_panel.add_child(box)
     var heading := Label.new()
-    var names := {"avatar":"🪖  MON AVATAR", "arsenal":"🔫  ATELIER D’ARMES", "settings":"⚙  PARAMÈTRES", "premium":"💎  BOUTIQUE PREMIUM", "support":"❤  SOUTENIR WARWORLD", "store":"🛍  BOUTIQUE WARWORLD", "social":"👥  AMIS & MESSAGES", "feedback":"✉  COMMENTAIRES", "real_world":"🌍  REAL WORLD · CHOISIR UN LIEU"}
+    var names := {
+        "loadout":"🪖  VESTIAIRE & ARSENAL",
+        "shops":"🛍  BOUTIQUES & CARRIÈRE",
+        "community":"👥  COMMUNAUTÉ WARWORLD",
+        "settings":"⚙  PARAMÈTRES",
+        "real_world":"🌍  REAL WORLD · CHOISIR UN LIEU"
+    }
     heading.text = str(names.get(section, "WARWORLD"))
     heading.add_theme_font_size_override("font_size", 25)
     heading.add_theme_color_override("font_color", GOLD)
     box.add_child(heading)
-    match section:
-        "avatar": _build_avatar_panel(box)
-        "arsenal": _build_arsenal_panel(box)
-        "settings": _build_settings_panel(box)
-        "store": _build_store_panel(box)
-        "social": _build_social_panel(box)
-        "feedback": _build_feedback_panel(box)
-        "real_world": _build_real_world_panel(box)
-        "premium", "support": _build_payment_info(box, section)
+    if not _build_grouped_tabs(box, section, preferred_tab):
+        match section:
+            "settings": _build_settings_panel(box)
+            "real_world": _build_real_world_panel(box)
     var back := Button.new()
     back.text = "← RETOUR AU MENU"
     back.custom_minimum_size.y = 48
@@ -344,6 +361,153 @@ func _open_section(section: String) -> void:
     box.add_child(back)
     if is_instance_valid(menu_scroll):
         menu_scroll.call_deferred("ensure_control_visible", section_panel)
+
+func _build_grouped_tabs(parent: VBoxContainer, section: String, preferred_tab: int = 0) -> bool:
+    var definitions: Array = []
+    match section:
+        "loadout":
+            definitions = [
+                {"key":"avatar", "title":"VESTIAIRE"},
+                {"key":"arsenal", "title":"ARSENAL"}
+            ]
+        "shops":
+            definitions = [
+                {"key":"store", "title":"BOUTIQUE"},
+                {"key":"premium", "title":"PREMIUM"},
+                {"key":"support", "title":"SOUTENIR"},
+                {"key":"career", "title":"CARRIÈRE"}
+            ]
+        "community":
+            definitions = [
+                {"key":"social", "title":"AMIS & MESSAGES"},
+                {"key":"feedback", "title":"COMMENTAIRES"}
+            ]
+        _:
+            return false
+    var tabs := TabContainer.new()
+    tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    tabs.custom_minimum_size = Vector2(0, 360)
+    parent.add_child(tabs)
+    for definition in definitions:
+        var scroll := ScrollContainer.new()
+        scroll.name = str(definition.title)
+        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+        scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+        var content := VBoxContainer.new()
+        content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        content.add_theme_constant_override("separation", 10)
+        scroll.add_child(content)
+        tabs.add_child(scroll)
+        match str(definition.key):
+            "avatar": _build_avatar_panel(content)
+            "arsenal": _build_arsenal_panel(content)
+            "store": _build_store_panel(content)
+            "premium", "support": _build_payment_info(content, str(definition.key))
+            "career": _build_progression_panel(content)
+            "social": _build_social_panel(content)
+            "feedback": _build_feedback_panel(content)
+        tabs.set_tab_title(tabs.get_tab_count() - 1, str(definition.title))
+    tabs.current_tab = clampi(preferred_tab, 0, tabs.get_tab_count() - 1)
+    return true
+
+func _build_progression_panel(parent: VBoxContainer) -> void:
+    var profile: Dictionary = ProfileStore.profile
+    var level := int(profile.get("level", 1))
+    var xp := int(profile.get("xp", 0))
+    var credits := int(profile.get("currency", 0))
+    _add_section_text(parent, "CARRIÈRE DU SOLDAT · Niveau %d · %d XP · %d crédits" % [level, xp, credits])
+    var progress: Dictionary = ProgressionManager.get_daily_progress()
+    _add_daily_challenge(parent, "ÉLIMINATIONS DU JOUR", int(progress.get("kills", 0)), 10, "150 XP + 100 crédits", progress)
+    _add_daily_challenge(parent, "OPÉRATIONS TERMINÉES", int(progress.get("matches", 0)), 2, "100 XP + 75 crédits", progress)
+    _add_daily_challenge(parent, "MISSIONS TACTIQUES", int(progress.get("operations", 0)), 1, "200 XP + 125 crédits", progress)
+    _add_section_text(parent, "Les défis se réinitialisent chaque jour. Les scores et récompenses en ligne restent soumis à la sauvegarde du serveur.")
+
+func _add_daily_challenge(parent: VBoxContainer, title: String, current: int, goal: int, reward: String, progress: Dictionary) -> void:
+    var panel := PanelContainer.new()
+    _style_panel(panel)
+    parent.add_child(panel)
+    var box := VBoxContainer.new()
+    panel.add_child(box)
+    var heading := Label.new()
+    heading.text = title
+    heading.add_theme_color_override("font_color", GOLD)
+    box.add_child(heading)
+    var detail := Label.new()
+    detail.text = "%d / %d  ·  Récompense : %s" % [mini(current, goal), goal, reward]
+    detail.add_theme_color_override("font_color", MUTED)
+    box.add_child(detail)
+    var bar := ProgressBar.new()
+    bar.min_value = 0.0
+    bar.max_value = float(goal)
+    bar.value = float(mini(current, goal))
+    bar.show_percentage = false
+    bar.custom_minimum_size.y = 12
+    box.add_child(bar)
+    if current >= goal:
+        var done := Label.new()
+        done.text = "✓ DÉFI TERMINÉ"
+        done.add_theme_color_override("font_color", CYAN)
+        box.add_child(done)
+
+func _build_menu_cinematic(parent: VBoxContainer) -> void:
+    var panel := PanelContainer.new()
+    panel.custom_minimum_size = Vector2(0, 148)
+    _style_panel(panel)
+    parent.add_child(panel)
+    var viewport_container := SubViewportContainer.new()
+    viewport_container.custom_minimum_size = Vector2(0, 138)
+    viewport_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    viewport_container.stretch = true
+    panel.add_child(viewport_container)
+    var viewport := SubViewport.new()
+    viewport.size = Vector2i(720, 260)
+    viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+    viewport.transparent_bg = true
+    viewport_container.add_child(viewport)
+    var stage := Node3D.new()
+    viewport.add_child(stage)
+    var camera := Camera3D.new()
+    camera.position = Vector3(0, 1.35, 4.7)
+    camera.look_at(Vector3(0, 1.0, 0))
+    stage.add_child(camera)
+    var light := DirectionalLight3D.new()
+    light.rotation_degrees = Vector3(-28, -24, 0)
+    light.light_energy = 1.5
+    stage.add_child(light)
+    var rim := OmniLight3D.new()
+    rim.position = Vector3(-2, 1.6, 1.5)
+    rim.light_color = CYAN
+    rim.light_energy = 0.75
+    stage.add_child(rim)
+    menu_cinematic_soldier = Node3D.new()
+    menu_cinematic_soldier.name = "MenuCinematicSoldier"
+    stage.add_child(menu_cinematic_soldier)
+    var model_path := "res://assets/imported/assets/dust_siege_soldat.glb"
+    if ResourceLoader.exists(model_path):
+        var packed := load(model_path) as PackedScene
+        if packed:
+            var model := packed.instantiate() as Node3D
+            if model:
+                model.rotation.x = -PI * 0.5
+                menu_cinematic_soldier.add_child(model)
+                SoldierAnimation.attach(model)
+    else:
+        var body := MeshInstance3D.new()
+        var capsule := CapsuleMesh.new()
+        capsule.radius = 0.35
+        capsule.height = 1.85
+        body.mesh = capsule
+        body.position.y = 0.95
+        var material := StandardMaterial3D.new()
+        material.albedo_color = Color("#526b3b")
+        material.roughness = 0.85
+        body.material_override = material
+        menu_cinematic_soldier.add_child(body)
+
+func _process(delta: float) -> void:
+    if is_instance_valid(menu_cinematic_soldier):
+        menu_cinematic_soldier.rotate_y(delta * 0.16)
 
 func _add_section_text(parent: VBoxContainer, value: String) -> void:
     var label := Label.new()
