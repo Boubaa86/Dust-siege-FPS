@@ -39,3 +39,12 @@ Inventory scenes, scripts, textures, models, animations, audio, input bindings, 
 
 ## Definition of done
 Source implementation + documented API/data ownership + unit and integration tests + passing CI + sample project/asset + compatibility check + accurate UI status. A schema, mockup, button, external link or placeholder model is not completion.
+
+
+## First implemented workbench milestone (v0)
+- Native GLB parser: GLB v2 container/chunk validation, embedded BIN parsing, mesh POSITION extraction, optional NORMAL and TEXCOORD_0 extraction, indexed and non-indexed triangle lists, material index validation, accessor bounds checks. Unsupported: sparse accessors, external buffers, non-triangle modes, compressed extensions, full node transforms, skinning/animation payload decoding and texture transcoding.
+- Asset library: local asset records with SHA-256, format, license, provenance, source path, basic statistics and searchable tags. Browser persistence is local to the current device; no cloud sync yet.
+- Character Creator: validated modular preset referencing a body asset and unique attachment slots; browser preview can assemble the selected GLB source files for the current session. It is not yet a rigging/skin-weight retargeting system.
+- Titan AI 3D Generator: provider-neutral request schema and artifact acceptance gate. The browser currently exports a generation request JSON; no generation provider or API credential is configured, so it does not claim to generate a mesh yet.
+- Marketplace: local draft listings with redistribution-license allowlist and matching license/provenance checks. Public publishing, seller accounts, payments, moderation and download hosting are not implemented.
+- Realism Lab: actual geometry statistics from loaded Three.js meshes (vertices, triangles, degenerate triangles, UV presence, material count and bounds). It does not yet score textures, topology quality beyond degenerates, lighting, animation, GPU cost or subjective photorealism.
