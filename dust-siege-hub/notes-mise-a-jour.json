@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "68",
+      "date": "06/12/2026",
+      "title": "Mise à jour WARWORLD V68",
+      "details": [
+        "fix(warworld): expose cloud session safely to extension scripts"
+      ]
+    },
+    {
       "version": "67",
       "date": "6 décembre 2026",
       "title": "Correction du constructeur d’interface",
