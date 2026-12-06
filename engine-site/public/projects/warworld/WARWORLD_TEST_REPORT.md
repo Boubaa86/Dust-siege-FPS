@@ -37,3 +37,11 @@ Source retrieval and structural inspection passed. Runtime tests are **not yet p
 - [ ] The newest Titan-branch Godot build must finish after the `weapon_fx.gd` fix.
 - [ ] Install and test the WARWORLD APK on a real Android device and the Windows build on a PC.
 - [ ] Test all 18 modes, maps, combat, economy, auth, multiplayer, APC, drone and admin workflows end-to-end.
+
+## Publication safety and latest builds
+
+- [x] Latest Titan-branch native build run 47661290620: JavaScript validation, Godot 4.3 project import, Windows x64 export, Android ARM64 export and APK signature/alignment checks all passed.
+- [x] Confirmed its GitHub Release creation step returned 403 (Resource not accessible by integration); subsequent Hub production checkout/publish steps were skipped. The public Hub was not changed by this run.
+- [x] Changed the workflow so future pushes cannot publish to the Hub. Publication now requires a manual workflow dispatch with publish_to_hub=true.
+- [ ] New safe build run 47661696255 is queued; it is configured not to publish on push.
+- [ ] Latest Titan companion APK workflow 47661551881 is still building at report time.
