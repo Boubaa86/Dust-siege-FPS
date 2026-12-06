@@ -261,28 +261,45 @@ window.dsShowFatalError=function(title,detail){
 <script id="warworld-v37-startup-guard">
 (()=>{
   if(window.__wwV37Guard)return;window.__wwV37Guard=true;
-  let startupError='';
-  addEventListener('error',e=>{if(!window.__wwMainReady)startupError=String(e.message||'Erreur JavaScript')},true);
-  addEventListener('unhandledrejection',e=>{if(!window.__wwMainReady)startupError=String(e.reason&&e.reason.message||e.reason||'Erreur asynchrone')});
+  let startupError='',startupDetail='';
+  const record=(label,err,extra)=>{
+    if(window.__wwMainReady)return;
+    const e=err&&err.error?err.error:err;
+    startupError=String((e&&e.message)||label||'Erreur JavaScript');
+    const parts=[label||'Erreur',startupError];
+    if(e&&e.stack)parts.push(String(e.stack));
+    if(err&&err.filename)parts.push('Fichier : '+err.filename);
+    if(err&&err.lineno)parts.push('Ligne : '+err.lineno+' ; colonne : '+(err.colno||0));
+    if(extra)parts.push(extra);
+    startupDetail=parts.join('\\n');
+    window.__wwStartupDiagnostics=startupDetail;
+  };
+  addEventListener('error',e=>{
+    if(e.target&&e.target!==window){
+      const src=e.target.src||e.target.href||e.target.currentSrc||'ressource inconnue';
+      record('Échec de chargement',null,'Ressource : '+src);
+    }else record('Erreur JavaScript',e);
+  },true);
+  addEventListener('unhandledrejection',e=>record('Promesse rejetée',e.reason));
   const showFallback=()=>{
     if(window.__wwMainReady||document.getElementById('ww-v37-recovery'))return;
     const menu=document.getElementById('menu'),modes=document.getElementById('modes');
     if(!menu||!modes)return;
     const panel=document.createElement('section');panel.id='ww-v37-recovery';
-    panel.style.cssText='position:fixed;z-index:100000;inset:10px 10px auto;max-height:42vh;overflow:auto;padding:12px;border:1px solid #d9a441;background:#17120df2;color:#fff;border-radius:12px;font:14px Arial;box-shadow:0 8px 30px #000b';
-    panel.innerHTML='<b style="color:#e7bd69">WARWORLD — MODE DE SECOURS</b><p style="margin:7px 0">Le moteur 3D ne s’est pas initialisé. Les menus restent accessibles ; le lancement des parties attend la réparation du moteur.</p><div id="ww-v37-error" style="font-size:11px;color:#ffcf9c;overflow-wrap:anywhere"></div><button id="ww-v37-retry" style="font-size:14px;padding:8px 14px">RECHARGER LE JEU</button><button id="ww-v37-close" style="font-size:14px;padding:8px 14px">FERMER</button>';
-    panel.querySelector('#ww-v37-error').textContent=startupError?'Erreur détectée : '+startupError:'Aucun détail d’erreur transmis par le navigateur.';
+    panel.style.cssText='position:fixed;z-index:100000;inset:10px 10px auto;max-height:58vh;overflow:auto;padding:12px;border:1px solid #d9a441;background:#17120df2;color:#fff;border-radius:12px;font:14px Arial;box-shadow:0 8px 30px #000b';
+    panel.innerHTML='<b style="color:#e7bd69">WARWORLD — MODE DE SECOURS</b><p style="margin:7px 0">Le moteur 3D ne s’est pas initialisé. Les menus restent accessibles ; le lancement des parties attend la réparation du moteur.</p><div id="ww-v37-error" style="font-size:11px;color:#ffcf9c;overflow-wrap:anywhere"></div><details style="margin:8px 0"><summary style="cursor:pointer;color:#9be7f3">Détail technique</summary><pre id="ww-v37-detail" style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;color:#ddd"></pre><button id="ww-v37-copy" style="font-size:12px;padding:7px">COPIER LE DIAGNOSTIC</button></details><button id="ww-v37-retry" style="font-size:14px;padding:8px 14px">RECHARGER LE JEU</button><button id="ww-v37-close" style="font-size:14px;padding:8px 14px">FERMER</button>';
+    panel.querySelector('#ww-v37-error').textContent='Erreur détectée : '+(startupError||'aucun message transmis');
+    panel.querySelector('#ww-v37-detail').textContent=startupDetail||'Le navigateur n’a pas transmis de détail. Vérifier le chargement des scripts et la disponibilité de WebGL.';
     document.body.appendChild(panel);
+    panel.querySelector('#ww-v37-copy').onclick=()=>{const t=startupDetail||'Aucun détail transmis';if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>{panel.querySelector('#ww-v37-copy').textContent='COPIÉ'}).catch(()=>{});};
     panel.querySelector('#ww-v37-retry').onclick=()=>location.reload();
     panel.querySelector('#ww-v37-close').onclick=()=>panel.remove();
-    const entries=[
-      ['SURVIE','survie','🪖'],['BLITZ','blitz','⚡'],['CONTRÔLE DE ZONE','zone','📍'],['INFECTION','zombie','🧟'],['CAMPAGNE','camp','🎖'],['BOSS RUSH','boss','💀'],['DUEL','pvp','⚔️'],['ARÈNE','arena','🏟️'],['COOP','coop','🤝'],['COOP SERVEUR','coopS','🛰'],['PARCOURS','parcours','🏁'],['CRÉATIF','creative','🛠'],['REAL WORLD','realworld','🌍']
-    ];
+    const entries=[['SURVIE','survie','🪖'],['BLITZ','blitz','⚡'],['CONTRÔLE DE ZONE','zone','📍'],['INFECTION','zombie','🧟'],['CAMPAGNE','camp','🎖'],['BOSS RUSH','boss','💀'],['DUEL','pvp','⚔️'],['ARÈNE','arena','🏟️'],['COOP','coop','🤝'],['COOP SERVEUR','coopS','🛰'],['PARCOURS','parcours','🏁'],['CRÉATIF','creative','🛠'],['REAL WORLD','realworld','🌍']];
     entries.forEach(([label,key,emoji])=>{
       if(modes.querySelector('[data-ww-fallback="'+key+'"]'))return;
       const b=document.createElement('button');b.className='mc';b.dataset.wwFallback=key;
       b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>Mode disponible après le démarrage du moteur 3D</small></span>';
-      b.onclick=()=>{const msg=document.getElementById('ww-v37-recovery');if(msg){msg.querySelector('p').textContent='Mode choisi : '+label+'. Le moteur 3D doit être rétabli avant de lancer une partie.'}};
+      b.onclick=()=>{const msg=document.getElementById('ww-v37-recovery');if(msg)msg.querySelector('p').textContent='Mode choisi : '+label+'. Le moteur 3D doit être rétabli avant de lancer une partie.'};
       modes.appendChild(b);
     });
     const settings=document.getElementById('stb');
