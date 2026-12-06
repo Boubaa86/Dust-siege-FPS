@@ -32,11 +32,12 @@ if(BUILD_TESTING)
   add_executable(titan-glb-importer-tests tests/glb_importer_tests.cpp)
   add_executable(titan-asset-workbench-tests tests/asset_workbench_tests.cpp)
   add_executable(titan-mesh-processing-tests tests/mesh_processing_tests.cpp)
+  add_executable(titan-physics-world-tests tests/physics_world_tests.cpp)
 
   set(WARWORLD_TEST_TARGETS
       warworld-scene-tests warworld-prefab-tests warworld-asset-tests
       warworld-scanner-tests warworld-renderer-tests warworld-math-tests
-      warworld-physics-tests warworld-render-types-tests titan-module-graph-tests titan-asset-metadata-tests titan-glb-importer-tests titan-asset-workbench-tests titan-mesh-processing-tests)
+      warworld-physics-tests warworld-render-types-tests titan-module-graph-tests titan-asset-metadata-tests titan-glb-importer-tests titan-asset-workbench-tests titan-mesh-processing-tests titan-physics-world-tests)
 
   foreach(target IN LISTS WARWORLD_TEST_TARGETS)
     target_include_directories(${target} PRIVATE include)
