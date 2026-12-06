@@ -4,7 +4,8 @@
 - [x] **Scene Graph v1** — entities, IDs, transforms, hierarchy, typed components and validation.
 - [x] **Scene Editing API v1** — create, reparent, add component and safe/cascade removal.
 - [x] **Component Metadata v1** — built-in component descriptors and defaults.
-- [ ] **Prefab System** — reusable entity templates, instances and overrides.
+- [x] **Prefab System v1** — versioned .wprefab format, graph validation, serialization, deterministic instance IDs and transactional instantiation.
+- [ ] **Asset Pipeline** — asset IDs, import metadata, dependency graph, content hashing and cache invalidation.
 - [ ] **Renderer** — proprietary render pipeline and material system over low-level graphics APIs; no third-party game engine.
 - [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
 - [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
