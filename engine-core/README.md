@@ -1,6 +1,6 @@
-# WARWORLD ENGINE STUDIO — Native Engine Core
+# TITAN ENGINE — Native Core
 
-Independent C++20 engine foundation. It does not embed or require Godot, Unity or Unreal.
+Independent C++20 engine foundation. The historical `warworld` C++ namespace and executable names are retained temporarily for backward compatibility while the Titan migration proceeds. It does not embed or require Godot, Unity or Unreal.
 
 ## Implemented milestones
 - Project core: .wproj parsing and validation.
@@ -27,7 +27,7 @@ ctest --test-dir build --output-on-failure
 
 On Windows, the executable is normally in build/Release/warworld-engine.exe.
 
-## Important status
+## TITAN ENGINE — current technical status
 The Vulkan layer currently initializes a GPU device and graphics command pool. It is **not yet a frame renderer**. There is no swapchain, shader pipeline, GPU mesh upload, material rendering, lighting/shadows, editor viewport, full rigid-body simulation, animation runtime, audio engine, scripting VM or native game packaging yet. These remain explicit roadmap milestones.
 
 The CPU rasterizer is a reference implementation, not a real-time GPU renderer. Collision queries are not a full rigid-body simulator. The asset scanner indexes files but does not yet decode/convert their contents.
