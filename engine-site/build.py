@@ -45,6 +45,9 @@ with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
         path = SITE / name
         if path.is_file():
             archive.write(path, Path("EngineStudio") / name)
+    for path in sorted((SITE / "projects" / "warworld" / "godot4").rglob("*")):
+        if path.is_file() and ".godot" not in path.parts and "builds" not in path.parts:
+            archive.write(path, Path("EngineStudio/projects/warworld/godot4") / path.relative_to(SITE / "projects" / "warworld" / "godot4"))
     archive.writestr("EngineStudio/README.txt", README)
     archive.writestr("EngineStudio/sample-scene.json", SAMPLE_SCENE)
 
