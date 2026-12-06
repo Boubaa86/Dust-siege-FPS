@@ -27,6 +27,12 @@ jobs:
       - name: Build
         run: cmake --build build/engine-core --parallel 2
       - name: Run tests
-        env:
-          VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
-        run: ctest --test-dir build/engine-core --output-on-failure
+        run: |
+          ICD="$(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -iname '*lvp*.json' -print -quit)"
+          if [ -n "$ICD" ]; then
+            echo "Using software Vulkan ICD: $ICD"
+            export VK_ICD_FILENAMES="$ICD"
+          else
+            echo "No lavapipe ICD found; Vulkan smoke test will report unavailable hardware."
+          fi
+          ctest --test-dir build/engine-core --output-on-failure
