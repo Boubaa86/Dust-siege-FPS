@@ -59,6 +59,7 @@ public:
         std::vector<std::string> stack;
         std::vector<std::string> order;
         order.reserve(modules.size());
+        std::string cycle_error;
 
         std::function<bool(const ModuleDescriptor&)> visit =
             [&](const ModuleDescriptor& module) -> bool {
@@ -80,7 +81,7 @@ public:
                                 cycle += *it;
                             }
                             cycle += " -> " + dependency;
-                            error_ = "Module dependency cycle: " + cycle;
+                            if (cycle_error.empty()) cycle_error = "Module dependency cycle: " + cycle;
                         }
                         return false;
                     }
@@ -91,17 +92,13 @@ public:
                 return true;
             };
 
-        error_.clear();
         for (const auto& module : modules) {
             if (!visit(module)) {
-                return {{}, error_.empty() ? "Invalid module dependency graph" : error_};
+                return {{}, cycle_error.empty() ? "Invalid module dependency graph" : cycle_error};
             }
         }
         return {std::move(order), {}};
     }
-
-private:
-    inline static thread_local std::string error_;
-};
+\n};
 
 } // namespace titan
