@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "67",
+      "date": "6 décembre 2026",
+      "title": "Correction du constructeur d’interface",
+      "details": [
+        "Correction du script Historique des parties qui appelait mkOv hors de sa portée JavaScript.",
+        "Le script récupère désormais explicitement le constructeur depuis window.mkOv avant de créer ses panneaux.",
+        "Les fonctionnalités d’historique, de classement et les autres menus sont conservés.",
+        "Le fichier du Hub est synchronisé avec le jeu V67."
+      ],
+      "note": "Ce correctif traite l’erreur « mkOv is not defined ». Vérifier le lancement en jeu après la fin du déploiement."
+    },
+    {
       "version": "66",
       "date": "6 décembre 2026",
       "title": "Correction de la variable playing",
