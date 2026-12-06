@@ -11,6 +11,7 @@ Independent C++20 engine foundation. It does not embed or require another game e
 - **Asset Database v1:** stable asset IDs, paths, types, content fingerprints, import settings and dependency graph validation; atomic upserts and safe removal.
 - **Asset Scanner v1:** recursive project file scan, extension-based asset classification, stable path IDs, content fingerprints, generated-folder exclusions and preservation of import settings.
 - **CPU Rasterizer v0:** deterministic triangle rasterization, barycentric color/depth interpolation, depth testing and PPM image output for headless reference tests.
+- **Native CLI:** inspect and validate projects, or scan a project folder into a reusable asset database.
 
 ## Build
 Requires CMake 3.20+, a C++20 compiler and nlohmann-json 3.11+ (for example via vcpkg on Windows).
@@ -21,6 +22,7 @@ cmake --build build --config Release
 ctest --test-dir build --output-on-failure
 ./build/warworld-engine --inspect path/to/MyGame.wproj
 ./build/warworld-engine --validate path/to/MyGame.wproj
+./build/warworld-engine --scan-assets path/to/MyGame .engine-cache/assets.json
 ```
 
 On Windows, run the executable from `build/Release/warworld-engine.exe`.
