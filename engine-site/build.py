@@ -39,7 +39,7 @@ SAMPLE_SCENE = """{
 """
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-FILES = ("index.html", "app.js", "icon.svg", "manifest.webmanifest", "sw.js", "projects/warworld/warworld.html", "projects/warworld/v20_login_fix.js", "projects/warworld/warworld.project.json", "projects/warworld/WARWORLD_CHANGELOG.md", "projects/warworld/WARWORLD_TEST_REPORT.md", "projects/warworld/TITAN_INTEGRATION_REPORT.md", "projects/warworld/godot4-combat-core/titan.project.json")
+FILES = ("index.html", "app.js", "warworld-mission-studio.js", "icon.svg", "manifest.webmanifest", "sw.js", "projects/warworld/warworld.html", "projects/warworld/v20_login_fix.js", "projects/warworld/warworld.project.json", "projects/warworld/WARWORLD_CHANGELOG.md", "projects/warworld/WARWORLD_TEST_REPORT.md", "projects/warworld/TITAN_INTEGRATION_REPORT.md", "projects/warworld/godot4-combat-core/titan.project.json")
 with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     for name in FILES:
         path = SITE / name
