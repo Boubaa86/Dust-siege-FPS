@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "genre": [
     "adventure",
     "survival",
@@ -67,10 +67,13 @@
     "persistent campfire crafting station",
     "cooked meal inventory and cooking recipe",
     "consumable meals restore stamina",
-    "campfire flame and dynamic point light"
+    "campfire flame and dynamic point light",
+    "four-stage persistent expedition quest",
+    "quest objective and progress HUD",
+    "quest state save migration"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "AAA production foundation — inventory, crafting and cooking prototype systems, not release",
+  "status": "AAA production foundation — crafting, cooking and structured quest progression prototype, not release",
   "aaaTarget": true,
   "aaaComplete": false,
   "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
