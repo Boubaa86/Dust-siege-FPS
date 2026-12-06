@@ -45,3 +45,9 @@ Source retrieval and structural inspection passed. Runtime tests are **not yet p
 - [x] Changed the workflow so future pushes cannot publish to the Hub. Publication now requires a manual workflow dispatch with publish_to_hub=true.
 - [ ] New safe build run 47661696255 is queued; it is configured not to publish on push.
 - [ ] Latest Titan companion APK workflow 47661551881 is still building at report time.
+
+- [x] Confirmed `/api/admin/player-feedback` exists in the current WARWORLD backend and is protected by `requireDeveloper`.
+- [x] Added the feedback panel to the Titan-branch Admin Studio page without replacing its existing top Control Center or owner-console links.
+- [ ] Admin inline-JavaScript syntax check is queued in workflow run 47662001441.
+- [x] Latest TITAN ENGINE Android companion APK build completed successfully (run 47661551881; artifact 15992567150; 1,494,942 bytes).
+- [ ] Live Admin Console service deploys from `main`, not `warworld-engine-studio`; the new feedback panel is staged on the Titan branch and has not been pushed to production.
