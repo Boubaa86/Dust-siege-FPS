@@ -29,3 +29,13 @@ Cette version améliore les fondations du prototype WebGL. Elle ne constitue pas
 ## État de production
 
 Ces ajouts sont des systèmes de gameplay procéduraux sur le prototype WebGL. Ils ne remplacent pas encore un rig de personnage professionnel, des animations mocap, des assets AAA ou des exécutables natifs Android/PC.
+
+
+# WILD FRONTIER — Version 0.6.0
+
+## Faune plus vivante
+
+- Les cerfs détectent désormais l'approche du joueur.
+- À proximité, ils s'éloignent en accélérant au lieu de continuer leur promenade tranquillement.
+- Leur déplacement reste borné à la zone de jeu.
+- Expressions d'animation clarifiées pour éviter toute ambiguïté de parsing JavaScript.
