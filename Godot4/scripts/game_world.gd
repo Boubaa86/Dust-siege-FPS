@@ -4,6 +4,14 @@ extends Node3D
 const PLAYER_SCENE := preload("res://scenes/player.tscn")
 const TARGET_SCRIPT := preload("res://scripts/target_dummy.gd")
 const ENEMY_SCENE := preload("res://scenes/enemy.tscn")
+const APC_SCRIPT := preload("res://scripts/apc_vehicle.gd")
+const DESTRUCTIBLE_SCRIPT := preload("res://scripts/destructible_prop.gd")
+const SQUAD_SCRIPT := preload("res://scripts/squad_ally.gd")
+const DRONE_SCRIPT := preload("res://scripts/recon_drone.gd")
+const SECRET_CACHE_SCRIPT := preload("res://scripts/secret_cache.gd")
+const TACTICAL_HUD_SCRIPT := preload("res://scripts/tactical_hud.gd")
+const KILLCAM_SCRIPT := preload("res://scripts/killcam_controller.gd")
+const BATTLE_AUDIO_SCRIPT := preload("res://scripts/battle_audio.gd")
 var mode_id := "training"
 var map_id := "forest"
 var player
@@ -33,6 +41,18 @@ var remote_players: Dictionary = {}
 var remote_enemies: Dictionary = {}
 var remote_player_animations: Dictionary = {}
 var remote_enemy_animations: Dictionary = {}
+var vehicle: VehicleBody3D
+var vehicle_camera: Camera3D
+var mounted_vehicle := false
+var drone: Node3D
+var drone_button: Button
+var apc_button: Button
+var drone_controls_panel: Control
+var vehicle_controls_panel: Control
+var killcam_controller: Node
+var battle_audio: Node
+var replay_samples: Array[Transform3D] = []
+var replay_sample_timer := 0.0
 
 func _ready() -> void:
     mode_id = str(get_tree().root.get_meta("selected_mode", "training"))
@@ -45,9 +65,15 @@ func _ready() -> void:
         _build_environment()
     if mode_id == "parkour":
         _build_parkour_course()
+    _install_battle_audio()
     _spawn_player()
+    _spawn_apc()
+    _place_secret_caches()
     _make_targets()
     _build_hud()
+    killcam_controller = Node.new()
+    killcam_controller.set_script(KILLCAM_SCRIPT)
+    add_child(killcam_controller)
     _connect_mode_network()
 
 func _build_environment() -> void:
@@ -194,6 +220,7 @@ func _make_barriers() -> void:
     for i in range(6):
         for side in [-1, 1]:
             var body := StaticBody3D.new()
+            body.set_script(DESTRUCTIBLE_SCRIPT)
             body.position = Vector3(float(side) * 7.2, 0.7, 7.0 + i * 5.2)
             add_child(body)
             var mesh := MeshInstance3D.new()
@@ -374,11 +401,10 @@ func _tick_parkour() -> void:
         elif is_instance_valid(mission_label):
             mission_label.text = "PARCOURS · POINT DE CONTRÔLE %d/%d" % [parkour_checkpoint + 1, parkour_points.size()]
 
-func _submit_match_result() -> void:
+func _submit_match_result(bonus_xp: int = 0, bonus_credits: int = 0) -> void:
     if match_recorded or NetworkService.access_token.is_empty():
         return
     match_recorded = true
-    var duration := maxi(0, int(Time.get_unix_time_from_system()) - match_started_at)
     var result: Dictionary = await NetworkService.api_post("/score", {
         "id":NetworkService.user_id,
         "name":str(ProfileStore.profile.get("display_name", "Soldat")),
@@ -391,8 +417,8 @@ func _submit_match_result() -> void:
     if cloud_result.ok:
         var payload: Dictionary = cloud_result.get("data", {})
         var cloud: Dictionary = payload.get("data", {})
-        cloud["bank"] = int(cloud.get("bank", 0)) + mission_kills * 5
-        cloud["xp"] = int(cloud.get("xp", 0)) + mission_kills * 100
+        cloud["bank"] = int(cloud.get("bank", 0)) + mission_kills * 5 + bonus_credits
+        cloud["xp"] = int(cloud.get("xp", 0)) + mission_kills * 100 + bonus_xp
         cloud["best"] = maxi(int(cloud.get("best", 0)), mission_kills * 100)
         cloud["bestWave"] = maxi(int(cloud.get("bestWave", 0)), wave_number)
         cloud["games"] = int(cloud.get("games", 0)) + 1
@@ -403,6 +429,14 @@ func _submit_match_result() -> void:
             ProfileStore.profile["xp"] = int(cloud["xp"])
             ProfileStore.profile["best_score"] = int(cloud["best"])
             ProfileStore.save_profile()
+        else:
+            ProfileStore.add_local_xp(bonus_xp)
+            ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + bonus_credits
+            ProfileStore.save_profile()
+    else:
+        ProfileStore.add_local_xp(bonus_xp)
+        ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + bonus_credits
+        ProfileStore.save_profile()
 
 
 func _make_desert_props() -> void:
@@ -623,6 +657,7 @@ func _spawn_wave_targets(count: int) -> void:
                 uniform.albedo_color = Color(0.19, 0.25, 0.18) if mode_id != "boss_rush" else Color(0.42, 0.29, 0.12)
                 uniform.roughness = 0.94
                 body_mesh.material_override = uniform
+        target.add_to_group("warworld_targets")
         target.position = spawn_position
         if mode_id == "boss_rush":
             target.scale = Vector3(2.2, 2.2, 2.2)
@@ -652,12 +687,19 @@ func _complete_mission() -> void:
     if mission_complete:
         return
     mission_complete = true
-    var xp_reward := mission_kills * 100
-    ProfileStore.add_local_xp(xp_reward)
+    var daily_reward: Dictionary = ProgressionManager.record_match(mode_id, mission_kills)
+    var bonus_xp := int(daily_reward.get("xp", 0))
+    var bonus_credits := int(daily_reward.get("credits", 0))
+    var xp_reward := mission_kills * 100 + bonus_xp
     if NetworkService.access_token.is_empty():
-        ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + mission_kills * 5
+        ProfileStore.add_local_xp(xp_reward)
+        ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + mission_kills * 5 + bonus_credits
         ProfileStore.save_profile()
-    _submit_match_result()
+    else:
+        ProfileStore.add_local_xp(mission_kills * 100)
+        _submit_match_result(bonus_xp, bonus_credits)
+    if is_instance_valid(battle_audio):
+        battle_audio.call("play_radio_ping")
     if is_instance_valid(mission_label):
         mission_label.text = "MISSION ACCOMPLIE · %d éliminations · +%d XP" % [mission_kills, xp_reward]
 
@@ -677,9 +719,196 @@ func _spawn_player() -> void:
     player = PLAYER_SCENE.instantiate()
     player.position = Vector3(0, 3 if mode_id == "real_world" else 1, 4)
     add_child(player)
+    player.add_to_group("player")
     if mode_id == "real_world":
         player.set_physics_process(false)
     player.health_changed.connect(_on_player_health_changed)
+    player.player_died.connect(_on_player_died)
+    if mode_id in ["survival", "campaign", "special_ops", "extraction", "total_war", "coop", "server_coop", "extreme_survival"]:
+        for index in range(2):
+            var ally := CharacterBody3D.new()
+            ally.set_script(SQUAD_SCRIPT)
+            ally.name = "SquadAlly%d" % (index + 1)
+            ally.position = Vector3(-2.2 if index == 0 else 2.2, 1.0, 6.5)
+            add_child(ally)
+            ally.call("configure", player)
+
+func _spawn_apc() -> void:
+    vehicle = VehicleBody3D.new()
+    vehicle.name = "WARWORLD_APC"
+    vehicle.set_script(APC_SCRIPT)
+    vehicle.position = Vector3(9.0, 1.1, 6.0)
+    add_child(vehicle)
+    vehicle_camera = Camera3D.new()
+    vehicle_camera.name = "APCChaseCamera"
+    vehicle_camera.position = Vector3(0.0, 3.6, 7.2)
+    vehicle_camera.rotation_degrees = Vector3(-13.0, 0.0, 0.0)
+    vehicle_camera.current = false
+    vehicle.add_child(vehicle_camera)
+
+func _install_battle_audio() -> void:
+    battle_audio = Node.new()
+    battle_audio.name = "BattleAudio"
+    battle_audio.set_script(BATTLE_AUDIO_SCRIPT)
+    add_child(battle_audio)
+
+func _place_secret_caches() -> void:
+    var found: Array = ProfileStore.profile.get("found_secrets", [])
+    var locations := [
+        Vector3(-22.0, 0.2, -24.0),
+        Vector3(24.0, 0.2, -17.0),
+        Vector3(-27.0, 0.2, 27.0)
+    ]
+    for index in range(locations.size()):
+        var cache_id := "%s_cache_%d" % [map_id, index + 1]
+        if found.has(cache_id):
+            continue
+        var cache := Area3D.new()
+        cache.set_script(SECRET_CACHE_SCRIPT)
+        cache.set("cache_id", cache_id)
+        cache.position = locations[index]
+        add_child(cache)
+        cache.connect("discovered", Callable(self, "_on_secret_discovered"))
+
+func _on_secret_discovered(cache_id: String) -> void:
+    var found: Array = ProfileStore.profile.get("found_secrets", [])
+    if found.has(cache_id):
+        return
+    found.append(cache_id)
+    ProfileStore.profile["found_secrets"] = found
+    ProfileStore.profile["currency"] = int(ProfileStore.profile.get("currency", 0)) + 75
+    ProfileStore.add_local_xp(125)
+    ProfileStore.save_profile()
+    if is_instance_valid(battle_audio):
+        battle_audio.call("play_secret_found")
+    if is_instance_valid(mission_label):
+        mission_label.text = "CACHE SECRET DÉCOUVERT · +125 XP · +75 CRÉDITS"
+
+func _on_player_died() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(killcam_controller):
+        return
+    var camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+    if camera and replay_samples.size() >= 4:
+        killcam_controller.call("play", replay_samples.duplicate(), camera, status_label)
+    replay_samples.clear()
+
+func _toggle_vehicle() -> void:
+    if not is_instance_valid(player) or not is_instance_valid(vehicle) or not is_instance_valid(vehicle_camera):
+        return
+    if is_instance_valid(drone):
+        _toggle_drone()
+    var player_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+    mounted_vehicle = not mounted_vehicle
+    if mounted_vehicle:
+        if player_camera:
+            player_camera.current = false
+        player.set_physics_process(false)
+        player.visible = false
+        vehicle_camera.make_current()
+        vehicle_controls_panel.visible = true
+        apc_button.text = "SORTIR APC"
+    else:
+        vehicle_camera.current = false
+        player.global_position = vehicle.global_position + Vector3(2.4, 1.0, 0.0)
+        player.visible = true
+        player.set_physics_process(true)
+        if player_camera:
+            player_camera.make_current()
+        vehicle_controls_panel.visible = false
+        apc_button.text = "PILOTER APC"
+
+func _toggle_drone() -> void:
+    if not is_instance_valid(player):
+        return
+    if is_instance_valid(drone):
+        drone.call("deactivate")
+        drone.queue_free()
+        drone = null
+        player.set_physics_process(true)
+        var player_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+        if player_camera:
+            player_camera.make_current()
+        drone_controls_panel.visible = false
+        drone_button.text = "DRONE"
+        return
+    if mounted_vehicle:
+        _toggle_vehicle()
+    var scout := Node3D.new()
+    scout.set_script(DRONE_SCRIPT)
+    scout.global_position = player.global_position + Vector3(0.0, 8.0, 0.0)
+    add_child(scout)
+    drone = scout
+    player.set_physics_process(false)
+    var player_camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+    if player_camera:
+        player_camera.current = false
+    scout.call("activate")
+    drone_controls_panel.visible = true
+    drone_button.text = "RETOUR PILOTE"
+
+func _set_drone_control(control_name: String, pressed: bool) -> void:
+    if is_instance_valid(drone):
+        drone.call("set_control", control_name, pressed)
+
+func _set_vehicle_input(action: String, pressed: bool) -> void:
+    if pressed:
+        Input.action_press(action)
+    else:
+        Input.action_release(action)
+
+func _make_hold_button(parent: GridContainer, caption: String, action: String, vehicle_control: bool) -> void:
+    var button := Button.new()
+    button.text = caption
+    button.custom_minimum_size = Vector2(62, 42)
+    if vehicle_control:
+        button.button_down.connect(_set_vehicle_input.bind(action, true))
+        button.button_up.connect(_set_vehicle_input.bind(action, false))
+    else:
+        button.button_down.connect(_set_drone_control.bind(action, true))
+        button.button_up.connect(_set_drone_control.bind(action, false))
+    parent.add_child(button)
+
+func _build_drone_controls(root: Control) -> void:
+    drone_controls_panel = PanelContainer.new()
+    drone_controls_panel.visible = false
+    drone_controls_panel.anchor_left = 1.0
+    drone_controls_panel.anchor_top = 1.0
+    drone_controls_panel.anchor_right = 1.0
+    drone_controls_panel.anchor_bottom = 1.0
+    drone_controls_panel.offset_left = -228
+    drone_controls_panel.offset_top = -240
+    drone_controls_panel.offset_right = -12
+    drone_controls_panel.offset_bottom = -112
+    root.add_child(drone_controls_panel)
+    var grid := GridContainer.new()
+    grid.columns = 3
+    drone_controls_panel.add_child(grid)
+    _make_hold_button(grid, "↑", "forward", false)
+    _make_hold_button(grid, "↖", "left", false)
+    _make_hold_button(grid, "↓", "back", false)
+    _make_hold_button(grid, "→", "right", false)
+    _make_hold_button(grid, "ALT +", "up", false)
+    _make_hold_button(grid, "ALT −", "down", false)
+
+func _build_vehicle_controls(root: Control) -> void:
+    vehicle_controls_panel = PanelContainer.new()
+    vehicle_controls_panel.visible = false
+    vehicle_controls_panel.anchor_left = 1.0
+    vehicle_controls_panel.anchor_top = 1.0
+    vehicle_controls_panel.anchor_right = 1.0
+    vehicle_controls_panel.anchor_bottom = 1.0
+    vehicle_controls_panel.offset_left = -228
+    vehicle_controls_panel.offset_top = -240
+    vehicle_controls_panel.offset_right = -12
+    vehicle_controls_panel.offset_bottom = -112
+    root.add_child(vehicle_controls_panel)
+    var grid := GridContainer.new()
+    grid.columns = 2
+    vehicle_controls_panel.add_child(grid)
+    _make_hold_button(grid, "AVANCER", "vehicle_forward", true)
+    _make_hold_button(grid, "RECULER", "vehicle_reverse", true)
+    _make_hold_button(grid, "GAUCHE", "vehicle_left", true)
+    _make_hold_button(grid, "DROITE", "vehicle_right", true)
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
@@ -715,6 +944,33 @@ func _build_hud() -> void:
     health_label.position = Vector2(18, 90)
     health_label.text = "SANTÉ 100 / 100"
     root.add_child(health_label)
+
+    var tactical := Control.new()
+    tactical.set_script(TACTICAL_HUD_SCRIPT)
+    tactical.anchor_left = 1.0
+    tactical.anchor_right = 1.0
+    tactical.offset_left = -184
+    tactical.offset_right = -8
+    tactical.offset_top = 8
+    tactical.offset_bottom = 184
+    root.add_child(tactical)
+    tactical.call("configure", player)
+
+    apc_button = Button.new()
+    apc_button.text = "PILOTER APC"
+    apc_button.position = Vector2(18, 122)
+    apc_button.custom_minimum_size = Vector2(124, 42)
+    root.add_child(apc_button)
+    apc_button.pressed.connect(_toggle_vehicle)
+
+    drone_button = Button.new()
+    drone_button.text = "DRONE"
+    drone_button.position = Vector2(150, 122)
+    drone_button.custom_minimum_size = Vector2(104, 42)
+    root.add_child(drone_button)
+    drone_button.pressed.connect(_toggle_drone)
+    _build_drone_controls(root)
+    _build_vehicle_controls(root)
 
     var fire := Button.new()
     fire.text = "TIR"
@@ -959,6 +1215,15 @@ func _on_network_status(online: bool, message: String) -> void:
         status_label.text = "WARWORLD · " + str(GameCatalog.get_mode(mode_id).name).to_upper() + " · " + message
 
 func _process(delta: float) -> void:
+    replay_sample_timer += delta
+    if replay_sample_timer >= 0.12:
+        replay_sample_timer = 0.0
+        if is_instance_valid(player) and not mounted_vehicle and not is_instance_valid(drone):
+            var camera := player.get_node_or_null("CameraPivot/Camera3D") as Camera3D
+            if camera and camera.current:
+                replay_samples.append(camera.global_transform)
+                if replay_samples.size() > 32:
+                    replay_samples.pop_front()
     if mode_id in ["zone_control", "total_war", "extraction"] and not mission_complete:
         _tick_objective(delta)
     if mode_id == "parkour" and not mission_complete:
