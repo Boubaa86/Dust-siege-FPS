@@ -34,6 +34,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Synchronize browser modules into the Render source archive
+        run: |
+          python scripts/sync-warworld-render-archive.py
+          if ! git diff --quiet -- WARWORLD-V25-Historique-Render-Postgres.zip; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add WARWORLD-V25-Historique-Render-Postgres.zip
+            git commit -m "build: sync WARWORLD modules into Render archive"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
       - name: Audit all HTML pages, JavaScript, local references, archive and gateway smoke test
         run: python scripts/audit-warworld-repo.py
       - name: Check mobile performance and accessibility safeguards
