@@ -130,6 +130,71 @@ struct Scene {
         }
     }
 
+    Entity& create_entity(const std::string& id, const std::string& entity_name, const std::string& parent_id = {}) {
+        if (id.empty() || entity_name.empty()) throw std::runtime_error("Entity id and name are required");
+        if (std::any_of(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == id; }))
+            throw std::runtime_error("Duplicate entity id: " + id);
+        if (!parent_id.empty() && std::none_of(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == parent_id; }))
+            throw std::runtime_error("Cannot create entity: parent does not exist: " + parent_id);
+        Entity entity;
+        entity.id = id;
+        entity.name = entity_name;
+        entity.parent = parent_id;
+        entities.push_back(std::move(entity));
+        return entities.back();
+    }
+
+    void reparent(const std::string& entity_id, const std::string& new_parent_id = {}) {
+        auto child = std::find_if(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == entity_id; });
+        if (child == entities.end()) throw std::runtime_error("Entity not found: " + entity_id);
+        if (entity_id == new_parent_id) throw std::runtime_error("An entity cannot parent itself");
+        if (!new_parent_id.empty()) {
+            auto parent = std::find_if(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == new_parent_id; });
+            if (parent == entities.end()) throw std::runtime_error("Parent not found: " + new_parent_id);
+            const Entity* current = &(*parent);
+            while (current) {
+                if (current->id == entity_id) throw std::runtime_error("Reparenting would create a hierarchy cycle");
+                if (current->parent.empty()) break;
+                auto next = std::find_if(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == current->parent; });
+                current = next == entities.end() ? nullptr : &(*next);
+            }
+        }
+        child->parent = new_parent_id;
+    }
+
+    void remove_entity(const std::string& entity_id, bool remove_children = false) {
+        if (std::none_of(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == entity_id; }))
+            throw std::runtime_error("Entity not found: " + entity_id);
+        if (!remove_children && std::any_of(entities.begin(), entities.end(), [&](const Entity& e) { return e.parent == entity_id; }))
+            throw std::runtime_error("Cannot remove entity while it has children");
+        if (!remove_children) {
+            entities.erase(std::remove_if(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == entity_id; }), entities.end());
+            return;
+        }
+        std::set<std::string> doomed{entity_id};
+        bool changed = true;
+        while (changed) {
+            changed = false;
+            for (const auto& entity : entities) {
+                if (!entity.parent.empty() && doomed.count(entity.parent) && !doomed.count(entity.id)) {
+                    doomed.insert(entity.id);
+                    changed = true;
+                }
+            }
+        }
+        entities.erase(std::remove_if(entities.begin(), entities.end(), [&](const Entity& e) { return doomed.count(e.id) != 0; }), entities.end());
+    }
+
+    void add_component(const std::string& entity_id, const std::string& component_type, const Json& properties = Json::object()) {
+        auto entity = std::find_if(entities.begin(), entities.end(), [&](const Entity& e) { return e.id == entity_id; });
+        if (entity == entities.end()) throw std::runtime_error("Entity not found: " + entity_id);
+        if (component_type.empty()) throw std::runtime_error("Component type cannot be empty");
+        if (!properties.is_object()) throw std::runtime_error("Component properties must be a JSON object");
+        if (std::any_of(entity->components.begin(), entity->components.end(), [&](const Component& c) { return c.type == component_type; }))
+            throw std::runtime_error("Component already exists: " + component_type);
+        entity->components.push_back({component_type, properties});
+    }
+
     Json to_json() const {
         Json nodes = Json::array();
         for (const auto& entity : entities) {
