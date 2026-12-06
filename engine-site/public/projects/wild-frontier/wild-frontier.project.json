@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "genre": [
     "adventure",
     "survival",
@@ -53,10 +53,16 @@
     "camera obstruction avoidance",
     "shelter collision",
     "visibility and focus auto-pause",
-    "bounded wildlife roaming"
+    "bounded wildlife roaming",
+    "animated third-person locomotion",
+    "arm and leg gait animation",
+    "sprint stamina and regeneration",
+    "berry energy recovery",
+    "stamina HUD",
+    "corrected movement input expression"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "AAA production foundation — hardened prototype, not release",
+  "status": "AAA production foundation — gameplay systems expanded, prototype not release",
   "aaaTarget": true,
   "aaaComplete": false,
   "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
