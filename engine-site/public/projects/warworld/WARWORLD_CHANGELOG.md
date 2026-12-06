@@ -15,3 +15,8 @@
 - Full Unity 6 or Godot source project migration; the repository contains a Godot Web export, but this is a compiled export, not the original editable project source.
 - Recovery of missing local patch scripts referenced by the source HTML.
 - End-to-end gameplay and multiplayer regression tests.
+
+- Imported the isolated Godot 4.3 migration source into Titan: project settings, three scenes, GDScript gameplay/network/profile modules, asset import utility and export presets.
+- Added a Titan Godot source browser/editor with dependency-reference inspection and single-file export.
+- Added a separate downloadable Godot source archive to the Titan build pipeline.
+- Added the missing `target_dummy.gd` dependency to the Godot migration source on the original project branch; it implements local target health and destruction only.
