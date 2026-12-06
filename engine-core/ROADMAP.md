@@ -8,7 +8,8 @@
 - [x] **Asset Database v1** — stable asset IDs, metadata, dependency graph validation, atomic upserts and safe removal.
 - [x] **Asset Scanner v1** — recursive scan, type classification, stable path IDs, content fingerprints and generated-folder exclusions.
 - [ ] **Asset Importers** — model/texture/audio decoders, import presets, content cache and hot reload.
-- [ ] **Renderer** — proprietary render pipeline and material system over low-level graphics APIs; no third-party game engine.
+- [x] **CPU Rasterizer v0** — reference triangle rasterization, color/depth interpolation, depth testing and PPM output.
+- [ ] **GPU Renderer** — camera transforms, clipping, indexed meshes, materials, shaders, lighting and native GPU backend.
 - [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
 - [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
 - [ ] **Scripting** — documented engine API, sandboxed runtime and visual graph editor.
