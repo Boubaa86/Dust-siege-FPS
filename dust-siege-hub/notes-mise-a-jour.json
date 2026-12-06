@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "66",
+      "date": "06/12/2026",
+      "title": "Mise à jour WARWORLD V66",
+      "details": [
+        "fix(warworld): avoid cross-script playing reference in news widget"
+      ]
+    },
+    {
       "version": "65",
       "date": "6 décembre 2026",
       "title": "Diagnostic détaillé du moteur 3D",
