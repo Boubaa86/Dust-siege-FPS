@@ -433,3 +433,11 @@ window.addEventListener('keydown',e=>{
  }
 });
 titanCaptureHistory();
+
+byId('del').onclick=remove;
+canvas.addEventListener('mousemove',e=>{
+ if(!playMode||!e.buttons)return;
+ camera.rotation.order='YXZ';
+ camera.rotation.y-=e.movementX*.002;
+ camera.rotation.x=THREE.MathUtils.clamp(camera.rotation.x-e.movementY*.002,-1.45,1.45);
+});
