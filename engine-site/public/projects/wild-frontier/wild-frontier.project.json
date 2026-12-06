@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "genre": [
     "adventure",
     "survival",
@@ -63,10 +63,14 @@
     "wildlife proximity detection",
     "deer flee response",
     "sprint locomotion animation",
-    "stamina persistence"
+    "stamina persistence",
+    "persistent campfire crafting station",
+    "cooked meal inventory and cooking recipe",
+    "consumable meals restore stamina",
+    "campfire flame and dynamic point light"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "AAA production foundation — expanded prototype systems, not release",
+  "status": "AAA production foundation — inventory, crafting and cooking prototype systems, not release",
   "aaaTarget": true,
   "aaaComplete": false,
   "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
