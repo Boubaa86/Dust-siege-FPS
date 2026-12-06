@@ -25,3 +25,15 @@ Source retrieval and structural inspection passed. Runtime tests are **not yet p
 - [ ] Run Godot 4.3 headless editor import on the final Titan branch snapshot.
 - [ ] Validate all scene dependencies and gameplay at runtime.
 - [ ] Test Web, Windows and Android builds on the final integrated source.
+
+## Advanced Godot Combat Core — verified evidence
+
+- [x] Imported the 33-file Godot 4.3 project snapshot from PR #76 head `9ebdbc95117e5f6d91f9ddcc8b1ceeeb7681c915`.
+- [x] Verified the PR branch's Godot native build workflow completed successfully (run `47637142036`) and Godot validation workflow completed successfully (run `47637142062`).
+- [x] Downloaded and integrity-checked the CI WARWORLD Android ARM64 APK (34,618,023 bytes; SHA-256 `120bb7eb63a4cc1689350ab775ee42238812a79e9a35ce52d0bed9b21b1bd851`).
+- [x] Downloaded and inspected the Windows x64 artifact: `WARWORLD.exe` (84,214,784 bytes) and `WARWORLD.pck` (10,476,960 bytes).
+- [x] Built the TITAN ENGINE Android companion APK successfully (GitHub Actions run `47660936576`, artifact `15992761044`; 1,409,685 bytes).
+- [x] Fixed the Titan-branch `weapon_fx.gd` Variant inference warning; a new native compiler run `47661290620` was queued after the fix.
+- [ ] The newest Titan-branch Godot build must finish after the `weapon_fx.gd` fix.
+- [ ] Install and test the WARWORLD APK on a real Android device and the Windows build on a PC.
+- [ ] Test all 18 modes, maps, combat, economy, auth, multiplayer, APC, drone and admin workflows end-to-end.
