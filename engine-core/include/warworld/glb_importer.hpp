@@ -50,8 +50,15 @@ class GlbImporter {
     static std::size_t number(const Json& j, const char* key, std::size_t fallback = 0) {
         if (!j.contains(key) || (!j[key].is_number_unsigned() && !j[key].is_number_integer()))
             return fallback;
+        if (j[key].is_number_unsigned()) {
+            const auto v=j[key].get<std::uint64_t>();
+            if(v>std::numeric_limits<std::size_t>::max()) throw std::runtime_error(std::string("Oversized glTF field: ")+key);
+            return static_cast<std::size_t>(v);
+        }
         const auto v = j[key].get<std::int64_t>();
         if (v < 0) throw std::runtime_error(std::string("Negative glTF field: ") + key);
+        if(static_cast<std::uint64_t>(v)>std::numeric_limits<std::size_t>::max())
+            throw std::runtime_error(std::string("Oversized glTF field: ")+key);
         return static_cast<std::size_t>(v);
     }
     static const Json& array_item(const Json& root, const char* name, std::size_t i) {
@@ -77,6 +84,7 @@ class GlbImporter {
         const auto& view = array_item(root, "bufferViews", number(accessor, "bufferView"));
         if (number(view, "buffer", 0) != 0) throw std::runtime_error("GLB importer supports the embedded BIN buffer only");
         const auto view_offset = number(view, "byteOffset");
+        const auto view_length = number(view, "byteLength");
         const auto accessor_byte_offset = number(accessor, "byteOffset");
         const auto count = number(accessor, "count");
         const auto component = number(accessor, "componentType");
@@ -84,12 +92,21 @@ class GlbImporter {
         const auto components = type_components(accessor.at("type").get<std::string>());
         if (components != wanted_components || size != wanted_component_size)
             throw std::runtime_error("Mesh accessor has an unsupported component layout");
-        const auto stride = number(view, "byteStride", components * size);
-        if (stride < components * size) throw std::runtime_error("Invalid glTF byteStride");
+        const auto element_bytes=components*size;
+        const auto stride = number(view, "byteStride", element_bytes);
+        if (stride < element_bytes) throw std::runtime_error("Invalid glTF byteStride");
+        if(view_offset>bin.size() || view_length>bin.size()-view_offset)
+            throw std::runtime_error("glTF bufferView exceeds embedded binary data");
+        if(accessor_byte_offset>view_length || view_offset>std::numeric_limits<std::size_t>::max()-accessor_byte_offset)
+            throw std::runtime_error("glTF accessor offset exceeds its bufferView");
         const auto start = view_offset + accessor_byte_offset;
-        const auto end = count == 0 ? start : start + (count - 1) * stride + components * size;
-        if (end < start || end > bin.size() || start > bin.size())
-            throw std::runtime_error("glTF accessor exceeds embedded binary data");
+        if(count>0) {
+            if(count-1>(std::numeric_limits<std::size_t>::max()-element_bytes)/stride)
+                throw std::runtime_error("glTF accessor size overflows");
+            const auto span=(count-1)*stride+element_bytes;
+            if(span>view_length-accessor_byte_offset || span>bin.size()-start)
+                throw std::runtime_error("glTF accessor exceeds its bufferView");
+        }
         return start;
     }
 public:
@@ -144,6 +161,7 @@ public:
             mesh.name = mesh_json.value("name", std::string{});
             if (!mesh_json.contains("primitives") || !mesh_json["primitives"].is_array())
                 throw std::runtime_error("glTF mesh has no primitive array");
+            bool any_normals=false,any_uv0=false;
             for (const auto& primitive : mesh_json["primitives"]) {
                 if (number(primitive, "mode", 4) != 4) throw std::runtime_error("Only triangle-list primitives are supported");
                 if (!primitive.contains("attributes") || !primitive["attributes"].contains("POSITION"))
@@ -162,6 +180,7 @@ public:
                 for (std::size_t v=0; v<vertex_n; ++v) {
                     for (std::size_t c=0;c<3;++c) {
                         float f; std::memcpy(&f,bin.data()+pos_start+v*pos_stride+c*4,4);
+                        if(!std::isfinite(f)) throw std::runtime_error("POSITION contains non-finite values");
                         mesh.positions.push_back(f);
                     }
                 }
@@ -184,8 +203,19 @@ public:
                         destination.push_back(f);
                     }
                 };
-                read_float_attribute("NORMAL",3,mesh.normals);
-                read_float_attribute("TEXCOORD_0",2,mesh.uv0);
+                std::vector<float> primitive_normals,primitive_uv0;
+                read_float_attribute("NORMAL",3,primitive_normals);
+                read_float_attribute("TEXCOORD_0",2,primitive_uv0);
+                if(!primitive_normals.empty()) {
+                    if(!any_normals && pos_old>0) mesh.normals.resize(pos_old,0.0f);
+                    any_normals=true;
+                    mesh.normals.insert(mesh.normals.end(),primitive_normals.begin(),primitive_normals.end());
+                } else if(any_normals) mesh.normals.resize(mesh.positions.size(),0.0f);
+                if(!primitive_uv0.empty()) {
+                    if(!any_uv0 && pos_old>0) mesh.uv0.resize((pos_old/3)*2,0.0f);
+                    any_uv0=true;
+                    mesh.uv0.insert(mesh.uv0.end(),primitive_uv0.begin(),primitive_uv0.end());
+                } else if(any_uv0) mesh.uv0.resize((mesh.positions.size()/3)*2,0.0f);
                 const auto first = static_cast<std::uint32_t>(mesh.indices.size());
                 if (primitive.contains("indices")) {
                     const auto& ia = array_item(root,"accessors",number(primitive,"indices"));
