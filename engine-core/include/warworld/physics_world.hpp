@@ -45,7 +45,7 @@ class RigidBodyWorld {
     void solve_ground(SphereBody& b) const {
         if(b.is_static)return;
         const float floor=settings_.ground_height+b.radius;
-        if(b.position.y<floor) {
+        if(b.position.y<=floor+1.0e-5f && b.velocity.y<=0.08f) {
             b.position.y=floor;
             if(b.velocity.y<0.0f)b.velocity.y=-b.velocity.y*b.restitution;
             const float damping=std::max(0.0f,1.0f-b.friction*0.02f);
