@@ -48,7 +48,7 @@ class GlbImporter {
                (std::uint32_t(b[p+2]) << 16) | (std::uint32_t(b[p+3]) << 24);
     }
     static std::size_t number(const Json& j, const char* key, std::size_t fallback = 0) {
-        if (!j.contains(key) || !j[key].is_number_unsigned() && !j[key].is_number_integer())
+        if (!j.contains(key) || (!j[key].is_number_unsigned() && !j[key].is_number_integer()))
             return fallback;
         const auto v = j[key].get<std::int64_t>();
         if (v < 0) throw std::runtime_error(std::string("Negative glTF field: ") + key);
@@ -64,8 +64,10 @@ class GlbImporter {
                         case 5125: case 5126: return 4; default: throw std::runtime_error("Unsupported glTF accessor componentType"); }
     }
     static std::size_t type_components(const std::string& type) {
-        if (type == "SCALAR") return 1; if (type == "VEC2") return 2;
-        if (type == "VEC3") return 3; if (type == "VEC4") return 4;
+        if (type == "SCALAR") return 1;
+        if (type == "VEC2") return 2;
+        if (type == "VEC3") return 3;
+        if (type == "VEC4") return 4;
         throw std::runtime_error("Unsupported glTF accessor type for mesh data");
     }
     static std::size_t accessor_offset(const Json& root, const Json& accessor,
