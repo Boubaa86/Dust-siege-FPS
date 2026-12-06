@@ -2,7 +2,7 @@
 
 Standalone third-person exploration, survival and building game project inside TITAN ENGINE.
 
-## Current status — v0.7.0
+## Current status — v0.8.0
 Playable WebGL prototype, **not yet an AAA release**. Includes a procedural valley, third-person movement, touch controls, resource gathering, shelter construction, stamina, reactive deer, a persistent campfire crafting station, cooked meals, day/night and local browser saves.
 
 ## Run
@@ -11,7 +11,8 @@ Open index.html through TITAN ENGINE or a static web server. Three.js is loaded 
 ## Controls
 - PC: WASD/arrows move, Shift sprint, E gather, drag mouse to orbit camera; use the Atelier button for campfire crafting and cooking.
 - Android: virtual joystick and touch action buttons, including Atelier.
-- Campfire recipe: 6 wood + 3 stone. Cook one meal with 2 berries while near the fire; eating a meal restores 45 stamina.
+- Expedition quest: build the shelter, craft the campfire, cook a meal, then eat it. Quest progress is saved locally.
+- Campfire recipe: 6 wood + 3 stone (unlocked after the shelter). Cook one meal with 2 berries while near the fire; eating a meal restores 45 stamina.
 
 ## AAA production target
 The target is a premium Android + PC third-person open-world adventure. Read AAA_PRODUCTION_BLUEPRINT.md for quality pillars, modular architecture, platform budgets, asset requirements and production gates. Read asset-pipeline.json for machine-readable content rules.
