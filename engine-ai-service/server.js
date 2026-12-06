@@ -20,6 +20,7 @@ const server=http.createServer(async(req,res)=>{
  const url=new URL(req.url,'http://localhost');
  if(req.method==='GET'&&url.pathname==='/health'){json(res,200,{service:'TITAN AI Gateway',status:'online',configured:Boolean(API_KEY),provider:API_KEY?'OpenAI-compatible':'not-configured',model:MODEL,capabilities:['assistant','prompt-refinement','material-guidance','character-design','scene-planning','asset-analysis']});return;}
  if(req.method!=='POST'||url.pathname!=='/api/chat'){json(res,404,{error:'Not found'});return;}
+ if(!origin){json(res,403,{error:'Browser origin required'});return;}
  const ip=(req.headers['x-forwarded-for']||req.socket.remoteAddress||'unknown').toString().split(',')[0].trim();
  if(!rateLimit(ip)){json(res,429,{error:'Trop de requêtes. Réessaie dans une minute.'});return;}
  if(!API_KEY){json(res,503,{error:'TITAN AI attend la configuration sécurisée de la clé API sur le serveur.'});return;}
