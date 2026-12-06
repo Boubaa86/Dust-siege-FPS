@@ -446,7 +446,7 @@ bladeGeo.setAttribute('position',new T.Float32BufferAttribute(bladeVerts,3));
 bladeGeo.setAttribute('color',new T.Float32BufferAttribute(bladeColors,3));
 bladeGeo.setIndex(bladeIndices);bladeGeo.computeVertexNormals();
 const grassMat=sw(new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,side:T.DoubleSide,vertexColors:true,envMapIntensity:.32}));
-const grassPatches=[],patchCapacity=Math.ceil(grassCount/4);
+const grassPatches=[],patchCapacity=Math.ceil(grassCount/4*1.25);
 for(let q=0;q<4;q++){
  const mesh=new T.InstancedMesh(bladeGeo,grassMat,patchCapacity);mesh.count=0;mesh.frustumCulled=true;mesh.castShadow=false;mesh.receiveShadow=!wwMobile;scene.add(mesh);grassPatches.push(mesh);
 }
