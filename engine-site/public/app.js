@@ -367,3 +367,69 @@ const titanOriginalRender=renderer.render.bind(renderer);
 let titanFrameTime=performance.now();
 renderer.render=(...args)=>{const now=performance.now(),dt=Math.min(.05,(now-titanFrameTime)/1000);titanFrameTime=now;titanPhysicsStep(dt);titanAnimationStep(now);titanPlayStep(dt);titanProfilerStep(now,dt);return titanOriginalRender(...args);};
 drawBlueprint();
+
+
+// TITAN SCENE HISTORY — bounded undo/redo snapshots with local autosave.
+const titanUndoStack=[],titanRedoStack=[];let titanLastHistorySignature='';
+function titanCloneSceneObject(source){
+ const copy=source.clone(true);
+ copy.traverse(node=>{if(node.isMesh&&node.material)node.material=Array.isArray(node.material)?node.material.map(m=>m.clone()):node.material.clone();});
+ return copy;
+}
+function titanSceneSignature(){
+ return JSON.stringify(objects.map(o=>({id:o.userData.id,name:o.name,type:o.userData.type,position:o.position.toArray(),rotation:[o.rotation.x,o.rotation.y,o.rotation.z],scale:o.scale.toArray(),materials:(()=>{const out=[];o.traverse(n=>{if(n.isMesh){for(const m of (Array.isArray(n.material)?n.material:[n.material]))if(m)out.push({color:m.color?.getHexString?.(),roughness:m.roughness,metalness:m.metalness,opacity:m.opacity,transparent:m.transparent});}});return out;})()})));
+}
+function titanUpdateHistoryButtons(){
+ const undo=byId('undo-scene'),redo=byId('redo-scene');
+ if(undo)undo.disabled=titanUndoStack.length<=1;
+ if(redo)redo.disabled=titanRedoStack.length===0;
+}
+function titanCaptureHistory(){
+ const signature=titanSceneSignature();if(signature===titanLastHistorySignature)return;
+ titanUndoStack.push({signature,objects:objects.map(titanCloneSceneObject),selectedId:selected?.userData?.id||null});
+ if(titanUndoStack.length>30)titanUndoStack.shift();
+ titanRedoStack.length=0;titanLastHistorySignature=signature;
+ try{localStorage.setItem('indie-engine-scene',JSON.stringify(data()));localStorage.setItem('titan-autosave-time',String(Date.now()));}catch(e){console.warn('Titan autosave unavailable',e);}
+ titanUpdateHistoryButtons();
+}
+function titanRestoreHistory(snapshot){
+ for(const obj of objects)scene.remove(obj);
+ objects.length=0;
+ const restored=snapshot.objects.map(titanCloneSceneObject);
+ for(const obj of restored){objects.push(obj);scene.add(obj);}
+ selected=restored.find(o=>o.userData?.id===snapshot.selectedId)||null;
+ refresh();inspect();titanLastHistorySignature=snapshot.signature;
+ try{localStorage.setItem('indie-engine-scene',JSON.stringify(data()));localStorage.setItem('titan-autosave-time',String(Date.now()));}catch(e){}
+ titanUpdateHistoryButtons();
+}
+function titanUndo(){
+ if(titanUndoStack.length<=1)return;
+ const current=titanUndoStack.pop();titanRedoStack.push(current);
+ const previous=titanUndoStack[titanUndoStack.length-1];titanRestoreHistory(previous);
+}
+function titanRedo(){
+ if(!titanRedoStack.length)return;
+ const next=titanRedoStack.pop();titanUndoStack.push(next);titanRestoreHistory(next);
+}
+const titanOriginalAddForHistory=add;
+add=function(type){const result=titanOriginalAddForHistory(type);titanCaptureHistory();return result;};
+const titanOriginalRemoveForHistory=remove;
+remove=function(){const before=titanSceneSignature();titanOriginalRemoveForHistory();if(titanSceneSignature()!==before)titanCaptureHistory();};
+const titanOriginalClearForHistory=clearScene;
+clearScene=function(){const before=titanSceneSignature();titanOriginalClearForHistory();if(titanSceneSignature()!==before)titanCaptureHistory();};
+byId('undo-scene')?.addEventListener('click',titanUndo);
+byId('redo-scene')?.addEventListener('click',titanRedo);
+byId('duplicate')?.addEventListener('click',()=>titanCaptureHistory());
+byId('blueprint-run')?.addEventListener('click',()=>titanCaptureHistory());
+byId('terrain-generate')?.addEventListener('click',()=>titanCaptureHistory());
+byId('lab-apply')?.addEventListener('click',()=>titanCaptureHistory());
+byId('timeline-stop')?.addEventListener('click',()=>titanCaptureHistory());
+[inspector,inspector2].forEach(root=>root?.addEventListener('change',()=>titanCaptureHistory()));
+window.addEventListener('keydown',e=>{
+ const target=e.target?.tagName;
+ if((e.ctrlKey||e.metaKey)&&!['INPUT','TEXTAREA'].includes(target)){
+  if(e.key.toLowerCase()==='z'){e.preventDefault();titanUndo();}
+  else if(e.key.toLowerCase()==='y'||(e.shiftKey&&e.key.toLowerCase()==='z')){e.preventDefault();titanRedo();}
+ }
+});
+titanCaptureHistory();
