@@ -8,7 +8,8 @@ Independent C++20 engine foundation. It does not embed or require another game e
 - **Scene Editing API v1:** create, reparent, add component and safe/cascade removal.
 - **Component Metadata v1:** built-in component descriptors and defaults.
 - **Prefab System v1:** versioned `.wprefab` format, validated local hierarchy, round-trip serialization and transactional instantiation with unique instance IDs.
-- **Asset Database v1:** stable asset IDs, paths, types, content hashes, import settings and dependency graph validation; atomic upserts and safe removal.
+- **Asset Database v1:** stable asset IDs, paths, types, content fingerprints, import settings and dependency graph validation; atomic upserts and safe removal.
+- **Asset Scanner v1:** recursive project file scan, extension-based asset classification, stable path IDs, content fingerprints, generated-folder exclusions and preservation of import settings.
 
 ## Build
 Requires CMake 3.20+, a C++20 compiler and nlohmann-json 3.11+ (for example via vcpkg on Windows).
@@ -23,11 +24,12 @@ ctest --test-dir build --output-on-failure
 
 On Windows, run the executable from `build/Release/warworld-engine.exe`.
 
-## Data formats
+## Data formats and asset scanning
 - Prefabs: `docs/PREFABS.md`, `formats/prefab-v1.schema.json`.
 - Asset database: `docs/ASSET_DATABASE.md`, `formats/assets-v1.schema.json`.
+- Filesystem scanner: `docs/ASSET_SCANNER.md`.
 
-Asset records are metadata only; this milestone does not scan files or decode/import models, textures or audio.
+Asset fingerprints use FNV-1a 64-bit for local change detection only; they are not cryptographic. The scanner indexes and classifies files but does not yet decode or convert their contents.
 
 ## Not implemented yet
-Rendering, GPU resource management, material/shader compilation, physics simulation, audio playback, animation evaluation, scripting execution, live prefab overrides, filesystem asset scanning/importers, content cache/hot reload, visual editor hierarchy/gizmos/undo-redo and native Android/Windows game packaging are still future milestones. APK/EXE compilation is not yet available.
+Rendering, GPU resource management, material/shader compilation, physics simulation, audio playback, animation evaluation, scripting execution, live prefab overrides, actual model/texture/audio importers, content cache/hot reload, visual editor hierarchy/gizmos/undo-redo and native Android/Windows game packaging are still future milestones. APK/EXE compilation is not yet available.
