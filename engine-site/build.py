@@ -3,22 +3,46 @@ from zipfile import ZipFile, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "engine-site" / "public"
-PROJECT = ROOT / "Godot4"
-ASSET_ARCHIVE = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
-OUTPUT = SITE / "downloads" / "WarworldEngineStarter.zip"
+OUTPUT = SITE / "downloads" / "EngineStudioStandalone.zip"
+
+if not (SITE / "index.html").is_file() or not (SITE / "app.js").is_file():
+    raise SystemExit("Fichiers de l'editeur independant introuvables.")
+
+README = """WARWORLD ENGINE STUDIO - KIT INDEPENDANT
+
+Ce kit contient uniquement l'editeur web autonome.
+Il ne contient aucun fichier du jeu Warworld et ne necessite aucun serveur Warworld.
+
+Demarrage:
+1. Extraire cette archive.
+2. Ouvrir index.html dans un navigateur moderne avec acces Internet.
+3. Three.js est charge depuis jsDelivr.
+4. Importer des modeles GLB, construire une scene, puis exporter JSON ou Godot .tscn.
+
+Limites actuelles:
+- Les exports natifs APK et EXE ne sont pas encore integres.
+- Les scenes JSON sont propres a cet editeur.
+- Les modeles GLB sont des ressources a conserver separement.
+"""
+
+SAMPLE_SCENE = """{
+  "format": "indie-engine-scene",
+  "version": 1,
+  "objects": [
+    {"name": "Cube_1", "type": "cube", "position": [0, 0.8, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]},
+    {"name": "Sphere_1", "type": "sphere", "position": [2, 0.8, 0], "rotation": [0, 0, 0], "scale": [1, 1, 1]}
+  ]
+}
+"""
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-if not (PROJECT / "project.godot").is_file():
-    raise SystemExit("Projet Godot WARWORLD introuvable : Godot4/project.godot")
-
+FILES = ("index.html", "app.js", "icon.svg", "manifest.webmanifest", "sw.js")
 with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
-    for path in PROJECT.rglob("*"):
-        if not path.is_file() or ".godot" in path.parts or "imported" in path.parts:
-            continue
-        archive.write(path, Path("WarworldEngineStarter") / "Godot4" / path.relative_to(PROJECT))
-    if ASSET_ARCHIVE.is_file():
-        archive.write(ASSET_ARCHIVE, Path("WarworldEngineStarter") / ASSET_ARCHIVE.name)
-    else:
-        raise SystemExit("Archive des ressources historiques WARWORLD absente.")
+    for name in FILES:
+        path = SITE / name
+        if path.is_file():
+            archive.write(path, Path("EngineStudio") / name)
+    archive.writestr("EngineStudio/README.txt", README)
+    archive.writestr("EngineStudio/sample-scene.json", SAMPLE_SCENE)
 
-print(f"Archive du vrai projet WARWORLD créée : {OUTPUT} ({OUTPUT.stat().st_size} octets)")
+print(f"Kit independant cree : {OUTPUT} ({OUTPUT.stat().st_size} octets)")
