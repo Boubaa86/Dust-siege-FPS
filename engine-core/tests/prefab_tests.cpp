@@ -43,6 +43,17 @@ int main() {
     catch (const std::runtime_error&) { collision_rejected = true; }
     assert(collision_rejected);
 
+    auto invalid_prefab = prefab;
+    invalid_prefab.graph.entities[0].components.push_back({"BrokenComponent", Json::array()});
+    const std::size_t before_failed_instance = scene.entities.size();
+    bool invalid_component_rejected = false;
+    try { invalid_prefab.instantiate(scene, "broken-instance"); }
+    catch (const std::runtime_error&) { invalid_component_rejected = true; }
+    assert(invalid_component_rejected);
+    assert(scene.entities.size() == before_failed_instance);
+    assert(std::none_of(scene.entities.begin(), scene.entities.end(),
+        [](const warworld::Entity& e) { return e.id == "broken-instance::root"; }));
+
     bool format_rejected = false;
     try {
         auto invalid = source;
