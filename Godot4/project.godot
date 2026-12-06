@@ -9,6 +9,7 @@ config/description="WARWORLD multiplatform migration"
 
 [autoload]
 ProfileStore="*res://scripts/profile_store.gd"
+ProgressionManager="*res://scripts/progression_manager.gd"
 NetworkService="*res://scripts/network_service.gd"
 
 [display]
