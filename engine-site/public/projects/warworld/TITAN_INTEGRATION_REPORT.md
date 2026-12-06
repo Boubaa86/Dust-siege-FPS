@@ -36,3 +36,13 @@ The Titan workspace also includes an editable snapshot of the repository's `Godo
 The missing `Godot4/scripts/target_dummy.gd` dependency was added to the original migration folder. It supplies local target health and `take_damage()`; it does not grant online currency or progression.
 
 This is source/project integration and file-level editing inside Titan. Titan's own C++ runtime still does not execute Godot scenes; Godot 4.3 remains the runtime for this migration project.
+
+## Advanced Godot Combat Core import
+
+The primary native project in Titan is now sourced from open PR #76, branch `migration/godot4-combat-core-v1`, commit `9ebdbc95117e5f6d91f9ddcc8b1ceeeb7681c915`. The workspace snapshot contains 33 files: Godot project settings, export presets, four scenes, gameplay and service scripts, AI, APC, drone, squad, tactical HUD, killcam, progression, Real World builder and asset conversion/import tools. The previous smaller Godot foundation snapshot is retained in a separate folder.
+
+The source branch's CI reported successful Godot 4.3 validation and Android ARM64 / Windows x64 exports. The generated APK and Windows package were retrieved and checked for archive integrity. They are CI test artifacts, not real-device certification.
+
+The Titan editor now browses the advanced Godot source, loads individual GDScript/scene files for local editing/export, and checks `res://` references while recognizing generated `assets/imported/` resources. Titan's C++ runtime still does not execute Godot scenes natively; Godot 4.3 remains the runtime for this project.
+
+A separate Titan-branch build issue in the older `weapon_fx.gd` source was identified and corrected with an explicit type annotation; its follow-up native CI run is pending.
