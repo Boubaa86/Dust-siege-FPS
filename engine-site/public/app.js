@@ -185,3 +185,96 @@ const realismAi=document.getElementById('realism-ai');if(realismAi)realismAi.onc
 document.querySelectorAll('.titan-appnav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.titan-appnav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
 const themeToggle=document.getElementById('theme-toggle');if(themeToggle)themeToggle.onclick=()=>{document.body.classList.toggle('titan-light');};
 
+
+
+// TITAN ONLINE MODEL LIBRARY — CC0 GLB catalogue, import directly into the active scene.
+const TITAN_MODEL_CATALOG='https://raw.githubusercontent.com/mintdotgg/free-3d-models/main/catalog.json';
+let titanOnlineModels=[],titanOnlineFiltered=[];
+const onlineEl=id=>document.getElementById(id);
+function titanFormatBytes(n){return n>=1048576?(n/1048576).toFixed(1)+' Mo':Math.max(1,Math.round(n/1024))+' Ko';}
+function titanRenderOnlineModels(){
+ const grid=onlineEl('online-asset-grid'),status=onlineEl('online-asset-status');if(!grid)return;
+ const q=(onlineEl('online-asset-search')?.value||'').trim().toLowerCase(),cat=onlineEl('online-asset-category')?.value||'';
+ titanOnlineFiltered=titanOnlineModels.filter(m=>(!cat||m.category===cat)&&(!q||(m.name+' '+m.categoryName+' '+m.description+' '+m.category).toLowerCase().includes(q)));
+ const shown=titanOnlineFiltered.slice(0,24);
+ grid.innerHTML=shown.map((m,i)=>'<article class="asset-card"><img loading="lazy" src="'+esc(m.imageUrl||('https://mint.gg'+m.image))+'" alt="'+esc(m.name)+'"><div class="asset-card-body"><b>'+esc(m.name)+'</b><p>'+esc((m.description||'Modèle 3D GLB').slice(0,115))+'</p><small>CC0 1.0 · Libre d’utilisation</small><div class="asset-meta">'+Number(m.triangles||0).toLocaleString('fr-FR')+' triangles · '+titanFormatBytes(m.glbBytes||0)+'</div><div class="asset-card-actions"><button data-online-import="'+i+'" class="primary">Importer dans le projet</button><button data-online-download="'+i+'">Télécharger GLB</button><a href="'+esc(m.url)+'" target="_blank" rel="noopener">Source ↗</a></div></div></article>').join('')||'<p class="muted">Aucun modèle correspondant à cette recherche.</p>';
+ if(status)status.textContent=titanOnlineModels.length+' modèles disponibles · '+titanOnlineFiltered.length+' résultat(s) · affichage des '+shown.length+' premiers.';
+ grid.querySelectorAll('[data-online-import]').forEach(b=>b.onclick=()=>titanImportOnlineModel(titanOnlineFiltered[Number(b.dataset.onlineImport)]));
+ grid.querySelectorAll('[data-online-download]').forEach(b=>b.onclick=()=>titanDownloadOnlineModel(titanOnlineFiltered[Number(b.dataset.onlineDownload)]));
+}
+async function titanLoadOnlineCatalog(){
+ const status=onlineEl('online-asset-status');if(status)status.textContent='Téléchargement de l’index public…';
+ try{
+  const response=await fetch(TITAN_MODEL_CATALOG,{cache:'no-store'});if(!response.ok)throw Error('Catalogue HTTP '+response.status);
+  const data=await response.json();if(!Array.isArray(data))throw Error('Format de catalogue invalide');
+  titanOnlineModels=data.filter(x=>x&&x.name&&x.glbUrl&&x.url);
+  const select=onlineEl('online-asset-category'),old=select.value;
+  const cats=[...new Map(titanOnlineModels.map(x=>[x.category,x.categoryName||x.category])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+  select.innerHTML='<option value="">Toutes les catégories</option>'+cats.map(([v,n])=>'<option value="'+esc(v)+'">'+esc(n)+'</option>').join('');
+  if(cats.some(x=>x[0]===old))select.value=old;
+  titanRenderOnlineModels();
+ }catch(e){if(status)status.textContent='Catalogue distant indisponible : '+e.message+'. Tu peux ouvrir Mint directement ou réessayer.';if(onlineEl('online-asset-grid'))onlineEl('online-asset-grid').innerHTML='<p class="muted">Le catalogue n’a pas pu être chargé. Vérifie la connexion puis clique sur Actualiser.</p>';}
+}
+async function titanFetchOnlineBlob(model){
+ const response=await fetch(model.glbUrl,{mode:'cors'});if(!response.ok)throw Error('Téléchargement HTTP '+response.status);return await response.blob();
+}
+async function titanDownloadOnlineModel(model){
+ if(!model)return;const status=onlineEl('online-asset-status');
+ try{if(status)status.textContent='Téléchargement de '+model.name+'…';const blob=await titanFetchOnlineBlob(model);const file=new File([blob],model.slug+'.glb',{type:'model/gltf-binary'});download(file.name,file);if(status)status.textContent=model.name+' téléchargé · '+titanFormatBytes(blob.size)+'.';}
+ catch(e){window.open(model.glbUrl,'_blank','noopener');if(status)status.textContent='Le téléchargement direct a été ouvert dans un nouvel onglet (restriction CORS du navigateur). Enregistre le GLB puis importe-le avec le bouton Importer GLB de l’éditeur.';}
+}
+async function titanImportOnlineModel(model){
+ if(!model)return;const status=onlineEl('online-asset-status');const button=[...document.querySelectorAll('[data-online-import]')].find(x=>x.dataset.onlineImport!=='');
+ try{
+  if(status)status.textContent='Import de '+model.name+' : téléchargement et validation GLB…';
+  const blob=await titanFetchOnlineBlob(model);if(blob.size>120*1024*1024)throw Error('Fichier trop volumineux pour un import mobile fiable (>120 Mo).');
+  const filename=(model.slug||'titan-asset')+'.glb',file=new File([blob],filename,{type:'model/gltf-binary'});
+  await titanStoreFile(file);const parsed=await new Promise((resolve,reject)=>new GLTFLoader().parse(awaitArrayBuffer(file),'',g=>resolve(g),reject));
+  const root=parsed.scene;counter++;root.name=model.name;root.userData={...root.userData,id:'o'+counter,type:'model',sourceFile:filename,license:'CC0-1.0',sourceUrl:model.url};
+  root.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true;}});root.position.set(0,0,0);objects.push(root);scene.add(root);select(root);
+  importedFiles.set(filename,file);titanRefreshStorage?.();
+  if(status)status.textContent='Import réussi : '+model.name+' est dans la hiérarchie et la scène. Fichier sauvegardé dans IndexedDB · licence CC0 1.0 · '+titanFormatBytes(blob.size)+'.';
+  document.getElementById('editor')?.scrollIntoView({behavior:'smooth'});
+ }catch(e){if(status)status.textContent='Import impossible : '+e.message+'. Essaie le téléchargement GLB puis Importer GLB.';alert('Import du modèle impossible : '+e.message);}
+}
+function awaitArrayBuffer(file){return file.arrayBuffer();}
+if(onlineEl('online-asset-search'))onlineEl('online-asset-search').oninput=titanRenderOnlineModels;
+if(onlineEl('online-asset-category'))onlineEl('online-asset-category').onchange=titanRenderOnlineModels;
+if(onlineEl('online-asset-refresh'))onlineEl('online-asset-refresh').onclick=titanLoadOnlineCatalog;
+if(onlineEl('online-asset-grid'))titanLoadOnlineCatalog();
+
+// TITAN CANVAS — draw, import, export PNG and create a live Three.js canvas texture.
+const paintCanvas=onlineEl('titan-paint-canvas'),paintCtx=paintCanvas?.getContext('2d');
+let paintDrawing=false,paintLast=null,paintHistory=[];
+function paintSnapshot(){if(!paintCtx)return;paintHistory.push(paintCtx.getImageData(0,0,paintCanvas.width,paintCanvas.height));if(paintHistory.length>12)paintHistory.shift();}
+function paintPoint(e){const r=paintCanvas.getBoundingClientRect();return {x:(e.clientX-r.left)*paintCanvas.width/r.width,y:(e.clientY-r.top)*paintCanvas.height/r.height};}
+function paintStart(e){if(!paintCtx)return;paintSnapshot();paintDrawing=true;paintLast=paintPoint(e);paintCanvas.setPointerCapture?.(e.pointerId);paintCtx.beginPath();paintCtx.arc(paintLast.x,paintLast.y,Math.max(1,Number(onlineEl('paint-size').value)/2),0,Math.PI*2);paintCtx.fillStyle=onlineEl('paint-color').value;paintCtx.fill();}
+function paintMove(e){if(!paintDrawing||!paintCtx)return;const p=paintPoint(e);paintCtx.beginPath();paintCtx.moveTo(paintLast.x,paintLast.y);paintCtx.lineTo(p.x,p.y);paintCtx.strokeStyle=onlineEl('paint-color').value;paintCtx.lineWidth=Number(onlineEl('paint-size').value);paintCtx.lineCap='round';paintCtx.lineJoin='round';paintCtx.stroke();paintLast=p;}
+function paintEnd(){paintDrawing=false;paintLast=null;}
+if(paintCanvas&&paintCtx){paintCtx.fillStyle=onlineEl('paint-background').value;paintCtx.fillRect(0,0,paintCanvas.width,paintCanvas.height);paintCanvas.addEventListener('pointerdown',paintStart);paintCanvas.addEventListener('pointermove',paintMove);paintCanvas.addEventListener('pointerup',paintEnd);paintCanvas.addEventListener('pointercancel',paintEnd);}
+if(onlineEl('paint-background-apply'))onlineEl('paint-background-apply').onclick=()=>{paintSnapshot();paintCtx.fillStyle=onlineEl('paint-background').value;paintCtx.fillRect(0,0,paintCanvas.width,paintCanvas.height);};
+if(onlineEl('paint-undo'))onlineEl('paint-undo').onclick=()=>{const previous=paintHistory.pop();if(previous)paintCtx.putImageData(previous,0,0);};
+if(onlineEl('paint-clear'))onlineEl('paint-clear').onclick=()=>{paintSnapshot();paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);};
+if(onlineEl('paint-image'))onlineEl('paint-image').onclick=()=>onlineEl('paint-image-file').click();
+if(onlineEl('paint-image-file'))onlineEl('paint-image-file').onchange=e=>{const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{paintSnapshot();paintCtx.clearRect(0,0,paintCanvas.width,paintCanvas.height);const scale=Math.min(paintCanvas.width/img.width,paintCanvas.height/img.height);const w=img.width*scale,h=img.height*scale;paintCtx.drawImage(img,(paintCanvas.width-w)/2,(paintCanvas.height-h)/2,w,h);URL.revokeObjectURL(url);};img.onerror=()=>{URL.revokeObjectURL(url);alert('Image impossible à ouvrir.');};img.src=url;e.target.value='';};
+if(onlineEl('paint-export'))onlineEl('paint-export').onclick=()=>paintCanvas.toBlob(blob=>{if(blob){const f=new File([blob],'titan-canvas.png',{type:'image/png'});download(f.name,f);}},'image/png');
+if(onlineEl('paint-apply-texture'))onlineEl('paint-apply-texture').onclick=()=>{
+ if(!selected){alert('Sélectionne un modèle 3D dans le viewport avant d’appliquer la texture.');return;}
+ const texture=new THREE.CanvasTexture(paintCanvas);texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=renderer.capabilities.getMaxAnisotropy();
+ let applied=0;selected.traverse(node=>{if(!node.isMesh)return;const mats=Array.isArray(node.material)?node.material:[node.material];node.material=mats.map(material=>{const clone=material.clone();clone.map=texture;clone.needsUpdate=true;return clone;});applied++;});
+ if(onlineEl('paint-status'))onlineEl('paint-status').textContent=applied+' maillage(s) texturé(s) dans le viewport. C’est une texture UV standard ; la peinture 3D directe sur les surfaces n’est pas encore disponible.';
+};
+
+// GPU VIEWPORT — WebGL hardware-accelerated renderer, with mobile-safe quality profiles and live stats.
+const gpuQuality=onlineEl('gpu-quality'),gpuStatus=onlineEl('gpu-status');
+function titanSetGpuQuality(mode){
+ const mobile=matchMedia('(max-width: 700px)').matches;const presets={performance:{dpr:1,shadow:512},balanced:{dpr:mobile?1.25:1.6,shadow:1024},ultra:{dpr:mobile?1.4:2,shadow:2048}};const p=presets[mode]||presets.balanced;
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,p.dpr));renderer.shadowMap.enabled=mode!=='performance';sun.shadow.mapSize.set(p.shadow,p.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null;}sun.shadow.needsUpdate=true;resize();
+ if(gpuStatus)gpuStatus.textContent='WebGL2 · '+mode.toUpperCase()+' · '+renderer.getPixelRatio().toFixed(2)+'×';
+}
+if(gpuQuality){gpuQuality.value='balanced';gpuQuality.onchange=()=>titanSetGpuQuality(gpuQuality.value);titanSetGpuQuality('balanced');}
+function titanGpuTelemetry(){
+ if(!gpuStatus)return;const gl=renderer.getContext();let gpu='GPU navigateur';try{const ext=gl.getExtension('WEBGL_debug_renderer_info');if(ext)gpu=gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)||gpu;}catch{}
+ const info=renderer.info.render;gpuStatus.title=gpu+' · '+info.calls+' draw calls · '+info.triangles.toLocaleString('fr-FR')+' triangles affichés';
+}
+setInterval(titanGpuTelemetry,1200);
