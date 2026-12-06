@@ -39,3 +39,20 @@ Ces ajouts sont des systèmes de gameplay procéduraux sur le prototype WebGL. I
 - À proximité, ils s'éloignent en accélérant au lieu de continuer leur promenade tranquillement.
 - Leur déplacement reste borné à la zone de jeu.
 - Expressions d'animation clarifiées pour éviter toute ambiguïté de parsing JavaScript.
+
+
+# WILD FRONTIER — Version 0.7.0
+
+## Camp, artisanat et cuisine
+
+- Nouvel atelier accessible sur PC et Android.
+- Fabrication d’un feu de camp avec 6 bois et 3 pierres.
+- Feu de camp visuel avec flammes animées et éclairage dynamique.
+- Cuisine de repas à partir de 2 baies, uniquement près du feu.
+- Inventaire de repas cuisinés conservé dans la sauvegarde.
+- Consommer un repas restaure 45 points d’endurance.
+- Position du feu et nombre de repas conservés après rechargement.
+
+## État de production
+
+Ces systèmes rendent les ressources utiles au-delà du premier abri. Le projet reste un prototype WebGL évolutif : assets de production, animation squelettique, audio, monde détaillé, IA avancée et builds natifs Android/PC restent à réaliser.
