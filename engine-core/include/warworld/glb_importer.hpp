@@ -1,0 +1,201 @@
+#pragma once
+#include <nlohmann/json.hpp>
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace titan::assets {
+struct ImportedPrimitive {
+    std::uint32_t first_index{0};
+    std::uint32_t index_count{0};
+    std::uint32_t material_index{0};
+    bool has_material{false};
+};
+struct ImportedMesh {
+    std::string name;
+    std::vector<float> positions; // tightly packed XYZ
+    std::vector<std::uint32_t> indices;
+    std::vector<ImportedPrimitive> primitives;
+};
+struct GlbImportResult {
+    std::string asset_version;
+    std::vector<ImportedMesh> meshes;
+    std::uint32_t material_count{0};
+    std::uint32_t texture_count{0};
+    std::uint32_t image_count{0};
+    std::uint32_t node_count{0};
+    std::uint32_t skin_count{0};
+    std::uint32_t animation_count{0};
+    std::uint32_t vertex_count{0};
+    std::uint32_t triangle_count{0};
+};
+
+class GlbImporter {
+    using Json = nlohmann::json;
+    static std::uint32_t u32(const std::vector<std::uint8_t>& b, std::size_t p) {
+        if (p + 4 > b.size()) throw std::runtime_error("Truncated GLB integer");
+        return std::uint32_t(b[p]) | (std::uint32_t(b[p+1]) << 8) |
+               (std::uint32_t(b[p+2]) << 16) | (std::uint32_t(b[p+3]) << 24);
+    }
+    static std::size_t number(const Json& j, const char* key, std::size_t fallback = 0) {
+        if (!j.contains(key) || !j[key].is_number_unsigned() && !j[key].is_number_integer())
+            return fallback;
+        const auto v = j[key].get<std::int64_t>();
+        if (v < 0) throw std::runtime_error(std::string("Negative glTF field: ") + key);
+        return static_cast<std::size_t>(v);
+    }
+    static const Json& array_item(const Json& root, const char* name, std::size_t i) {
+        if (!root.contains(name) || !root[name].is_array() || i >= root[name].size())
+            throw std::runtime_error(std::string("Invalid glTF reference: ") + name);
+        return root[name][i];
+    }
+    static std::size_t component_size(std::size_t type) {
+        switch (type) { case 5120: case 5121: return 1; case 5122: case 5123: return 2;
+                        case 5125: case 5126: return 4; default: throw std::runtime_error("Unsupported glTF accessor componentType"); }
+    }
+    static std::size_t type_components(const std::string& type) {
+        if (type == "SCALAR") return 1; if (type == "VEC2") return 2;
+        if (type == "VEC3") return 3; if (type == "VEC4") return 4;
+        throw std::runtime_error("Unsupported glTF accessor type for mesh data");
+    }
+    static std::size_t accessor_offset(const Json& root, const Json& accessor,
+                                       const std::vector<std::uint8_t>& bin,
+                                       std::size_t wanted_components, std::size_t wanted_component_size) {
+        if (!accessor.contains("bufferView")) throw std::runtime_error("Sparse or implicit accessors are not supported yet");
+        const auto& view = array_item(root, "bufferViews", number(accessor, "bufferView"));
+        if (number(view, "buffer", 0) != 0) throw std::runtime_error("GLB importer supports the embedded BIN buffer only");
+        const auto view_offset = number(view, "byteOffset");
+        const auto accessor_byte_offset = number(accessor, "byteOffset");
+        const auto count = number(accessor, "count");
+        const auto component = number(accessor, "componentType");
+        const auto size = component_size(component);
+        const auto components = type_components(accessor.at("type").get<std::string>());
+        if (components != wanted_components || size != wanted_component_size)
+            throw std::runtime_error("Mesh accessor has an unsupported component layout");
+        const auto stride = number(view, "byteStride", components * size);
+        if (stride < components * size) throw std::runtime_error("Invalid glTF byteStride");
+        const auto start = view_offset + accessor_byte_offset;
+        const auto end = count == 0 ? start : start + (count - 1) * stride + components * size;
+        if (end < start || end > bin.size() || start > bin.size())
+            throw std::runtime_error("glTF accessor exceeds embedded binary data");
+        return start;
+    }
+public:
+    GlbImportResult import_file(const std::filesystem::path& path) const {
+        std::ifstream in(path, std::ios::binary);
+        if (!in) throw std::runtime_error("Cannot open GLB file");
+        std::vector<std::uint8_t> bytes((std::istreambuf_iterator<char>(in)), {});
+        if (bytes.size() < 20) throw std::runtime_error("GLB file is too small");
+        if (u32(bytes,0) != 0x46546C67u) throw std::runtime_error("Invalid GLB magic");
+        if (u32(bytes,4) != 2u) throw std::runtime_error("Only GLB version 2 is supported");
+        if (u32(bytes,8) != bytes.size()) throw std::runtime_error("GLB declared length does not match file size");
+        std::string json_text;
+        std::vector<std::uint8_t> bin;
+        std::size_t cursor = 12;
+        bool saw_json = false;
+        while (cursor + 8 <= bytes.size()) {
+            const auto length = u32(bytes,cursor), type = u32(bytes,cursor+4);
+            cursor += 8;
+            if (length > bytes.size() - cursor) throw std::runtime_error("GLB chunk exceeds file bounds");
+            if (type == 0x4E4F534Au) {
+                if (saw_json) throw std::runtime_error("GLB contains multiple JSON chunks");
+                json_text.assign(reinterpret_cast<const char*>(bytes.data()+cursor), length);
+                saw_json = true;
+            } else if (type == 0x004E4942u) {
+                if (!bin.empty()) throw std::runtime_error("GLB contains multiple BIN chunks");
+                bin.assign(bytes.begin()+static_cast<std::ptrdiff_t>(cursor),
+                           bytes.begin()+static_cast<std::ptrdiff_t>(cursor+length));
+            }
+            cursor += length;
+        }
+        if (cursor != bytes.size() || !saw_json) throw std::runtime_error("GLB chunk layout is invalid or JSON is missing");
+        Json root;
+        try { root = Json::parse(json_text); } catch (const std::exception&) { throw std::runtime_error("GLB JSON chunk is invalid"); }
+        if (!root.contains("asset") || root["asset"].value("version", std::string{}) != "2.0")
+            throw std::runtime_error("glTF asset.version must be 2.0");
+        if (root.contains("buffers") && !root["buffers"].empty() &&
+            number(root["buffers"][0], "byteLength") > bin.size())
+            throw std::runtime_error("GLB BIN chunk is shorter than buffers.byteLength");
+
+        GlbImportResult result;
+        result.asset_version = "2.0";
+        auto count_array = [&](const char* key) -> std::uint32_t {
+            return root.contains(key) && root[key].is_array() ? static_cast<std::uint32_t>(root[key].size()) : 0u;
+        };
+        result.material_count=count_array("materials"); result.texture_count=count_array("textures");
+        result.image_count=count_array("images"); result.node_count=count_array("nodes");
+        result.skin_count=count_array("skins"); result.animation_count=count_array("animations");
+        if (!root.contains("meshes")) return result;
+        if (!root["meshes"].is_array()) throw std::runtime_error("glTF meshes must be an array");
+        for (const auto& mesh_json : root["meshes"]) {
+            ImportedMesh mesh;
+            mesh.name = mesh_json.value("name", std::string{});
+            if (!mesh_json.contains("primitives") || !mesh_json["primitives"].is_array())
+                throw std::runtime_error("glTF mesh has no primitive array");
+            for (const auto& primitive : mesh_json["primitives"]) {
+                if (number(primitive, "mode", 4) != 4) throw std::runtime_error("Only triangle-list primitives are supported");
+                if (!primitive.contains("attributes") || !primitive["attributes"].contains("POSITION"))
+                    throw std::runtime_error("Mesh primitive has no POSITION attribute");
+                const auto& position_accessor = array_item(root,"accessors",
+                    number(primitive["attributes"],"POSITION"));
+                if (position_accessor.value("type",std::string{}) != "VEC3" ||
+                    number(position_accessor,"componentType") != 5126)
+                    throw std::runtime_error("POSITION must use FLOAT VEC3");
+                const auto vertex_n = number(position_accessor,"count");
+                const auto pos_start = accessor_offset(root,position_accessor,bin,3,4);
+                const auto& pos_view = array_item(root,"bufferViews",number(position_accessor,"bufferView"));
+                const auto pos_stride = number(pos_view,"byteStride",12);
+                const auto pos_base = number(pos_view,"byteOffset") + number(position_accessor,"byteOffset");
+                const auto pos_old = mesh.positions.size();
+                for (std::size_t v=0; v<vertex_n; ++v) {
+                    for (std::size_t c=0;c<3;++c) {
+                        float f; std::memcpy(&f,bin.data()+pos_start+v*pos_stride+c*4,4);
+                        mesh.positions.push_back(f);
+                    }
+                }
+                (void)pos_base;
+                const auto first = static_cast<std::uint32_t>(mesh.indices.size());
+                if (primitive.contains("indices")) {
+                    const auto& ia = array_item(root,"accessors",number(primitive,"indices"));
+                    if (ia.value("type",std::string{}) != "SCALAR") throw std::runtime_error("Indices accessor must be SCALAR");
+                    const auto component = number(ia,"componentType");
+                    if (component != 5121 && component != 5123 && component != 5125)
+                        throw std::runtime_error("Indices must be unsigned byte, short or int");
+                    const auto width=component_size(component), n=number(ia,"count");
+                    const auto start=accessor_offset(root,ia,bin,1,width);
+                    const auto& view=array_item(root,"bufferViews",number(ia,"bufferView"));
+                    const auto stride=number(view,"byteStride",width);
+                    for(std::size_t k=0;k<n;++k) {
+                        std::uint32_t idx=0;
+                        for(std::size_t b=0;b<width;++b) idx |= std::uint32_t(bin[start+k*stride+b]) << (8*b);
+                        if(idx>=vertex_n) throw std::runtime_error("Mesh index references a missing vertex");
+                        mesh.indices.push_back(static_cast<std::uint32_t>(pos_old/3)+idx);
+                    }
+                } else {
+                    if (vertex_n % 3 != 0) throw std::runtime_error("Non-indexed triangle primitive vertex count must be divisible by 3");
+                    for(std::size_t k=0;k<vertex_n;++k) mesh.indices.push_back(static_cast<std::uint32_t>(pos_old/3+k));
+                }
+                const auto nidx=static_cast<std::uint32_t>(mesh.indices.size())-first;
+                if(nidx%3) throw std::runtime_error("Triangle primitive index count must be divisible by 3");
+                ImportedPrimitive out{first,nidx,0,false};
+                if(primitive.contains("material")) {
+                    out.material_index=static_cast<std::uint32_t>(number(primitive,"material"));
+                    if(out.material_index>=result.material_count) throw std::runtime_error("Primitive material index is out of range");
+                    out.has_material=true;
+                }
+                mesh.primitives.push_back(out);
+                result.vertex_count += static_cast<std::uint32_t>(vertex_n);
+                result.triangle_count += nidx/3;
+            }
+            result.meshes.push_back(std::move(mesh));
+        }
+        return result;
+    }
+};
+} // namespace titan::assets
