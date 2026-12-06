@@ -1,1 +1,12 @@
-const CACHE='engine-studio-independent-v3';const CORE=['/','/index.html','/app.js','/manifest.webmanifest','/icon.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));self.addEventListener('fetch',e=>{let u=new URL(e.request.url);if(u.origin!==location.origin||e.request.method!=='GET')return;e.respondWith(caches.match(e.request).then(c=>c||fetch(e.request).then(r=>{if(r.ok)caches.open(CACHE).then(x=>x.put(e.request,r.clone()));return r;}).catch(()=>caches.match('/index.html'))));});
+const CACHE='titan-engine-offline-v5';
+const CORE=['/','/index.html','/app.js','/manifest.webmanifest','/icon.svg'];
+const CDN_HOSTS=new Set(['cdn.jsdelivr.net']);
+self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('titan-engine-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',event=>{
+ const request=event.request;if(request.method!=='GET')return;
+ const url=new URL(request.url);const sameOrigin=url.origin===self.location.origin;
+ if(!sameOrigin&&!CDN_HOSTS.has(url.hostname))return;
+ if(request.mode==='navigate'){event.respondWith(fetch(request).then(response=>{if(response.ok)caches.open(CACHE).then(cache=>cache.put('/index.html',response.clone()));return response;}).catch(()=>caches.match('/index.html')));return;}
+ event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{if(response.ok&&(sameOrigin||response.type==='cors'))caches.open(CACHE).then(cache=>cache.put(request,response.clone()));return response;}).catch(()=>cached)));
+});
