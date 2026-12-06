@@ -1,0 +1,16 @@
+{
+  "releases": [
+    {
+      "version": "26.2",
+      "date": "6 décembre 2026",
+      "title": "Édition V26.2 — outils et confort de jeu",
+      "details": [
+        "Ajout d’options de confort et d’accessibilité : réduction des animations, compteur FPS et réglage de l’échelle du HUD.",
+        "Ajout de l’export et de l’import des réglages au format JSON.",
+        "Ajout d’un éditeur tactique 2D : placement de points de départ, objectifs, bases, zones dangereuses, véhicules et couvertures.",
+        "Ajout de l’annulation du dernier placement, de sauvegardes locales, de l’import/export des plans et d’un diagnostic de l’appareil."
+      ],
+      "note": "L’éditeur tactique sert à préparer des plans 2D indépendants ; il ne modifie pas encore les cartes 3D du jeu."
+    }
+  ]
+}
