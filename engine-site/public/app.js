@@ -50,7 +50,28 @@ const saved=localStorage.getItem('indie-engine-scene')||localStorage.getItem('ww
 
 const log=$('#chatlog'),msg=$('#message'),send=$('#send');
 function bubble(role,text){if(!log)return;let d=document.createElement('div');d.className='bubble '+role;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;}
-function ask(){if(!msg)return;const q=msg.value.trim();if(!q)return;msg.value='';bubble('user',q);const answer=/glb|mod[eè]le|import/i.test(q)?'Pour importer un modèle : appuie sur « Importer GLB », choisis ton fichier .glb, puis sélectionne-le dans la scène pour modifier sa position, sa rotation et son échelle.':/export|projet|wproj/i.test(q)?'Utilise « Exporter projet .wproj » pour créer un projet propriétaire versionné, ou « Exporter JSON » pour échanger une scène. Garde les fichiers GLB sources dans le dossier Assets de ton projet.':/objet|cube|sph[eè]re|arbre|lumi[eè]re/i.test(q)?'Ajoute un objet avec les boutons de la bibliothèque, sélectionne-le dans la hiérarchie, puis règle ses transformations dans l’inspecteur.': 'Commence par ajouter des objets, sélectionne-les dans la hiérarchie, règle leurs transformations dans l’inspecteur, importe tes modèles GLB et exporte ton projet en .wproj ou ta scène en JSON. Cette aide locale ne contacte aucun serveur.';bubble('assistant',answer);}
+const TITAN_AI_GATEWAY='https://titan-engine-ai-gateway.onrender.com';
+let titanChatHistory=[];
+async function titanAiHealth(){
+ const status=document.getElementById('titan-ai-status'),detail=document.getElementById('titan-ai-detail');
+ try{const response=await fetch(TITAN_AI_GATEWAY+'/health',{cache:'no-store'});if(!response.ok)throw Error('Service indisponible');const data=await response.json();
+ if(status)status.textContent=data.configured?'Connecté · '+data.model:'Serveur prêt · clé IA à configurer';
+ if(status)status.style.color=data.configured?'#55dfb0':'#f1c778';
+ if(detail)detail.textContent=data.configured?'TITAN AI est relié au fournisseur '+data.provider+'. Les outils contextuels peuvent l’utiliser.':'Le serveur répond, mais aucune clé API n’est encore configurée dans les variables privées Render.';
+ return data;
+ }catch(e){if(status){status.textContent='En attente du serveur';status.style.color='#f1c778';}if(detail)detail.textContent='Le service IA démarre ou est momentanément indisponible. Réessaie dans quelques instants.';return null;}
+}
+async function titanAiRequest(task,userText,context=''){
+ const response=await fetch(TITAN_AI_GATEWAY+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({task,context,messages:[{role:'user',content:userText}]})});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw Error(data.error||'Erreur du service IA ('+response.status+').');
+ return data.answer;
+}
+async function ask(){if(!msg)return;const q=msg.value.trim();if(!q)return;msg.value='';bubble('user',q);titanChatHistory.push({role:'user',content:q});const pending=document.createElement('div');pending.className='bubble assistant';pending.textContent='TITAN AI réfléchit…';log.appendChild(pending);log.scrollTop=log.scrollHeight;
+ try{const response=await fetch(TITAN_AI_GATEWAY+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({task:'assistant',context:'Aide dans l’éditeur TITAN ENGINE. Outils disponibles : viewport Three.js, primitives, import GLB, inspecteur, stockage local IndexedDB, bibliothèque, Character Creator, Realism Lab géométrique, Marketplace brouillon et export .wproj.',messages:titanChatHistory.slice(-10)})});const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Erreur IA ('+response.status+').');pending.textContent=data.answer;titanChatHistory.push({role:'assistant',content:data.answer});}
+ catch(e){pending.textContent='Connexion IA : '+e.message+'\nTu peux réessayer après la configuration du fournisseur.';}
+ log.scrollTop=log.scrollHeight;
+}
 if(send)send.onclick=ask;
 if(msg)msg.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask();}};
 
@@ -153,3 +174,14 @@ if(wb('titan-storage-persist'))wb('titan-storage-persist').onclick=async()=>{con
 if(wb('titan-install'))wb('titan-install').onclick=titanInstall;
 if(wb('titan-storage-stat'))titanRefreshStorage();
 titanListFiles().then(files=>{for(const x of files)if(x.blob)importedFiles.set(x.name,x.blob);titanRefreshStorage();}).catch(e=>console.warn('Titan local asset store',e));
+const aiCheck=document.getElementById('titan-ai-check');if(aiCheck)aiCheck.onclick=titanAiHealth;
+const aiOpen=document.getElementById('ai-open');if(aiOpen)aiOpen.onclick=()=>{document.getElementById('ai-studio')?.scrollIntoView({behavior:'smooth'});setTimeout(()=>msg?.focus(),450);};
+titanAiHealth();
+const sceneAi=document.getElementById('scene-ai');if(sceneAi)sceneAi.onclick=async()=>{const context=objects.map(o=>o.name+' ('+o.userData.type+') position '+o.position.toArray().map(n=>n.toFixed(1)).join(',')).join('\n')||'Scène vide';const q='Propose un plan de scène 3D concret et organisé à partir de ces objets. Donne composition, objets manquants, éclairage, matériaux et optimisation mobile. Ne prétends pas modifier la scène.';document.getElementById('ai-studio')?.scrollIntoView({behavior:'smooth'});bubble('user','Planifier ma scène actuelle');try{bubble('assistant',await titanAiRequest('scene',q,context));}catch(e){bubble('assistant','IA indisponible : '+e.message);}};
+const refine=document.getElementById('ai3d-refine');if(refine)refine.onclick=async()=>{const field=document.getElementById('ai3d-prompt'),prompt=field?.value.trim();if(!prompt){alert('Écris d’abord une description de ton modèle.');return;}refine.disabled=true;refine.textContent='IA en cours…';try{const answer=await titanAiRequest('prompt','Améliore cette demande de génération de modèle 3D en gardant exactement son intention. Décris géométrie, proportions, détails, matériaux PBR, topologie, UV, pièces séparées, LOD et contraintes game-ready. Retourne un prompt final directement réutilisable.\n\n'+prompt,'Style : '+document.getElementById('ai3d-style').value+' ; budget triangles : '+document.getElementById('ai3d-budget').value);field.value=answer;}catch(e){alert('TITAN AI : '+e.message);}finally{refine.disabled=false;refine.textContent='✦ Améliorer le prompt avec IA';}};
+const characterAi=document.getElementById('character-ai');if(characterAi)characterAi.onclick=async()=>{const name=document.getElementById('character-name').value.trim()||'Personnage';const body=document.getElementById('character-body').selectedOptions[0]?.textContent||'corps non choisi';const gear=document.getElementById('character-gear').selectedOptions[0]?.textContent||'équipement à définir';try{const answer=await titanAiRequest('character','Conçois un personnage 3D modulaire nommé '+name+'. Corps : '+body+'. Équipement : '+gear+'. Donne silhouette, proportions, pièces modulaires, matériaux PBR, rig/attaches, animations et LOD mobile. Il s’agit d’un plan, pas d’un modèle 3D généré.');document.getElementById('character-status').textContent=answer;}catch(e){document.getElementById('character-status').textContent='IA indisponible : '+e.message;}};
+const materialAi=document.getElementById('material-ai');if(materialAi)materialAi.onclick=async()=>{const brief=document.getElementById('material-brief').value.trim();if(!brief){alert('Décris le matériau souhaité.');return;}materialAi.disabled=true;try{document.getElementById('material-result').textContent=await titanAiRequest('material','Crée une fiche matériau PBR pour : '+brief+'. Donne Base Color, Metallic, Roughness, Normal, AO, détails de texture et réglages d’éclairage pour le rendre crédible. Valeurs indicatives 0–1.');}catch(e){document.getElementById('material-result').textContent='IA indisponible : '+e.message;}finally{materialAi.disabled=false;}};
+const realismAi=document.getElementById('realism-ai');if(realismAi)realismAi.onclick=async()=>{const report=document.getElementById('realism-report').textContent;if(!report||report.includes('Aucune analyse')){alert('Lance d’abord une analyse Realism Lab.');return;}realismAi.disabled=true;try{const answer=await titanAiRequest('analysis','Interprète ce rapport géométrique et propose des améliorations classées par priorité, sans inventer des métriques absentes.\n'+report);document.getElementById('realism-report').textContent=report+'\n\nCONSEILS TITAN AI\n'+answer;}catch(e){alert('IA indisponible : '+e.message);}finally{realismAi.disabled=false;}};
+document.querySelectorAll('.titan-appnav a').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.titan-appnav a').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+const themeToggle=document.getElementById('theme-toggle');if(themeToggle)themeToggle.onclick=()=>{document.body.classList.toggle('titan-light');};
+
