@@ -32,7 +32,7 @@ jobs:
           game_path = "warworld-v26.2-index.html"
           with open(game_path, encoding="utf-8") as f:
               html = f.read()
-          match = re.search(r'<meta\s+name=["\\']warworld-release["\\']\s+content=["\\']V([^"\\']+)', html, re.I)
+          match = re.search(r'<meta\s+name="warworld-release"\s+content="V([^"]+)', html, re.I)
           if match:
               version = match.group(1).split()[0]
           else:
