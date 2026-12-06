@@ -428,6 +428,7 @@ func _submit_match_result(bonus_xp: int = 0, bonus_credits: int = 0) -> void:
             ProfileStore.profile["currency"] = int(cloud["bank"])
             ProfileStore.profile["xp"] = int(cloud["xp"])
             ProfileStore.profile["best_score"] = int(cloud["best"])
+            ProfileStore.recalculate_level()
             ProfileStore.save_profile()
         else:
             ProfileStore.add_local_xp(bonus_xp)
