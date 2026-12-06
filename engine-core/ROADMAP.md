@@ -1,8 +1,9 @@
 # Native engine roadmap
 
 - [x] **Project Core v1** — .wproj parsing and version checks.
-- [x] **Scene Graph v1** — entities, stable IDs, transforms, parent hierarchy, typed component payloads and validation.
-- [ ] **Component Registry** — built-in camera, mesh renderer, light, audio and physics component descriptors.
+- [x] **Scene Graph v1** — entities, IDs, transforms, hierarchy, typed components and validation.
+- [x] **Scene Editing API v1** — create, reparent, add component and safe/cascade removal.
+- [x] **Component Metadata v1** — built-in component descriptors and defaults.
 - [ ] **Prefab System** — reusable entity templates, instances and overrides.
 - [ ] **Renderer** — proprietary render pipeline and material system over low-level graphics APIs; no third-party game engine.
 - [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
