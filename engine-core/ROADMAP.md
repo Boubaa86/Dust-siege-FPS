@@ -6,7 +6,7 @@
 - [x] **Component Metadata v1** — built-in component descriptors and defaults.
 - [x] **Prefab System v1** — versioned .wprefab format, graph validation, serialization, deterministic instance IDs and transactional instantiation.
 - [x] **Asset Database v1** — stable asset IDs, metadata, dependency graph validation, atomic upserts and safe removal.
-- [x] **Asset Scanner v1** — recursive scan, type classification, stable path IDs, content fingerprints and generated-folder exclusions.
+- [x] **Asset Scanner v1** — recursive scan, type classification, stable path IDs, content fingerprints, generated-folder exclusions and CLI entry point.
 - [ ] **Asset Importers** — model/texture/audio decoders, import presets, content cache and hot reload.
 - [x] **CPU Rasterizer v0** — reference triangle rasterization, color/depth interpolation, depth testing and PPM output.
 - [ ] **GPU Renderer** — camera transforms, clipping, indexed meshes, materials, shaders, lighting and native GPU backend.
