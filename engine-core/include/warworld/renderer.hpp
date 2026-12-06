@@ -81,6 +81,10 @@ public:
     // Smaller NDC z values are closer to the camera. This is not the final GPU renderer.
     static void draw_triangle(RenderTarget& target, const RasterVertex& a,
                               const RasterVertex& b, const RasterVertex& c) {
+        const auto finite_vertex = [](const RasterVertex& v) {
+            return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+        };
+        if (!finite_vertex(a) || !finite_vertex(b) || !finite_vertex(c)) return;
         const auto screen = [&](const RasterVertex& v) {
             return std::pair<float, float>{
                 (v.x * 0.5f + 0.5f) * static_cast<float>(target.width_ - 1),
@@ -93,12 +97,12 @@ public:
         const float area = edge(ax, ay, bx, by, cx, cy);
         if (std::abs(area) < 1e-7f) return;
 
-        const int min_x = std::max(0, static_cast<int>(std::floor(std::min({ax, bx, cx}))));
-        const int max_x = std::min(static_cast<int>(target.width_) - 1,
-                                   static_cast<int>(std::ceil(std::max({ax, bx, cx}))));
-        const int min_y = std::max(0, static_cast<int>(std::floor(std::min({ay, by, cy}))));
-        const int max_y = std::min(static_cast<int>(target.height_) - 1,
-                                   static_cast<int>(std::ceil(std::max({ay, by, cy}))));
+        const float max_screen_x = static_cast<float>(target.width_ - 1);
+        const float max_screen_y = static_cast<float>(target.height_ - 1);
+        const int min_x = static_cast<int>(std::clamp(std::floor(std::min({ax, bx, cx})), 0.0f, max_screen_x));
+        const int max_x = static_cast<int>(std::clamp(std::ceil(std::max({ax, bx, cx})), 0.0f, max_screen_x));
+        const int min_y = static_cast<int>(std::clamp(std::floor(std::min({ay, by, cy})), 0.0f, max_screen_y));
+        const int max_y = static_cast<int>(std::clamp(std::ceil(std::max({ay, by, cy})), 0.0f, max_screen_y));
         if (min_x > max_x || min_y > max_y) return;
 
         for (int y = min_y; y <= max_y; ++y) {
