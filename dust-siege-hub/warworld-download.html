@@ -225,7 +225,7 @@ button,.mc{font-family:'Rajdhani','Arial Narrow',sans-serif;font-weight:700}
 @media(max-width:600px){#menu{padding-left:12px;padding-right:12px;gap:8px}#modes{grid-template-columns:1fr;gap:8px}#menu .mc{min-height:66px;padding:10px 12px}#ammo{right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}#hpw{left:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px))}.ov:not(#menu) button{padding:10px 13px;font-size:15px}#stc select{width:min(170px,45vw)}}
 @media(prefers-reduced-motion:reduce){#hp,.mc,button{transition:none!important;animation:none!important}}
 </style>
-<meta name="warworld-release" content="V61 — herbe naturelle et végétation 3D améliorée"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
+<meta name="warworld-release" content="V62 — prairie AAA animée, brins multicouches et végétation enrichie"><!-- WARWORLD V61: natural grass blades, denser instancing and fuller tree crowns -->
 </head><body>
 <div id="hud"><div class="t" id="wave"></div><canvas id="rd" width="110" height="110" style="position:absolute;left:12px;top:calc(10px + env(safe-area-inset-top,0px));border-radius:50%;background:#0006;border:2px solid #f3e6cf55"></canvas><div class="t" id="score"></div><div class="t" id="cash" style="top:calc(36px + env(safe-area-inset-top,0px));right:14px;font-size:20px;color:#8fe07a"></div><div id="bb" style="position:absolute;top:calc(44px + env(safe-area-inset-top,0px));left:25%;right:25%;height:10px;background:#0008;border:2px solid #f3e6cf55;display:none"><div id="bf" style="height:100%;background:#c33"></div></div><div class="t" id="ammo"></div><div id="hpw"><div id="hp"></div></div>
 <div id="ch"><i style="left:-14px;top:-1px;width:9px;height:2px"></i><i style="left:5px;top:-1px;width:9px;height:2px"></i><i style="left:-1px;top:-14px;width:2px;height:9px"></i><i style="left:-1px;top:5px;width:2px;height:9px"></i></div>
@@ -338,7 +338,7 @@ ren.domElement.addEventListener('webglcontextrestored',()=>{window.dsShowFatalEr
 const scene=new T.Scene();scene.fog=new T.FogExp2(0xd9a07a,.008);
 const cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.1,400);cam.rotation.order='YXZ';scene.add(cam);
 const U={value:0};let comp,fp;
-const sw=m=>{m.onBeforeCompile=s=>{s.uniforms.uT=U;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\ntransformed.x+=sin(uT*2.+instanceMatrix[3].x*.6+instanceMatrix[3].z*.4)*.1*(position.y+.3);\n#endif')};return m};
+const sw=m=>{m.onBeforeCompile=s=>{s.uniforms.uT=U;s.vertexShader='uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat wwWindPhase=uT*1.35+instanceMatrix[3].x*.075+instanceMatrix[3].z*.055;\nfloat wwWindHeight=max(position.y,0.0);\ntransformed.x+=sin(wwWindPhase+position.y*1.75)*.145*wwWindHeight;\ntransformed.z+=cos(wwWindPhase*.82+position.y*1.4)*.052*wwWindHeight;\n#endif')};return m};
 // V24.1 Android compatibility: render the scene directly; skip optional composer/bloom.
 comp=null;fp=null;
 addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();comp&&comp.setSize(innerWidth,innerHeight)});
@@ -425,24 +425,64 @@ for(let i=0;i<(wwMobile?20:40);i++){let x,z;do{x=(R()-.5)*116;z=(R()-.5)*116}whi
 for(let i=0;i<(wwMobile?12:25);i++){const a=R()*6.28,r=64+R()*50;tree(Math.cos(a)*r,Math.sin(a)*r)}
 for(let i=0;i<(wwMobile?20:45);i++){const r=new T.Mesh(new T.DodecahedronGeometry(.4+R()*1.1,0),rk);r.position.set((R()-.5)*115,.2,(R()-.5)*115);r.scale.y=.6;r.rotation.set(R()*3,R()*3,R()*3);r.castShadow=r.receiveShadow=true;scene.add(r)}
 // V61 — touffes d'herbe en lames courbées et croisées, avec variations par instance.
-const grassCount=wwMobile?7000:18000,bladeGeo=new T.BufferGeometry(),bladeVerts=[],bladeIndices=[];
-for(let blade=0;blade<3;blade++){
- const angle=blade*Math.PI*2/3,co=Math.cos(angle),si=Math.sin(angle),w=.075,h=.82;
- const shape=[[-w,0,0],[w,0,0],[-w*.42,h*.55,.035],[w*.42,h*.55,.035],[0,h,.11]];
- const start=bladeVerts.length/3;
- for(const [x,y,z] of shape)bladeVerts.push(x*co-z*si,y,x*si+z*co);
- bladeIndices.push(start,start+1,start+3,start,start+3,start+2,start+2,start+3,start+4);
+// V62 — prairie AAA procédurale : brins courbés multicouches, variations PBR, vent et culling par secteur.
+const grassCount=wwMobile?6200:24000,bladeGeo=new T.BufferGeometry(),bladeVerts=[],bladeColors=[],bladeIndices=[];
+const grassRows=[{y:0,w:.082,b:.0},{y:.2,w:.074,b:.018},{y:.43,w:.055,b:.052},{y:.68,w:.031,b:.094},{y:.94,w:.003,b:.15}];
+for(let blade=0;blade<5;blade++){
+ const angle=blade*Math.PI*2/5,fx=Math.cos(angle),fz=Math.sin(angle),sx=-fz,sz=fx,start=bladeVerts.length/3;
+ for(let row=0;row<grassRows.length;row++){
+  const q=grassRows[row],light=row/(grassRows.length-1);
+  for(const side of [-1,1]){
+   bladeVerts.push(sx*q.w*side+fx*q.b,q.y,sz*q.w*side+fz*q.b);
+   bladeColors.push(.12+light*.22,.19+light*.27,.055+light*.12);
+  }
+ }
+ for(let row=0;row<grassRows.length-1;row++){
+  const a=start+row*2;
+  bladeIndices.push(a,a+1,a+3,a,a+3,a+2);
+ }
 }
-bladeGeo.setAttribute('position',new T.Float32BufferAttribute(bladeVerts,3));bladeGeo.setIndex(bladeIndices);bladeGeo.computeVertexNormals();
-const grassMat=sw(new T.MeshStandardMaterial({color:0xffffff,roughness:.94,metalness:0,side:T.DoubleSide}));
-const gm=new T.InstancedMesh(bladeGeo,grassMat,grassCount),mt=new T.Object3D();
+bladeGeo.setAttribute('position',new T.Float32BufferAttribute(bladeVerts,3));
+bladeGeo.setAttribute('color',new T.Float32BufferAttribute(bladeColors,3));
+bladeGeo.setIndex(bladeIndices);bladeGeo.computeVertexNormals();
+const grassMat=sw(new T.MeshStandardMaterial({color:0xffffff,roughness:.92,metalness:0,side:T.DoubleSide,vertexColors:true,envMapIntensity:.32}));
+const grassPatches=[],patchCapacity=Math.ceil(grassCount/4);
+for(let q=0;q<4;q++){
+ const mesh=new T.InstancedMesh(bladeGeo,grassMat,patchCapacity);mesh.count=0;mesh.frustumCulled=true;mesh.castShadow=false;mesh.receiveShadow=!wwMobile;scene.add(mesh);grassPatches.push(mesh);
+}
+const grassDummy=new T.Object3D();
 for(let i=0;i<grassCount;i++){
- mt.position.set((R()-.5)*124,.22,(R()-.5)*124);
- mt.rotation.set((R()-.5)*.12,R()*6,(R()-.5)*.12);
- mt.scale.set(.72+R()*.55,.72+R()*.9,.72+R()*.55);mt.updateMatrix();gm.setMatrixAt(i,mt.matrix);
- const shade=.25+R()*.12;gm.setColorAt(i,new T.Color().setHSL(.235+R()*.055,.52+R()*.28,shade));
+ const x=(R()-.5)*124,z=(R()-.5)*124,patch=(x>=0?1:0)+(z>=0?2:0),mesh=grassPatches[patch],slot=mesh.count++;
+ grassDummy.position.set(x,.22,z);
+ grassDummy.rotation.set((R()-.5)*.08,R()*6,(R()-.5)*.08);
+ grassDummy.scale.set(.72+R()*.7,.68+R()*.82,.72+R()*.7);grassDummy.updateMatrix();
+ mesh.setMatrixAt(slot,grassDummy.matrix);
+ const hue=.225+R()*.065,sat=.38+R()*.3,light=.2+R()*.13;
+ mesh.setColorAt(slot,new T.Color().setHSL(hue,sat,light));
 }
-gm.instanceMatrix.needsUpdate=true;if(gm.instanceColor)gm.instanceColor.needsUpdate=true;gm.frustumCulled=true;scene.add(gm);
+for(const mesh of grassPatches){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;mesh.computeBoundingSphere();}
+// Petites fleurs sauvages espacées : elles enrichissent le sol sans multiplier les appels de rendu.
+const wildflowerCount=wwMobile?64:210;
+const flowerStemMat=new T.MeshStandardMaterial({color:0x66833c,roughness:1});
+const flowerPetalMat=new T.MeshStandardMaterial({color:0xffffff,roughness:.86});
+const flowerStem=new T.InstancedMesh(new T.CylinderGeometry(.005,.009,.15,4),flowerStemMat,wildflowerCount);
+const flowerPetals=new T.InstancedMesh(new T.SphereGeometry(.026,6,5),flowerPetalMat,wildflowerCount*4);
+flowerStem.frustumCulled=true;flowerPetals.frustumCulled=true;
+flowerStem.castShadow=flowerPetals.castShadow=false;flowerStem.receiveShadow=flowerPetals.receiveShadow=false;
+const flowerDummy=new T.Object3D(),petalColors=[new T.Color(0xf1e8c7),new T.Color(0xe6c85c),new T.Color(0xc9b5df)];
+for(let i=0;i<wildflowerCount;i++){
+ const x=(R()-.5)*116,z=(R()-.5)*116,scale=.65+R()*.7;
+ flowerDummy.position.set(x,.24,z);flowerDummy.rotation.set(0,R()*6,0);flowerDummy.scale.setScalar(scale);flowerDummy.updateMatrix();flowerStem.setMatrixAt(i,flowerDummy.matrix);
+ const palette=petalColors[Math.floor(R()*petalColors.length)];
+ for(let p=0;p<4;p++){
+  const angle=p*Math.PI*.5,slot=i*4+p;
+  flowerDummy.position.set(x+Math.cos(angle)*.018*scale,.24+.15*scale,z+Math.sin(angle)*.018*scale);
+  flowerDummy.rotation.set(0,angle,0);flowerDummy.scale.set(.92*scale,.38*scale,1.15*scale);flowerDummy.updateMatrix();
+  flowerPetals.setMatrixAt(slot,flowerDummy.matrix);flowerPetals.setColorAt(slot,palette);
+ }
+}
+flowerStem.instanceMatrix.needsUpdate=true;flowerPetals.instanceMatrix.needsUpdate=true;if(flowerPetals.instanceColor)flowerPetals.instanceColor.needsUpdate=true;
+scene.add(flowerStem,flowerPetals);
 for(let i=0;i<16;i++){const a=i/16*6.28,m=new T.Mesh(new T.ConeGeometry(30+R()*30,45+R()*50,6),new T.MeshStandardMaterial({color:0x4a4a55,roughness:1,flatShading:true}));m.position.set(Math.cos(a)*190,15,Math.sin(a)*190);scene.add(m)}
 // arme
 const vm=new T.Group(),mm=new T.MeshStandardMaterial({color:0x22252a,metalness:.85,roughness:.3});
@@ -2740,5 +2780,5 @@ body.ww-high-contrast #menu button,body.ww-high-contrast #menu .mc{outline:1px s
 </script>
 
 <script src="./warworld-feature-pack-v26.js"></script>
-<script src="warworld-feature-pack-v26.js"></script><script src="warworld-tactical-editor-v26.js"></script>
+<script src="./warworld-tactical-editor-v26.js"></script>
 </body></html>
