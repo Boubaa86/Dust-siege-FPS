@@ -39,7 +39,7 @@ SAMPLE_SCENE = """{
 """
 
 OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-FILES = ("index.html", "app.js", "icon.svg", "manifest.webmanifest", "sw.js", "projects/warworld/warworld.html", "projects/warworld/v20_login_fix.js", "projects/warworld/warworld.project.json", "projects/warworld/WARWORLD_CHANGELOG.md", "projects/warworld/WARWORLD_TEST_REPORT.md", "projects/warworld/TITAN_INTEGRATION_REPORT.md")
+FILES = ("index.html", "app.js", "icon.svg", "manifest.webmanifest", "sw.js", "projects/warworld/warworld.html", "projects/warworld/v20_login_fix.js", "projects/warworld/warworld.project.json", "projects/warworld/WARWORLD_CHANGELOG.md", "projects/warworld/WARWORLD_TEST_REPORT.md", "projects/warworld/TITAN_INTEGRATION_REPORT.md", "projects/warworld/godot4/titan.project.json")
 with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     for name in FILES:
         path = SITE / name
@@ -48,4 +48,15 @@ with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     archive.writestr("EngineStudio/README.txt", README)
     archive.writestr("EngineStudio/sample-scene.json", SAMPLE_SCENE)
 
+# Package the editable Godot migration source separately so it can be opened in Godot 4.3.
+GODOT_ROOT = SITE / "projects" / "warworld" / "godot4"
+GODOT_MANIFEST = GODOT_ROOT / "titan.project.json"
+GODOT_OUTPUT = SITE / "downloads" / "WARWORLD-Godot4-source.zip"
+if not (GODOT_ROOT / "project.godot").is_file() or not GODOT_MANIFEST.is_file():
+    raise SystemExit("Projet source WARWORLD Godot 4 incomplet : project.godot ou titan.project.json absent.")
+with ZipFile(GODOT_OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
+    for path in sorted(GODOT_ROOT.rglob("*")):
+        if path.is_file() and ".godot" not in path.parts and "builds" not in path.parts:
+            archive.write(path, Path("WARWORLD-Godot4") / path.relative_to(GODOT_ROOT))
 print(f"Kit independant cree : {OUTPUT} ({OUTPUT.stat().st_size} octets)")
+print(f"Projet Godot 4 cree : {GODOT_OUTPUT} ({GODOT_OUTPUT.stat().st_size} octets)")
