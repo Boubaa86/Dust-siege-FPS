@@ -5,7 +5,8 @@
 - [x] **Scene Editing API v1** — create, reparent, add component and safe/cascade removal.
 - [x] **Component Metadata v1** — built-in component descriptors and defaults.
 - [x] **Prefab System v1** — versioned .wprefab format, graph validation, serialization, deterministic instance IDs and transactional instantiation.
-- [ ] **Asset Pipeline** — asset IDs, import metadata, dependency graph, content hashing and cache invalidation.
+- [x] **Asset Database v1** — stable asset IDs, metadata, dependency graph validation, atomic upserts and safe removal.
+- [ ] **Asset Importers** — filesystem scanner, model/texture/audio decoders, import presets, content cache and hot reload.
 - [ ] **Renderer** — proprietary render pipeline and material system over low-level graphics APIs; no third-party game engine.
 - [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
 - [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
