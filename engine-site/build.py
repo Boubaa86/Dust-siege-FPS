@@ -11,7 +11,7 @@ if not (SITE / "index.html").is_file() or not (SITE / "app.js").is_file():
 README = """WARWORLD ENGINE STUDIO - KIT INDEPENDANT
 
 Ce kit contient l'editeur TITAN et le snapshot source HTML du vrai jeu WARWORLD.
-Le client conserve son backend WARWORLD existant ; les secrets serveur ne sont pas inclus.
+Le client conserve son backend WARWORLD existant ; les secrets serveur ne sont pas inclus. Le projet Godot est livré avec l’archive historique des ressources 3D/audio pour son importeur.
 
 Demarrage:
 1. Extraire cette archive.
@@ -48,6 +48,9 @@ with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     for path in sorted((SITE / "projects" / "warworld" / "godot4").rglob("*")):
         if path.is_file() and ".godot" not in path.parts and "builds" not in path.parts:
             archive.write(path, Path("EngineStudio/projects/warworld/godot4") / path.relative_to(SITE / "projects" / "warworld" / "godot4"))
+    legacy_archive = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
+    if legacy_archive.is_file():
+        archive.write(legacy_archive, "EngineStudio/WARWORLD-V25-Historique-Render-Postgres.zip")
     archive.writestr("EngineStudio/README.txt", README)
     archive.writestr("EngineStudio/sample-scene.json", SAMPLE_SCENE)
 
@@ -61,5 +64,9 @@ with ZipFile(GODOT_OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
     for path in sorted(GODOT_ROOT.rglob("*")):
         if path.is_file() and ".godot" not in path.parts and "builds" not in path.parts:
             archive.write(path, Path("WARWORLD-Godot4") / path.relative_to(GODOT_ROOT))
+    legacy_archive = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
+    if not legacy_archive.is_file():
+        raise SystemExit("Archive historique des assets WARWORLD introuvable.")
+    archive.write(legacy_archive, legacy_archive.name)
 print(f"Kit independant cree : {OUTPUT} ({OUTPUT.stat().st_size} octets)")
 print(f"Projet Godot 4 cree : {GODOT_OUTPUT} ({GODOT_OUTPUT.stat().st_size} octets)")
