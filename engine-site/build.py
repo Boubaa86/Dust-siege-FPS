@@ -50,7 +50,7 @@ with ZipFile(OUTPUT, "w", ZIP_DEFLATED, compresslevel=6) as archive:
             archive.write(path, Path("EngineStudio/projects/warworld/godot4-combat-core") / path.relative_to(SITE / "projects" / "warworld" / "godot4-combat-core"))
     legacy_archive = ROOT / "WARWORLD-V25-Historique-Render-Postgres.zip"
     if legacy_archive.is_file():
-        archive.write(legacy_archive, "EngineStudio/WARWORLD-V25-Historique-Render-Postgres.zip")
+        archive.write(legacy_archive, "EngineStudio/projects/warworld/WARWORLD-V25-Historique-Render-Postgres.zip")
     archive.writestr("EngineStudio/README.txt", README)
     archive.writestr("EngineStudio/sample-scene.json", SAMPLE_SCENE)
 
