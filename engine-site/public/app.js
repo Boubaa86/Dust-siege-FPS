@@ -22,7 +22,7 @@ function clearScene(){objects.slice().forEach(o=>scene.remove(o));objects.length
 $('#new').onclick=clearScene;
 $('#save').onclick=()=>{localStorage.setItem('indie-engine-scene',JSON.stringify(data()));alert('Scène sauvegardée sur cet appareil.');};
 $('#export').onclick=()=>download('Scene.indiescene.json',data());
-$('#export-project').onclick=()=>{const project={format:'warworld-engine-project',formatVersion:1,engine:{name:'WARWORLD ENGINE STUDIO',runtime:'proprietary',minimumEditorVersion:'0.2.0'},project:{name:'Mon jeu',createdWith:'WARWORLD ENGINE STUDIO'},scene:data(),assets:[],settings:{renderer:'realtime-3d',physics:'pending',scripting:'pending',targetPlatforms:['android','windows']}};download('MyGame.wproj',project);};
+$('#export-project').onclick=()=>{const projectName=(prompt('Nom du projet','Mon jeu')||'').trim();if(!projectName)return;const safeName=projectName.replace(/[^a-zA-Z0-9_-]+/g,'_').slice(0,60)||'MyGame';const project={format:'warworld-engine-project',formatVersion:1,engine:{name:'WARWORLD ENGINE STUDIO',runtime:'proprietary',minimumEditorVersion:'0.2.0'},project:{name:projectName,createdWith:'WARWORLD ENGINE STUDIO'},scene:data(),assets:[],settings:{renderer:'realtime-3d',physics:'pending',scripting:'pending',targetPlatforms:['android','windows']}};download(safeName+'.wproj',project);};
 $('#duplicate').onclick=()=>{if(!selected)return;let clone=selected.clone(true);counter++;clone.name=selected.name+'_copie';clone.userData={...selected.userData,id:'o'+counter};objects.push(clone);scene.add(clone);select(clone);};
 const sceneFile=$('#scene-file');
 $('#import-scene').onclick=()=>sceneFile.click();
