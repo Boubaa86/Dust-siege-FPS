@@ -20,6 +20,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate WARWORLD Studio JavaScript
+        run: node --check engine-site/public/app.js
       - name: Install glTF Transform
         run: npm install --global @gltf-transform/cli@4.5.0
       - name: Prepare original WARWORLD assets
