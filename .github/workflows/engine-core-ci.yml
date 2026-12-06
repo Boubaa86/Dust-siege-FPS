@@ -1,0 +1,30 @@
+name: Native engine core CI
+
+on:
+  push:
+    branches: [warworld-engine-studio]
+    paths:
+      - "engine-core/**"
+      - ".github/workflows/engine-core-ci.yml"
+  pull_request:
+    paths:
+      - "engine-core/**"
+      - ".github/workflows/engine-core-ci.yml"
+  workflow_dispatch:
+
+jobs:
+  linux-cxx20:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ nlohmann-json3-dev
+      - name: Configure
+        run: cmake -S engine-core -B build/engine-core -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+      - name: Build
+        run: cmake --build build/engine-core --parallel 2
+      - name: Run tests
+        run: ctest --test-dir build/engine-core --output-on-failure
