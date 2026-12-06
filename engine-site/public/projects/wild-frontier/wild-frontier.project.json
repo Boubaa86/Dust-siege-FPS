@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "genre": [
     "adventure",
     "survival",
@@ -29,7 +29,8 @@
     },
     "mobile": {
       "move": "virtual joystick",
-      "interact": "touch buttons"
+      "interact": "touch buttons",
+      "pause": "touch button"
     }
   },
   "systems": [
@@ -43,7 +44,10 @@
     "local save",
     "AAA production architecture",
     "cross-platform quality profiles",
-    "asset validation requirements"
+    "asset validation requirements",
+    "seeded reproducible world generation",
+    "resource and obstacle collision",
+    "pause and resume menu"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
   "status": "AAA production foundation — prototype, not release",
