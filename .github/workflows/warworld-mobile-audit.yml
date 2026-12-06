@@ -52,6 +52,7 @@ jobs:
       - name: Audit all HTML pages, JavaScript, local references, archive and gateway smoke test
         run: python scripts/audit-warworld-repo.py
       - name: Check mobile performance and accessibility safeguards
+        if: always()
         run: node scripts/check-warworld-mobile-optimizations.mjs
       - name: Import legacy assets into the Unity 6 project
         run: python scripts/import-warworld-assets.py --clean
