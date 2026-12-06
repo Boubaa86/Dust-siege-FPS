@@ -58,7 +58,7 @@ func _camera_kick() -> void:
 
 func _eject_casing() -> void:
     if casings.size() >= 8:
-        var oldest := casings.pop_front()
+        var oldest: Node3D = casings.pop_front() as Node3D
         if is_instance_valid(oldest):
             oldest.queue_free()
     var casing := MeshInstance3D.new()
