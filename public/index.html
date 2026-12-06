@@ -2197,6 +2197,68 @@ dsCreativePlace=function(kind){
   dsV24CreativePlace(kind);
   if(dsCreativeObjects.length>before)dsCreativeSave();
 };
+
+/* WARWORLD AI COMMANDER — assistant tactique local, sans dépendance réseau. */
+const wwCommanderButton=document.createElement('button');
+wwCommanderButton.id='ww-ai-commander-open';
+wwCommanderButton.type='button';
+wwCommanderButton.textContent='🧠 WARWORLD AI COMMANDER';
+wwCommanderButton.style.cssText='font-size:16px;margin:9px auto;padding:13px 16px;width:min(520px,94vw);border:1px solid #78d9e8;border-radius:10px;background:linear-gradient(120deg,#102b38,#17212b);color:#eafaff;font-weight:800';
+document.getElementById('menu').appendChild(wwCommanderButton);
+const wwCommanderPanel=document.createElement('section');
+wwCommanderPanel.id='ww-ai-commander-panel';
+wwCommanderPanel.setAttribute('role','dialog');
+wwCommanderPanel.setAttribute('aria-modal','true');
+wwCommanderPanel.setAttribute('aria-label','WARWORLD AI Commander');
+wwCommanderPanel.style.cssText='display:none;position:fixed;z-index:10020;inset:0;background:#03080df2;color:#edf5f6;overflow:auto;padding:calc(18px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));font-family:Arial,sans-serif';
+wwCommanderPanel.innerHTML='<div style="max-width:680px;margin:0 auto;border:1px solid #65cddd88;border-radius:16px;background:linear-gradient(155deg,#152833,#080e14);padding:17px;box-shadow:0 12px 45px #000b"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><small style="color:#75d8e6;letter-spacing:.15em">WARWORLD · TACTICAL SYSTEM</small><h2 style="margin:5px 0;color:#f1d58d">🧠 AI COMMANDER</h2></div><button id="ww-ai-close" type="button" style="padding:10px 13px">FERMER ✕</button></div><p style="color:#a9c5cd;font-size:12px">Assistant tactique embarqué · analyse locale de la partie, sans connexion réseau.</p><div id="ww-ai-status" style="border:1px solid #ffffff24;border-radius:10px;padding:12px;background:#07131c;margin:12px 0"></div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px"><button type="button" data-ww-ai="brief">📋 BRIEFING</button><button type="button" data-ww-ai="combat">🎯 ANALYSE COMBAT</button><button type="button" data-ww-ai="objective">🧭 OBJECTIF SUIVANT</button><button type="button" data-ww-ai="events">🌐 ÉVÉNEMENTS</button></div><div id="ww-ai-result" aria-live="polite" style="min-height:110px;margin-top:12px;padding:14px;border-radius:10px;background:#0b1821;border:1px solid #ffffff20;line-height:1.55">Commandant prêt. Lance une analyse pour recevoir les recommandations.</div><small style="display:block;margin-top:12px;color:#829ba4">Version locale : recommandations fondées sur les données du jeu. Aucun service d’IA distant n’est appelé.</small></div>';
+document.body.appendChild(wwCommanderPanel);
+const wwCommanderResult=wwCommanderPanel.querySelector('#ww-ai-result');
+function wwCommanderState(){
+ const alive=en.filter(e=>!e.dead),bosses=alive.filter(e=>e.boss).length;
+ return {alive:alive.length,bosses,events:active().map(e=>e.n),modeName:({survie:'Survie',survieplus:'Survie extrême',extraction:'Extraction',totalwar:'Guerre totale',training:'Entraînement',specialops:'Opérations spéciales',blitz:'Blitz',zombie:'Infection',boss:'Boss Rush',pvp:'Duel',coop:'Coop',coopS:'Coop serveur',arena:'Arène serveur',parcours:'Parcours',creative:'Créatif',camp:'Campagne',zone:'Contrôle de zone'})[mode]||mode};
+}
+function wwCommanderAnalyze(kind){
+ const s=wwCommanderState(),lines=[];
+ if(kind==='brief'){
+  lines.push('<b>OPÉRATION :</b> '+s.modeName);
+  lines.push('<b>ÉTAT :</b> '+(playing?'en cours':'au menu')+' · Vague '+wave+' · '+s.alive+' ennemi(s) actif(s)');
+  lines.push('<b>RESSOURCES :</b> '+Math.max(0,Math.round(hp))+' PV · '+ammo+' munitions · '+Math.floor(cash)+' crédits');
+  if(mode==='extraction')lines.push('<b>MISSION :</b> '+(wwMission.extract?'Point d’extraction ouvert : rejoins la zone verte et sécurise-la.':'Survis aux vagues pour débloquer le point d’extraction.'));
+  else if(mode==='totalwar')lines.push('<b>MISSION :</b> capture les trois secteurs en restant dans chaque zone.');
+  else if(mode==='training')lines.push('<b>MISSION :</b> entraîne ta visée sur les cibles et teste tes déplacements.');
+  else if(mode==='specialops')lines.push('<b>MISSION :</b> neutralise 15 ennemis.');
+  else lines.push('<b>CONSIGNE :</b> reste mobile, surveille les flancs et recharge à couvert.');
+ }else if(kind==='combat'){
+  if(!playing)lines.push('Lance une partie pour obtenir une analyse tactique en direct.');
+  if(hp<35)lines.push('🔴 Santé critique : romps le contact, utilise un soin si disponible et cherche un couvert.');
+  else if(hp<65)lines.push('🟠 Santé réduite : évite les échanges prolongés et récupère avant la prochaine vague.');
+  else lines.push('🟢 Santé stable : conserve un couvert proche et surveille les ennemis rapides.');
+  if(ammo<=5)lines.push('🔄 Chargeur presque vide : recharge avant de reprendre le contact.');
+  if(s.bosses)lines.push('💀 '+s.bosses+' boss détecté(s) : garde tes distances et concentre tes tirs.');
+  if(s.alive>=6)lines.push('⚠️ Forte pression ennemie : déplace-toi latéralement et évite de rester encerclé.');
+  if(drv)lines.push('🚙 Tu es au volant : surveille les obstacles et évite de rester immobile.');
+ }else if(kind==='objective'){
+  if(!playing)lines.push('Choisis un mode puis lance la partie pour recevoir un objectif adapté.');
+  else if(mode==='extraction')lines.push(wwMission.extract?'Rejoins le marqueur vert. La zone doit être dégagée pendant 5 secondes.':'Tiens les vagues jusqu’au déblocage de l’extraction.');
+  else if(mode==='totalwar')lines.push('Capture le secteur indiqué. Reste dans son périmètre jusqu’à validation, puis avance vers le secteur suivant.');
+  else if(mode==='training')lines.push('Travaille les tirs à la tête, les changements d’arme et les déplacements entre les cibles.');
+  else if(mode==='specialops')lines.push('Atteins 15 éliminations sans te laisser encercler.');
+  else if(mode==='parcours')lines.push('Enchaîne les checkpoints sans couper les virages et surveille le chronomètre.');
+  else if(mode==='creative')lines.push('Construis une base défensive et organise les accès avant de placer les équipements.');
+  else lines.push('Sécurise la zone, élimine les menaces prioritaires et prépare la prochaine vague.');
+ }else if(kind==='events'){
+  lines.push(s.events.length?'Événement(s) actif(s) : '+s.events.join(' · '):'Aucun événement mondial actif en ce moment.');
+  lines.push('Les événements affichés dans le briefing du menu déterminent les bonus temporaires disponibles.');
+ }
+ wwCommanderResult.innerHTML=lines.map(x=>'<div style="margin:5px 0">'+x+'</div>').join('');
+ const status=wwCommanderPanel.querySelector('#ww-ai-status');
+ status.textContent=(playing?'PARTIE EN COURS':'AU MENU')+' · '+s.modeName+' · PV '+Math.max(0,Math.round(hp))+' · '+s.alive+' MENACES · '+s.events.length+' ÉVÉNEMENT(S)';
+}
+wwCommanderButton.addEventListener('click',()=>{wwCommanderPanel.style.display='block';wwCommanderAnalyze('brief')});
+wwCommanderPanel.querySelector('#ww-ai-close').addEventListener('click',()=>wwCommanderPanel.style.display='none');
+wwCommanderPanel.querySelectorAll('[data-ww-ai]').forEach(b=>b.addEventListener('click',()=>wwCommanderAnalyze(b.dataset.wwAi)));
+
 })();
 
 // WARWORLD V27 — shared shop, synced collection, social and player feedback.
@@ -2908,6 +2970,79 @@ setUi();
   }
   if(drone.left<=0){drone.active=false;drone.cooldown=25;clearMarkers();scene.remove(drone.group);drone.group=null;button.textContent='🛰 DRONE RECON';status.textContent='DRONE EN RECHARGE · 25 s';banner('Drone de retour · recharge 25 s')}
  };
+})();
+</script>
+
+<script id="ww-live-menu-groups">
+/* Navigation non destructive : on déplace les boutons existants, sans remplacer leurs événements ni leurs identifiants. */
+(()=> {
+ const menu=document.getElementById('menu');
+ if(!menu || menu.dataset.wwGrouped==='2') return;
+ menu.dataset.wwGrouped='2';
+ const css=document.createElement('style');
+ css.textContent=`
+ #ww-menu-groups{width:min(560px,95vw);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px auto}
+ #ww-menu-groups details{min-width:0;border:1px solid #d9a44188;border-radius:12px;background:linear-gradient(145deg,#17212bf2,#090d12f5);overflow:hidden}
+ #ww-menu-groups details[open]{grid-column:1/-1}
+ #ww-menu-groups summary{list-style:none;cursor:pointer;padding:14px 9px;color:#f5d58b;font:700 14px Arial,sans-serif;text-align:center;user-select:none}
+ #ww-menu-groups summary::-webkit-details-marker{display:none}
+ #ww-menu-groups .wwmg-items{display:grid;grid-template-columns:1fr;gap:7px;padding:0 9px 10px}
+ #ww-menu-groups .wwmg-items button{width:100%;margin:0!important;min-height:42px;font-size:14px!important}
+ #ww-menu-groups details[open] summary{border-bottom:1px solid #d9a44155}
+ @media(max-width:380px){#ww-menu-groups{grid-template-columns:1fr}}
+ `;
+ document.head.appendChild(css);
+ const definitions=[
+  {id:'player',title:'🎽 PERSONNAGE & ARMES'},
+  {id:'shops',title:'🛒 TOUTES LES BOUTIQUES'},
+  {id:'community',title:'👥 COMMUNAUTÉ'},
+  {id:'operations',title:'🎯 OPÉRATIONS & QUARTIER GÉNÉRAL'},
+  {id:'settings',title:'⚙ PARAMÈTRES & AIDE'}
+ ];
+ const host=document.createElement('div');
+ host.id='ww-menu-groups';
+ host.setAttribute('aria-label','Navigation regroupée de WARWORLD');
+ const targets={};
+ for(const def of definitions){
+  const details=document.createElement('details');
+  details.dataset.group=def.id;
+  const summary=document.createElement('summary');
+  summary.textContent=def.title;
+  const items=document.createElement('div');
+  items.className='wwmg-items';
+  details.append(summary,items);
+  host.appendChild(details);
+  targets[def.id]=items;
+ }
+ const anchor=document.getElementById('modes')||document.getElementById('go');
+ if(anchor&&anchor.parentNode===menu) anchor.after(host); else menu.appendChild(host);
+ function classify(button){
+  const id=(button.id||'').toLowerCase();
+  const label=((button.getAttribute('aria-label')||'')+' '+(button.innerText||button.textContent||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,' ');
+  if(/^(avb|arsb|dswardrobeopen|ds-armory-plus-open)$/.test(id) || /avatar|vestiaire|arsenal|armurerie|arme|talent|equipement|camouflage/.test(label)) return 'player';
+  if(/^(wwstoreopen|dsshopopen|pmb|dnb)$/.test(id) || /boutique|premium|soutenir|shop|achat|acheter|pack|credit|monnaie/.test(label)) return 'shops';
+  if(/^(wwsocialopen|wwfeedbackopen|dsvoiceopen)$/.test(id) || /amis|message|communaute|commentaire|feedback|vocal|parrainage|classement|tournoi|social/.test(label)) return 'community';
+  if(/^(stb)$/.test(id) || /parametre|reglage|option|comment jouer|aide|controle/.test(label)) return 'settings';
+  return 'operations';
+ }
+ function collect(){
+  const buttons=menu.querySelectorAll('button');
+  for(const button of buttons){
+   if(button.id==='go'||button.closest('#modes')) continue;
+   if(button===host||!button.isConnected) continue;
+   const group=classify(button);
+   const target=targets[group];
+   if(target && button.parentElement!==target) target.appendChild(button);
+  }
+  for(const def of definitions){
+   const details=host.querySelector('[data-group="'+def.id+'"]');
+   details.hidden=targets[def.id].children.length===0;
+  }
+ }
+ collect();
+ const observer=new MutationObserver(collect);
+ observer.observe(menu,{childList:true,subtree:true,characterData:true});
+ menu.addEventListener('click',()=>{if(!menu.dataset.wwCollecting){menu.dataset.wwCollecting='1';queueMicrotask(()=>{collect();delete menu.dataset.wwCollecting})}},true);
 })();
 </script>
 </body></html>
