@@ -2980,7 +2980,6 @@ function readStats(){
  const mission=document.getElementById('wwHQMission');
  mission.textContent='ORDRE DU QG : équipe ton soldat, choisis une opération et termine une partie pour faire progresser ton profil. Les statistiques affichées dépendent des données enregistrées localement sur cet appareil.';
 }
-document.getElementById('wwHQOpen').onclick=()=>{readStats();hq.style.display='flex'};
 document.getElementById('wwHQClose').onclick=()=>hq.style.display='none';
 document.getElementById('wwHQRefresh').onclick=readStats;
 const commander=panel('wwCommanderPanel','COMMANDANT TACTIQUE','<div id="wwCommanderAdvice">Analyse de la situation…</div><button id="wwCommanderSpeak">🔊 LIRE L’ORDRE</button><button id="wwCommanderClose">RETOUR</button>');
@@ -2999,7 +2998,6 @@ function advice(){
  tips.push('SITUATION : '+m.toUpperCase()+' · VAGUE '+w+' · VIE '+Math.round(health)+'%.');
  return 'CENTRE DE COMMANDEMENT — ORDRE TACTIQUE\n\n'+tips.join('\n\n');
 }
-document.getElementById('wwCommanderOpen').onclick=()=>{document.getElementById('wwCommanderAdvice').textContent=advice();commander.style.display='flex'};
 document.getElementById('wwCommanderClose').onclick=()=>commander.style.display='none';
 document.getElementById('wwCommanderSpeak').onclick=()=>{
  const text=document.getElementById('wwCommanderAdvice').textContent;
@@ -3009,6 +3007,8 @@ document.getElementById('wwCommanderSpeak').onclick=()=>{
 const hqBtn=document.createElement('button');hqBtn.id='wwHQOpen';hqBtn.type='button';hqBtn.textContent='🏢 QUARTIER GÉNÉRAL';hqBtn.className='ww-menu-action';
 const aiBtn=document.createElement('button');aiBtn.id='wwCommanderOpen';aiBtn.type='button';aiBtn.textContent='🧠 COMMANDANT TACTIQUE';aiBtn.className='ww-menu-action';
 groupEls.get('QG & COMMANDEMENT').items.append(hqBtn,aiBtn);
+hqBtn.onclick=()=>{readStats();hq.style.display='flex'};
+aiBtn.onclick=()=>{document.getElementById('wwCommanderAdvice').textContent=advice();commander.style.display='flex'};
 placeButtons();
 })();
 </script>
