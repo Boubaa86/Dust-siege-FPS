@@ -4,7 +4,7 @@ const PORT=Number(process.env.PORT||3000);
 const API_BASE=(process.env.TITAN_AI_API_BASE||'https://api.openai.com/v1').replace(/\/+$/,'');
 const MODEL=process.env.TITAN_AI_MODEL||'gpt-4o-mini';
 const API_KEY=process.env.TITAN_AI_API_KEY||'';
-const ALLOWED_ORIGINS=new Set((process.env.TITAN_ALLOWED_ORIGINS||'https://warworld-engine-studio.onrender.com').split(',').map(x=>x.trim()).filter(Boolean));
+const ALLOWED_ORIGINS=new Set((process.env.TITAN_ALLOWED_ORIGINS||'https://warworld-engine-studio.onrender.com,https://appassets.androidplatform.net').split(',').map(x=>x.trim()).filter(Boolean));
 const WINDOW_MS=60_000, MAX_REQUESTS=18, MAX_BODY=32_000;
 const rate=new Map();
 const json=(res,status,data)=>{res.writeHead(status,{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'});res.end(JSON.stringify(data));};
