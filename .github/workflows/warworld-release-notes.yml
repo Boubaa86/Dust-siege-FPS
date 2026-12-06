@@ -7,6 +7,7 @@ on:
       - 'warworld-v26.2-index.html'
       - 'warworld-feature-pack-v26.js'
       - 'warworld-tactical-editor-v26.js'
+      - '.github/workflows/warworld-release-notes.yml'
 
 permissions:
   contents: write
@@ -31,12 +32,16 @@ jobs:
           game_path = "warworld-v26.2-index.html"
           with open(game_path, encoding="utf-8") as f:
               html = f.read()
-          match = re.search(r"WW\s*/\s*V([0-9]+(?:\.[0-9]+)*)", html)
-          if not match:
-              match = re.search(r"WARWORLD\s+V([0-9]+(?:\.[0-9]+)*)", html, re.I)
-          if not match:
-              raise SystemExit("Impossible de détecter la version WARWORLD dans le fichier du jeu.")
-          version = match.group(1)
+          match = re.search(r'<meta\s+name=["\\']warworld-release["\\']\s+content=["\\']V([^"\\']+)', html, re.I)
+          if match:
+              version = match.group(1).split()[0]
+          else:
+              match = re.search(r"WW\s*/\s*V([0-9]+(?:\.[0-9]+)*)", html)
+              if not match:
+                  match = re.search(r"WARWORLD\s+V([0-9]+(?:\.[0-9]+)*)", html, re.I)
+              if not match:
+                  raise SystemExit("Impossible de détecter la version WARWORLD dans le fichier du jeu.")
+              version = match.group(1)
           path = "dust-siege-hub/notes-mise-a-jour.json"
           os.makedirs(os.path.dirname(path), exist_ok=True)
           if os.path.exists(path):
@@ -81,5 +86,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add dust-siege-hub/notes-mise-a-jour.json
-          git commit -m "docs(hub): notes WARWORLD V$(grep -oE 'WW[[:space:]]*/[[:space:]]*V[0-9]+(\.[0-9]+)?' warworld-v26.2-index.html | head -1 | sed -E 's/.*V//')"
+          git commit -m "docs(hub): update WARWORLD release notes"
           git push
