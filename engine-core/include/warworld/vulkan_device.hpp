@@ -5,7 +5,7 @@
 namespace warworld {
 class VulkanDevice {
 public:
- explicit VulkanDevice(const std::string& application_name="WARWORLD ENGINE STUDIO");
+ explicit VulkanDevice(const std::string& application_name="TITAN ENGINE");
  ~VulkanDevice();
  VulkanDevice(const VulkanDevice&)=delete;
  VulkanDevice& operator=(const VulkanDevice&)=delete;
