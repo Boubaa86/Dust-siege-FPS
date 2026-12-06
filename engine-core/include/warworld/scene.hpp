@@ -14,10 +14,13 @@ using Json = nlohmann::json;
 
 struct Vec3 {
     double x{0}, y{0}, z{0};
-    static Vec3 from_json(const Json& value, const Vec3& fallback = {}) {
+    static Vec3 from_json(const Json& value, const Vec3& fallback) {
         if (!value.is_array() || value.size() != 3) return fallback;
         for (const auto& n : value) if (!n.is_number()) return fallback;
         return {value[0].get<double>(), value[1].get<double>(), value[2].get<double>()};
+    }
+    static Vec3 from_json(const Json& value) {
+        return from_json(value, Vec3{0, 0, 0});
     }
     Json to_json() const { return Json::array({x, y, z}); }
 };
@@ -29,9 +32,9 @@ struct Transform {
     static Transform from_json(const Json& value) {
         Transform result;
         if (!value.is_object()) return result;
-        result.position = Vec3::from_json(value.value("position", Json()), {});
-        result.rotation = Vec3::from_json(value.value("rotation", Json()), {});
-        result.scale = Vec3::from_json(value.value("scale", Json()), {1, 1, 1});
+        result.position = Vec3::from_json(value.value("position", Json()), Vec3{});
+        result.rotation = Vec3::from_json(value.value("rotation", Json()), Vec3{});
+        result.scale = Vec3::from_json(value.value("scale", Json()), Vec3{1, 1, 1});
         return result;
     }
     Json to_json() const {
