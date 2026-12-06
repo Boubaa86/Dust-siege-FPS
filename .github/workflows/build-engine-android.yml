@@ -1,10 +1,12 @@
-name: Build WARWORLD ENGINE STUDIO APK
+name: Build TITAN ENGINE Android APK
 
 on:
   push:
     branches: [warworld-engine-studio]
     paths:
       - 'engine-android/**'
+      - 'engine-site/public/**'
+      - 'engine-ai-service/**'
       - '.github/workflows/build-engine-android.yml'
   workflow_dispatch:
 
@@ -32,7 +34,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WARWORLD-ENGINE-STUDIO-Android-APK
+          name: TITAN-ENGINE-Android-APK
           path: engine-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
