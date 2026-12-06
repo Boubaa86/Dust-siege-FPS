@@ -1,6 +1,14 @@
 {
   "releases": [
     {
+      "version": "62",
+      "date": "06/12/2026",
+      "title": "Mise à jour WARWORLD V62",
+      "details": [
+        "fix(warworld): define global mkov overlay factory before engine startup"
+      ]
+    },
+    {
       "version": "63",
       "date": "6 décembre 2026",
       "title": "Présentation cinématique AAA et HUD tactique",
