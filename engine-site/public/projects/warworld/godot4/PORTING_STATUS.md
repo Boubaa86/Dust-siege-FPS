@@ -1,0 +1,32 @@
+# WARWORLD — migration Godot 4
+
+## Référentiel source examiné
+- Jeu navigateur : `warworld-v26.2-index.html` (Three.js 0.128, GLTFLoader, Supabase JS, API Render et WebSocket).
+- Archive historique : `WARWORLD-V25-Historique-Render-Postgres.zip`.
+- Prototype natif Unity 6 : déplacement, combat local, décor procédural et chargement de modèle GLB.
+- Render : `https://dust-siege-server-1.onrender.com`.
+- Supabase : `https://bkafwwkfosdqrhgummff.supabase.co`.
+
+## Fonctionnalités présentes dans cette fondation Godot
+- Catalogue de 18 modes.
+- Menu Godot et sélection de mode.
+- Scène 3D de test : terrain, herbe instanciée, arbres, rochers, obstacles, lumière et ombres.
+- Contrôleur FPS clavier/souris et tactile à deux pouces.
+- Sprint, saut, tir hitscan, recharge, cibles destructibles et viseur.
+- Sauvegarde locale de secours versionnée.
+- Adaptateur Supabase Auth REST, API Render et WebSocket de base.
+- Script d'inventaire/extraction des modèles, textures, sons et polices depuis l'archive historique.
+
+## Catalogue à conserver
+Survie, Blitz, Contrôle de zone, Infection, Campagne, Boss Rush, Duel, Arène, Coop, Coop serveur, Parcours, Créatif, Real World, Survie extrême, Extraction, Guerre totale, Opérations spéciales et Entraînement.
+
+## Éléments NON migrés / non certifiés
+- Règles spécifiques, cartes, missions, IA, boss, véhicules, inventaire, économie, boutique, skins et vestiaires 3D.
+- Synchronisation de profils/inventaires avec toutes les routes exactes de production.
+- Protocole WebSocket complet (messages, rooms, validation serveur et présence).
+- Géolocalisation et flux cartographiques Real World.
+- Publication automatique sur le Hub et génération d'APK/EXE signés.
+- Modèles et animations de l'archive à importer et inspecter.
+
+## Barrières de publication
+Ne pas remplacer le site, le Hub ni les APK/EXE existants. Ne pas modifier les URLs de téléchargement de production. Une version native ne peut être publiée qu'après compilation Godot, tests Android/Windows/Web et vérification de parité de chaque mode et service.
