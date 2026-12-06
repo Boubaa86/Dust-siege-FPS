@@ -1,0 +1,85 @@
+name: WARWORLD — publier les notes de version sur le Hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'warworld-v26.2-index.html'
+      - 'warworld-feature-pack-v26.js'
+      - 'warworld-tactical-editor-v26.js'
+
+permissions:
+  contents: write
+
+jobs:
+  update-release-notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Générer une note uniquement si la version change
+        env:
+          COMMIT_MESSAGES: ${{ toJSON(github.event.commits.*.message) }}
+          CHANGED_FILES: ${{ toJSON(github.event.commits.*.modified) }}
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess
+          from datetime import datetime, timezone
+          game_path = "warworld-v26.2-index.html"
+          with open(game_path, encoding="utf-8") as f:
+              html = f.read()
+          match = re.search(r"WW\\s*/\\s*V([0-9]+(?:\\.[0-9]+)*)", html)
+          if not match:
+              match = re.search(r"WARWORLD\\s+V([0-9]+(?:\\.[0-9]+)*)", html, re.I)
+          if not match:
+              raise SystemExit("Impossible de détecter la version WARWORLD dans le fichier du jeu.")
+          version = match.group(1)
+          path = "dust-siege-hub/notes-mise-a-jour.json"
+          os.makedirs(os.path.dirname(path), exist_ok=True)
+          if os.path.exists(path):
+              with open(path, encoding="utf-8") as f:
+                  data = json.load(f)
+          else:
+              data = {"releases": []}
+          releases = data.setdefault("releases", [])
+          if releases and str(releases[0].get("version")) == version:
+              print(f"Version {version} déjà documentée : aucune nouvelle note.")
+              raise SystemExit(0)
+          messages = json.loads(os.environ.get("COMMIT_MESSAGES", "[]"))
+          changed = json.loads(os.environ.get("CHANGED_FILES", "[]"))
+          summaries = []
+          for message in messages:
+              line = str(message).splitlines()[0].strip()
+              if line and line not in summaries:
+                  summaries.append(line)
+          details = summaries[:8] or ["Nouvelle version du jeu publiée."]
+          if not any("éditeur tactique" in x.lower() or "tactical-editor" in x.lower() for x in details):
+              if any("tactical-editor" in str(p) for p in changed):
+                  details.append("Mise à jour de l’éditeur tactique.")
+          entry = {
+              "version": version,
+              "date": datetime.now(timezone.utc).strftime("%d/%m/%Y"),
+              "title": f"Mise à jour WARWORLD V{version}",
+              "details": details
+          }
+          releases.insert(0, entry)
+          data["releases"] = releases[:30]
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, indent=2)
+              f.write("\\n")
+          PY
+
+      - name: Publier l’historique sur le Hub
+        run: |
+          if git diff --quiet -- dust-siege-hub/notes-mise-a-jour.json; then
+            echo "Aucun changement de version à publier."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dust-siege-hub/notes-mise-a-jour.json
+          git commit -m "docs(hub): notes WARWORLD V$(grep -oE 'WW[[:space:]]*/[[:space:]]*V[0-9]+(\\.[0-9]+)?' warworld-v26.2-index.html | head -1 | sed -E 's/.*V//')"
+          git push
