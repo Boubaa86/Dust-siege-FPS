@@ -1,0 +1,92 @@
+{
+  "format": "titan-warworld-godot-project",
+  "formatVersion": 2,
+  "projectId": "warworld-godot4-combat-core",
+  "name": "WARWORLD Godot 4 — Combat Core",
+  "engine": "Godot 4.3",
+  "projectFile": "project.godot",
+  "source": {
+    "repository": "Boubaa86/Dust-siege-FPS",
+    "branch": "migration/godot4-combat-core-v1",
+    "commit": "9ebdbc95117e5f6d91f9ddcc8b1ceeeb7681c915",
+    "pullRequest": 76,
+    "root": "Godot4",
+    "integrationBranch": "warworld-engine-studio"
+  },
+  "files": [
+    ".gitignore",
+    "PORTING_STATUS.md",
+    "README.md",
+    "assets/README.md",
+    "export_presets.cfg",
+    "project.godot",
+    "scenes/game.tscn",
+    "scenes/main.tscn",
+    "scenes/player.tscn",
+    "scenes/enemy.tscn",
+    "scripts/game_catalog.gd",
+    "scripts/game_world.gd",
+    "scripts/main_menu.gd",
+    "scripts/network_service.gd",
+    "scripts/player_controller.gd",
+    "scripts/profile_store.gd",
+    "scripts/apc_vehicle.gd",
+    "scripts/asset_probe.gd",
+    "scripts/battle_audio.gd",
+    "scripts/convert_meshopt_assets.py",
+    "scripts/destructible_prop.gd",
+    "scripts/enemy_ai.gd",
+    "scripts/killcam_controller.gd",
+    "scripts/progression_manager.gd",
+    "scripts/real_world_builder.gd",
+    "scripts/recon_drone.gd",
+    "scripts/secret_cache.gd",
+    "scripts/soldier_animation.gd",
+    "scripts/squad_ally.gd",
+    "scripts/tactical_hud.gd",
+    "scripts/prepare_assets.sh",
+    "scripts/import_legacy_assets.py",
+    "scripts/target_dummy.gd"
+  ],
+  "status": "ci-validated-source-snapshot",
+  "ci": {
+    "workflowRun": 47637142036,
+    "workflowConclusion": "success",
+    "validationRun": 47637142062,
+    "validationConclusion": "success",
+    "artifacts": [
+      {
+        "id": 15982771227,
+        "name": "WARWORLD-Android-ARM64-VALIDATED"
+      },
+      {
+        "id": 15982571943,
+        "name": "WARWORLD-Windows-x64"
+      }
+    ]
+  },
+  "systems": [
+    "Menu et profil natifs avec personnalisation, vestiaire et arsenal",
+    "Contrôleur FPS PC et tactile, rechargement, accroupissement et glissade",
+    "IA ennemie, dégâts, vagues et boss",
+    "18 modes de jeu catalogués",
+    "Cartes procédurales forêt, neige, désert et ville",
+    "Construction Real World avec recherche manuelle et données IGN/OSM",
+    "APC pilotable et drone de reconnaissance",
+    "Deux alliés d’escouade, HUD tactique, radar et boussole",
+    "Obstacles destructibles, caches secrètes, défis quotidiens et killcam locale",
+    "Auth Supabase, sauvegarde cloud, WebSocket, social et boutique serveur"
+  ],
+  "knownLimits": [
+    "Cette branche reste une PR ouverte non fusionnée et une migration native en cours.",
+    "Les prototypes APC, drone, escouade, défis et audio ont des limites documentées dans PORTING_STATUS.md.",
+    "La géolocalisation GPS Android et les paiements Premium ne sont pas activés.",
+    "La parité complète des 18 modes et les tests d’installation/jeu sur appareils réels ne sont pas certifiés."
+  ],
+  "assets": {
+    "archive": "WARWORLD-V25-Historique-Render-Postgres.zip",
+    "importScript": "scripts/import_legacy_assets.py",
+    "conversionScript": "scripts/convert_meshopt_assets.py",
+    "status": "source archive available in repository; CI asset preparation succeeded"
+  }
+}
