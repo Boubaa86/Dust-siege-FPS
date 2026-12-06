@@ -43,9 +43,14 @@ public:
     }
     std::vector<const LibraryAsset*> search(const std::string& query) const {
         std::vector<const LibraryAsset*> out;
+        auto fold=[](std::string value) {
+            std::transform(value.begin(),value.end(),value.begin(),[](unsigned char ch){return static_cast<char>(std::tolower(ch));});
+            return value;
+        };
+        const auto needle=fold(query);
         for(const auto& a:entries_) {
-            auto contains=[&](const std::string& s){return s.find(query)!=std::string::npos;};
-            if(query.empty()||contains(a.name)||contains(a.category)||std::any_of(a.tags.begin(),a.tags.end(),contains)) out.push_back(&a);
+            auto contains=[&](const std::string& value){return fold(value).find(needle)!=std::string::npos;};
+            if(needle.empty()||contains(a.name)||contains(a.category)||std::any_of(a.tags.begin(),a.tags.end(),contains)) out.push_back(&a);
         }
         return out;
     }
