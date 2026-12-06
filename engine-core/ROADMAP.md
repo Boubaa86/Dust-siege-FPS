@@ -1,12 +1,14 @@
 # Native engine roadmap
 
-1. **Project Core** — .wproj parsing, schema validation, asset registry, stable UUIDs, migrations.
-2. **Scene System** — entity/component graph, transforms, hierarchy, prefab serialization.
-3. **Renderer** — own render pipeline and material system over low-level graphics APIs; no third-party game engine.
-4. **Physics** — collision queries, rigid bodies, constraints, character controller.
-5. **Animation** — skeletons, clips, blend trees, animation state machine.
-6. **Scripting** — documented engine API, sandboxed runtime and visual graph editor.
-7. **Editor UX** — asset browser, scene hierarchy, inspector, gizmos, undo/redo, autosave.
-8. **Build pipeline** — Windows packaging, then Android APK via Android NDK/Gradle; reproducible builds and device testing.
+- [x] **Project Core v1** — .wproj parsing and version checks.
+- [x] **Scene Graph v1** — entities, stable IDs, transforms, parent hierarchy, typed component payloads and validation.
+- [ ] **Component Registry** — built-in camera, mesh renderer, light, audio and physics component descriptors.
+- [ ] **Prefab System** — reusable entity templates, instances and overrides.
+- [ ] **Renderer** — proprietary render pipeline and material system over low-level graphics APIs; no third-party game engine.
+- [ ] **Physics** — collision queries, rigid bodies, constraints and character controller.
+- [ ] **Animation** — skeletons, clips, blend trees and animation state machine.
+- [ ] **Scripting** — documented engine API, sandboxed runtime and visual graph editor.
+- [ ] **Editor UX** — real hierarchy tree, inspector, transform gizmos, undo/redo and autosave.
+- [ ] **Build pipeline** — Windows packaging, then Android APK via Android NDK/Gradle; reproducible builds and device testing.
 
 A milestone is complete only after a reproducible build and a test. Until then, UI labels must say “planned” or “in development”.
