@@ -29,3 +29,6 @@
 
 - Changed the native build workflow so the public Hub publication job runs only after a manual workflow dispatch with publish_to_hub=true; ordinary pushes no longer publish production builds automatically.
 - The first post-fix native build completed Windows and Android export successfully; GitHub release creation was blocked by connector permission (403), and the Hub checkout/publish steps were skipped.
+
+- Added a server-backed player feedback panel to the Titan-branch Admin Studio page using the existing developer-protected `/api/admin/player-feedback` endpoint; preserved the existing Control Center and owner-console navigation.
+- Added an automated CI syntax check for the admin page's inline JavaScript.
