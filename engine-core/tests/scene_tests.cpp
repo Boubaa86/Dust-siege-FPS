@@ -54,6 +54,6 @@ int main() {
     } catch (const std::runtime_error&) { cycle_rejected = true; }
     assert(cycle_rejected);
 
-    std::cout << "Scene system tests passed: legacy import, hierarchy, components, duplicate IDs, missing parents, cycles.\\n";
+    std::cout << "Scene system tests passed: legacy import, hierarchy, components, duplicate IDs, missing parents, cycles.\n";
     return 0;
 }
