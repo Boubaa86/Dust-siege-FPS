@@ -38,7 +38,7 @@ jobs:
           from pathlib import Path
           html = Path("admin-site/admin.html").read_text(encoding="utf-8")
           scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", html, flags=re.IGNORECASE)
-          Path("/tmp/warworld-admin.js").write_text("\\n".join(scripts), encoding="utf-8")
+          Path("/tmp/warworld-admin.js").write_text("\n".join(scripts), encoding="utf-8")
           PY
           node --check /tmp/warworld-admin.js
       - name: Install glTF Transform
