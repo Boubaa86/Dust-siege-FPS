@@ -2596,7 +2596,7 @@ setUi();
       durationSeconds: Math.max(0, Math.min(21600, Math.floor((Date.now()-matchStartedAt)/1000)))
     };
     const response = await fetch(GAME_API + '/api/matches', {
-      method:'POST', headers:{'content-type':'application/json',authorization:'Bearer '+cloudSession.access_token},
+      method:'POST', headers:{'content-type':'application/json',authorization:'Bearer '+accessToken},
       body:JSON.stringify(payload), cache:'no-store'
     });
     if (!response.ok) {
