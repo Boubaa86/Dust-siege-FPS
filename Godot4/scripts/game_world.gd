@@ -987,6 +987,27 @@ func _build_hud() -> void:
     root.add_child(fire)
     fire.pressed.connect(func(): player.fire_weapon())
 
+    var inspect := Button.new()
+    inspect.text = "INSPECTER"
+    inspect.custom_minimum_size = Vector2(104, 42)
+    inspect.anchor_left = 1
+    inspect.anchor_top = 1
+    inspect.anchor_right = 1
+    inspect.anchor_bottom = 1
+    inspect.offset_left = -244
+    inspect.offset_top = -152
+    inspect.offset_right = -140
+    inspect.offset_bottom = -110
+    root.add_child(inspect)
+    inspect.pressed.connect(func(): player.inspect_weapon())
+
+    var crouch := Button.new()
+    crouch.text = "ACCROUPI"
+    crouch.custom_minimum_size = Vector2(104, 42)
+    crouch.position = Vector2(18, 174)
+    root.add_child(crouch)
+    crouch.pressed.connect(func(): player.call("_toggle_crouch_or_slide"))
+
     var reload := Button.new()
     reload.text = "RECHARGER"
     reload.custom_minimum_size = Vector2(104, 48)
