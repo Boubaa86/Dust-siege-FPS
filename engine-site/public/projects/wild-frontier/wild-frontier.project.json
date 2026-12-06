@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "genre": [
     "adventure",
     "survival",
@@ -47,10 +47,16 @@
     "asset validation requirements",
     "seeded reproducible world generation",
     "resource and obstacle collision",
-    "pause and resume menu"
+    "pause and resume menu",
+    "versioned save migration",
+    "persistent shelter placement",
+    "camera obstruction avoidance",
+    "shelter collision",
+    "visibility and focus auto-pause",
+    "bounded wildlife roaming"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "AAA production foundation — prototype, not release",
+  "status": "AAA production foundation — hardened prototype, not release",
   "aaaTarget": true,
   "aaaComplete": false,
   "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
