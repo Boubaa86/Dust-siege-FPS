@@ -96,11 +96,6 @@ if(wb('realism-run'))wb('realism-run').onclick=()=>{
  if(!m.uvMissing)warnings.push('UV présents sur toutes les géométries détectées ; vérifier les îlots et chevauchements dans un outil UV.');
  panel.textContent='RAPPORT GÉOMÉTRIQUE\nSommets : '+m.vertices.toLocaleString('fr-FR')+'\nTriangles : '+m.triangles.toLocaleString('fr-FR')+'\nTriangles dégénérés : '+m.degenerate+'\nMatériaux : '+m.materials+'\nGéométries avec UV : '+m.uvGeometries+' · sans UV : '+m.uvMissing+'\n'+(m.bounds?'Dimensions AABB : '+m.bounds.min.map((v,i)=>(m.bounds.max[i]-v).toFixed(3)).join(' × '):'Bounds indisponibles')+'\n\n'+(warnings.length?'RECOMMANDATIONS\n• '+warnings.join('\n• '):'Aucun défaut géométrique simple détecté.')+'\n\nNon évalué ici : qualité artistique, texture réelle, normal maps, rig, animations, collision, rendu photoréaliste et performances GPU.';
 };
-async function loadWbAsset(assetId){
- const record=wbLibrary.find(x=>x.id===assetId);if(!record)throw Error('Asset absent de la bibliothèque');
- const file=importedFiles.get(record.sourceFile);if(!file)throw Error('Réimporte le fichier '+record.sourceFile+' pour créer un aperçu assemblé.');
- return await new Promise((resolve,reject)=>new GLTFLoader().parse(file.slice(0,file.size).arrayBuffer?new ArrayBuffer(0):new ArrayBuffer(0),'',resolve,reject));
-}
 function parseFile(file){return new Promise(async(resolve,reject)=>{try{new GLTFLoader().parse(await file.arrayBuffer(),'',g=>resolve(g.scene),reject);}catch(e){reject(e);}});}
 if(wb('character-create'))wb('character-create').onclick=async()=>{
  const name=(wb('character-name').value||'').trim(),bodyId=wb('character-body').value,headId=wb('character-head').value,gearId=wb('character-gear').value;
