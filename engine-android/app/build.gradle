@@ -11,16 +11,11 @@ android {
         versionCode 2
         versionName '0.2.0'
     }
+    sourceSets {
+        main { assets.srcDirs += ['../../engine-site/public'] }
+    }
 }
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
-}
-
-android {
-    sourceSets {
-        main {
-            assets.srcDirs += ['../../engine-site/public']
-        }
-    }
 }
