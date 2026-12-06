@@ -16,20 +16,26 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
+import androidx.webkit.WebViewAssetLoader;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4102;
-    private static final String EDITOR_URL = "https://warworld-engine-studio.onrender.com/";
+    private static final String APP_HOST = "appassets.androidplatform.net";
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
+    private WebViewAssetLoader assetLoader;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        assetLoader = new WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+            .build();
         webView = new WebView(this);
         setContentView(webView);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setDatabaseEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(true);
         settings.setMediaPlaybackRequiresUserGesture(true);
@@ -38,9 +44,15 @@ public class MainActivity extends Activity {
         settings.setDisplayZoomControls(false);
         CookieManager.getInstance().setAcceptCookie(true);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceRequest shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return null;
+            }
+            @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
+                return assetLoader.shouldInterceptRequest(request.getUrl());
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equalsIgnoreCase(uri.getScheme()) && "warworld-engine-studio.onrender.com".equalsIgnoreCase(uri.getHost())) return false;
+                if ("https".equalsIgnoreCase(uri.getScheme()) && APP_HOST.equalsIgnoreCase(uri.getHost())) return false;
                 if ("https".equalsIgnoreCase(uri.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                     catch (ActivityNotFoundException ignored) { }
@@ -68,14 +80,15 @@ public class MainActivity extends Activity {
                 request.addRequestHeader("User-Agent", userAgent);
                 String cookies = CookieManager.getInstance().getCookie(url);
                 if (cookies != null) request.addRequestHeader("Cookie", cookies);
-                request.setTitle("Téléchargement WARWORLD ENGINE STUDIO");
+                request.setTitle("Téléchargement TITAN ENGINE");
                 request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "EngineStudioStandalone.zip");
+                request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "TitanEngine-Download");
                 ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(request);
                 Toast.makeText(this, "Téléchargement lancé", Toast.LENGTH_SHORT).show();
             } catch (Exception e) { Toast.makeText(this, "Téléchargement impossible", Toast.LENGTH_LONG).show(); }
         });
-        if (state == null) webView.loadUrl(EDITOR_URL); else webView.restoreState(state);
+        if (state == null) webView.loadUrl("https://" + APP_HOST + "/assets/index.html");
+        else webView.restoreState(state);
     }
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
