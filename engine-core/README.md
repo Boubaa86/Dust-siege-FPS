@@ -12,6 +12,8 @@ Independent C++20 engine foundation. The historical `warworld` C++ namespace and
 - Collision queries: AABB overlap and nearest-hit raycasts.
 - Render data v0: validated indexed mesh data, PBR material parameters, directional/point light data and draw packets.
 - Vulkan device v0: optional Vulkan 1.1 instance, physical/logical device selection, graphics queue and command pool.
+- Titan Infinity catalog: exactly 1,000 feature records across 50 categories, with IDs, priorities, difficulty, dependencies, tests, documentation paths and honest backlog statuses.
+- Titan asset metadata contract v0: validated source identity, SHA-256, license/provenance, mesh statistics, UV/material/texture references, skeleton/animation metadata, LODs and collider artifact references.
 
 ## Build
 Requires CMake 3.20+, a C++20 compiler and nlohmann-json 3.11+. Vulkan support is optional and is enabled automatically when the Vulkan SDK/development package is found.
@@ -32,4 +34,4 @@ The Vulkan layer currently initializes a GPU device and graphics command pool. I
 
 The CPU rasterizer is a reference implementation, not a real-time GPU renderer. Collision queries are not a full rigid-body simulator. The asset scanner indexes files but does not yet decode/convert their contents.
 
-See docs/VULKAN_BACKEND.md and ROADMAP.md for the next implementation steps. A milestone is marked complete only after CI builds and tests it.
+See `catalog/INFINITY_FEATURES_1000.json`, `docs/INFINITY_EXPANSION_ARCHITECTURE.md`, `docs/VULKAN_BACKEND.md` and `ROADMAP.md` for the expansion plan and next implementation steps. A milestone is marked complete only after CI builds and tests it.
