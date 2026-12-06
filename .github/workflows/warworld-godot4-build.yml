@@ -31,6 +31,16 @@ jobs:
           node-version: 20
       - name: Validate WARWORLD Studio JavaScript
         run: node --check engine-site/public/app.js
+      - name: Validate admin console JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("admin-site/admin.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", html, flags=re.IGNORECASE)
+          Path("/tmp/warworld-admin.js").write_text("\\n".join(scripts), encoding="utf-8")
+          PY
+          node --check /tmp/warworld-admin.js
       - name: Install glTF Transform
         run: npm install --global @gltf-transform/cli@4.5.0
       - name: Prepare original WARWORLD assets
