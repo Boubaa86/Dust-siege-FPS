@@ -1,6 +1,18 @@
 {
   "releases": [
     {
+      "version": "65",
+      "date": "6 décembre 2026",
+      "title": "Diagnostic détaillé du moteur 3D",
+      "details": [
+        "L’écran de secours affiche désormais le détail technique des erreurs JavaScript et des scripts qui ne chargent pas.",
+        "Ajout de la pile d’erreur, du nom de fichier et du numéro de ligne quand le navigateur les fournit.",
+        "Ajout d’une action pour copier le diagnostic afin d’identifier la cause exacte sans masquer l’erreur.",
+        "Aucun système de jeu ni commande n’a été retiré."
+      ],
+      "note": "Cette version améliore le diagnostic. Elle ne prétend pas réparer une cause qui n’est pas encore identifiée."
+    },
+    {
       "version": "64",
       "date": "6 décembre 2026",
       "title": "Correctif du démarrage du moteur 3D",
