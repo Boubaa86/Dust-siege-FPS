@@ -1,6 +1,7 @@
 #pragma once
 #include "warworld/glb_importer.hpp"
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <map>
