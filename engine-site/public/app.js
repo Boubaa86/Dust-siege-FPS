@@ -466,7 +466,7 @@ byId('physics-toggle')?.addEventListener('click',()=>{if(!physicsRunning)titanCa
    const r=await fetch(MANIFEST,{cache:'no-store'});
    if(!r.ok)throw new Error('HTTP '+r.status);
    manifest=await r.json();
-   say($id('ww-project-meta'),manifest.name+' · '+manifest.source.repository+' · '+manifest.source.branch+':'+manifest.source.path+' · '+manifest.source.bytes.toLocaleString('fr-FR')+' octets');
+   say($id('ww-project-meta'),manifest.name+' · '+manifest.source.repository+' · '+manifest.source.branch+':'+manifest.source.path+' · '+manifest.source.characters.toLocaleString('fr-FR')+' caractères');
   }catch(e){say($id('ww-project-meta'),'Métadonnées indisponibles : '+e.message)}
  }
  async function loadSource(){
