@@ -1,13 +1,21 @@
 cmake_minimum_required(VERSION 3.20)
-project(WarworldEngineCore VERSION 0.10.0 LANGUAGES CXX)
+project(WarworldEngineCore VERSION 0.11.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(nlohmann_json 3.11 REQUIRED)
+find_package(Vulkan QUIET)
 
 add_executable(warworld-engine src/main.cpp)
 target_include_directories(warworld-engine PRIVATE include)
 target_link_libraries(warworld-engine PRIVATE nlohmann_json::nlohmann_json)
+
+if(Vulkan_FOUND)
+  add_library(warworld-vulkan src/vulkan_device.cpp)
+  target_include_directories(warworld-vulkan PUBLIC include)
+  target_link_libraries(warworld-vulkan PUBLIC Vulkan::Vulkan)
+  target_compile_features(warworld-vulkan PUBLIC cxx_std_20)
+endif()
 
 include(CTest)
 if(BUILD_TESTING)
@@ -18,35 +26,50 @@ if(BUILD_TESTING)
   add_executable(warworld-renderer-tests tests/renderer_tests.cpp)
   add_executable(warworld-math-tests tests/math_tests.cpp)
   add_executable(warworld-physics-tests tests/physics_tests.cpp)
+  add_executable(warworld-render-types-tests tests/render_types_tests.cpp)
 
-  foreach(target
+  set(WARWORLD_TEST_TARGETS
       warworld-scene-tests warworld-prefab-tests warworld-asset-tests
       warworld-scanner-tests warworld-renderer-tests warworld-math-tests
-      warworld-physics-tests)
+      warworld-physics-tests warworld-render-types-tests)
+
+  foreach(target IN LISTS WARWORLD_TEST_TARGETS)
     target_include_directories(${target} PRIVATE include)
     target_link_libraries(${target} PRIVATE nlohmann_json::nlohmann_json)
     add_test(NAME ${target} COMMAND ${target})
   endforeach()
+
+  if(Vulkan_FOUND)
+    add_executable(warworld-vulkan-device-tests tests/vulkan_device_tests.cpp)
+    target_link_libraries(warworld-vulkan-device-tests PRIVATE warworld-vulkan)
+    add_test(NAME warworld-vulkan-device-tests COMMAND warworld-vulkan-device-tests)
+  endif()
 endif()
 
 if(MSVC)
   target_compile_options(warworld-engine PRIVATE /W4 /permissive-)
+  if(TARGET warworld-vulkan)
+    target_compile_options(warworld-vulkan PRIVATE /W4 /permissive-)
+  endif()
   if(BUILD_TESTING)
-    foreach(target
-        warworld-scene-tests warworld-prefab-tests warworld-asset-tests
-        warworld-scanner-tests warworld-renderer-tests warworld-math-tests
-        warworld-physics-tests)
+    foreach(target IN LISTS WARWORLD_TEST_TARGETS)
       target_compile_options(${target} PRIVATE /W4 /permissive- /UNDEBUG)
     endforeach()
+    if(TARGET warworld-vulkan-device-tests)
+      target_compile_options(warworld-vulkan-device-tests PRIVATE /W4 /permissive- /UNDEBUG)
+    endif()
   endif()
 else()
   target_compile_options(warworld-engine PRIVATE -Wall -Wextra -Wpedantic)
+  if(TARGET warworld-vulkan)
+    target_compile_options(warworld-vulkan PRIVATE -Wall -Wextra -Wpedantic)
+  endif()
   if(BUILD_TESTING)
-    foreach(target
-        warworld-scene-tests warworld-prefab-tests warworld-asset-tests
-        warworld-scanner-tests warworld-renderer-tests warworld-math-tests
-        warworld-physics-tests)
+    foreach(target IN LISTS WARWORLD_TEST_TARGETS)
       target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -UNDEBUG)
     endforeach()
+    if(TARGET warworld-vulkan-device-tests)
+      target_compile_options(warworld-vulkan-device-tests PRIVATE -Wall -Wextra -Wpedantic -UNDEBUG)
+    endif()
   endif()
 endif()
