@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
+#include <utility>
 
 namespace titan::physics {
 
@@ -77,7 +78,7 @@ class RigidBodyWorld {
 public:
     explicit RigidBodyWorld(PhysicsSettings settings={}):settings_(settings) {
         if(!finite(settings_.gravity)||!std::isfinite(settings_.ground_height)||
-           !std::isfinite(settings_.max_substep)||settings_.max_substep<=0.0f)
+           !std::isfinite(settings_.max_substep)||settings_.max_substep<1.0e-5f||settings_.max_substep>0.25f)
             throw std::runtime_error("Physics settings must be finite and max_substep positive");
     }
     const std::vector<SphereBody>& bodies() const noexcept{return bodies_;}
