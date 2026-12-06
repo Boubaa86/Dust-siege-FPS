@@ -4,7 +4,6 @@ extends VBoxContainer
 const MAX_FILES := 80
 const MAX_FILE_BYTES := 12000
 var output: TextEdit
-var endpoint: LineEdit
 var status_label: Label
 
 func _ready() -> void:
@@ -33,13 +32,6 @@ func _ready() -> void:
 	context_button.pressed.connect(_copy_context)
 	add_child(context_button)
 
-	var endpoint_label := Label.new()
-	endpoint_label.text = "URL du pont IA (facultatif)"
-	add_child(endpoint_label)
-	endpoint = LineEdit.new()
-	endpoint.placeholder_text = "https://ton-service.onrender.com"
-	add_child(endpoint)
-
 	var output_label := Label.new()
 	output_label.text = "Rapport / contexte"
 	add_child(output_label)
@@ -63,10 +55,12 @@ func _scan_project() -> void:
 	var errors := 0
 	for path in scripts:
 		if path.ends_with(".gd"):
-			var source := FileAccess.get_file_as_string(path)
-			if source.is_empty() and FileAccess.get_error() != OK:
+			var file := FileAccess.open(path, FileAccess.READ)
+			if file == null:
 				errors += 1
 				report.append("LECTURE IMPOSSIBLE : " + path)
+			else:
+				file.close()
 	report.append("Erreurs de lecture détectées : " + str(errors))
 	report.append("Limite : cet audit repère les fichiers lisibles, il ne remplace pas l'exécution ni le débogueur Godot.")
 	output.text = "\n".join(report)
@@ -74,13 +68,17 @@ func _scan_project() -> void:
 
 func _copy_context() -> void:
 	var paths := _collect_files("res://", [".gd", ".tscn", ".tres", ".godot"])
-	var lines := ["# Contexte WARWORLD pour assistant IA", "Projet : " + ProjectSettings.get_setting("application/config/name", "WARWORLD")]
+	var lines := ["# Contexte WARWORLD pour assistant IA", "Projet : " + str(ProjectSettings.get_setting("application/config/name", "WARWORLD"))]
 	var count := 0
 	for path in paths:
 		if count >= MAX_FILES:
 			break
 		if path.ends_with(".gd"):
-			var content := FileAccess.get_file_as_string(path)
+			var file := FileAccess.open(path, FileAccess.READ)
+			if file == null:
+				continue
+			var content := file.get_as_text()
+			file.close()
 			if content.length() > MAX_FILE_BYTES:
 				content = content.substr(0, MAX_FILE_BYTES) + "\n[TRONQUÉ]"
 			lines.append("\n## " + path + "\n\n```gdscript\n" + content + "\n```")
@@ -96,16 +94,12 @@ func _collect_files(root: String, extensions: Array) -> Array[String]:
 	dir.list_dir_begin()
 	var name := dir.get_next()
 	while name != "":
-		if name.begins_with(".") or name in ["addons", ".godot", "android", "ios"]:
-			if name != "addons":
-				name = dir.get_next()
-				continue
+		if name.begins_with(".") or name in ["android", "ios"]:
+			name = dir.get_next()
+			continue
 		var path := root.path_join(name)
 		if dir.current_is_dir():
-			if name != "addons":
-				found.append_array(_collect_files(path, extensions))
-			else:
-				found.append_array(_collect_files(path, extensions))
+			found.append_array(_collect_files(path, extensions))
 		else:
 			for ext in extensions:
 				if name.ends_with(ext):
