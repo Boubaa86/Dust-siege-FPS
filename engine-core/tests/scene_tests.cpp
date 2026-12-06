@@ -54,6 +54,30 @@ int main() {
     } catch (const std::runtime_error&) { cycle_rejected = true; }
     assert(cycle_rejected);
 
-    std::cout << "Scene system tests passed: legacy import, hierarchy, components, duplicate IDs, missing parents, cycles.\n";
+    warworld::Scene editable;
+    auto& root = editable.create_entity("world", "World");
+    assert(root.id == "world");
+    editable.create_entity("player", "Player", "world");
+    editable.create_entity("weapon", "Weapon", "player");
+    editable.add_component("player", "Camera", {{"fieldOfView", 75}});
+    assert(editable.entities[1].components.size() == 1);
+
+    bool protected_parent_rejected = false;
+    try { editable.remove_entity("player"); }
+    catch (const std::runtime_error&) { protected_parent_rejected = true; }
+    assert(protected_parent_rejected);
+
+    bool cycle_reparent_rejected = false;
+    try { editable.reparent("world", "weapon"); }
+    catch (const std::runtime_error&) { cycle_reparent_rejected = true; }
+    assert(cycle_reparent_rejected);
+
+    editable.reparent("weapon", "world");
+    assert(editable.entities[2].parent == "world");
+    editable.remove_entity("player", true);
+    assert(editable.entities.size() == 1);
+    assert(editable.entities[0].id == "world");
+
+    std::cout << "Scene system tests passed: legacy import, hierarchy, components, create, reparent, remove, duplicate IDs, missing parents, cycles.\n";
     return 0;
 }
