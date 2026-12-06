@@ -4,7 +4,7 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include "warworld/scene.hpp"
+#include "warworld/math.hpp"
 namespace warworld {
 struct Vertex3D { Vec3 position{}; Vec3 normal{0,1,0}; double u{0}, v{0}; };
 struct MeshData {
