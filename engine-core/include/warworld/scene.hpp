@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include <nlohmann/json.hpp>
 
@@ -65,7 +66,7 @@ struct Scene {
                 Entity entity;
                 entity.id = item.value("id", std::string{});
                 entity.name = item.value("name", std::string{"Entity"});
-                entity.parent = item.value("parent", std::string{});
+                entity.parent = item.contains("parent") && item["parent"].is_string() ? item["parent"].get<std::string>() : std::string{};
                 entity.transform = Transform::from_json(item.value("transform", Json::object()));
                 if (item.contains("components") && item["components"].is_array()) {
                     for (const auto& c : item["components"]) {
