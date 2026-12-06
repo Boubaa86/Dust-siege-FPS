@@ -297,7 +297,7 @@ window.dsShowFatalError=function(title,detail){
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script id="warworld-overlay-bootstrap">
 /* Global overlay factory is available before the game engine initializes. */
-window.mkOv=window.mkov=window.mkOv||function(html){
+var mkov = window.mkov = window.mkOv = window.mkOv || function(html){
  const panel=document.createElement('div');
  panel.className='ov';
  panel.style.cssText='display:none;overflow-y:auto;justify-content:flex-start;touch-action:pan-y';
