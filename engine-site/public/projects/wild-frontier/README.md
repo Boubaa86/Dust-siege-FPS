@@ -2,7 +2,7 @@
 
 Standalone third-person exploration, survival and building game project inside TITAN ENGINE.
 
-## Current status — v0.9.0
+## Current status — v0.10.0
 Playable WebGL prototype, **not yet an AAA release**. Includes a procedural valley, third-person movement, touch controls, resource gathering, shelter construction, stamina, reactive deer, a persistent campfire crafting station, cooked meals, day/night and local browser saves.
 
 ## Run
@@ -28,3 +28,12 @@ Wild Frontier remains in its own folder. WARWORLD source files and existing TITA
 - Low Poly Grass Clump — Mint CC0 1.0: https://mint.gg/free-3d-models/low-poly-grass-clump
 - Low Poly Soldier — Mint CC0 1.0: https://mint.gg/free-3d-models/low-poly-soldier
 - GLB delivery URLs are served by cdn.mint.gg. Models are loaded at runtime through Three.js GLTFLoader. Procedural fallbacks remain active if a model cannot be fetched.
+
+## Compte et sauvegarde cloud (v0.10.0)
+
+- Depuis l'écran d'accueil, ouvre **Compte & sauvegarde cloud** pour créer un compte ou te connecter par e-mail.
+- Les progrès sont stockés localement en continu et synchronisés au compte quand une session est ouverte.
+- La partie peut toujours être jouée sans compte; les données locales restent le secours.
+- La restauration cloud se fait à la connexion, puis sauvegarde auto périodique (30 s) et à la pause.
+- Backend: Supabase Auth + Edge Function `wild-frontier-save`; les secrets privilégiés restent côté fonction.
+- Table `titan_wild_frontier_saves` avec RLS par propriétaire.
