@@ -3,7 +3,7 @@
   "formatVersion": 1,
   "projectId": "wild-frontier",
   "name": "TITAN: WILD FRONTIER",
-  "version": "0.8.0",
+  "version": "0.10.0",
   "genre": [
     "adventure",
     "survival",
@@ -70,10 +70,14 @@
     "campfire flame and dynamic point light",
     "four-stage persistent expedition quest",
     "quest objective and progress HUD",
-    "quest state save migration"
+    "quest state save migration",
+    "Supabase Auth email/password account screen",
+    "authenticated cloud save/restore via Supabase Edge Function",
+    "local-first saves with cloud synchronization",
+    "30-second in-game autosave and save-on-pause"
   ],
   "preservation": "Standalone project folder; does not modify WARWORLD project files or existing Titan Engine modules.",
-  "status": "AAA production foundation — crafting, cooking and structured quest progression prototype, not release",
+  "status": "Playable WebGL prototype with email account and cloud save sync; not release",
   "aaaTarget": true,
   "aaaComplete": false,
   "productionBlueprint": "AAA_PRODUCTION_BLUEPRINT.md",
