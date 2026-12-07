@@ -2,7 +2,7 @@
 
 Standalone third-person exploration, survival and building game project inside TITAN ENGINE.
 
-## Current status — v0.8.0
+## Current status — v0.9.0
 Playable WebGL prototype, **not yet an AAA release**. Includes a procedural valley, third-person movement, touch controls, resource gathering, shelter construction, stamina, reactive deer, a persistent campfire crafting station, cooked meals, day/night and local browser saves.
 
 ## Run
@@ -22,3 +22,9 @@ AAA is not achieved by increasing texture quality alone. The project still needs
 
 ## Preservation
 Wild Frontier remains in its own folder. WARWORLD source files and existing TITAN ENGINE tools are not modified by the game runtime.
+## External 3D assets (v0.9.0)
+
+- Low Poly Tree — Mint CC0 1.0: https://mint.gg/free-3d-models/low-poly-tree
+- Low Poly Grass Clump — Mint CC0 1.0: https://mint.gg/free-3d-models/low-poly-grass-clump
+- Low Poly Soldier — Mint CC0 1.0: https://mint.gg/free-3d-models/low-poly-soldier
+- GLB delivery URLs are served by cdn.mint.gg. Models are loaded at runtime through Three.js GLTFLoader. Procedural fallbacks remain active if a model cannot be fetched.
