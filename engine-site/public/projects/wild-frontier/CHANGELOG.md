@@ -80,3 +80,16 @@ Ces systèmes rendent les ressources utiles au-delà du premier abri. Le projet 
 - Les éléments procéduraux restent présents si les modèles distants ne chargent pas.
 - Nombre de modèles externes limité pour mieux préserver les performances mobiles.
 - Modèles Mint sous licence CC0 1.0 : https://mint.gg/free-3d-models
+
+
+# WILD FRONTIER — Version 0.10.0
+
+## Compte joueur et sauvegarde cloud
+
+- Écran de connexion e-mail/mot de passe et création de compte Supabase Auth.
+- Réinitialisation de mot de passe et déconnexion.
+- Sauvegardes locales conservées comme secours.
+- Synchronisation de progression par compte via une Edge Function authentifiée.
+- Restauration de la sauvegarde cloud à la connexion, avec priorité à la sauvegarde locale plus récente.
+- Autosauvegarde toutes les 30 secondes pendant la partie et à la mise en pause.
+- Table de sauvegarde isolée, protégée par Row Level Security.
