@@ -3017,12 +3017,14 @@ el('h3',{text:'7 · Modes de jeu'},shell);
 const modes=el('div',{class:'grid'},shell);
 [
  {name:'Survie',desc:'Vagues successives et progression de combat.',targets:['SURVIE']},
- {name:'Guerre de territoires',desc:'Mode Zone existant : tiens la position et défends-la.',targets:['ZONE']},
- {name:'Capture de base',desc:'Scénario de contrôle basé sur le mode Zone existant.',targets:['ZONE']},
+ {name:'Guerre de territoires',desc:'Capture 3 secteurs successifs sous la pression des vagues ennemies.',targets:['GUERRE DE TERRITOIRES']},
+ {name:'Capture de base',desc:'Défends le QG pendant 5 vagues et garde son intégrité au-dessus de zéro.',targets:['CAPTURE DE BASE']},
+ {name:'Battle Royale solo',desc:'5 vagues de bots et une zone sûre qui rétrécit progressivement.',targets:['BATTLE ROYALE SOLO']},
+ {name:'Extraction',desc:'Survis à 3 vagues, élimine les gardes et tiens le point d’évacuation.',targets:['EXTRACTION']},
  {name:'Coopération',desc:'Rejoins le mode coop en ligne déjà présent.',targets:['COOP EN LIGNE','COOP SERVEUR']},
  {name:'Duel',desc:'Affronte un autre joueur avec le mode duel existant.',targets:['DUEL EN LIGNE']}
 ].forEach(m=>{const c=el('article',{class:'card'},modes);el('strong',{text:m.name},c);el('p',{class:'muted',text:m.desc},c);el('button',{class:'primary',text:'Lancer'},c).addEventListener('click',()=>launchMode(m.targets));});
-const roadmap=el('article',{class:'card locked'},modes);el('strong',{text:'Battle Royale & Extraction'},roadmap);el('p',{class:'muted',text:'Pas encore activés : ces modes demandent une logique serveur dédiée (zone qui rétrécit, éliminations, inventaire d’extraction et validation anti-triche). Ils ne sont pas simulés par un simple bouton.'},roadmap);
+
 el('h3',{text:'8 · Boutique, inventaire et progression'},shell);
 const economy=el('div',{class:'grid'},shell);
 const shop=el('article',{class:'card'},economy);el('strong',{text:'Boutique WARWORLD'},shop);el('p',{class:'muted',text:'Catalogue connecté, achats serveur, codes de récompense et collection synchronisée.'},shop);
