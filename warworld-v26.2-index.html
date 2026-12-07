@@ -2243,6 +2243,151 @@ dsCreativePlace=function(kind){
 })();
 window.__wwMainReady=true;
 </script>
+<script id="warworld-v28-playable-modes">
+(()=>{
+'use strict';
+if(!window.__wwMainReady||window.__wwV28Installed)return;
+window.__wwV28Installed=true;
+const $=id=>document.getElementById(id);
+const modes=$('modes'),go=$('go');
+if(!modes||!go||typeof update!=='function'||typeof mkEn!=='function')return;
+const state={active:false,key:'',hold:0,sectors:0,baseHP:480,base:null,ring:null,ringRadius:52,lastWave:0,extracting:false,extractTime:75,extractHold:0,extract:null};
+let selected='';
+const specs=[
+ ['br','🏆','BATTLE ROYALE SOLO','5 vagues contre des bots · zone sûre qui rétrécit'],
+ ['territory','🏴','GUERRE DE TERRITOIRES','Capture 3 secteurs et défends-les contre les vagues'],
+ ['base','🏰','CAPTURE DE BASE','Protège le QG pendant 5 vagues ennemies'],
+ ['extraction','🚁','EXTRACTION','Survis à 3 vagues, élimine la garde et rejoins l’hélico']
+];
+const status=document.createElement('div');
+status.id='wwV28Objective';
+status.style.cssText='position:fixed;left:12px;top:calc(145px + env(safe-area-inset-top,0px));z-index:8;max-width:min(310px,72vw);padding:9px 12px;border:1px solid #70d9ee88;border-left:3px solid #ffb44d;border-radius:8px;background:#07131de8;color:#f3f7fa;font:700 13px/1.45 Arial,sans-serif;pointer-events:none;display:none;text-shadow:0 1px 3px #000';
+document.body.appendChild(status);
+const css=document.createElement('style');
+css.textContent='#wwV28Objective b{color:#70d9ee}#modes .ww-v28-mode{min-height:76px;border-left:3px solid #ffb44d}#modes .ww-v28-mode small{color:#a9c2d0}';
+document.head.appendChild(css);
+function objective(html){status.innerHTML=html;status.style.display=state.active?'block':'none';}
+function removeObjects(){
+ if(state.base)scene.remove(state.base);
+ if(state.ring)scene.remove(state.ring);
+ if(state.extract)scene.remove(state.extract);
+ state.base=state.ring=state.extract=null;
+}
+function finish(success,message){
+ if(!state.active)return;
+ state.active=false;playing=false;firing=false;pz=false;over=true;
+ status.style.display='none';removeObjects();
+ try{document.exitPointerLock&&document.exitPointerLock()}catch(_){}
+ try{saveAcct(true)}catch(_){}
+ const panel=$('end');
+ if(panel){const h=panel.querySelector('h1'),r=$('res');if(h)h.textContent=success?'MISSION ACCOMPLIE':'MISSION ÉCHOUÉE';if(r)r.textContent=message;panel.style.display='flex';}
+}
+function makeBase(){
+ const g=new T.Group();
+ const pad=new T.Mesh(new T.CylinderGeometry(4.5,4.8,.35,20),new T.MeshStandardMaterial({color:0x344c5a,metalness:.65,roughness:.48}));
+ pad.position.y=.18;g.add(pad);
+ const ring=new T.Mesh(new T.TorusGeometry(4.2,.18,8,48),new T.MeshBasicMaterial({color:0x63dff4}));
+ ring.rotation.x=Math.PI/2;ring.position.y=.42;g.add(ring);
+ const beacon=new T.Mesh(new T.CylinderGeometry(.18,.35,5,10),new T.MeshBasicMaterial({color:0x54d9ff,transparent:true,opacity:.35}));
+ beacon.position.y=2.8;g.add(beacon);g.position.set(state.baseX,0,state.baseZ);scene.add(g);state.base=g;
+}
+function makeRing(){
+ const g=new T.Mesh(new T.TorusGeometry(50,.28,8,72),new T.MeshBasicMaterial({color:0x67e6a5,transparent:true,opacity:.8}));
+ g.rotation.x=Math.PI/2;g.position.set(0,.18,0);scene.add(g);state.ring=g;state.ringRadius=52;
+}
+function makeExtraction(){
+ const g=new T.Group();
+ const pad=new T.Mesh(new T.CylinderGeometry(5,5,.25,20),new T.MeshBasicMaterial({color:0x315b6d,transparent:true,opacity:.85}));
+ pad.position.y=.15;g.add(pad);
+ const tor=new T.Mesh(new T.TorusGeometry(5,.22,8,48),new T.MeshBasicMaterial({color:0xffc15e}));
+ tor.rotation.x=Math.PI/2;tor.position.y=.35;g.add(tor);
+ const beam=new T.Mesh(new T.CylinderGeometry(.5,1.8,13,12,1,true),new T.MeshBasicMaterial({color:0x77ddff,transparent:true,opacity:.18,side:T.DoubleSide}));
+ beam.position.y=6.8;g.add(beam);
+ state.extract={group:g,x:34,z:34};g.position.set(34,0,34);scene.add(g);
+ for(let i=0;i<3;i++){const a=i*Math.PI*2/3;mkEn(34+Math.cos(a)*11,34+Math.sin(a)*11,false);}
+ say('Extraction : élimine la garde puis rejoins la zone bleue.');
+}
+function startScenario(key){
+ state.active=true;state.key=key;state.hold=0;state.sectors=0;state.baseHP=480;state.lastWave=0;state.extracting=false;state.extractTime=75;state.extractHold=0;removeObjects();
+ if(key==='base'){state.baseX=0;state.baseZ=0;makeBase();objective('<b>OBJECTIF · QG</b><br>Protège la base · Intégrité : 480 / 480');}
+ else if(key==='br'){makeRing();objective('<b>BATTLE ROYALE · SOLO</b><br>Survis à 5 vagues · Reste dans la zone verte');}
+ else if(key==='territory'){objective('<b>GUERRE DE TERRITOIRES</b><br>Secteur 1 / 3 · Reste dans le cercle pour capturer');}
+ else {objective('<b>EXTRACTION</b><br>Survis à 3 vagues pour débloquer le point d’extraction');}
+}
+const oldGo=go.onclick;
+go.onclick=function(event){
+ const key=selected;selected='';
+ if(key){mode=key==='territory'?'zone':'survie';startScenario(key);}
+ const result=oldGo&&oldGo.call(this,event);
+ if(key){status.style.display='block';}
+ return result;
+};
+specs.forEach(([key,emoji,label,desc])=>{
+ const b=document.createElement('button');b.type='button';b.className='mc ww-v28-mode';
+ b.innerHTML='<span class="mi">'+emoji+'</span><span>'+label+'<small>'+desc+'</small></span>';
+ b.addEventListener('click',()=>{selected=key;mode=key==='territory'?'zone':'survie';go.click();});
+ modes.appendChild(b);
+});
+const oldPickT=pickT;
+pickT=function(p){
+ if(state.active&&state.key==='base')return{x:state.baseX,z:state.baseZ};
+ return oldPickT(p);
+};
+const oldEnShoot=enShoot;
+enShoot=function(e){
+ if(state.active&&state.key==='base'){
+  const d=Math.hypot(e.g.position.x-state.baseX,e.g.position.z-state.baseZ);
+  if(d<15){state.baseHP=Math.max(0,state.baseHP-8);if(state.baseHP<=0)finish(false,'Le QG a été détruit. Les ennemis ont percé la défense.');}
+  return;
+ }
+ return oldEnShoot(e);
+};
+function beginExtraction(){
+ if(state.extracting||!state.active)return;
+ state.extracting=true;state.extractTime=75;state.extractHold=0;makeExtraction();
+}
+const oldUpgrades=upgrades;
+upgrades=function(){
+ if(state.active&&state.key==='base'&&wave>=5){finish(true,'Base défendue pendant 5 vagues. Le QG est toujours opérationnel.');return;}
+ if(state.active&&state.key==='br'&&wave>=5){finish(true,'Tu as survécu aux 5 vagues et remporté le Battle Royale solo.');return;}
+ if(state.active&&state.key==='extraction'&&wave>=3&&!state.extracting){beginExtraction();return;}
+ return oldUpgrades.apply(this,arguments);
+};
+const oldUpdate=update;
+update=function(dt){
+ oldUpdate(dt);
+ if(!state.active||!playing)return;
+ if(state.key==='territory'){
+  if(zn&&Math.hypot(pos.x-zn.x,pos.z-zn.z)<9){
+   state.hold+=dt;
+   if(state.hold>=15){state.hold=0;state.sectors++;if(state.sectors>=3){finish(true,'Les 3 secteurs sont sous ton contrôle. Territoire sécurisé.');return;}moveZone();say('Secteur capturé ! Passe au suivant.');}
+  }else state.hold=Math.max(0,state.hold-dt*.5);
+  objective('<b>GUERRE DE TERRITOIRES</b><br>Secteur '+Math.min(3,state.sectors+1)+' / 3 · Capture : '+Math.floor(state.hold/15*100)+' %');
+ }
+ if(state.key==='base'){
+  objective('<b>DÉFENSE DU QG</b><br>Vague '+Math.min(wave,5)+' / 5 · Intégrité : '+Math.ceil(state.baseHP)+' / 480');
+  if(state.baseHP<=0){finish(false,'Le QG a été détruit.');return;}
+ }
+ if(state.key==='br'){
+  const radius=Math.max(16,52-(wave-1)*8);
+  if(state.ring){state.ring.scale.setScalar(radius/50);}
+  if(state.lastWave!==wave){state.lastWave=wave;state.ringRadius=radius;say('Zone sûre réduite : rayon '+Math.round(radius)+' m.');}
+  const distance=Math.hypot(pos.x,pos.z);
+  if(distance>radius)hurt(7*dt);
+  objective('<b>BATTLE ROYALE · SOLO</b><br>Vague '+Math.min(wave,5)+' / 5 · Zone sûre : '+Math.round(radius)+' m'+(distance>radius?'<br><span style="color:#ff8c78">HORS ZONE · Reviens !</span>':''));
+ }
+ if(state.key==='extraction'&&state.extracting&&state.extract){
+  state.extractTime-=dt;
+  const guards=en.some(e=>!e.dead);
+  const d=Math.hypot(pos.x-state.extract.x,pos.z-state.extract.z);
+  if(!guards&&d<7)state.extractHold+=dt;else state.extractHold=0;
+  objective('<b>EXTRACTION</b><br>'+(guards?'Élimine les gardes autour de l’hélico':'Zone sécurisée · Monte dans la zone bleue')+'<br>Maintien : '+Math.floor(state.extractHold/5*100)+' % · Temps : '+Math.ceil(state.extractTime)+' s');
+  if(state.extractHold>=5){finish(true,'Extraction réussie ! Tu as survécu aux vagues et rejoint le point d’évacuation.');return;}
+  if(state.extractTime<=0){finish(false,'Temps écoulé : le transport est reparti sans toi.');return;}
+ }
+};
+})();
+</script>
 <script>
 /* WARWORLD V8 — stabilité mobile, état réseau et récupération WebGL */
 (()=>{
