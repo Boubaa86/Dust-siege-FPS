@@ -2,6 +2,66 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js';
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
 
+const supabase=createClient('https://bkafwwkfosdqrhgummff.supabase.co','sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let currentUser=null,cloudSaveTimer=null,cloudRestorePromise=Promise.resolve();
+function setAccountStatus(message){const node=el('account-status');if(node)node.textContent=message;}
+document.addEventListener('click',async event=>{
+  const button=event.target instanceof Element?event.target.closest('button'):null;
+  if(!button)return;
+  const id=button.id;
+  if(!['account-open','pause-account','account-close','account-signin','account-signup','account-reset','account-change-password','account-logout'].includes(id))return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  try{
+    if(id==='account-open'||id==='pause-account'){el('account-modal').classList.add('open');updateAccountUI();return;}
+    if(id==='account-close'){el('account-modal').classList.remove('open');return;}
+    if(id==='account-signin'){
+      const email=el('account-email').value.trim(),password=el('account-password').value;
+      if(!email||!password){setAccountStatus('Saisis ton e-mail et ton mot de passe.');return;}
+      setAccountStatus('Connexion en cours…');
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error){setAccountStatus(authErrorMessage(error));return;}
+      currentUser=data.user||null;updateAccountUI();
+      setAccountStatus('Connexion réussie. Récupération de la sauvegarde…');
+      await cloudRestorePromise;
+      return;
+    }
+    if(id==='account-signup'){
+      const email=el('account-email').value.trim(),password=el('account-password').value;
+      if(!email||!password){setAccountStatus('Saisis ton e-mail et un mot de passe.');return;}
+      if(password.length<6){setAccountStatus('Le mot de passe doit contenir au moins 6 caractères.');return;}
+      setAccountStatus('Création du compte…');
+      const {data,error}=await supabase.auth.signUp({email,password});
+      if(error){setAccountStatus(authErrorMessage(error));return;}
+      if(!data.session){setAccountStatus('Compte créé ! Vérifie l’e-mail de confirmation, puis reviens te connecter.');}
+      else{currentUser=data.user||null;updateAccountUI();setAccountStatus('Compte créé. Récupération de ta progression…');await cloudRestorePromise;}
+      return;
+    }
+    if(id==='account-reset'){
+      const email=el('account-email').value.trim();
+      if(!email){setAccountStatus('Saisis ton e-mail pour recevoir le lien de réinitialisation.');return;}
+      setAccountStatus('Envoi du lien…');
+      const {error}=await supabase.auth.resetPasswordForEmail(email);
+      setAccountStatus(error?authErrorMessage(error):'Si le compte existe, un e-mail de réinitialisation va arriver.');
+      return;
+    }
+    if(id==='account-change-password'){
+      const password=el('account-new-password').value;
+      if(password.length<6){setAccountStatus('Le nouveau mot de passe doit contenir au moins 6 caractères.');return;}
+      const {error}=await supabase.auth.updateUser({password});
+      if(error)setAccountStatus(authErrorMessage(error));
+      else{el('account-new-password').value='';el('account-new-password').hidden=true;el('account-change-password').hidden=true;setAccountStatus('Mot de passe modifié.');}
+      return;
+    }
+    if(id==='account-logout'){
+      setAccountStatus('Déconnexion…');
+      const {error}=await supabase.auth.signOut();
+      if(error)setAccountStatus(authErrorMessage(error));
+      else{currentUser=null;updateAccountUI();setAccountStatus('Déconnecté. La sauvegarde locale reste disponible.');}
+    }
+  }catch(error){console.error('Erreur compte joueur:',error);setAccountStatus('Erreur de connexion : '+(error?.message||'réessaie dans un instant.'));}
+},true);
+
 const root=document.getElementById('game');
 // Seeded world generation: resource IDs and positions remain stable across reloads.
 let worldSeed=0x57464e54;
@@ -52,8 +112,6 @@ let campfireFlame=null,campfireLight=null,campfireObject=null;
 function makeCampfire(x,z){if(campfireObject)scene.remove(campfireObject);const g=new THREE.Group();g.position.set(x,heightAt(x,z),z);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;const log=new THREE.Mesh(new THREE.CylinderGeometry(.09,.11,1.05,6),mats.trunk);log.rotation.z=Math.PI/2;log.rotation.y=a;log.position.set(Math.cos(a)*.22,.13,Math.sin(a)*.22);log.castShadow=true;g.add(log);}const stoneRing=new THREE.Mesh(new THREE.TorusGeometry(.62,.12,6,12),mats.rock);stoneRing.rotation.x=Math.PI/2;stoneRing.position.y=.08;g.add(stoneRing);campfireFlame=new THREE.Mesh(new THREE.ConeGeometry(.28,.85,7),new THREE.MeshStandardMaterial({color:0xff9a32,emissive:0xff4b12,emissiveIntensity:1.6,roughness:.7}));campfireFlame.position.y=.62;g.add(campfireFlame);campfireLight=new THREE.PointLight(0xff8a35,1.8,10,2);campfireLight.position.y=1;g.add(campfireLight);scene.add(g);campfireObject=g;return g;}
 const state={wood:0,stone:0,berries:0,built:false,shelter:null,campfire:null,cooked:0,questStage:0,day:8,playtime:0,stamina:100,collected:[]};
 const STORE='titan-wild-frontier-save-v2',LEGACY_STORE='titan-wild-frontier-save-v1';
-const supabase=createClient('https://bkafwwkfosdqrhgummff.supabase.co','sb_publishable_mxKzpUpR1k1EaNK4ow47lQ_xfe-BUaB',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let currentUser=null,cloudSaveTimer=null,cloudRestorePromise=Promise.resolve();
 function makeSaveData(){return {...state,player:[player.position.x,player.position.z],savedAt:Date.now()};}
 function writeLocalSave(data){try{localStorage.setItem(STORE,JSON.stringify(data));return true;}catch(e){console.warn('Sauvegarde locale indisponible',e);return false;}}
 async function cloudSaveNow(){if(!currentUser)return;const saveData=makeSaveData();const {error}=await supabase.functions.invoke('wild-frontier-save',{body:{action:'save',save_data:saveData}});if(error)throw error;}
