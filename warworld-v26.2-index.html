@@ -2457,13 +2457,23 @@ body.ds-playing #wwMovePad{display:block}
  'use strict';
  const pad=document.getElementById('wwMovePad'),knob=document.getElementById('wwMoveKnob');
  if(!pad||!knob||typeof window.__wwSetMove!=='function')return;
- let pointer=null,cx=0,cy=0;const radius=48;
- function reset(){pointer=null;window.__wwSetMove(0,0);knob.style.transform='translate(0px,0px)'}
- function move(e){let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>radius){dx*=radius/d;dy*=radius/d}window.__wwSetMove(dx/radius,dy/radius);knob.style.transform='translate('+dx+'px,'+dy+'px)'}
- pad.addEventListener('pointerdown',e=>{if(pointer!==null)return;pointer=e.pointerId;const r=pad.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;try{pad.setPointerCapture(pointer)}catch(_){}move(e);e.preventDefault();e.stopPropagation()},{passive:false});
+ let pointer=null,touchId=null,cx=0,cy=0;const radius=48;
+ function setVector(x,y){if(typeof window.__wwSetMove==='function')window.__wwSetMove(x,y)}
+ function center(){const r=pad.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
+ function reset(){pointer=null;touchId=null;setVector(0,0);knob.style.transform='translate(0px,0px)'}
+ function moveAt(x,y){let dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy);if(d>radius){dx*=radius/d;dy*=radius/d}setVector(dx/radius,dy/radius);knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+ function move(e){moveAt(e.clientX,e.clientY)}
+ // Souris/stylet : Pointer Events. Les doigts Android utilisent les événements tactiles ci-dessous.
+ pad.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||pointer!==null)return;pointer=e.pointerId;center();try{pad.setPointerCapture(pointer)}catch(_){}move(e);e.preventDefault();e.stopPropagation()},{passive:false});
  pad.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;move(e);e.preventDefault();e.stopPropagation()},{passive:false});
  pad.addEventListener('pointerup',e=>{if(e.pointerId===pointer)reset()});
  pad.addEventListener('pointercancel',e=>{if(e.pointerId===pointer)reset()});
+ // Android/WebView : on garde le toucher sur le pad et on empêche l'ancien joystick global de le détourner.
+ pad.addEventListener('touchstart',e=>{const t=e.changedTouches&&e.changedTouches[0];if(!t||touchId!==null)return;touchId=t.identifier;center();moveAt(t.clientX,t.clientY);e.preventDefault();e.stopPropagation()},{passive:false});
+ pad.addEventListener('touchmove',e=>{if(touchId===null)return;for(const t of e.changedTouches){if(t.identifier===touchId){moveAt(t.clientX,t.clientY);e.preventDefault();e.stopPropagation();break}}},{passive:false});
+ function endTouch(e){if(touchId===null)return;for(const t of e.changedTouches){if(t.identifier===touchId){reset();e.preventDefault();e.stopPropagation();break}}}
+ pad.addEventListener('touchend',endTouch,{passive:false});
+ pad.addEventListener('touchcancel',endTouch,{passive:false});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 })();
 </script>
