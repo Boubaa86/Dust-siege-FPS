@@ -67,3 +67,16 @@ Ces systèmes rendent les ressources utiles au-delà du premier abri. Le projet 
 - Le feu de camp est désormais débloqué après la construction de l’abri.
 - L’étape de quête est enregistrée et restaurée avec la sauvegarde, y compris pour les anciennes parties.
 - Une fois l’expédition terminée, le jeu encourage l’exploration libre.
+
+
+# WILD FRONTIER — Version 0.9.0
+
+## Premiers modèles 3D externes intégrés
+
+- Chargement GLB via Three.js GLTFLoader depuis la bibliothèque Mint.
+- Remplacement d’une partie des arbres procéduraux par des modèles 3D CC0.
+- Ajout de touffes d’herbe 3D dispersées dans la vallée.
+- Ajout d’un PNJ soldat statique au camp.
+- Les éléments procéduraux restent présents si les modèles distants ne chargent pas.
+- Nombre de modèles externes limité pour mieux préserver les performances mobiles.
+- Modèles Mint sous licence CC0 1.0 : https://mint.gg/free-3d-models
