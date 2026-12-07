@@ -2460,7 +2460,7 @@ body.ds-playing #wwMovePad{display:block}
  let pointer=null,cx=0,cy=0;const radius=48;
  function reset(){pointer=null;window.__wwSetMove(0,0);knob.style.transform='translate(0px,0px)'}
  function move(e){let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy);if(d>radius){dx*=radius/d;dy*=radius/d}window.__wwSetMove(dx/radius,dy/radius);knob.style.transform='translate('+dx+'px,'+dy+'px)'}
- pad.addEventListener('pointerdown',e=>{if(!playing||pointer!==null)return;pointer=e.pointerId;const r=pad.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;try{pad.setPointerCapture(pointer)}catch(_){}move(e);e.preventDefault();e.stopPropagation()},{passive:false});
+ pad.addEventListener('pointerdown',e=>{if(!window.__wwGamePlaying||pointer!==null)return;pointer=e.pointerId;const r=pad.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;try{pad.setPointerCapture(pointer)}catch(_){}move(e);e.preventDefault();e.stopPropagation()},{passive:false});
  pad.addEventListener('pointermove',e=>{if(e.pointerId!==pointer)return;move(e);e.preventDefault();e.stopPropagation()},{passive:false});
  pad.addEventListener('pointerup',e=>{if(e.pointerId===pointer)reset()});
  pad.addEventListener('pointercancel',e=>{if(e.pointerId===pointer)reset()});
