@@ -1481,9 +1481,9 @@ addEventListener('touchstart',e=>{for(const t of e.changedTouches){const id=t.id
 if(el=='fire'){firing=true;tid[id]='f'}else if(el=='rld'){reload();tid[id]='r'}else if(el=='swb'){nextW();tid[id]='r'}else if(el=='gnb'){nade();tid[id]='r'}else if(el=='jb'){jump();tid[id]='r'}else if(el=='tcb'){torch();tid[id]='r'}else if(el=='aimb'){aim=!aim;tid[id]='r'}else if(el=='pvb'){pov();tid[id]='r'}else if(el=='mnb'){mine();tid[id]='r'}else if(el=='gdb'){gadget();tid[id]='r'}else if(el=='msb'){qmsg(qmi++%3);tid[id]='r'}
 else if(t.clientX<innerWidth/2&&playing){jo={id,x:t.clientX,y:t.clientY};tid[id]='j';const j=$('js');j.style.display='block';j.style.left=t.clientX+'px';j.style.top=t.clientY+'px'}
 else tid[id]={x:t.clientX,y:t.clientY}}},{passive:true});
-addEventListener('touchmove',e=>{if(playing)e.preventDefault();for(const t of e.changedTouches){const k=tid[t.identifier];if(k=='j'&&jo){let dx=t.clientX-jo.x,dy=t.clientY-jo.y;const l=Math.hypot(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;$('jk').style.transform='translate('+dx*.6+'px,'+dy*.6+'px)'}
+addEventListener('touchmove',e=>{if(playing)e.preventDefault();for(const t of e.changedTouches){const k=tid[t.identifier];if(k=='j'&&jo){let dx=t.clientX-jo.x,dy=t.clientY-jo.y;const l=Math.hypot(dx,dy),m=50;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;if(typeof window.__wwSetMove==='function')window.__wwSetMove(joy.x,joy.y);$('jk').style.transform='translate('+dx*.6+'px,'+dy*.6+'px)'}
 else if(k&&k.x!==undefined&&playing){yaw-=(t.clientX-k.x)*.006*sn;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-k.y)*.006*sn));k.x=t.clientX;k.y=t.clientY}}},{passive:false});
-const te=e=>{for(const t of e.changedTouches){const k=tid[t.identifier];if(k=='f')firing=false;if(k=='j'){joy.x=joy.y=0;jo=null;$('js').style.display='none';$('jk').style.transform=''}delete tid[t.identifier]}};
+const te=e=>{for(const t of e.changedTouches){const k=tid[t.identifier];if(k=='f')firing=false;if(k=='j'){joy.x=joy.y=0;if(typeof window.__wwSetMove==='function')window.__wwSetMove(0,0);jo=null;$('js').style.display='none';$('jk').style.transform=''}delete tid[t.identifier]}};
 addEventListener('touchend',te);addEventListener('touchcancel',te);
 
 /* WARWORLD — PACK TACTIQUE 55+ (options persistantes et effets de jeu) */
