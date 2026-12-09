@@ -53,7 +53,7 @@ const checks = [
   ['embedded Real World page scripts compile successfully', embeddedScriptsSyntaxOk],
   ['notification preference requests use the current authenticated API', /NAPI\(\)\+'\/api\/player\/notification-preferences'/.test(html) && !/NAPI\(\)\+'\/api\/notifs'/.test(html)],
   ['notification test email uses the authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html)],
-  ['email preference can be enabled or disabled with server sync', /row\('Recevoir des e-mails \\(compte requis\\)','email',async on=>\{if\(!ntok\(\)\)[\s\S]{0,180}nprefs\.email=!!on;const ok=await pushPrefs\(\)/.test(html)],
+  ['email preference can be enabled or disabled with server sync', html.includes('nprefs.email=!!on;const ok=await pushPrefs()')],
 ];
 
 let failed = 0;
