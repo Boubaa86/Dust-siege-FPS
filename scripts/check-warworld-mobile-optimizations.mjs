@@ -50,6 +50,7 @@ const checks = [
   ['existing game modes UI remains present', /id="modes"/.test(html)],
   ['mobile movement pad is in the main game page, not the Real World iframe', realWorldClose > 0 && movementPadPosition > realWorldClose && movementPadPosition < html.lastIndexOf('</body>') && !embeddedMap.includes('wwMovePad')],
   ['mobile movement pad is connected to the main movement bridge', movementSetterPosition >= 0 && movementSetterPosition < movementPadScriptPosition && /pad\.addEventListener\('touchstart'/.test(html) && /window\.__wwSetMove\(x,y\)/.test(html)],
+  ['global touch controls do not hijack joystick touches or rotate the camera', /addEventListener\('touchstart',e=>\{for\(const t of e\.changedTouches\)\{if\(t\.target&&t\.target\.closest&&t\.target\.closest\('#wwMovePad'\)\)continue;const id=t\.identifier,el=t\.target\.id;/.test(html)],
   ['embedded Real World page scripts compile successfully', embeddedScriptsSyntaxOk],
   ['notification preference requests use the current authenticated API', /NAPI\(\)\+'\/api\/player\/notification-preferences'/.test(html) && !/NAPI\(\)\+'\/api\/notifs'/.test(html)],
   ['notification test email uses the opted-in authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notification-email-test'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html) && !/NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html)],
