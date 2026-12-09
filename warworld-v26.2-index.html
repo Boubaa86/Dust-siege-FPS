@@ -2949,43 +2949,45 @@ body.ds-playing #wwMovePad{display:block}
  'use strict';
  const pad=document.getElementById('wwMovePad'),knob=document.getElementById('wwMoveKnob');
  if(!pad||!knob||typeof window.__wwSetMove!=='function')return;
- let pointer=null,cx=0,cy=0;const radius=48;
- function setVector(x,y){window.__wwSetMove(x,y)}
+ let pointer=null,touchId=null,cx=0,cy=0;const radius=48;
  function center(){const r=pad.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2}
- function reset(){pointer=null;setVector(0,0);knob.style.transform='translate(0px,0px)'}
- function moveAt(x,y){let dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy);if(d>radius){dx*=radius/d;dy*=radius/d}setVector(dx/radius,dy/radius);knob.style.transform='translate('+dx+'px,'+dy+'px)'}
- // Pointer Events gèrent souris, stylet et doigts Android avec capture du pointeur.
+ function reset(){pointer=null;touchId=null;window.__wwSetMove(0,0);knob.style.transform='translate(0px,0px)'}
+ function moveAt(x,y){let dx=x-cx,dy=y-cy;const d=Math.hypot(dx,dy);if(d>radius){dx*=radius/d;dy*=radius/d}window.__wwSetMove(dx/radius,dy/radius);knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+ // Android: utiliser directement Touch Events pour le doigt. Certains WebView
+ // produisent des Pointer Events incomplets pendant les gestes multitouch.
+ pad.addEventListener('touchstart',e=>{
+   if(touchId!==null)return;
+   const t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+   touchId=t.identifier;center();moveAt(t.clientX,t.clientY);
+   e.preventDefault();e.stopPropagation();
+ },{passive:false});
+ pad.addEventListener('touchmove',e=>{
+   if(touchId===null)return;
+   for(const t of e.changedTouches)if(t.identifier===touchId){
+     moveAt(t.clientX,t.clientY);e.preventDefault();e.stopPropagation();break;
+   }
+ },{passive:false});
+ const finishTouch=e=>{
+   if(touchId===null)return;
+   for(const t of e.changedTouches)if(t.identifier===touchId){
+     reset();e.preventDefault();e.stopPropagation();break;
+   }
+ };
+ pad.addEventListener('touchend',finishTouch,{passive:false});
+ pad.addEventListener('touchcancel',finishTouch,{passive:false});
+ // Souris et stylet uniquement ici : pas de double lecture du doigt Android.
  pad.addEventListener('pointerdown',e=>{
-   if(pointer!==null)return;
-   pointer=e.pointerId;center();
-   try{pad.setPointerCapture(pointer)}catch(_){}
+   if(e.pointerType==='touch'||pointer!==null)return;
+   pointer=e.pointerId;center();try{pad.setPointerCapture(pointer)}catch(_){}
    moveAt(e.clientX,e.clientY);e.preventDefault();e.stopPropagation();
  },{passive:false});
  pad.addEventListener('pointermove',e=>{
-   if(e.pointerId!==pointer)return;
+   if(e.pointerType==='touch'||e.pointerId!==pointer)return;
    moveAt(e.clientX,e.clientY);e.preventDefault();e.stopPropagation();
  },{passive:false});
  pad.addEventListener('pointerup',e=>{if(e.pointerId===pointer)reset()});
  pad.addEventListener('pointercancel',e=>{if(e.pointerId===pointer)reset()});
  pad.addEventListener('lostpointercapture',e=>{if(e.pointerId===pointer)reset()});
- // Repli pour les anciens WebView sans Pointer Events.
- if(typeof window.PointerEvent!=='function'){
-   let touchId=null;
-   pad.addEventListener('touchstart',e=>{
-     const t=e.changedTouches&&e.changedTouches[0];if(!t||touchId!==null)return;
-     touchId=t.identifier;center();moveAt(t.clientX,t.clientY);e.preventDefault();e.stopPropagation();
-   },{passive:false});
-   pad.addEventListener('touchmove',e=>{
-     if(touchId===null)return;
-     for(const t of e.changedTouches)if(t.identifier===touchId){moveAt(t.clientX,t.clientY);e.preventDefault();e.stopPropagation();break}
-   },{passive:false});
-   const endTouch=e=>{
-     if(touchId===null)return;
-     for(const t of e.changedTouches)if(t.identifier===touchId){touchId=null;reset();e.preventDefault();e.stopPropagation();break}
-   };
-   pad.addEventListener('touchend',endTouch,{passive:false});
-   pad.addEventListener('touchcancel',endTouch,{passive:false});
- }
  document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 })();
 </script>
