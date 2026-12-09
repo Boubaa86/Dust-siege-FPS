@@ -39,7 +39,7 @@ const checks = [
   ['instanced grass and flowers follow the selected biome and low-quality setting', html.includes('function syncVegetationVisibility(){const currentMap=MAPS[mapI];const visible=!!(currentMap&&currentMap.gr)&&!lowQ;for(const mesh of grassPatches)mesh.visible=visible;flowerStem.visible=visible;flowerPetals.visible=visible}')],
   ['quality and map changes refresh instanced vegetation', html.includes('lowQ=low;syncVegetationVisibility()') && html.includes('scene.fog.color.set(night?0x0a1020:m.fog);syncVegetationVisibility()')],
   ['city map hides instanced grass and flowers', html.includes('mapI=3;gr.material=cityMat;scene.fog.color.set(night?0x0a1020:0x777b7e);syncVegetationVisibility();layers.forEach')],
-  ['vegetation is refreshed after all map slots are registered', html.indexOf('syncVegetationVisibility();') > html.indexOf('MAPS.push({g:dsCreativeMat')],
+  ['vegetation is refreshed after all map slots are registered', html.lastIndexOf('syncVegetationVisibility();') > html.indexOf('MAPS.push({g:dsCreativeMat')],
   ['avatar preview keeps the mobile DPR cap', /avRenderer\.setPixelRatio\(Math\.min\(devicePixelRatio\|\|1,\('ontouchstart' in window\)\?1\.1:1\.5\)\)/.test(html)],
   ['mobile avatar and menu rendering use separate frame budgets', /frameLimit=wwMobile\?\(playing\?1000\/30:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
   ['instanced grass cards use mobile-aware density', /grassCount=wwMobile\?1800:5200/.test(html) && /new T\.InstancedMesh\(bladeGeo,grassMat,patchCapacity\)/.test(html)],
