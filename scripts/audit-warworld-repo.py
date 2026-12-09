@@ -207,6 +207,28 @@ if GAME_HTML.is_file():
     else:
         print("PASS V6 instanced placement callbacks return coordinate objects")
 
+# Ensure the game calls the current notification API instead of removed legacy endpoints.
+if GAME_HTML.is_file():
+    game_source = GAME_HTML.read_text(encoding="utf-8")
+    stale_notification_calls = (
+        "NAPI()+'/api/notifs'",
+        "NAPI()+'/api/notifs/test'",
+        "NAPI()+'/news'",
+    )
+    stale = [endpoint for endpoint in stale_notification_calls if endpoint in game_source]
+    required_notification_calls = (
+        "/api/player/notifications",
+        "/api/player/notifications/",
+        "/api/player/notification-preferences",
+        "/api/player/notification-email-test",
+    )
+    missing = [endpoint for endpoint in required_notification_calls if endpoint not in game_source]
+    if stale or missing:
+        failures += 1
+        print("FAIL notification API contract:", {"stale": stale, "missing": missing})
+    else:
+        print("PASS notification API calls match the current server routes")
+
 # Parse every tracked JavaScript source file.
 for path in sorted(ROOT.rglob("*")):
     if not path.is_file() or path.suffix not in (".js", ".mjs"):
