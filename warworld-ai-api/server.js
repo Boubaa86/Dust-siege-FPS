@@ -455,8 +455,8 @@ async function adminOps(req, res, url, admin) {
     if (resource === "ai-commander" && req.method === "POST") {
       const configured = aiProviderStatus();
       const body = await readBody(req);
-      const requested = ["auto", "gemini", "groq", "mistral"].includes(body.provider) ? body.provider : "auto";
-      const order = requested === "auto" ? ["gemini", "groq", "mistral"] : [requested];
+      const requested = ["auto", "gemini", "groq", "openrouter", "mistral"].includes(body.provider) ? body.provider : "auto";
+      const order = requested === "auto" ? ["gemini", "groq", "openrouter", "mistral"] : [requested];
       const candidates = order.filter(name => configured[name]);
       if (!candidates.length) return send(res, 503, { error: "Aucune IA configurée. Ajoute les clés dans Render > Environment (GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY, MISTRAL_API_KEY). Les clés ne doivent jamais être mises dans le site." });
       const [tickets, security, matches, gameAnalytics] = await Promise.all([
