@@ -220,7 +220,7 @@ if GAME_HTML.is_file():
         "/api/player/notifications",
         "/api/player/notifications/",
         "/api/player/notification-preferences",
-        "/api/player/notifications/test-email",
+        "/api/player/notification-email-test",
     )
     missing = [endpoint for endpoint in required_notification_calls if endpoint not in game_source]
     if stale or missing:

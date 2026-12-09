@@ -52,7 +52,7 @@ const checks = [
   ['mobile movement pad is connected to the main movement bridge', movementSetterPosition >= 0 && movementSetterPosition < movementPadScriptPosition && /pad\.addEventListener\('touchstart'/.test(html) && /window\.__wwSetMove\(x,y\)/.test(html)],
   ['embedded Real World page scripts compile successfully', embeddedScriptsSyntaxOk],
   ['notification preference requests use the current authenticated API', /NAPI\(\)\+'\/api\/player\/notification-preferences'/.test(html) && !/NAPI\(\)\+'\/api\/notifs'/.test(html)],
-  ['notification test email uses the authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html)],
+  ['notification test email uses the opted-in authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notification-email-test'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html) && !/NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html)],
   ['email preference can be enabled or disabled with server sync', html.includes('nprefs.email=!!on;const ok=await pushPrefs()')],
 ];
 
