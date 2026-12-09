@@ -54,6 +54,8 @@ const checks = [
 
   ['mobile frame budget adapts to measured refresh rate without forcing 40 FPS on slower devices', /wwRafAverage=16\.7,wwPerfDecisionAt=0,wwPerfTargetFps=30/.test(html) && /wwPerfTargetFps=wwRafAverage<=10\.5\?40:30/.test(html) && /playing\?1000\/wwPerfTargetFps/.test(html)],
   ['mobile ground texture anisotropy improves from 2x to up to 4x without changing desktop quality', /t\.anisotropy=Math\.min\(wwMobile\?4:12,ren\.capabilities\.getMaxAnisotropy\(\)\)/.test(html)],
+  ['biome ground textures use higher resolution with capped anisotropy and mipmapped filtering', /const size=wwMobile\?384:768,c=document\.createElement\('canvas'\)/.test(html) && /t\.anisotropy=Math\.min\(wwMobile\?4:8,ren\.capabilities\.getMaxAnisotropy\(\)\);t\.generateMipmaps=true;t\.minFilter=T\.LinearMipmapLinearFilter;t\.magFilter=T\.LinearFilter/.test(html)],
+  ['grass card texture gains detail without increasing mobile grass instance count', /grassCanvas\.width=wwMobile\?320:384;grassCanvas\.height=wwMobile\?240:288/.test(html) && /grassCount=wwMobile\?1800:5200/.test(html)],
   ['mobile avatar and menu rendering use separate frame budgets', /frameLimit=wwMobile\?\(playing\?1000\/wwPerfTargetFps:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
   ['instanced grass cards use mobile-aware density', /grassCount=wwMobile\?1800:5200/.test(html) && /new T\.InstancedMesh\(bladeGeo,grassMat,patchCapacity\)/.test(html)],
   ['grass cards draw varied curved blades', /blades=5\+Math\.floor\(R\(\)\*7\)/.test(html) && /grassCtx\.quadraticCurveTo/.test(html)],
