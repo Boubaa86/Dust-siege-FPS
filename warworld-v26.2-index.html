@@ -444,7 +444,7 @@ for(let i=0;i<(wwMobile?20:45);i++){const r=new T.Mesh(new T.DodecahedronGeometr
 // V61 — touffes d'herbe en lames courbées et croisées, avec variations par instance.
 // V62 — prairie AAA procédurale : brins courbés multicouches, variations PBR, vent et culling par secteur.
 const grassCount=wwMobile?1800:5200,grassCanvas=document.createElement('canvas');
- grassCanvas.width=256;grassCanvas.height=192;
+ grassCanvas.width=wwMobile?320:384;grassCanvas.height=wwMobile?240:288;
  const grassCtx=grassCanvas.getContext('2d');grassCtx.clearRect(0,0,256,192);
  // Touffes peintes en cartes 2D : dégradés, nervures et bords transparents.
  for(let tuft=0;tuft<34;tuft++){
@@ -1029,12 +1029,12 @@ function setMap(i){if(i==3&&!cityOn)buildCity();mapI=i;const m=MAPS[i];gr.materi
 // WARWORLD V5 — environmental realism layer (additive; original gameplay/collision stays intact)
 (()=>{
  const makeGround=(base,colors,seed)=>{
-  const size=256,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,size,size);
+  const size=wwMobile?384:768,c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,size,size);
   let s=seed>>>0;const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
   for(let i=0;i<1500;i++){const col=colors[(rnd()*colors.length)|0];x.globalAlpha=.08+rnd()*.22;x.fillStyle=col;const r=.5+rnd()*2.25;x.beginPath();x.ellipse(rnd()*size,rnd()*size,r,r*(.35+rnd()),rnd()*3.14,0,6.283);x.fill()}
   x.globalAlpha=1;
   for(let i=0;i<120;i++){x.strokeStyle=colors[(rnd()*colors.length)|0];x.globalAlpha=.06+rnd()*.12;x.lineWidth=.5+rnd();x.beginPath();let a=rnd()*size,b=rnd()*size;x.moveTo(a,b);x.lineTo(a+(rnd()-.5)*9,b+(rnd()-.5)*9);x.stroke()}
-  x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);t.encoding=T.sRGBEncoding;t.anisotropy=ren.capabilities.getMaxAnisotropy();return t;
+  x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(5,5);t.encoding=T.sRGBEncoding;t.anisotropy=Math.min(wwMobile?4:8,ren.capabilities.getMaxAnisotropy());t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;return t;
  };
  const mats=[
   makeGround('#536b36',['#293f20','#81904b','#a09a62','#354d28','#6d7540'],101),
