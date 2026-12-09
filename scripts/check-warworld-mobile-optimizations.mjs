@@ -63,7 +63,7 @@ const checks = [
   ['Command Center includes the WARWORLD game audit panel', adminOps.includes('id="runGameAudit"') && adminOps.includes('id="gameAuditSummary"')],
   ['Command Center can request an AI game diagnosis', adminOps.includes('id="analyzeGameAudit"') && adminOps.includes('/api/admin/ops/ai-game-diagnostics')],
   ['game audit checks live source and mobile movement markers', aiApi.includes('collectGameAudit') && aiApi.includes('wwMovePad') && aiApi.includes('mobileMove')],
-  ['AI game diagnostics remain behind the admin API and never auto-patch', aiApi.includes('resource === "ai-game-diagnostics"') && aiApi.includes('ai.game_diagnostics') && aiApi.includes('Ne modifie rien')],
+  ['AI game diagnostics remain behind the admin API and never auto-patch', aiApi.includes('resource === "ai-game-diagnostics"') && aiApi.includes('ai.game_diagnostics') && aiApi.includes('Ne modifie et ne déploie rien')],
 ];
 
 let failed = 0;
