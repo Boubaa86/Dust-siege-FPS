@@ -28,6 +28,8 @@ const adminOps = readFileSync(new URL('../admin-site/ops.html', import.meta.url)
 const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.url), 'utf8');
 
 const checks = [
+  ['nearby vehicle candidates are cached instead of rebuilt every frame', /const dsVehicleTargets=\[\{group:jeep,wheels:\[\],name:'Blindé APC'\},\{\.\.\.dsCars\[0\],name:'4×4'\},\{\.\.\.dsCars\[1\],name:'Camion'\}\]/.test(html) && /function dsNearestVehicle\(\)\{let best=null,dist=4\.8;for\(const v of dsVehicleTargets\)/.test(html)],
+  ['HUD and proximity UI refresh are throttled to 200 ms', /dsUiRefreshAt=0/.test(html) && /if\(t-dsUiRefreshAt>=200\)\{dsUiRefreshAt=t;document\.body\.classList\.toggle/.test(html) && !/U\.value=t\/1000;if\(typeof dsActionDock/.test(html)],
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
   ['page description exists', /<meta name="description" content="[^"]+">/.test(html)],
   ['keyboard focus indicator exists', /:focus-visible\s*\{[^}]*outline:/s.test(html)],
