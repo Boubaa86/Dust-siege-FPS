@@ -3,6 +3,26 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.url), 'utf8');
 const mainHead = html.slice(0, html.indexOf('</head>') + 7);
+const realWorldStart = html.indexOf('<script id="ds-real-world-integration">');
+const realWorldClose = realWorldStart >= 0 ? html.indexOf('</script>', realWorldStart) + 9 : -1;
+const movementPadPosition = html.indexOf('<div id="wwMovePad"');
+const movementPadScriptPosition = html.indexOf('<script id="warworld-mobile-movement-pad">');
+const movementSetterPosition = html.indexOf('window.__wwSetMove=(x,y)=>');
+const embeddedLiteral = html.match(/const mapDocument=("(?:\\.|[^"\\])*");\s*let mapLoaded=/);
+let embeddedMap = '';
+let embeddedScriptsSyntaxOk = false;
+if (embeddedLiteral) {
+  try {
+    embeddedMap = JSON.parse(embeddedLiteral[1]);
+    const embeddedScripts = [...embeddedMap.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+    embeddedScriptsSyntaxOk = embeddedScripts.length > 0 && embeddedScripts.every((match) => {
+      if (/\bsrc\s*=/.test(match[1]) || /\btype\s*=\s*["'](?:application\/json|application\/ld\+json|importmap)["']/.test(match[1])) return true;
+      try { new Function(match[2]); return true; } catch { return false; }
+    });
+  } catch {
+    embeddedMap = '';
+  }
+}
 
 const checks = [
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
@@ -15,7 +35,7 @@ const checks = [
   ['map state exists before early quality callbacks', html.indexOf('var MAPS=[];let mapI=0;') < html.indexOf('function quality(v)')],
   ['quality callback tolerates maps before map definitions load', /gm\.visible=!low&&!!\(MAPS\[mapI\]&&MAPS\[mapI\]\.gr\)/.test(html)],
   ['avatar preview keeps the mobile DPR cap', /avRenderer\.setPixelRatio\(Math\.min\(devicePixelRatio\|\|1,\('ontouchstart' in window\)\?1\.1:1\.5\)\)/.test(html)],
-  ['mobile rendering is throttled below gameplay rate', /frameLimit=wwMobile\?\(playing\?1000\/30:1000\/12\):0/.test(html)],
+  ['mobile avatar and menu rendering use separate frame budgets', /frameLimit=wwMobile\?\(playing\?1000\/30:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
   ['instanced grass cards use mobile-aware density', /grassCount=wwMobile\?1800:5200/.test(html) && /new T\.InstancedMesh\(bladeGeo,grassMat,patchCapacity\)/.test(html)],
   ['grass cards draw varied curved blades', /blades=5\+Math\.floor\(R\(\)\*7\)/.test(html) && /grassCtx\.quadraticCurveTo/.test(html)],
   ['grass shader animates on two wind axes', /transformed\.x\+=sin\(wwWindPhase/.test(html) && /transformed\.z\+=cos\(wwWindPhase/.test(html)],
@@ -28,6 +48,12 @@ const checks = [
   ['core Three.js game engine remains present', /new T\.WebGLRenderer/.test(html) && /function quality\(v\)/.test(html)],
   ['Supabase integration remains present', /supabase-js@2/.test(html)],
   ['existing game modes UI remains present', /id="modes"/.test(html)],
+  ['mobile movement pad is in the main game page, not the Real World iframe', realWorldClose > 0 && movementPadPosition > realWorldClose && movementPadPosition < html.lastIndexOf('</body>') && !embeddedMap.includes('wwMovePad')],
+  ['mobile movement pad is connected to the main movement bridge', movementSetterPosition >= 0 && movementSetterPosition < movementPadScriptPosition && /pad\.addEventListener\('touchstart'/.test(html) && /window\.__wwSetMove\(x,y\)/.test(html)],
+  ['embedded Real World page scripts compile successfully', embeddedScriptsSyntaxOk],
+  ['notification preference requests use the current authenticated API', /NAPI\(\)\+'\/api\/player\/notification-preferences'/.test(html) && !/NAPI\(\)\+'\/api\/notifs'/.test(html)],
+  ['notification test email uses the authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html)],
+  ['email preference can be enabled or disabled with server sync', html.includes('nprefs.email=!!on;const ok=await pushPrefs()')],
 ];
 
 let failed = 0;
