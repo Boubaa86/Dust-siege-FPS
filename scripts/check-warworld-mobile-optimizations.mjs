@@ -75,3 +75,199 @@ for (const [name, passed] of checks) {
   if (!passed) failed++;
 }
 assert.equal(failed, 0, `${failed} Warworld mobile optimization check(s) failed`);
+
+
+// Execute the actual mobile joystick handlers against the actual player movement
+// block. This catches regressions that a source-marker-only test cannot detect.
+{
+  const joystickScript = html.match(/<script id="warworld-mobile-movement-pad">([\s\S]*?)<\/script>/);
+  const movementSetter = html.match(/window\.__wwSetMove=\(x,y\)=>\{[^}]+\};/);
+  const setterPosition = html.indexOf("window.__wwSetMove=(x,y)=>");
+  const updatePosition = html.indexOf("function update(dt){", setterPosition);
+  const movementEndToken = "push(pos,.45)}";
+  const movementEnd = html.indexOf(movementEndToken, updatePosition);
+
+  assert.ok(joystickScript, "actual mobile joystick script must exist");
+  assert.ok(movementSetter, "actual mobile movement setter must exist");
+  assert.ok(setterPosition >= 0 && updatePosition > setterPosition, "player update must follow the movement setter");
+  assert.ok(movementEnd > updatePosition, "player update movement block must be discoverable");
+
+  const mobileMove = { x: 0, y: 0 };
+  const windowHandlers = Object.create(null);
+  const padHandlers = Object.create(null);
+  const documentHandlers = Object.create(null);
+  const pad = {
+    capturedPointer: null,
+    getBoundingClientRect() { return { left: 10, top: 20, width: 142, height: 142 }; },
+    addEventListener(name, callback) {
+      (padHandlers[name] ||= []).push(callback);
+    },
+    setPointerCapture(pointerId) {
+      this.capturedPointer = pointerId;
+    },
+  };
+  const knob = { style: { transform: "" } };
+  const windowMock = {
+    __wwSetMove: undefined,
+    addEventListener(name, callback) {
+      (windowHandlers[name] ||= []).push(callback);
+    },
+  };
+  const documentMock = {
+    hidden: false,
+    getElementById(id) {
+      if (id === "wwMovePad") return pad;
+      if (id === "wwMoveKnob") return knob;
+      return null;
+    },
+    addEventListener(name, callback) {
+      (documentHandlers[name] ||= []).push(callback);
+    },
+  };
+
+  new Function("window", "mobileMove", movementSetter[0])(windowMock, mobileMove);
+  new Function("window", "document", joystickScript[1])(windowMock, documentMock);
+
+  const makeEvent = (values = {}) => ({
+    ...values,
+    prevented: false,
+    stopped: false,
+    preventDefault() { this.prevented = true; },
+    stopImmediatePropagation() { this.stopped = true; },
+    stopPropagation() { this.stopped = true; },
+  });
+  const makeTouch = (identifier, clientX, clientY) => ({ identifier, clientX, clientY });
+  const padTarget = { closest(selector) { return selector === "#wwMovePad"; } };
+  const outsideTarget = { closest() { return false; } };
+  const dispatch = (registry, name, event) => {
+    for (const callback of registry[name] || []) callback(event);
+  };
+  const closeTo = (actual, expected, message) => {
+    assert.ok(Math.abs(actual - expected) < 0.002, message + ": expected " + expected + ", received " + actual);
+  };
+
+  const Vector3Mock = class {
+    constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+  };
+  const movementBody = html.slice(
+    updatePosition + "function update(dt){".length,
+    movementEnd + movementEndToken.length,
+  );
+  const executePlayerMovement = new Function(
+    "keys", "joy", "mobileMove", "yaw", "spx", "drv", "dro",
+    "dpos", "pitch", "pos", "vel", "T", "push", "dt",
+    movementBody + "\nreturn { f, s, tv };",
+  );
+
+  const runActualMovement = () => {
+    const pos = { x: 0, z: 0 };
+    const vel = {
+      x: 0, y: 0, z: 0,
+      lerp(target, alpha) {
+        this.x += (target.x - this.x) * alpha;
+        this.y += (target.y - this.y) * alpha;
+        this.z += (target.z - this.z) * alpha;
+        return this;
+      },
+    };
+    executePlayerMovement(
+      {}, { x: 0, y: 0 }, mobileMove, 0, 1, false, 0,
+      { x: 0, z: 0 }, 0, pos, vel, { Vector3: Vector3Mock }, () => {}, 0.1,
+    );
+    return pos;
+  };
+
+  const directions = [
+    ["forward", 81, 43, (pos) => Math.abs(pos.x) < 0.002 && Math.abs(pos.z + 0.6) < 0.002],
+    ["backward", 81, 139, (pos) => Math.abs(pos.x) < 0.002 && Math.abs(pos.z - 0.6) < 0.002],
+    ["right", 129, 91, (pos) => Math.abs(pos.x - 0.6) < 0.002 && Math.abs(pos.z) < 0.002],
+    ["left", 33, 91, (pos) => Math.abs(pos.x + 0.6) < 0.002 && Math.abs(pos.z) < 0.002],
+    ["diagonal", 81 + 48 / Math.sqrt(2), 91 - 48 / Math.sqrt(2),
+      (pos) => Math.abs(Math.hypot(pos.x, pos.z) - 0.6) < 0.002],
+  ];
+
+  let touchId = 100;
+  for (const [direction, x, y, isExpectedPosition] of directions) {
+    const id = touchId++;
+    const start = makeEvent({ target: padTarget, changedTouches: [makeTouch(id, x, y)] });
+    dispatch(windowHandlers, "touchstart", start);
+    assert.ok(start.prevented && start.stopped, direction + ": touchstart must be captured");
+    const pos = runActualMovement();
+    assert.ok(isExpectedPosition(pos), direction + ": actual player position must change correctly");
+    const finish = makeEvent({ changedTouches: [makeTouch(id, x, y)] });
+    dispatch(windowHandlers, "touchend", finish);
+    assert.equal(mobileMove.x, 0, direction + ": horizontal input must reset after touchend");
+    assert.equal(mobileMove.y, 0, direction + ": vertical input must reset after touchend");
+  }
+
+  // A second finger must not steal or end the active joystick gesture.
+  const activeId = touchId++;
+  dispatch(windowHandlers, "touchstart", makeEvent({
+    target: padTarget,
+    changedTouches: [makeTouch(activeId, 105, 91)],
+  }));
+  dispatch(windowHandlers, "touchmove", makeEvent({ changedTouches: [makeTouch(touchId++, 300, 300)] }));
+  closeTo(mobileMove.x, 0.5, "unrelated finger must not replace joystick input");
+  dispatch(windowHandlers, "touchend", makeEvent({ changedTouches: [makeTouch(touchId++, 300, 300)] }));
+  closeTo(mobileMove.x, 0.5, "unrelated finger must not reset joystick input");
+
+  // A held finger can travel beyond the pad and the vector stays clamped.
+  const drag = makeEvent({ changedTouches: [makeTouch(activeId, 300, 91)] });
+  dispatch(windowHandlers, "touchmove", drag);
+  assert.ok(drag.prevented && drag.stopped, "drag outside the pad must remain captured");
+  closeTo(mobileMove.x, 1, "drag outside the pad must clamp to the maximum input");
+  dispatch(windowHandlers, "touchend", makeEvent({ changedTouches: [makeTouch(activeId, 300, 91)] }));
+  assert.equal(mobileMove.x, 0, "touchend must reset the joystick");
+
+  // Touches elsewhere must never activate the movement pad.
+  dispatch(windowHandlers, "touchstart", makeEvent({
+    target: outsideTarget,
+    changedTouches: [makeTouch(touchId++, 81, 43)],
+  }));
+  assert.equal(mobileMove.x, 0, "touch outside the movement pad must be ignored");
+
+  // Cancellation, browser focus loss and hidden tabs must all release movement.
+  const cancelId = touchId++;
+  dispatch(windowHandlers, "touchstart", makeEvent({
+    target: padTarget,
+    changedTouches: [makeTouch(cancelId, 129, 91)],
+  }));
+  dispatch(windowHandlers, "touchcancel", makeEvent({ changedTouches: [makeTouch(cancelId, 129, 91)] }));
+  assert.equal(mobileMove.x, 0, "touchcancel must reset the joystick");
+
+  dispatch(windowHandlers, "touchstart", makeEvent({
+    target: padTarget,
+    changedTouches: [makeTouch(touchId++, 129, 91)],
+  }));
+  dispatch(windowHandlers, "blur", makeEvent());
+  assert.equal(mobileMove.x, 0, "window blur must reset the joystick");
+
+  dispatch(windowHandlers, "touchstart", makeEvent({
+    target: padTarget,
+    changedTouches: [makeTouch(touchId++, 129, 91)],
+  }));
+  documentMock.hidden = true;
+  dispatch(documentHandlers, "visibilitychange", makeEvent());
+  assert.equal(mobileMove.x, 0, "hidden tab must reset the joystick");
+  documentMock.hidden = false;
+
+  // Mouse and stylus work through Pointer Events; touch is never double-read.
+  dispatch(padHandlers, "pointerdown", makeEvent({
+    pointerType: "mouse", pointerId: 7, clientX: 105, clientY: 91,
+  }));
+  assert.equal(pad.capturedPointer, 7, "mouse pointer must be captured");
+  closeTo(mobileMove.x, 0.5, "mouse pointerdown must set movement");
+  dispatch(padHandlers, "pointermove", makeEvent({
+    pointerType: "mouse", pointerId: 7, clientX: 81, clientY: 43,
+  }));
+  closeTo(mobileMove.y, -1, "mouse pointermove must update movement");
+  dispatch(padHandlers, "pointerup", makeEvent({ pointerId: 7 }));
+  assert.equal(mobileMove.x, 0, "pointerup must reset horizontal movement");
+  assert.equal(mobileMove.y, 0, "pointerup must reset vertical movement");
+
+  dispatch(padHandlers, "pointerdown", makeEvent({
+    pointerType: "touch", pointerId: 8, clientX: 129, clientY: 91,
+  }));
+  assert.equal(mobileMove.x, 0, "touch Pointer Events must not duplicate native Touch Events");
+  console.log("PASS integrated joystick-to-player simulation: five directions, multitouch, drag, cancellation, focus, visibility and mouse/stylus.");
+}
