@@ -101,14 +101,14 @@ if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
     mobile_markers = (
         "const wwMobile=('ontouchstart' in window)",
-        "grassCount=wwMobile?6200:24000",
+        "grassCount=wwMobile?1800:5200",
         "patchCapacity=Math.ceil(grassCount/4*1.25)",
         "wwWindPhase",
         "wildflowerCount=wwMobile?64:210",
         "const size=wwMobile?256:512",
         "const mottleCount=wwMobile?1000:4000,grainCount=wwMobile?3000:12000",
         "count=Math.max(1,Math.round(count*(wwMobile?.65:1)))",
-        "frameLimit=wwMobile?(playing?1000/30:(av&&av.style.display==='flex'?1000/24:1000/12)):0",
+        "frameLimit=wwMobile?(playing?1000/30:1000/12):0",
         "sun.castShadow=!wwMobile",
         "ren.shadowMap.enabled=!mobile&&v==='high'",
         "state.graphics==='high'?1.1:1",
@@ -217,6 +217,9 @@ for path in sorted(ROOT.rglob("*")):
 
 # Parse inline scripts in every tracked HTML page.
 for path in sorted(ROOT.rglob("*.html")):
+    # The Titan Engine landing page is a separate project, outside the WARWORLD game audit.
+    if path.relative_to(ROOT).parts[0] == "engine-site":
+        continue
     if ".git" in path.parts or "node_modules" in path.parts:
         continue
     parse_html(path.relative_to(ROOT), path.read_text(encoding="utf-8"))
