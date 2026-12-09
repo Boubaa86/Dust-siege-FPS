@@ -24,6 +24,9 @@ if (embeddedLiteral) {
   }
 }
 
+const adminOps = readFileSync(new URL('../admin-site/ops.html', import.meta.url), 'utf8');
+const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.url), 'utf8');
+
 const checks = [
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
   ['page description exists', /<meta name="description" content="[^"]+">/.test(html)],
@@ -57,6 +60,10 @@ const checks = [
   ['notification preference requests use the current authenticated API', /NAPI\(\)\+'\/api\/player\/notification-preferences'/.test(html) && !/NAPI\(\)\+'\/api\/notifs'/.test(html)],
   ['notification test email uses the opted-in authenticated server endpoint', /NAPI\(\)\+'\/api\/player\/notification-email-test'/.test(html) && !/NAPI\(\)\+'\/api\/notifs\/test'/.test(html) && !/NAPI\(\)\+'\/api\/player\/notifications\/test-email'/.test(html)],
   ['email preference can be enabled or disabled with server sync', html.includes('nprefs.email=!!on;const ok=await pushPrefs()')],
+  ['Command Center includes the WARWORLD game audit panel', adminOps.includes('id="runGameAudit"') && adminOps.includes('id="gameAuditSummary"')],
+  ['Command Center can request an AI game diagnosis', adminOps.includes('id="analyzeGameAudit"') && adminOps.includes('/api/admin/ops/ai-game-diagnostics')],
+  ['game audit checks live source and mobile movement markers', aiApi.includes('collectGameAudit') && aiApi.includes('wwMovePad') && aiApi.includes('mobileMove')],
+  ['AI game diagnostics remain behind the admin API and never auto-patch', aiApi.includes('resource === "ai-game-diagnostics"') && aiApi.includes('ai.game_diagnostics') && aiApi.includes('Ne modifie rien')],
 ];
 
 let failed = 0;
