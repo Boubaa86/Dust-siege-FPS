@@ -30,6 +30,10 @@ const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.u
 const checks = [
   ['nearby vehicle candidates are cached instead of rebuilt every frame', /const dsVehicleTargets=\[\{group:jeep,wheels:\[\],name:'Blindé APC'\},\{\.\.\.dsCars\[0\],name:'4×4'\},\{\.\.\.dsCars\[1\],name:'Camion'\}\]/.test(html) && /function dsNearestVehicle\(\)\{let best=null,dist=4\.8;for\(const v of dsVehicleTargets\)/.test(html)],
   ['HUD and proximity UI refresh are throttled to 200 ms', /dsUiRefreshAt=0/.test(html) && /if\(t-dsUiRefreshAt>=200\)\{dsUiRefreshAt=t;document\.body\.classList\.toggle/.test(html) && !/U\.value=t\/1000;if\(typeof dsActionDock/.test(html)],
+  ['combat radar canvas refresh is throttled to 10 Hz without disabling its visuals', /let dsRadarAccumulator=0;/.test(html) && /dsRadarAccumulator\+=dt;if\(dsRadarAccumulator>=\.1\)\{dsRadarAccumulator%=\.1;radar\(\)\}/.test(html)],
+  ['enemy world matrices update only when an enemy fires, not every frame', /klr=e;e\.g\.updateMatrixWorld\(true\);const o=e\.g\.position\.clone\(\)/.test(html) && !/g\.rotation\.z=Math\.sin\(e\.ph\*\.5\)\*\.012\*moving;\s*g\.updateMatrixWorld\(\);/.test(html)],
+  ['wave enemy counts avoid per-frame array allocations', /let alive=0,dyingNow=false;for\(let i=0;i<en\.length;i\+\+\)\{if\(!en\[i\]\.dead\)alive\+\+;else if\(en\[i\]\.dead<\.01\)dyingNow=true;\}/.test(html) && /toSpawn==0&&alive==0&&!dyingNow/.test(html)],
+  ['full-quality textures, instanced grass and post-processing remain enabled', /new T\.InstancedMesh\(bladeGeo,grassMat,patchCapacity\)/.test(html) && /comp\.passes\[1\]\.enabled=!low/.test(html) && /new T\.CanvasTexture\(grassCanvas\)/.test(html)],
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
   ['page description exists', /<meta name="description" content="[^"]+">/.test(html)],
   ['keyboard focus indicator exists', /:focus-visible\s*\{[^}]*outline:/s.test(html)],
