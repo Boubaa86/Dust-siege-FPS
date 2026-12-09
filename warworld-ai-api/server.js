@@ -225,6 +225,64 @@ async function callAIProvider(provider, prompt) {
   throw new Error("Fournisseur IA inconnu.");
 }
 
+async function collectGameAudit() {
+  const gameUrl = "https://dust-siege-game-v9.onrender.com/";
+  const started = Date.now();
+  let response = null, html = "", networkError = "";
+  try {
+    response = await fetch(gameUrl, {
+      headers: { "User-Agent": "WARWORLD-QA/1.0" },
+      signal: AbortSignal.timeout(12000)
+    });
+    html = await response.text();
+  } catch (error) {
+    networkError = clean(error.message, 180);
+  }
+  const has = pattern => pattern.test(html);
+  const checks = [];
+  const add = (name, category, ok, details, severity = "warning") =>
+    checks.push({ name, category, ok: Boolean(ok), details, severity: ok ? "ok" : severity });
+  add("Page WARWORLD accessible", "Réseau", Boolean(response && response.ok),
+    response ? "HTTP " + response.status : (networkError || "Aucune réponse du serveur."), "critical");
+  add("Document HTML reçu", "Chargement", /<!doctype html|<html[\s>]/i.test(html),
+    html ? "Document HTML reçu (" + Buffer.byteLength(html) + " octets)." : "Le serveur n'a renvoyé aucun document.", "critical");
+  add("Moteur 3D Three.js présent", "Moteur 3D", has(/new T\.WebGLRenderer/),
+    "Recherche du constructeur WebGL dans le code servi.", "critical");
+  add("Modes de jeu présents", "Gameplay", has(/id=["']modes["']/),
+    "Recherche du conteneur des modes de jeu.");
+  add("Intégration Supabase présente", "Sauvegarde", has(/supabase-js@2|createClient\(/),
+    "Recherche de l'intégration de sauvegarde et de connexion.");
+  add("Joystick mobile présent", "Commandes mobiles", has(/id=["']wwMovePad["']/),
+    "Recherche du pad de déplacement mobile.", "critical");
+  add("Événements tactiles Android présents", "Commandes mobiles",
+    has(/pad\.addEventListener\(['"]touchstart['"]/)
+      && has(/pad\.addEventListener\(['"]touchmove['"]/)
+      && has(/pad\.addEventListener\(['"]touchend['"]/),
+    "Vérifie la présence des événements tactiles start, move et end.", "critical");
+  add("Vecteur joystick relié au moteur de déplacement", "Commandes mobiles",
+    has(/mobileMove=\{x:0,y:0\}/)
+      && has(/window\.__wwSetMove=\(x,y\)=>/)
+      && has(/-joy\.y-mobileMove\.y/)
+      && has(/\+joy\.x\+mobileMove\.x/),
+    "Vérifie les marqueurs du vecteur mobile et son utilisation par le moteur.", "critical");
+  add("Boucle de rendu du jeu présente", "Performances", has(/function loop\(t\)/),
+    "Recherche de la boucle de rendu principale.");
+  add("Interface Real World présente", "Modes", has(/ds-real-world-overlay/),
+    "Recherche du module Real World.");
+  const findings = checks.filter(item => !item.ok);
+  return {
+    url: gameUrl,
+    status: response ? response.status : 0,
+    responseMs: Date.now() - started,
+    bytes: Buffer.byteLength(html),
+    checkedAt: new Date().toISOString(),
+    checks,
+    findings,
+    summary: checks.length - findings.length + "/" + checks.length + " contrôles réussis",
+    note: "Audit statique du code servi et disponibilité HTTP. Il ne remplace pas un test réel des commandes dans un navigateur ou sur téléphone."
+  };
+}
+
 async function adminOps(req, res, url, admin) {
   const match = url.pathname.match(/^\/api\/admin\/ops\/([a-z-]+)(?:\/([0-9a-f-]{36}))?$/i);
   if (!match) return false;
@@ -344,6 +402,43 @@ async function adminOps(req, res, url, admin) {
     if (resource === "ai-providers" && req.method === "GET") {
       const configured = aiProviderStatus();
       return send(res, 200, { ok: true, providers: configured, available: Object.keys(configured).filter(k => configured[k]) });
+    }
+
+    if (resource === "game-audit" && req.method === "GET") {
+      const audit = await collectGameAudit();
+      await auditAdmin(admin, "game.audit", "WARWORLD live page", { status: audit.status, failedChecks: audit.findings.length });
+      return send(res, 200, { ok: true, audit });
+    }
+
+    if (resource === "ai-game-diagnostics" && req.method === "POST") {
+      const body = await readBody(req);
+      const requested = ["auto", "gemini", "groq", "mistral"].includes(body.provider) ? body.provider : "auto";
+      const configured = aiProviderStatus();
+      const order = requested === "auto" ? ["gemini", "groq", "mistral"] : [requested];
+      const candidates = order.filter(name => configured[name]);
+      if (!candidates.length) return send(res, 503, { error: "Aucune IA configurée. Ajoute une clé Gemini, Groq ou Mistral dans Render > Environment. Ne mets jamais une clé dans le site." });
+      const audit = await collectGameAudit();
+      const prompt = [
+        "Tu es l'ingénieur QA de WARWORLD. Analyse le rapport d'audit technique ci-dessous.",
+        "Distingue les faits mesurés, les vérifications statiques et les hypothèses. Cet audit HTTP/code ne prouve pas qu'un joueur a réellement bougé dans le jeu.",
+        "Priorise les problèmes qui peuvent bloquer le démarrage, le rendu 3D, le joystick mobile, les modes et la sauvegarde.",
+        "Donne exactement : 1) BILAN, 2) PROBLÈMES CLASSÉS PAR GRAVITÉ, 3) CAUSES À VÉRIFIER, 4) TESTS CONCRETS À EFFECTUER, 5) CORRECTIONS PROPOSÉES, 6) CE QUI N'A PAS PU ÊTRE TESTÉ.",
+        "N'invente aucun résultat, fichier ou fonction. Ne modifie et ne déploie rien. Ne dis jamais qu'un bug est corrigé sans test réel.",
+        JSON.stringify(audit)
+      ].join("\\n");
+      const failures = [];
+      for (const provider of candidates) {
+        try {
+          const analysis = await callAIProvider(provider, prompt);
+          await auditAdmin(admin, "ai.game_diagnostics", provider, { provider, failedChecks: audit.findings.length, fallbackUsed: failures.length > 0 });
+          return send(res, 200, { ok: true, provider, fallbackUsed: failures.length > 0, failures, audit, analysis });
+        } catch (error) {
+          failures.push({ provider, error: clean(error.message, 180) });
+          console.error("WARWORLD game diagnostics provider failed:", provider, error.message);
+          if (requested !== "auto") break;
+        }
+      }
+      return send(res, 502, { error: "Les fournisseurs IA n'ont pas répondu. Vérifie les clés, quotas et modèles dans Render.", failures, audit });
     }
 
     if (resource === "ai-commander" && req.method === "POST") {

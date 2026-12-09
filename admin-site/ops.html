@@ -43,9 +43,13 @@
 <div class="grid"><div class="card"><h2>Top joueurs — score</h2><div id="leaderboard" class="tablewrap"></div></div><div class="card"><h2>Indicateurs des parties</h2><div id="matchStats" class="list"></div><p class="hint">Les données de durée, victoires et modes détaillés dépendent de l'envoi des résultats par le jeu.</p></div></div>
 </section>
 <section class="page" id="page-ai">
-<div class="mainHead"><div><div class="eyebrow">ANALYSE ASSISTÉE</div><h1>WARWORLD AI COMMANDER</h1><div class="muted small">Analyse les bugs, signalements et incidents connus. Ne modifie jamais le jeu automatiquement.</div></div><button class="btn" id="runAI">Lancer l'analyse</button></div>
+<div class="mainHead"><div><div class="eyebrow">LABORATOIRE QA + ANALYSE ASSISTÉE</div><h1>WARWORLD AI COMMANDER</h1><div class="muted small">Audite le jeu servi, repère les contrôles absents et demande à l'IA de classer les risques. Aucun correctif n'est appliqué automatiquement.</div></div><button class="btn" id="runAI">Analyser les données communauté</button></div>
 <div class="card" style="margin-bottom:12px"><div class="field"><label for="aiProvider">Fournisseur IA</label><select id="aiProvider"><option value="auto">Automatique — Gemini → Groq → Mistral</option><option value="gemini">Gemini</option><option value="groq">Groq</option><option value="mistral">Mistral</option></select></div><div class="hint" id="aiProviderStatus">Vérification des fournisseurs configurés… Les clés restent privées sur Render.</div></div>
-<div class="card"><div id="aiResult" class="empty">Choisis une IA ou le mode automatique, puis lance une analyse des données enregistrées.</div></div>
+<div class="grid" style="margin-bottom:12px">
+ <div class="card"><h2>1 · Laboratoire de diagnostic</h2><p class="hint">Contrôle HTTP et vérifications statiques du code réellement servi par WARWORLD : moteur 3D, modes, sauvegarde et joystick mobile.</p><button class="btn alt" id="runGameAudit">Scanner le jeu</button><div id="gameAuditSummary" class="list" style="margin-top:12px"><div class="empty">Aucun scan effectué.</div></div></div>
+ <div class="card"><h2>2 · Analyse par l'IA</h2><p class="hint">L'IA reçoit le dernier audit du serveur et explique les anomalies, leur gravité et les tests à faire. Elle ne modifie pas le jeu.</p><button class="btn" id="analyzeGameAudit">Scanner + analyser avec l'IA</button><div id="gameAiResult" class="item" style="margin-top:12px;white-space:pre-wrap">En attente d'un diagnostic.</div></div>
+</div>
+<div class="card"><h2>AI Commander · données communauté</h2><div id="aiResult" class="empty">Lance une analyse des tickets, incidents et données enregistrées.</div></div>
 </section>
 <section class="page" id="page-radar">
 <div class="mainHead"><div><div class="eyebrow">INFRASTRUCTURE</div><h1>Radar des serveurs</h1><div class="muted small">Vérification HTTP réelle des services accessibles.</div></div><button class="btn" id="scanServers">Scanner maintenant</button></div>
@@ -145,6 +149,22 @@ $('playerSearch').oninput=()=>renderPlayers(window._wwPlayers||[]);
 async function loadAIProviders(){try{const d=await api('/api/admin/ops/ai-providers');const names={gemini:'Gemini',groq:'Groq',mistral:'Mistral'};const available=d.available||[];document.querySelectorAll('#aiProvider option').forEach(o=>{if(o.value!=='auto')o.disabled=!available.includes(o.value)});$('aiProviderStatus').textContent=available.length?'Configurés : '+available.map(x=>names[x]).join(', ')+'. Les autres fournisseurs apparaîtront après ajout de leur clé dans Render.':'Aucune clé IA détectée. Ajoute les clés dans Render > Environment. Ne les colle jamais ici.';}catch(e){$('aiProviderStatus').textContent='Impossible de vérifier les fournisseurs : '+e.message;}}
 $('runAI').onclick=async()=>{const b=$('runAI');b.disabled=true;$('aiResult').textContent='Analyse des tickets et incidents…';try{const d=await api('/api/admin/ops/ai-commander',{method:'POST',body:JSON.stringify({provider:$('aiProvider').value})});$('aiResult').textContent=(d.provider?'IA utilisée : '+d.provider.toUpperCase()+(d.fallbackUsed?' (secours automatique)':'')+'\\n\\n':'')+(d.analysis||'Aucune analyse retournée.');}catch(e){$('aiResult').textContent=e.message}finally{b.disabled=false}};
 loadAIProviders();
+function renderGameAudit(audit){
+ const checks=audit.checks||[],failed=checks.filter(x=>!x.ok);
+ $('gameAuditSummary').innerHTML='<div class="item"><div class="itemTop"><strong>'+esc(audit.summary||'Audit terminé')+'</strong><span class="tag '+(failed.length?'warn':'ok')+'">'+(failed.length?'À examiner':'Contrôles réussis')+'</span></div><div class="hint">HTTP '+audit.status+' · '+audit.responseMs+' ms · '+Number(audit.bytes||0).toLocaleString('fr-FR')+' octets · '+date(audit.checkedAt)+'</div><p class="hint">'+esc(audit.note||'')+'</p></div>'+checks.map(x=>'<div class="row"><span>'+esc(x.name)+'<small class="hint" style="display:block">'+esc(x.details)+'</small></span><b class="tag '+(x.ok?'ok':x.severity==='critical'?'bad':'warn')+'">'+(x.ok?'OK':x.severity==='critical'?'CRITIQUE':'À VÉRIFIER')+'</b></div>').join('');
+}
+$('runGameAudit').onclick=async()=>{
+ const b=$('runGameAudit');b.disabled=true;$('gameAuditSummary').innerHTML='<div class="empty">Analyse du code servi par WARWORLD…</div>';
+ try{const d=await api('/api/admin/ops/game-audit');renderGameAudit(d.audit);}
+ catch(e){$('gameAuditSummary').textContent=e.message}
+ finally{b.disabled=false}
+};
+$('analyzeGameAudit').onclick=async()=>{
+ const b=$('analyzeGameAudit');b.disabled=true;$('gameAiResult').textContent='Scan du jeu puis analyse IA en cours…';
+ try{const d=await api('/api/admin/ops/ai-game-diagnostics',{method:'POST',body:JSON.stringify({provider:$('aiProvider').value})});renderGameAudit(d.audit);$('gameAiResult').textContent='IA utilisée : '+String(d.provider||'').toUpperCase()+(d.fallbackUsed?' (fournisseur de secours)':'')+'\\n\\n'+(d.analysis||'Aucune analyse retournée.');}
+ catch(e){$('gameAiResult').textContent=e.message}
+ finally{b.disabled=false}
+};
 async function scan(){const d=await api('/api/admin/ops/server-radar');$('radarList').innerHTML=d.checks.map(x=>'<div class="item"><div class="itemTop"><strong>'+esc(x.name)+'</strong><span class="tag '+(x.ok?'ok':'bad')+'">'+(x.ok?'EN LIGNE':'INDISPONIBLE')+'</span></div><div class="hint">HTTP '+x.status+' · '+x.latencyMs+' ms</div></div>').join('')}
 $('scanServers').onclick=()=>scan().catch(e=>$('radarList').textContent=e.message);
 $('reload').onclick=()=>loadOverview().then(()=>scan()).catch(e=>alert(e.message));
