@@ -1048,7 +1048,6 @@ function setMap(i){if(i==3&&!cityOn)buildCity();mapI=i;const m=MAPS[i];gr.materi
  {
   const g=new T.Group();g.name='v5-forest-detail';
   const leaf=new T.MeshStandardMaterial({color:0x496d32,roughness:1}),leaf2=new T.MeshStandardMaterial({color:0x718b3c,roughness:1}),stoneMat=new T.MeshStandardMaterial({color:0x66685d,roughness:1});
-  instanced(g,new T.ConeGeometry(.42,1.15,5),leaf,420,()=>({x:(R()-.5)*116,z:(R()-.5)*116,y:.48,ry:R()*6.28}),()=>({x:.65+R()*.9,y:.65+R()*.9,z:.65+R()*.9}));
   instanced(g,new T.IcosahedronGeometry(.5,1),stoneMat,150,()=>({x:(R()-.5)*116,z:(R()-.5)*116,y:.18,ry:R()*6}),()=>({x:.5+R()*1.5,y:.35+R()*.6,z:.6+R()*1.3}));
   instanced(g,new T.CylinderGeometry(.12,.18,1,7),new T.MeshStandardMaterial({color:0x493725,roughness:1}),48,()=>({x:(R()-.5)*108,z:(R()-.5)*108,y:.12,rz:Math.PI/2+(R()-.5)*.18}),()=>({x:1+R()*3,y:1,z:1}));
   makeTrail(g,0x594a32,.7,.72,.01);layers.push(g);scene.add(g);
@@ -1068,7 +1067,6 @@ function setMap(i){if(i==3&&!cityOn)buildCity();mapI=i;const m=MAPS[i];gr.materi
   const snowMat=new T.MeshStandardMaterial({color:0xf0f5f5,roughness:.88}),iceMat=new T.MeshStandardMaterial({color:0x829ba4,roughness:.55,metalness:.08}),scrub=new T.MeshStandardMaterial({color:0x42554d,roughness:1});
   for(let i=0;i<26;i++){const x=(R()-.5)*112,z=(R()-.5)*112;if(Math.hypot(x,z)<13)continue;const d=new T.Mesh(new T.SphereGeometry(1,12,8),snowMat);d.position.set(x,-.12,z);d.scale.set(2+R()*5,.18+R()*.25,2+R()*4);d.rotation.y=R()*6.28;g.add(d)}
   instanced(g,new T.IcosahedronGeometry(.55,1),iceMat,125,()=>({x:(R()-.5)*116,z:(R()-.5)*116,y:.2,ry:R()*6}),()=>({x:.5+R()*1.6,y:.4+R()*.7,z:.5+R()*1.5}));
-  instanced(g,new T.ConeGeometry(.32,1.3,6),scrub,95,()=>({x:(R()-.5)*110,z:(R()-.5)*110,y:.55,ry:R()*6}),()=>({x:.5+R()*.6,y:.5+R()*.8,z:.5+R()*.6}));
   makeTrail(g,0x9baeb4,.75,.55,.015);layers.push(g);scene.add(g);
  }
  const oldSetMap=setMap;setMap=function(i){if(i===3){if(!cityOn)buildCity();oldSetMap(0);mapI=3;gr.material=cityMat;scene.fog.color.set(night?0x0a1020:0x777b7e);syncVegetationVisibility();layers.forEach(g=>g.visible=false);return}oldSetMap(i);layers.forEach((g,k)=>g.visible=i===k)};
@@ -1757,11 +1755,9 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
    const geo=new T.IcosahedronGeometry(1,2),mat=[leafA,leafB,leafC][layer],arr=Array.from({length:trees},(_,i)=>pos(2200+layer*900+i*11,112,17));
    makeInst(g,geo,mat,trees,(i)=>{const p=arr[i];return{x:p.x,y:4.2+layer*.72,z:p.z,ry:p.r*6.28}},()=>({x:2.3+R()*.9,y:1.8+R()*.9,z:2.1+R()*.8}),false);
   }
-  makeInst(g,new T.ConeGeometry(.4,1.3,5),leafA,210,()=>{const p=pos(3300+(R()*100000|0),112,13);return{x:p.x,y:.55,z:p.z,ry:p.r*6.28}},()=>({x:.5+R()*.9,y:.45+R()*.65,z:.5+R()*.9}));
   makeInst(g,new T.IcosahedronGeometry(.45,1),new T.MeshStandardMaterial({color:0x6c6b5b,roughness:1}),115,()=>{const p=pos(4400+(R()*100000|0));return{x:p.x,y:.22,z:p.z,ry:p.r*6.28}},()=>({x:.6+R()*1.2,y:.3+R()*.5,z:.5+R()*1.1}));
   makeInst(g,new T.CylinderGeometry(.12,.2,1,7),bark,30,()=>{const p=pos(5500+(R()*100000|0));return{x:p.x,y:.12,z:p.z,rz:Math.PI/2+(R()-.5)*.2}},()=>({x:1.5+R()*2.5,y:1,z:1}));
   // Fern-like floor clusters, instanced for mobile performance.
-  makeInst(g,new T.ConeGeometry(.12,.8,4),fern,520,()=>{const p=pos(6600+(R()*100000|0),112,12);return{x:p.x,y:.35,z:p.z,ry:p.r*6.28}},()=>({x:.35+R()*.35,y:.45+R()*.5,z:.35+R()*.35}));
   v6Groups.push(g);scene.add(g);
   await new Promise(resolve=>setTimeout(resolve,0));
  }
@@ -1771,7 +1767,6 @@ window.addEventListener('resize',()=>{if(typeof ren!=='undefined'&&ren){try{cons
   const rock=new T.MeshStandardMaterial({color:0x827158,roughness:.96}),dry=new T.MeshStandardMaterial({color:0x8b8051,roughness:1}),cactus=new T.MeshStandardMaterial({color:0x536344,roughness:1});
   for(let i=0;i<30;i++){const p=pos(7100+i*31,114,16),m=new T.Mesh(new T.SphereGeometry(1,20,12),new T.MeshStandardMaterial({color:[0xc6a875,0xb99a67,0xd1b987][i%3],roughness:1}));m.position.set(p.x,-.23,p.z);m.scale.set(5+p.r*5,.22+p.r*.15,3+p.r*5);m.rotation.y=p.r*6.28;g.add(m)}
   makeInst(g,new T.DodecahedronGeometry(.65,1),rock,230,()=>{const p=pos(8100+(R()*100000|0),114,13);return{x:p.x,y:.22,z:p.z,ry:p.r*6.28,rx:(p.r-.5)*.7}},()=>({x:.35+R()*1.8,y:.3+R()*.7,z:.45+R()*1.7}));
-  makeInst(g,new T.ConeGeometry(.28,1.2,5),dry,180,()=>{const p=pos(9100+(R()*100000|0),114,13);return{x:p.x,y:.5,z:p.z,ry:p.r*6.28}},()=>({x:.3+R()*.7,y:.4+R()*.5,z:.3+R()*.7}));
   // Sparse cactus silhouettes, kept away from the spawn area.
   const cpos=Array.from({length:24},(_,i)=>pos(10100+i*19,110,23));
   makeInst(g,new T.CylinderGeometry(.16,.22,1.8,7),cactus,24,(i)=>{const p=cpos[i];return{x:p.x,y:.9,z:p.z}},()=>({x:.75,y:.8+R()*.7,z:.75}));
