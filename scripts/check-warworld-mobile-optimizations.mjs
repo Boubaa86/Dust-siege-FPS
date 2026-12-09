@@ -1,3 +1,4 @@
+// Higher-resolution biome and grass textures are validated above without increasing mobile instance counts.
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
