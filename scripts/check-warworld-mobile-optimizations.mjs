@@ -48,7 +48,10 @@ const checks = [
   ['ground cone-shaped decorative props are removed while tree and mountain cones remain', !html.includes('new T.ConeGeometry(.42,1.15,5)') && !html.includes('new T.ConeGeometry(.32,1.3,6)') && !html.includes('new T.ConeGeometry(.4,1.3,5)') && !html.includes('new T.ConeGeometry(.12,.8,4)') && !html.includes('new T.ConeGeometry(.28,1.2,5)') && html.includes('new T.ConeGeometry((2.2-i*.38)*s,h*.35,9)') && html.includes('new T.ConeGeometry(30+R()*30,45+R()*50,6)')],
   ['vegetation is refreshed after all map slots are registered', html.lastIndexOf('syncVegetationVisibility();') > html.indexOf('MAPS.push({g:dsCreativeMat')],
   ['avatar preview keeps the mobile DPR cap', /avRenderer\.setPixelRatio\(Math\.min\(devicePixelRatio\|\|1,\('ontouchstart' in window\)\?1\.1:1\.5\)\)/.test(html)],
-  ['mobile avatar and menu rendering use separate frame budgets', /frameLimit=wwMobile\?\(playing\?1000\/30:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
+
+  ['mobile frame budget adapts to measured refresh rate without forcing 40 FPS on slower devices', /wwRafAverage=16\.7,wwPerfDecisionAt=0,wwPerfTargetFps=30/.test(html) && /wwPerfTargetFps=wwRafAverage<=10\.5\?40:30/.test(html) && /playing\?1000\/wwPerfTargetFps/.test(html)],
+  ['mobile ground texture anisotropy improves from 2x to up to 4x without changing desktop quality', /t\.anisotropy=Math\.min\(wwMobile\?4:12,ren\.capabilities\.getMaxAnisotropy\(\)\)/.test(html)],
+  ['mobile avatar and menu rendering use separate frame budgets', /frameLimit=wwMobile\?\(playing\?1000\/wwPerfTargetFps:\(av&&av\.style\.display==='flex'\?1000\/24:1000\/12\)\):0/.test(html)],
   ['instanced grass cards use mobile-aware density', /grassCount=wwMobile\?1800:5200/.test(html) && /new T\.InstancedMesh\(bladeGeo,grassMat,patchCapacity\)/.test(html)],
   ['grass cards draw varied curved blades', /blades=5\+Math\.floor\(R\(\)\*7\)/.test(html) && /grassCtx\.quadraticCurveTo/.test(html)],
   ['grass shader animates on two wind axes', /transformed\.x\+=sin\(wwWindPhase/.test(html) && /transformed\.z\+=cos\(wwWindPhase/.test(html)],
