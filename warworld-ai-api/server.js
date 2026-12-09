@@ -244,28 +244,28 @@ async function collectGameAudit() {
     checks.push({ name, category, ok: Boolean(ok), details, severity: ok ? "ok" : severity });
   add("Page WARWORLD accessible", "Réseau", Boolean(response && response.ok),
     response ? "HTTP " + response.status : (networkError || "Aucune réponse du serveur."), "critical");
-  add("Document HTML reçu", "Chargement", /<!doctype html|<html[\\s>]/i.test(html),
+  add("Document HTML reçu", "Chargement", /<!doctype html|<html[\s>]/i.test(html),
     html ? "Document HTML reçu (" + Buffer.byteLength(html) + " octets)." : "Le serveur n'a renvoyé aucun document.", "critical");
-  add("Moteur 3D Three.js présent", "Moteur 3D", has(/new T\\.WebGLRenderer/),
+  add("Moteur 3D Three.js présent", "Moteur 3D", has(/new T\.WebGLRenderer/),
     "Recherche du constructeur WebGL dans le code servi.", "critical");
   add("Modes de jeu présents", "Gameplay", has(/id=["']modes["']/),
     "Recherche du conteneur des modes de jeu.");
-  add("Intégration Supabase présente", "Sauvegarde", has(/supabase-js@2|createClient\\(/),
+  add("Intégration Supabase présente", "Sauvegarde", has(/supabase-js@2|createClient\(/),
     "Recherche de l'intégration de sauvegarde et de connexion.");
   add("Joystick mobile présent", "Commandes mobiles", has(/id=["']wwMovePad["']/),
     "Recherche du pad de déplacement mobile.", "critical");
   add("Événements tactiles Android présents", "Commandes mobiles",
-    has(/pad\\.addEventListener\\(['"]touchstart['"]/)
-      && has(/pad\\.addEventListener\\(['"]touchmove['"]/)
-      && has(/pad\\.addEventListener\\(['"]touchend['"]/),
+    has(/pad\.addEventListener\(['"]touchstart['"]/)
+      && has(/pad\.addEventListener\(['"]touchmove['"]/)
+      && has(/pad\.addEventListener\(['"]touchend['"]/),
     "Vérifie la présence des événements tactiles start, move et end.", "critical");
   add("Vecteur joystick relié au moteur de déplacement", "Commandes mobiles",
-    has(/mobileMove=\\{x:0,y:0\\}/)
-      && has(/window\\.__wwSetMove=\\(x,y\\)=>/)
-      && has(/-joy\\.y-mobileMove\\.y/)
-      && has(/\\+joy\\.x\\+mobileMove\\.x/),
+    has(/mobileMove=\{x:0,y:0\}/)
+      && has(/window\.__wwSetMove=\(x,y\)=>/)
+      && has(/-joy\.y-mobileMove\.y/)
+      && has(/\+joy\.x\+mobileMove\.x/),
     "Vérifie les marqueurs du vecteur mobile et son utilisation par le moteur.", "critical");
-  add("Boucle de rendu du jeu présente", "Performances", has(/function loop\\(t\\)/),
+  add("Boucle de rendu du jeu présente", "Performances", has(/function loop\(t\)/),
     "Recherche de la boucle de rendu principale.");
   add("Interface Real World présente", "Modes", has(/ds-real-world-overlay/),
     "Recherche du module Real World.");
