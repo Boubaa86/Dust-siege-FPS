@@ -180,7 +180,7 @@ if GAME_HTML.is_file():
 if GAME_HTML.is_file():
     game_source = GAME_HTML.read_text(encoding="utf-8")
     required_mobile_yields = (
-        "const size=256,c=document.createElement('canvas')",
+        "const size=wwMobile?384:768,c=document.createElement('canvas')",
         "for(let i=0;i<1500;i++){const col=colors[(rnd()*colors.length)|0]",
         "for(let i=0;i<120;i++){x.strokeStyle=colors[(rnd()*colors.length)|0]",
         "(async()=>{",
