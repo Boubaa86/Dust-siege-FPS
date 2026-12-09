@@ -3,6 +3,26 @@ import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.url), 'utf8');
 const mainHead = html.slice(0, html.indexOf('</head>') + 7);
+const realWorldStart = html.indexOf('<script id="ds-real-world-integration">');
+const realWorldClose = realWorldStart >= 0 ? html.indexOf('</script>', realWorldStart) + 9 : -1;
+const movementPadPosition = html.indexOf('<div id="wwMovePad"');
+const movementPadScriptPosition = html.indexOf('<script id="warworld-mobile-movement-pad">');
+const movementSetterPosition = html.indexOf('window.__wwSetMove=(x,y)=>');
+const embeddedLiteral = html.match(/const mapDocument=("(?:\\.|[^"\\])*");\s*let mapLoaded=/);
+let embeddedMap = '';
+let embeddedScriptsSyntaxOk = false;
+if (embeddedLiteral) {
+  try {
+    embeddedMap = JSON.parse(embeddedLiteral[1]);
+    const embeddedScripts = [...embeddedMap.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+    embeddedScriptsSyntaxOk = embeddedScripts.length > 0 && embeddedScripts.every((match) => {
+      if (/\bsrc\s*=/.test(match[1]) || /\btype\s*=\s*["'](?:application\/json|application\/ld\+json|importmap)["']/.test(match[1])) return true;
+      try { new Function(match[2]); return true; } catch { return false; }
+    });
+  } catch {
+    embeddedMap = '';
+  }
+}
 
 const checks = [
   ['mobile viewport allows browser zoom', /<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/.test(mainHead) && !/maximum-scale\s*=|user-scalable\s*=\s*no/i.test(mainHead)],
@@ -28,6 +48,9 @@ const checks = [
   ['core Three.js game engine remains present', /new T\.WebGLRenderer/.test(html) && /function quality\(v\)/.test(html)],
   ['Supabase integration remains present', /supabase-js@2/.test(html)],
   ['existing game modes UI remains present', /id="modes"/.test(html)],
+  ['mobile movement pad is in the main game page, not the Real World iframe', realWorldClose > 0 && movementPadPosition > realWorldClose && movementPadPosition < html.lastIndexOf('</body>') && !embeddedMap.includes('wwMovePad')],
+  ['mobile movement pad is connected to the main movement bridge', movementSetterPosition >= 0 && movementSetterPosition < movementPadScriptPosition && /pad\.addEventListener\('touchstart'/.test(html) && /window\.__wwSetMove\(x,y\)/.test(html)],
+  ['embedded Real World page scripts compile successfully', embeddedScriptsSyntaxOk],
 ];
 
 let failed = 0;
