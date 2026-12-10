@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.url), 'utf8');
+const hub = readFileSync(new URL('../dust-siege-hub/index.html', import.meta.url), 'utf8');
 const mainHead = html.slice(0, html.indexOf('</head>') + 7);
 const realWorldStart = html.indexOf('<script id="ds-real-world-integration">');
 const realWorldClose = realWorldStart >= 0 ? html.indexOf('</script>', realWorldStart) + 9 : -1;
@@ -29,6 +30,13 @@ const adminOps = readFileSync(new URL('../admin-site/ops.html', import.meta.url)
 const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.url), 'utf8');
 
 const checks = [
+  ['Hub has a dedicated Mods navigation route and page title', hub.includes('href="#mods"') && hub.includes("mods:'BIBLIOTHÈQUE MODS WARWORLD'")],
+  ['Mods library clearly reports that no downloads are published yet', /id="mods"[\s\S]*?Aucun mod n’est publié pour le moment/.test(hub) && /00<\/strong>/.test(hub)],
+  ['main menu exposes the in-game Mods manager', html.includes('id="wwModsOpen"') && html.includes('id="wwModsPanel"') && html.includes('id="wwModsImport"')],
+  ['mod importer validates the WARWORLD v1 manifest and 64 KB file limit', html.includes("raw.format !== 'warworld-mod'") && html.includes('raw.schemaVersion !== 1') && html.includes('MAX_FILE_BYTES = 65536')],
+  ['mod importer only accepts declarative UI themes and whitelisted hex colors', html.includes("raw.type !== 'ui-theme'") && html.includes("ALLOWED_THEME_KEYS = ['accent','panel','text','muted']") && html.includes('/^#[0-9a-fA-F]{6}$/')],
+  ['installed mods persist locally and can be activated, disabled and removed', html.includes("STORAGE_KEY = 'warworld_mods_v1'") && html.includes('function toggleMod(id)') && html.includes('function removeMod(id)') && html.includes('function applyActiveTheme()')],
+  ['imported mod data is never executed as JavaScript', (() => { const start = html.indexOf('<script id="warworld-mod-loader-v1">'); const end = start >= 0 ? html.indexOf('</script>', start) : -1; const source = start >= 0 && end > start ? html.slice(start, end) : ''; return !!source && !/\\beval\\s*\\(|new Function|\\bimport\\s*\\(/.test(source); })()],
   ['nearby vehicle candidates are cached instead of rebuilt every frame', /const dsVehicleTargets=\[\{group:jeep,wheels:\[\],name:'Blindé APC'\},\{\.\.\.dsCars\[0\],name:'4×4'\},\{\.\.\.dsCars\[1\],name:'Camion'\}\]/.test(html) && /function dsNearestVehicle\(\)\{let best=null,dist=4\.8;for\(const v of dsVehicleTargets\)/.test(html)],
   ['HUD and proximity UI refresh are throttled to 200 ms', /dsUiRefreshAt=0/.test(html) && /if\(t-dsUiRefreshAt>=200\)\{dsUiRefreshAt=t;document\.body\.classList\.toggle/.test(html) && !/U\.value=t\/1000;if\(typeof dsActionDock/.test(html)],
   ['combat radar canvas refresh is throttled to 10 Hz without disabling its visuals', /let dsRadarAccumulator=0;/.test(html) && /dsRadarAccumulator\+=dt;if\(dsRadarAccumulator>=\.1\)\{dsRadarAccumulator%=\.1;radar\(\)\}/.test(html)],
