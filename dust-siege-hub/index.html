@@ -520,25 +520,35 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     <div class="wwmods-emblem" aria-hidden="true"><strong>WW</strong><small>MODS / WORKSHOP</small></div>
   </div>
   <div class="wwmods-stats" aria-label="État de la bibliothèque">
-    <div class="wwmods-stat"><strong>00</strong><span>MODS DISPONIBLES</span></div>
+    <div class="wwmods-stat"><strong>05</strong><span>MODS GRAPHIQUES</span></div>
     <div class="wwmods-stat"><strong>01</strong><span>FORMAT D’IMPORT</span></div>
-    <div class="wwmods-stat"><strong>0</strong><span>TÉLÉCHARGEMENT PUBLIÉ</span></div>
+    <div class="wwmods-stat"><strong>100%</strong><span>FICHIERS DÉCLARATIFS</span></div>
   </div>
-  <div class="wwmods-empty">
-    <div class="wwmods-empty-icon" aria-hidden="true">🧩</div>
-    <div class="wwmods-empty-copy">
-      <div class="wwmods-kicker">EMPLACEMENT RÉSERVÉ · 00 MOD</div>
-      <h3>La bibliothèque est prête. Les premiers mods arriveront plus tard.</h3>
-      <p>Aucun mod n’est publié pour le moment : aucun faux téléchargement ni fichier de démonstration n’a été ajouté.</p>
-    </div>
-    <span class="wwmods-empty-status">EN PRÉPARATION</span>
+  <style id="wwmods-graphics-catalog">
+    .wwmods-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:16px 0 24px}
+    .wwmods-mod-card{position:relative;overflow:hidden;padding:18px;border:1px solid #38536a;border-radius:16px;background:linear-gradient(145deg,#172b3b,#0a121c 78%);box-shadow:0 12px 30px #0005}
+    .wwmods-mod-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#ffbd69,#70d9ee)}
+    .wwmods-mod-tag{display:inline-block;padding:5px 8px;border:1px solid #70d9ee55;border-radius:20px;color:#8ce4f2;font:800 9px Arial,sans-serif;letter-spacing:1.2px}
+    .wwmods-mod-card h3{margin:12px 0 5px;color:#f4f7fb;font-size:21px}
+    .wwmods-mod-card p{min-height:54px;color:#aab8c7;font-size:13px;line-height:1.5}
+    .wwmods-mod-meta{margin:10px 0 13px;color:#8ea4b7;font:11px Arial,sans-serif}
+    .wwmods-mod-card .btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px}
+    .wwmods-mod-card .btn:hover{filter:brightness(1.08)}
+    @media(max-width:520px){.wwmods-catalog{grid-template-columns:1fr}.wwmods-mod-card p{min-height:0}}
+  </style>
+  <div class="wwmods-catalog" aria-label="Mods graphiques disponibles">
+    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">RETOUCHE 3D · PC + MOBILE</span><h3>Ultra Realism Pack</h3><p>Éclairage équilibré, léger brouillard et contraste plus réaliste. Les ombres restent réservées aux PC pour protéger les performances mobiles.</p><div class="wwmods-mod-meta">Profil : ultra-realism · WARWORLD Mod v1</div><a class="btn" href="mods/ww-ultra-realism.wwmod.json" download="ww-ultra-realism.wwmod.json">↓ Télécharger le mod</a></article>
+    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">ÉTALONNAGE CINÉMA</span><h3>Cinematic Graphics</h3><p>Couleurs plus profondes, contraste renforcé et atmosphère inspirée des films tactiques.</p><div class="wwmods-mod-meta">Profil : cinematic-grade · WARWORLD Mod v1</div><a class="btn" href="mods/ww-cinematic-grade.wwmod.json" download="ww-cinematic-grade.wwmod.json">↓ Télécharger le mod</a></article>
+    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">MÉTÉO · EFFET 3D</span><h3>Dynamic Weather</h3><p>Pluie visible dans les parties et brouillard froid. Effet léger, sans ajouter de nouveaux modèles 3D.</p><div class="wwmods-mod-meta">Profil : dynamic-weather · WARWORLD Mod v1</div><a class="btn" href="mods/ww-dynamic-weather.wwmod.json" download="ww-dynamic-weather.wwmod.json">↓ Télécharger le mod</a></article>
+    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">ÉCLAIRAGE NOCTURNE</span><h3>Night Operations</h3><p>Ambiance de nuit, teintes froides et contraste plus marqué pour les opérations nocturnes.</p><div class="wwmods-mod-meta">Profil : night-operations · WARWORLD Mod v1</div><a class="btn" href="mods/ww-night-operations.wwmod.json" download="ww-night-operations.wwmod.json">↓ Télécharger le mod</a></article>
+    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">LUMIÈRE CHAUDE</span><h3>Golden Hour</h3><p>Lumière de fin de journée, brume dorée et couleurs chaudes pour transformer l’ambiance des cartes.</p><div class="wwmods-mod-meta">Profil : golden-hour · WARWORLD Mod v1</div><a class="btn" href="mods/ww-golden-hour.wwmod.json" download="ww-golden-hour.wwmod.json">↓ Télécharger le mod</a></article>
   </div>
   <div class="wwmods-columns">
     <article class="panel wwmods-info">
       <small>01 / FORMAT OFFICIEL</small>
       <h3>Des fichiers contrôlés</h3>
       <p>Le premier importateur du jeu reconnaît les fichiers <strong>.wwmod.json</strong> au format WARWORLD Mod v1.</p>
-      <p>Pour cette première version, seuls les mods de thème visuel déclaratifs sont acceptés. Les fichiers importés ne peuvent pas exécuter de JavaScript ni charger de scripts externes.</p>
+      <p>Le format accepte les thèmes de menu et cinq profils graphiques prédéfinis : rendu réaliste, cinéma, pluie, nuit et lumière dorée. Les fichiers importés ne peuvent pas exécuter de JavaScript ni charger de scripts externes.</p>
       <p class="note">Les autres catégories de mods pourront être ajoutées plus tard avec leurs propres règles de validation.</p>
     </article>
     <article class="panel wwmods-info">
@@ -552,7 +562,7 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     </article>
   </div>
   <div class="wwmods-bottom">
-    <div><strong>La bibliothèque ne contient encore aucun téléchargement.</strong><p>Le gestionnaire intégré au jeu est déjà prévu pour recevoir les premiers fichiers validés.</p></div>
+    <div><strong>Les cinq premiers packs graphiques sont disponibles.</strong><p>Télécharge un fichier, puis importe-le depuis « MODS & IMPORTER » dans le menu du jeu.</p></div>
     <a class="btn" href="https://dust-siege-game-v9.onrender.com" target="_blank" rel="noopener noreferrer">▶ OUVRIR WARWORLD</a>
   </div>
 </section>
