@@ -538,7 +538,7 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     @media(max-width:520px){.wwmods-catalog{grid-template-columns:1fr}.wwmods-mod-card p{min-height:0}}
   </style>
   <div class="wwmods-toolbar"><input id="wwmods-search" type="search" placeholder="Rechercher un mod…" aria-label="Rechercher un mod"><select id="wwmods-filter" aria-label="Filtrer les mods"><option value="all">Tous les mods (200)</option><option value="free">Gratuits (100)</option><option value="premium">Premium (100)</option><option value="Graphismes">Graphismes</option><option value="Météo">Météo</option><option value="Thèmes gratuits">Thèmes gratuits</option><option value="Thèmes premium">Thèmes premium</option></select></div><div id="wwmods-catalog" class="wwmods-catalog" aria-label="Catalogue des 200 mods WARWORLD"><div class="wwmods-loading">Chargement des 200 mods…</div></div><p id="wwmods-count" class="wwmods-count" aria-live="polite">200 mods disponibles.</p>
-<script id="wwmods-catalog-loader">(()=>{const host=document.getElementById('wwmods-catalog'),search=document.getElementById('wwmods-search'),filter=document.getElementById('wwmods-filter'),count=document.getElementById('wwmods-count');if(!host||!search||!filter||!count)return;let items=[];function render(){const q=search.value.trim().toLowerCase(),f=filter.value,shown=items.filter(x=>(f==='all'||(f==='free'&&x.free)||(f==='premium'&&!x.free)||x.category===f)&&(!q||(x.name+' '+x.description+' '+x.category).toLowerCase().includes(q)));host.replaceChildren();for(const x of shown){const c=document.createElement('article');c.className='wwmods-mod-card';const tag=document.createElement('span');tag.className='wwmods-mod-tag';tag.textContent=x.free?'GRATUIT':'PREMIUM · '+x.price+' CRÉDITS';const title=document.createElement('h3');title.textContent=x.name;const d=document.createElement('p');d.textContent=x.description;const meta=document.createElement('div');meta.className='wwmods-mod-meta';meta.textContent=x.category+' · WARWORLD MOD v1';const a=document.createElement('a');a.className='btn';if(x.free){a.href=x.file;a.download=x.file.split('/').pop();a.textContent='↓ Télécharger gratuitement'}else{a.href='#boutique';a.textContent='★ Voir la boutique'}c.append(tag,title,d,meta,a);host.append(c)}count.textContent=shown.length+' / '+items.length+' mods affichés';if(!shown.length){const n=document.createElement('p');n.textContent='Aucun mod ne correspond à cette recherche.';host.append(n)}}search.addEventListener('input',render);filter.addEventListener('change',render);fetch('mods/catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(d.format!=='warworld-mod-catalog'||!Array.isArray(d.items)||d.items.length!==200)throw Error();items=d.items;render()}).catch(()=>{host.textContent='Impossible de charger le catalogue.';count.textContent='Catalogue indisponible'})})();</script>
+<script id="wwmods-catalog-loader">(()=>{const host=document.getElementById('wwmods-catalog'),search=document.getElementById('wwmods-search'),filter=document.getElementById('wwmods-filter'),count=document.getElementById('wwmods-count');if(!host||!search||!filter||!count)return;let items=[];function render(){const q=search.value.trim().toLowerCase(),f=filter.value,shown=items.filter(x=>(f==='all'||(f==='free'&&x.free)||(f==='premium'&&!x.free)||x.category===f)&&(!q||(x.name+' '+x.description+' '+x.category).toLowerCase().includes(q)));host.replaceChildren();for(const x of shown){const c=document.createElement('article');c.className='wwmods-mod-card';const tag=document.createElement('span');tag.className='wwmods-mod-tag';tag.textContent=x.free?'GRATUIT':'PREMIUM · '+(Math.round(Number(x.price||0)*99/500)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});const title=document.createElement('h3');title.textContent=x.name;const d=document.createElement('p');d.textContent=x.description;const meta=document.createElement('div');meta.className='wwmods-mod-meta';meta.textContent=x.category+' · WARWORLD MOD v1';const a=document.createElement(x.free?'a':'button');a.className='btn';if(x.free){a.href=x.file;a.download=x.file.split('/').pop();a.textContent='↓ Télécharger gratuitement'}else{a.type='button';a.classList.add('wwmod-paypal-buy');a.dataset.modId=x.id;const cents=Math.round(Number(x.price||0)*99/500);a.textContent='★ Acheter avec PayPal · '+(cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})}c.append(tag,title,d,meta,a);host.append(c)}count.textContent=shown.length+' / '+items.length+' mods affichés';window.warworldRefreshModButtons?.();if(!shown.length){const n=document.createElement('p');n.textContent='Aucun mod ne correspond à cette recherche.';host.append(n)}}search.addEventListener('input',render);filter.addEventListener('change',render);fetch('mods/catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(d.format!=='warworld-mod-catalog'||!Array.isArray(d.items)||d.items.length!==200)throw Error();items=d.items;render()}).catch(()=>{host.textContent='Impossible de charger le catalogue.';count.textContent='Catalogue indisponible'})})();</script>
   <div class="wwmods-columns">
     <article class="panel wwmods-info">
       <small>01 / FORMAT OFFICIEL</small>
@@ -672,7 +672,7 @@ function shopSay(text,error=false){const el=$('shop-message');if(el){el.textCont
 const PAYPAL_API='https://dust-siege-server-1.onrender.com';
 let paypalAvailable=false;
 async function refreshPaypalButtons(){
- const buttons=[...document.querySelectorAll('.paypal-buy')];
+ const buttons=[...document.querySelectorAll('.paypal-buy,.wwmod-paypal-buy')];
  buttons.forEach(button=>{
   button.disabled=true;
   button.textContent=!currentUser?'Connecte-toi pour acheter':'Vérification PayPal…';
@@ -689,6 +689,7 @@ async function refreshPaypalButtons(){
 }
 async function refreshShop(){
  await refreshPaypalButtons();
+ await refreshWorkshopModButtons();
  const itemsHost=$('shop-items'),ownedHost=$('shop-owned'),detailHost=$('shop-detail');
  if(!itemsHost||!ownedHost||!detailHost)return;
  itemsHost.textContent='Chargement de la boutique…';
@@ -816,12 +817,62 @@ async function startPaypalCheckout(packId,button){
 document.querySelectorAll('.paypal-buy').forEach(button=>{
  button.addEventListener('click',()=>startPaypalCheckout(button.dataset.packId,button));
 });
+async function startPaypalModCheckout(modId,button){
+ if(!currentUser){shopSay('Connecte-toi avant d’acheter un mod.',true);return;}
+ if(!paypalAvailable){shopSay('Le paiement PayPal est indisponible pour le moment.',true);return;}
+ const original=button.textContent;
+ button.disabled=true;button.textContent='Préparation du paiement…';shopSay('');
+ try{
+  const result=await shopFetch('/api/paypal/create-mod-order',{method:'POST',body:JSON.stringify({modId})});
+  if(!result.approvalUrl)throw new Error('PayPal n’a pas fourni de lien de validation.');
+  window.location.assign(result.approvalUrl);
+ }catch(error){
+  shopSay(error.message||'Impossible de préparer le paiement du mod.',true);
+  button.disabled=false;button.textContent=original;
+ }
+}
+async function refreshWorkshopModButtons(){
+ const buttons=[...document.querySelectorAll('.wwmod-paypal-buy')];
+ if(!buttons.length)return;
+ if(!currentUser){buttons.forEach(b=>{b.disabled=true;b.textContent='Connecte-toi pour acheter';});return;}
+ if(!paypalAvailable){buttons.forEach(b=>{b.disabled=true;b.textContent='Paiement indisponible';});return;}
+ try{
+  const result=await shopFetch('/api/mods/purchases');
+  const owned=new Set((result.items||[]).map(item=>item.id));
+  buttons.forEach(b=>{
+   if(owned.has(b.dataset.modId)){b.disabled=true;b.textContent='✓ Déjà acheté';}
+   else{b.disabled=false;const itemPrice=b.textContent.match(/€[\d,]+/);b.textContent='★ Acheter avec PayPal'+(itemPrice?' · '+itemPrice[0]:'');}
+  });
+ }catch(error){buttons.forEach(b=>{b.disabled=true;b.textContent='Connexion requise';});}
+}
+window.warworldRefreshModButtons=refreshWorkshopModButtons;
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.wwmod-paypal-buy');
+ if(button){event.preventDefault();startPaypalModCheckout(button.dataset.modId,button);}
+});
 async function completePaypalReturn(){
  const params=new URLSearchParams(window.location.search);
  const paypalState=params.get('paypal'),orderId=params.get('token');
+ if(paypalState==='mod-cancel'){
+  shopSay('Achat du mod annulé : aucun paiement n’a été effectué.');
+  history.replaceState({},'',window.location.pathname+window.location.hash);
+  return;
+ }
  if(paypalState==='cancel'){
   shopSay('Paiement annulé : aucun crédit n’a été débité.');
   history.replaceState({},'',window.location.pathname+window.location.hash);
+  return;
+ }
+ if(paypalState==='mod-return'&&orderId){
+  if(!currentUser){shopSay('Reconnecte-toi au compte WARWORLD qui a lancé cet achat.',true);return;}
+  shopSay('PayPal confirme le paiement du mod…');
+  try{
+   const result=await shopFetch('/api/paypal/capture-mod-order',{method:'POST',body:JSON.stringify({orderId})});
+   if(!result.delivered)throw new Error('Paiement en attente de vérification. Le mod n’est pas encore débloqué.');
+   shopSay('Paiement confirmé ! '+(result.name||'Le mod')+' est maintenant débloqué dans ton compte.');
+   await refreshWorkshopModButtons();
+   history.replaceState({},'',window.location.pathname+window.location.hash);
+  }catch(error){shopSay(error.message,true);}
   return;
  }
  if(paypalState!=='return'||!orderId)return;
