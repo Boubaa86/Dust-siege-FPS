@@ -363,7 +363,7 @@ const sky=new T.Mesh(new T.SphereGeometry(300,24,12),new T.ShaderMaterial({side:
 vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:'varying vec3 p;uniform float uN; float hashWW(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);} float noiseWW(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.0-2.0*f);return mix(mix(hashWW(i),hashWW(i+vec2(1.0,0.0)),f.x),mix(hashWW(i+vec2(0.0,1.0)),hashWW(i+vec2(1.0,1.0)),f.x),f.y);} void main(){vec3 n=normalize(p);float h=n.y;vec3 horizon=vec3(.82,.48,.31);vec3 zenith=vec3(.18,.34,.58);vec3 c=mix(horizon,zenith,smoothstep(-.02,.72,h));c=mix(vec3(.94,.68,.47),c,smoothstep(-.08,.16,h));vec3 sunDir=normalize(vec3(-.5,.28,-.6));float sunDot=max(dot(n,sunDir),0.0);c+=vec3(1.0,.72,.48)*pow(sunDot,220.0)*4.0+vec3(1.0,.58,.34)*pow(sunDot,10.0)*.38;vec2 cloudUV=n.xz*5.2+vec2(.03,-.015);float cloud=noiseWW(cloudUV)*.56+noiseWW(cloudUV*2.15+3.1)*.29+noiseWW(cloudUV*4.3+8.7)*.15;float cloudMask=smoothstep(.57,.78,cloud)*smoothstep(-.08,.18,h)*(1.0-smoothstep(.48,.78,h));c=mix(c,vec3(.83,.86,.87),cloudMask*.58);float haze=smoothstep(-.04,.22,h)*.08;c=mix(c,vec3(.86,.68,.53),haze);vec3 night=vec3(.008,.015,.04)+vec3(.018,.035,.075)*smoothstep(-.1,.65,h);float stars=step(.9988,fract(sin(dot(floor(n*220.0),vec3(12.9,78.2,37.7)))*43758.5))*smoothstep(.02,.35,h);night+=vec3(.7,.82,1.0)*stars;night+=vec3(.15,.23,.42)*pow(max(dot(n,normalize(vec3(.2,.8,.4))),0.0),28.0);c=mix(c,night,uN);gl_FragColor=vec4(c,1.0);}'}));
 scene.add(sky);
-scene.add(new T.HemisphereLight(0xffd6b0,0x3a2a20,.45));if(!wwMobile){try{const pm=new T.PMREMGenerator(ren);const env=pm.fromScene(scene,0);scene.environment=env.texture;pm.dispose()}catch(pmErr){scene.environment=null;console.warn('[WARWORLD] Éclairage d’environnement désactivé, rendu direct conservé :',pmErr)}}else{scene.environment=null}
+const wwHemisphereLight=new T.HemisphereLight(0xffd6b0,0x3a2a20,.45);scene.add(wwHemisphereLight);if(!wwMobile){try{const pm=new T.PMREMGenerator(ren);const env=pm.fromScene(scene,0);scene.environment=env.texture;pm.dispose()}catch(pmErr){scene.environment=null;console.warn('[WARWORLD] Éclairage d’environnement désactivé, rendu direct conservé :',pmErr)}}else{scene.environment=null}
 const sun=new T.DirectionalLight(0xffb070,2.4);sun.position.set(-50,28,-60);sun.castShadow=!wwMobile;sun.shadow.mapSize.set(wwMobile?512:2048,wwMobile?512:2048);
 const sc=sun.shadow.camera;sc.left=sc.bottom=-70;sc.right=sc.top=70;sc.far=200;sun.shadow.bias=-.0004;scene.add(sun);
 function tex(a,b,rep,n){
@@ -644,7 +644,7 @@ for(const p of ch.left){const o=gh[p.peer];if(o){scene.remove(o.g);delete gh[p.p
 room.on('hit',m=>{const d=m.data;if(d&&d.to===myPeer&&mode=='pvp'&&playing){lastFrom=m.peer;hurt(d.d)}});
 room.on('dead',m=>{const d=m.data;if(d&&d.by===myPeer&&mode=='pvp'){kills++;score+=200;cash+=dsReward(50);kf('DUEL +200');hud()}});room.on('msg',m=>{const d=m.data;if(d&&MSGS[d.i])say('Équipier : '+MSGS[d.i])});
 setInterval(()=>{if(playing&&room)room.presence({x:+pos.x.toFixed(1),z:+pos.z.toFixed(1),ya:+yaw.toFixed(2),k:kills,d:deaths}).catch(()=>{})},120)}catch(e){room=null;say('Multijoueur indisponible, partie solo.')}}
-let night=false,env0=null;function setNight(i){night=!!i;sky.material.uniforms.uN.value=i?1:0;sun.color.set(i?0x7090d0:0xffb070);scene.fog.color.set(i?0x0a1020:(MAPS[mapI]?.fog??0xd9a07a));scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=i?.15:.45});if(i){env0=scene.environment;scene.environment=null}else if(env0)scene.environment=env0;fls.intensity=i?9:0}
+let night=false,env0=null;function setNight(i){night=!!i;sky.material.uniforms.uN.value=i?1:0;sun.color.set(i?0x7090d0:0xffb070);scene.fog.color.set(i?0x0a1020:(MAPS[mapI]?.fog??0xd9a07a));scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=i?.15:.45});if(i){env0=scene.environment;scene.environment=null}else if(env0)scene.environment=env0;fls.intensity=i?9:0;if(window.__wwCurrentGraphicsMod&&window.__wwApplyGraphicsMod)window.__wwApplyGraphicsMod(window.__wwCurrentGraphicsMod)}
 function syncVegetationVisibility(){const currentMap=MAPS[mapI];const visible=!!(currentMap&&currentMap.gr)&&!lowQ;for(const mesh of grassPatches)mesh.visible=visible;flowerStem.visible=visible;flowerPetals.visible=visible}
 let dsBasePixelRatio=Math.min(devicePixelRatio||1,wwMobile?1:1.5),dsDynamicScale=1,dsAppliedPixelRatio=0,dsDynamicWindow=0,dsDynamicFrameSum=0,dsDynamicFrameCount=0,dsDynamicStable=0;function dsApplyDynamicResolution(){const ratio=Math.max(.72,dsBasePixelRatio*dsDynamicScale);if(Math.abs(ratio-dsAppliedPixelRatio)>.014){ren.setPixelRatio(ratio);ren.setSize(innerWidth,innerHeight);dsAppliedPixelRatio=ratio}}function quality(v){const auto=v=='auto';let low=v=='lo'||(auto&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));dsBasePixelRatio=low?.9:Math.min(devicePixelRatio||1,wwMobile?1:1.5);dsDynamicScale=1;dsDynamicWindow=0;dsDynamicFrameSum=0;dsDynamicFrameCount=0;dsDynamicStable=0;dsAppliedPixelRatio=0;dsApplyDynamicResolution();if(comp){comp.setPixelRatio(ren.getPixelRatio());comp.setSize(innerWidth,innerHeight);if(comp.passes[1])comp.passes[1].enabled=!low}sun.castShadow=!wwMobile&&!low;lowQ=low;syncVegetationVisibility()}
 let paused=false;
@@ -1071,7 +1071,27 @@ function setMap(i){if(i==3&&!cityOn)buildCity();mapI=i;const m=MAPS[i];gr.materi
   instanced(g,new T.IcosahedronGeometry(.55,1),iceMat,125,()=>({x:(R()-.5)*116,z:(R()-.5)*116,y:.2,ry:R()*6}),()=>({x:.5+R()*1.6,y:.4+R()*.7,z:.5+R()*1.5}));
   makeTrail(g,0x9baeb4,.75,.55,.015);layers.push(g);scene.add(g);
  }
- const oldSetMap=setMap;setMap=function(i){if(i===3){if(!cityOn)buildCity();oldSetMap(0);mapI=3;gr.material=cityMat;scene.fog.color.set(night?0x0a1020:0x777b7e);syncVegetationVisibility();layers.forEach(g=>g.visible=false);return}oldSetMap(i);layers.forEach((g,k)=>g.visible=i===k)};
+ const oldSetMap=setMap;setMap=function(i){if(i===3){if(!cityOn)buildCity();oldSetMap(0);mapI=3;gr.material=cityMat;scene.fog.color.set(night?0x0a1020:0x777b7e);syncVegetationVisibility();layers.forEach(g=>g.visible=false);if(window.__wwCurrentGraphicsMod&&window.__wwApplyGraphicsMod)window.__wwApplyGraphicsMod(window.__wwCurrentGraphicsMod);return}oldSetMap(i);layers.forEach((g,k)=>g.visible=i===k);if(window.__wwCurrentGraphicsMod&&window.__wwApplyGraphicsMod)window.__wwApplyGraphicsMod(window.__wwCurrentGraphicsMod)};
+window.__wwCurrentGraphicsMod=null;
+window.__wwApplyGraphicsMod=function(manifest){
+ const g=manifest&&manifest.type==='graphics-preset'?manifest.graphics:null;
+ if(!g){
+  window.__wwCurrentGraphicsMod=null;
+  ren.toneMappingExposure=1.15;
+  ren.domElement.style.filter='';
+  sun.color.set(night?0x7090d0:0xffb070);sun.intensity=2.4;
+  wwHemisphereLight.color.set(0xffd6b0);wwHemisphereLight.groundColor.set(0x3a2a20);wwHemisphereLight.intensity=night?.15:.45;
+  scene.fog.color.set(night?0x0a1020:(mapI===3?0x777b7e:(MAPS[mapI]?.fog??0xd9a07a)));scene.fog.density=.008;
+  return true;
+ }
+ window.__wwCurrentGraphicsMod=manifest;
+ ren.toneMappingExposure=g.exposure;
+ ren.domElement.style.filter='saturate('+g.saturation+') contrast('+g.contrast+') brightness('+g.brightness+')';
+ sun.color.set(g.sunColor);sun.intensity=g.sunIntensity;
+ wwHemisphereLight.color.set(g.hemisphereSky);wwHemisphereLight.groundColor.set(g.hemisphereGround);wwHemisphereLight.intensity=g.hemisphereIntensity;
+ scene.fog.color.set(g.fogColor);scene.fog.density=g.fogDensity;
+ return true;
+};
  layers.forEach((g,k)=>g.visible=k===mapI);
  // Slightly more natural daylight response without changing the existing night toggle.
  sun.shadow.bias=-.00025;sun.shadow.normalBias=.025;sun.shadow.radius=3;
@@ -3022,7 +3042,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       <div><div class="wwmod-kicker">WARWORLD / WORKSHOP</div><h2 id="wwModsTitle">GESTIONNAIRE DE MODS</h2></div>
       <button class="wwmod-close" id="wwModsClose" type="button" aria-label="Fermer">×</button>
     </div>
-    <p class="wwmod-intro">Importe un fichier de mod WARWORLD, vérifie ses informations puis active-le. Les mods installés sont conservés sur cet appareil et dans ce navigateur.</p>
+    <p class="wwmod-intro">Télécharge un mod dans le Hub ou importe ton fichier WARWORLD, vérifie ses informations puis active-le. Les mods installés sont conservés sur cet appareil et dans ce navigateur.</p>
     <div class="wwmod-toolbar">
       <button class="wwmod-btn" id="wwModsImport" type="button">＋ IMPORTER UN FICHIER</button>
       <input id="wwModsFile" type="file" accept=".wwmod.json,.json,application/json" hidden>
@@ -3032,7 +3052,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     <div class="wwmod-status" id="wwModsStatus" role="status" aria-live="polite">Prêt. Aucun mod installé.</div>
     <div class="wwmod-count"><span>MODS INSTALLÉS</span><strong id="wwModsInstalledCount">00 / 20</strong></div>
     <div class="wwmod-list" id="wwModsList"></div>
-    <div class="wwmod-footer"><span>WARWORLD MOD FORMAT v1</span><span>Les scripts externes sont refusés · Import local</span></div>
+    <div class="wwmod-footer"><span>WARWORLD MOD FORMAT v1</span><span>Thèmes & profils graphiques · Aucun script externe</span></div>
   </div>
 </section>
 <script id="warworld-mod-loader-v1">
@@ -3041,8 +3061,11 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
   const STORAGE_KEY = 'warworld_mods_v1';
   const MAX_FILE_BYTES = 65536;
   const MAX_INSTALLED = 20;
-  const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme'];
+  const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme','graphics'];
   const ALLOWED_THEME_KEYS = ['accent','panel','text','muted'];
+  const GRAPHICS_KEYS = ['exposure','saturation','contrast','brightness','fogColor','fogDensity','sunColor','sunIntensity','hemisphereSky','hemisphereGround','hemisphereIntensity'];
+  const GRAPHICS_LIMITS = {exposure:[0.7,1.35],saturation:[0.65,1.4],contrast:[0.85,1.25],brightness:[0.75,1.2],fogDensity:[0.003,0.018],sunIntensity:[0.35,3.2],hemisphereIntensity:[0.1,0.8]};
+  const GRAPHICS_COLORS = ['fogColor','sunColor','hemisphereSky','hemisphereGround'];
   const panel = document.getElementById('wwModsPanel');
   const menuButton = document.getElementById('wwModsOpen');
   const closeButton = document.getElementById('wwModsClose');
@@ -3066,32 +3089,47 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Le fichier ne contient pas un manifeste WARWORLD valide.');
     if (Object.keys(raw).some(key => !ALLOWED_ROOT_KEYS.includes(key))) throw new Error('Le manifeste contient un champ non autorisé.');
     if (raw.format !== 'warworld-mod' || raw.schemaVersion !== 1) throw new Error('Format non reconnu. Utilise WARWORLD Mod v1.');
-    if (raw.type !== 'ui-theme') throw new Error('Type de mod non pris en charge dans cette version.');
     if (typeof raw.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{2,47}$/.test(raw.id)) throw new Error('Identifiant de mod invalide.');
     if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 48) throw new Error('Nom de mod invalide (48 caractères maximum).');
-    if (typeof raw.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(raw.version)) throw new Error('Version invalide. Exemple attendu : 1.0.0.');
+    if (typeof raw.version !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(raw.version)) throw new Error('Version invalide. Exemple attendu : 1.0.0.');
     if (typeof raw.author !== 'string' || !raw.author.trim() || raw.author.length > 40) throw new Error('Auteur invalide.');
     if (typeof raw.description !== 'string' || raw.description.length > 240) throw new Error('Description invalide (240 caractères maximum).');
-    if (!raw.theme || typeof raw.theme !== 'object' || Array.isArray(raw.theme)) throw new Error('Palette de thème manquante.');
-    const theme = {};
-    const keys = Object.keys(raw.theme);
-    if (!keys.length || keys.some(key => !ALLOWED_THEME_KEYS.includes(key))) throw new Error('La palette contient une couleur non autorisée.');
-    for (const key of keys) {
-      const value = raw.theme[key];
-      if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error('Couleur invalide : utilise le format #RRGGBB.');
-      theme[key] = value.toLowerCase();
+
+    if (raw.type === 'ui-theme') {
+      if ('graphics' in raw) throw new Error('Un thème de menu ne peut pas contenir de réglages graphiques 3D.');
+      if (!raw.theme || typeof raw.theme !== 'object' || Array.isArray(raw.theme)) throw new Error('Palette de thème manquante.');
+      const theme = {};
+      const keys = Object.keys(raw.theme);
+      if (!keys.length || keys.some(key => !ALLOWED_THEME_KEYS.includes(key))) throw new Error('La palette contient une couleur non autorisée.');
+      for (const key of keys) {
+        const value = raw.theme[key];
+        if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error('Couleur invalide : utilise le format #RRGGBB.');
+        theme[key] = value.toLowerCase();
+      }
+      return {format:'warworld-mod',schemaVersion:1,id:raw.id,name:raw.name.trim(),version:raw.version,author:raw.author.trim(),description:raw.description.trim(),type:'ui-theme',theme};
     }
-    return {
-      format: 'warworld-mod',
-      schemaVersion: 1,
-      id: raw.id,
-      name: raw.name.trim(),
-      version: raw.version,
-      author: raw.author.trim(),
-      description: raw.description.trim(),
-      type: 'ui-theme',
-      theme
-    };
+
+    if (raw.type === 'graphics-preset') {
+      if ('theme' in raw) throw new Error('Un profil graphique ne peut pas contenir de thème de menu.');
+      if (!raw.graphics || typeof raw.graphics !== 'object' || Array.isArray(raw.graphics)) throw new Error('Réglages graphiques manquants.');
+      const graphics = {};
+      const keys = Object.keys(raw.graphics);
+      if (keys.length !== GRAPHICS_KEYS.length || keys.some(key => !GRAPHICS_KEYS.includes(key))) throw new Error('Le profil graphique contient des réglages non autorisés ou incomplets.');
+      for (const key of GRAPHICS_KEYS) {
+        const value = raw.graphics[key];
+        if (GRAPHICS_COLORS.includes(key)) {
+          if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error('Couleur graphique invalide : utilise le format #RRGGBB.');
+          graphics[key] = value.toLowerCase();
+        } else {
+          const limits = GRAPHICS_LIMITS[key];
+          if (typeof value !== 'number' || !Number.isFinite(value) || value < limits[0] || value > limits[1]) throw new Error('Valeur graphique hors limites : ' + key + '.');
+          graphics[key] = value;
+        }
+      }
+      return {format:'warworld-mod',schemaVersion:1,id:raw.id,name:raw.name.trim(),version:raw.version,author:raw.author.trim(),description:raw.description.trim(),type:'graphics-preset',graphics};
+    }
+
+    throw new Error('Type de mod non pris en charge dans cette version.');
   }
 
   function readInstalled() {
@@ -3123,13 +3161,15 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
 
   function applyActiveTheme() {
     const active = readInstalled().find(entry => entry.enabled);
-    const theme = active ? active.manifest.theme : null;
+    const manifest = active ? active.manifest : null;
+    const theme = manifest && manifest.type === 'ui-theme' ? manifest.theme : null;
     const variables = {accent:'--wwmod-accent',panel:'--wwmod-panel',text:'--wwmod-text',muted:'--wwmod-muted'};
     for (const [key, variable] of Object.entries(variables)) {
       if (theme && theme[key]) document.documentElement.style.setProperty(variable, theme[key]);
       else document.documentElement.style.removeProperty(variable);
     }
     document.body.classList.toggle('wwmod-theme-active', !!theme);
+    if (typeof window.__wwApplyGraphicsMod === 'function') window.__wwApplyGraphicsMod(manifest && manifest.type === 'graphics-preset' ? manifest : null);
   }
 
   function makeButton(label, secondary, action) {
@@ -3154,7 +3194,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       const title = document.createElement('strong');
       title.textContent = 'Aucun mod installé';
       const description = document.createElement('span');
-      description.textContent = 'La bibliothèque est vide pour le moment. Les mods disponibles seront ajoutés plus tard.';
+      description.textContent = 'Télécharge un mod dans le WARWORLD Hub puis importe son fichier .wwmod.json ici.';
       empty.append(symbol, title, description);
       list.appendChild(empty);
       return;
@@ -3165,7 +3205,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       card.className = 'wwmod-card';
       const icon = document.createElement('div');
       icon.className = 'wwmod-card-icon';
-      icon.textContent = '🧩';
+      icon.textContent = manifest.type === 'graphics-preset' ? '🎨' : '🧩';
       const main = document.createElement('div');
       main.className = 'wwmod-card-main';
       const title = document.createElement('strong');
@@ -3174,7 +3214,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       description.textContent = manifest.description || 'Aucune description.';
       const meta = document.createElement('div');
       meta.className = 'wwmod-card-meta';
-      meta.textContent = 'Par ' + manifest.author + ' · v' + manifest.version + ' · ' + (entry.enabled ? 'ACTIF' : 'INSTALLÉ');
+      meta.textContent = (manifest.type === 'graphics-preset' ? 'MOD GRAPHIQUE' : 'THÈME DU MENU') + ' · Par ' + manifest.author + ' · v' + manifest.version + ' · ' + (entry.enabled ? 'ACTIF' : 'INSTALLÉ');
       main.append(title, description, meta);
       const actions = document.createElement('div');
       actions.className = 'wwmod-card-actions';
