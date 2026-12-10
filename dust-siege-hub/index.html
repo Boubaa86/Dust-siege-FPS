@@ -537,6 +537,11 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     .wwmods-mod-card .btn:hover{filter:brightness(1.08)}
     @media(max-width:520px){.wwmods-catalog{grid-template-columns:1fr}.wwmods-mod-card p{min-height:0}}
   </style>
+  <div class="panel" style="margin:16px 0;display:grid;gap:10px">
+    <div><div class="tag">CODE D'ACHAT</div><h3 style="margin:5px 0">Tu as reçu un code DUST ?</h3><p class="note">Entre le code transmis par l'équipe après vérification de ton achat. Chaque code ne peut être utilisé qu'une seule fois.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wwmod-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="17" placeholder="DUST-XXXXXX" aria-label="Code d'achat DUST" style="flex:1;min-width:190px;padding:12px;border:1px solid #38536a;border-radius:10px;background:#0b1520;color:#f4f7fb;font:inherit"><button class="btn" id="wwmod-redeem" type="button">Valider le code</button></div>
+    <p id="wwmod-code-message" class="note" role="status" aria-live="polite"></p>
+  </div>
   <div class="wwmods-toolbar"><input id="wwmods-search" type="search" placeholder="Rechercher un mod…" aria-label="Rechercher un mod"><select id="wwmods-filter" aria-label="Filtrer les mods"><option value="all">Tous les mods (200)</option><option value="free">Gratuits (100)</option><option value="premium">Premium (100)</option><option value="Graphismes">Graphismes</option><option value="Météo">Météo</option><option value="Thèmes gratuits">Thèmes gratuits</option><option value="Thèmes premium">Thèmes premium</option></select></div><div id="wwmods-catalog" class="wwmods-catalog" aria-label="Catalogue des 200 mods WARWORLD"><div class="wwmods-loading">Chargement des 200 mods…</div></div><p id="wwmods-count" class="wwmods-count" aria-live="polite">200 mods disponibles.</p>
 <script id="wwmods-catalog-loader">(()=>{const host=document.getElementById('wwmods-catalog'),search=document.getElementById('wwmods-search'),filter=document.getElementById('wwmods-filter'),count=document.getElementById('wwmods-count');if(!host||!search||!filter||!count)return;let items=[];function render(){const q=search.value.trim().toLowerCase(),f=filter.value,shown=items.filter(x=>(f==='all'||(f==='free'&&x.free)||(f==='premium'&&!x.free)||x.category===f)&&(!q||(x.name+' '+x.description+' '+x.category).toLowerCase().includes(q)));host.replaceChildren();for(const x of shown){const c=document.createElement('article');c.className='wwmods-mod-card';const tag=document.createElement('span');tag.className='wwmods-mod-tag';tag.textContent=x.free?'GRATUIT':'PREMIUM · '+(Math.round(Number(x.price||0)*99/500)/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'});const title=document.createElement('h3');title.textContent=x.name;const d=document.createElement('p');d.textContent=x.description;const meta=document.createElement('div');meta.className='wwmods-mod-meta';meta.textContent=x.category+' · WARWORLD MOD v1';const a=document.createElement(x.free?'a':'button');a.className='btn';if(x.free){a.href=x.file;a.download=x.file.split('/').pop();a.textContent='↓ Télécharger gratuitement'}else{a.type='button';a.classList.add('wwmod-paypal-buy');a.dataset.modId=x.id;const cents=Math.round(Number(x.price||0)*99/500);a.dataset.priceCents=String(cents);a.textContent='★ Acheter avec PayPal · '+(cents/100).toLocaleString('fr-FR',{style:'currency',currency:'EUR'})}c.append(tag,title,d,meta,a);host.append(c)}count.textContent=shown.length+' / '+items.length+' mods affichés';window.warworldRefreshModButtons?.();if(!shown.length){const n=document.createElement('p');n.textContent='Aucun mod ne correspond à cette recherche.';host.append(n)}}search.addEventListener('input',render);filter.addEventListener('change',render);fetch('mods/catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(d.format!=='warworld-mod-catalog'||!Array.isArray(d.items)||d.items.length!==200)throw Error();items=d.items;render()}).catch(()=>{host.textContent='Impossible de charger le catalogue.';count.textContent='Catalogue indisponible'})})();</script>
   <div class="wwmods-columns">
@@ -556,6 +561,10 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
         <li>Importe le SVG, puis active le mod : sa texture est conservée sur cet appareil.</li>
       </ol>
     </article>
+  </div>
+  <div class="panel" style="margin:12px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+    <div><div class="tag">SOUTENIR WARWORLD</div><strong>Le Hub et le jeu continuent grâce à la communauté.</strong><p class="note">Un don est facultatif et séparé de l'achat des mods.</p></div>
+    <a class="btn" href="https://www.paypal.com/paypalme/Eban2317/3.49EUR" target="_blank" rel="noopener noreferrer">❤ Faire un don via PayPal</a>
   </div>
   <div class="wwmods-bottom">
     <div><strong>200 mods au catalogue · 100 gratuits · 100 premium.</strong><p>Les thèmes changent l’interface ; les cinq packs SVG modifient aussi le rendu du terrain.</p></div>
@@ -845,6 +854,22 @@ async function refreshWorkshopModButtons(){
   });
  }catch(error){buttons.forEach(b=>{b.disabled=true;b.textContent='Connexion requise';});}
 }
+async function redeemWarworldModCode(){
+ const input=$('wwmod-code'),button=$('wwmod-redeem'),message=$('wwmod-code-message');
+ if(!currentUser){message.textContent='Connecte-toi à ton compte WARWORLD avant de valider un code.';return;}
+ const code=String(input.value||'').toUpperCase().replace(/\\s+/g,'').trim();
+ if(!/^DUST-[A-Z0-9]{6,12}$/.test(code)){message.textContent='Format attendu : DUST-XXXXXX.';return;}
+ button.disabled=true;button.textContent='Vérification…';message.textContent='';
+ try{
+  const result=await shopFetch('/api/mods/redeem-code',{method:'POST',body:JSON.stringify({code})});
+  message.textContent='Code accepté ! '+(result.name||'Le mod')+' est maintenant dans ta collection.';
+  input.value='';
+  await refreshWorkshopModButtons();
+ }catch(error){message.textContent=error.message||'Code refusé.';}
+ finally{button.disabled=false;button.textContent='Valider le code';}
+}
+$('wwmod-redeem')?.addEventListener('click',redeemWarworldModCode);
+$('wwmod-code')?.addEventListener('keydown',event=>{if(event.key==='Enter')redeemWarworldModCode();});
 window.warworldRefreshModButtons=refreshWorkshopModButtons;
 document.addEventListener('click',event=>{
  const button=event.target.closest('.wwmod-paypal-buy');
