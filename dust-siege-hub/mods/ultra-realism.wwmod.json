@@ -1,0 +1,23 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ultra-realism",
+  "name": "Ultra Realism",
+  "description": "Ambiance plus nette et chaude, lumière équilibrée et brouillard atmosphérique ajusté.",
+  "graphics": {
+    "exposure": 1.18,
+    "saturation": 1.1,
+    "contrast": 1.06,
+    "brightness": 1.02,
+    "fogColor": "#b9a58b",
+    "fogDensity": 0.0065,
+    "sunColor": "#ffddb6",
+    "sunIntensity": 2.55,
+    "hemisphereSky": "#fff0d6",
+    "hemisphereGround": "#454035",
+    "hemisphereIntensity": 0.52
+  },
+  "version": "1.0.0",
+  "author": "WARWORLD",
+  "type": "graphics-preset"
+}
