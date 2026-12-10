@@ -1,0 +1,13 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-night-operations",
+  "name": "Night Operations",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Ambiance nocturne et contraste renforcé.",
+  "type": "graphics-preset",
+  "graphics": {
+    "profile": "night-operations"
+  }
+}

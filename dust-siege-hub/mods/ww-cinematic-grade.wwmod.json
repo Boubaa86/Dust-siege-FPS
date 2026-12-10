@@ -1,0 +1,13 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-cinematic-grade",
+  "name": "Cinematic Graphics",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Étalonnage cinématique, couleurs plus profondes et atmosphère de film.",
+  "type": "graphics-preset",
+  "graphics": {
+    "profile": "cinematic-grade"
+  }
+}

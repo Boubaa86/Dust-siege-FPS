@@ -550,7 +550,7 @@ function pkUp(dt){for(let i=pk.length-1;i>=0;i--){const q=pk[i];q.m.rotation.y+=
 if(Math.hypot(q.m.position.x-pos.x,q.m.position.z-pos.z)<1.6){if(q.k==2)gainAtt(q.r);else if(q.k)hp=Math.min(100,hp+40);else{gn=Math.min(5,gn+1);am[0]=window.dsMagazineMax?window.dsMagazineMax(0):30;am[1]=window.dsMagazineMax?window.dsMagazineMax(1):6;am[2]=window.dsMagazineMax?window.dsMagazineMax(2):5;ammo=window.dsMagazineMax?window.dsMagazineMax(wi):W[wi].mag}snd(.2,.1,4000);scene.remove(q.m);pk.splice(i,1);hud()}}}
 const RA=new Float32Array(12000);for(let i=0;i<2000;i++){const x=(R()-.5)*50,y=R()*30,z=(R()-.5)*50;RA.set([x,y,z,x,y+.7,z],i*6)}
 const rn=new T.LineSegments(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(RA,3)),new T.LineBasicMaterial({color:0xb8c4d0,transparent:true,opacity:.4}));rn.frustumCulled=false;rn.visible=false;scene.add(rn);let fl2=0;
-function rainUp(dt){rn.visible=wave>=3&&playing;const tg=(wave>=3?1.3:2.4)*(night?.35:1);if(rn.visible&&fl2<=0&&R()<dt*.06){fl2=.3;snd(.7,1.2,250,1)}
+let wwForceRainMod=false;function rainUp(dt){rn.visible=playing&&(wwForceRainMod||wave>=3);const tg=(wave>=3?1.3:2.4)*(night?.35:1);if(rn.visible&&fl2<=0&&R()<dt*.06){fl2=.3;snd(.7,1.2,250,1)}
 if(fl2>0){fl2-=dt;sun.intensity=fl2>.15?7:2}else sun.intensity+=(tg-sun.intensity)*Math.min(dt,.1);
 if(!rn.visible)return;const a=rn.geometry.attributes.position,A=a.array;for(let i=0;i<2000;i++){let y=A[i*6+1]-26*dt;if(y<0)y+=30;A[i*6+1]=y;A[i*6+4]=y+.7}a.needsUpdate=true;rn.position.set(pos.x,0,pos.z)}
 let lowS=0;function say(t){t=tr(t);const r=$('rad');r.textContent='📻 '+t;r.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>r.style.opacity=0,2800);try{if(!vc)return;const u=new SpeechSynthesisUtterance(t);u.lang=LANG=='en'?'en-US':'fr-FR';u.rate=1.1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -645,6 +645,47 @@ room.on('hit',m=>{const d=m.data;if(d&&d.to===myPeer&&mode=='pvp'&&playing){last
 room.on('dead',m=>{const d=m.data;if(d&&d.by===myPeer&&mode=='pvp'){kills++;score+=200;cash+=dsReward(50);kf('DUEL +200');hud()}});room.on('msg',m=>{const d=m.data;if(d&&MSGS[d.i])say('Équipier : '+MSGS[d.i])});
 setInterval(()=>{if(playing&&room)room.presence({x:+pos.x.toFixed(1),z:+pos.z.toFixed(1),ya:+yaw.toFixed(2),k:kills,d:deaths}).catch(()=>{})},120)}catch(e){room=null;say('Multijoueur indisponible, partie solo.')}}
 let night=false,env0=null;function setNight(i){night=!!i;sky.material.uniforms.uN.value=i?1:0;sun.color.set(i?0x7090d0:0xffb070);scene.fog.color.set(i?0x0a1020:(MAPS[mapI]?.fog??0xd9a07a));scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=i?.15:.45});if(i){env0=scene.environment;scene.environment=null}else if(env0)scene.environment=env0;fls.intensity=i?9:0}
+let wwGraphicsBaseline=null;
+function wwRestoreGraphicsBaseline(keepBaseline){
+ const b=wwGraphicsBaseline;if(!b)return;
+ if(night!==b.night)setNight(b.night);
+ scene.fog.color.copy(b.fogColor);scene.fog.density=b.fogDensity;
+ sun.color.copy(b.sunColor);sun.intensity=b.sunIntensity;sun.castShadow=b.sunCastShadow;
+ ren.shadowMap.enabled=b.shadowEnabled;ren.toneMappingExposure=b.exposure;
+ ren.domElement.style.filter=b.canvasFilter;
+ scene.environment=b.environment;sky.material.uniforms.uN.value=b.night?1:0;fls.intensity=b.flashlightIntensity;
+ for(const entry of b.hemisphereLights)entry.light.intensity=entry.intensity;
+ wwForceRainMod=false;
+ if(!keepBaseline)wwGraphicsBaseline=null;
+}
+window.dsApplyGraphicsMod=function(manifest){
+ const profiles=['ultra-realism','cinematic-grade','dynamic-weather','night-operations','golden-hour'];
+ const profile=manifest&&manifest.type==='graphics-preset'&&manifest.graphics&&manifest.graphics.profile;
+ if(!profiles.includes(profile)){wwRestoreGraphicsBaseline(false);return;}
+ if(!wwGraphicsBaseline){
+  const hemisphereLights=[];scene.traverse(o=>{if(o.isHemisphereLight)hemisphereLights.push({light:o,intensity:o.intensity})});
+  wwGraphicsBaseline={night,fogColor:scene.fog.color.clone(),fogDensity:scene.fog.density,sunColor:sun.color.clone(),sunIntensity:sun.intensity,sunCastShadow:sun.castShadow,shadowEnabled:ren.shadowMap.enabled,exposure:ren.toneMappingExposure,canvasFilter:ren.domElement.style.filter||'',environment:scene.environment,flashlightIntensity:fls.intensity,hemisphereLights};
+ }else wwRestoreGraphicsBaseline(true);
+ wwForceRainMod=false;
+ switch(profile){
+  case 'ultra-realism':
+   ren.toneMappingExposure=1.18;scene.fog.density=.0065;
+   ren.domElement.style.filter='saturate(1.13) contrast(1.08)';
+   sun.intensity=Math.max(sun.intensity,2.2);if(!wwMobile)ren.shadowMap.enabled=true;break;
+  case 'cinematic-grade':
+   ren.toneMappingExposure=1.08;scene.fog.density=.0072;scene.fog.color.setHex(0x7e8f91);
+   ren.domElement.style.filter='saturate(1.18) contrast(1.13)';if(!wwMobile)ren.shadowMap.enabled=true;break;
+  case 'dynamic-weather':
+   ren.toneMappingExposure=1.02;scene.fog.density=.012;scene.fog.color.setHex(0x71899a);
+   ren.domElement.style.filter='saturate(.90) contrast(1.06)';wwForceRainMod=true;break;
+  case 'night-operations':
+   setNight(true);ren.toneMappingExposure=.96;scene.fog.density=.010;
+   ren.domElement.style.filter='saturate(.84) contrast(1.16)';break;
+  case 'golden-hour':
+   ren.toneMappingExposure=1.16;scene.fog.density=.006;scene.fog.color.setHex(0xc79a6f);
+   sun.color.setHex(0xffc18a);sun.intensity=2.8;ren.domElement.style.filter='saturate(1.22) contrast(1.05)';break;
+ }
+};
 function syncVegetationVisibility(){const currentMap=MAPS[mapI];const visible=!!(currentMap&&currentMap.gr)&&!lowQ;for(const mesh of grassPatches)mesh.visible=visible;flowerStem.visible=visible;flowerPetals.visible=visible}
 let dsBasePixelRatio=Math.min(devicePixelRatio||1,wwMobile?1:1.5),dsDynamicScale=1,dsAppliedPixelRatio=0,dsDynamicWindow=0,dsDynamicFrameSum=0,dsDynamicFrameCount=0,dsDynamicStable=0;function dsApplyDynamicResolution(){const ratio=Math.max(.72,dsBasePixelRatio*dsDynamicScale);if(Math.abs(ratio-dsAppliedPixelRatio)>.014){ren.setPixelRatio(ratio);ren.setSize(innerWidth,innerHeight);dsAppliedPixelRatio=ratio}}function quality(v){const auto=v=='auto';let low=v=='lo'||(auto&&((navigator.deviceMemory&&navigator.deviceMemory<=4)||(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)));dsBasePixelRatio=low?.9:Math.min(devicePixelRatio||1,wwMobile?1:1.5);dsDynamicScale=1;dsDynamicWindow=0;dsDynamicFrameSum=0;dsDynamicFrameCount=0;dsDynamicStable=0;dsAppliedPixelRatio=0;dsApplyDynamicResolution();if(comp){comp.setPixelRatio(ren.getPixelRatio());comp.setSize(innerWidth,innerHeight);if(comp.passes[1])comp.passes[1].enabled=!low}sun.castShadow=!wwMobile&&!low;lowQ=low;syncVegetationVisibility()}
 let paused=false;
@@ -3022,11 +3063,11 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       <div><div class="wwmod-kicker">WARWORLD / WORKSHOP</div><h2 id="wwModsTitle">GESTIONNAIRE DE MODS</h2></div>
       <button class="wwmod-close" id="wwModsClose" type="button" aria-label="Fermer">×</button>
     </div>
-    <p class="wwmod-intro">Importe un fichier de mod WARWORLD, vérifie ses informations puis active-le. Les mods installés sont conservés sur cet appareil et dans ce navigateur.</p>
+    <p class="wwmod-intro">Installe des thèmes de menu ou des packs graphiques validés, puis active-les. Les choix sont conservés sur cet appareil.</p>
     <div class="wwmod-toolbar">
       <button class="wwmod-btn" id="wwModsImport" type="button">＋ IMPORTER UN FICHIER</button>
       <input id="wwModsFile" type="file" accept=".wwmod.json,.json,application/json" hidden>
-      <span class="wwmod-format">Format : .wwmod.json · maximum 64 Ko</span>
+      <span class="wwmod-format">Format : .wwmod.json · 64 Ko max · thèmes et graphismes</span>
     </div>
     <div class="wwmod-drop" id="wwModsDrop" tabindex="0"><strong>Dépose ton fichier ici</strong>ou utilise le bouton d’importation ci-dessus.</div>
     <div class="wwmod-status" id="wwModsStatus" role="status" aria-live="polite">Prêt. Aucun mod installé.</div>
@@ -3041,8 +3082,17 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
   const STORAGE_KEY = 'warworld_mods_v1';
   const MAX_FILE_BYTES = 65536;
   const MAX_INSTALLED = 20;
-  const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme'];
+  const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme','graphics'];
   const ALLOWED_THEME_KEYS = ['accent','panel','text','muted'];
+  const ALLOWED_GRAPHIC_PROFILES = ['ultra-realism','cinematic-grade','dynamic-weather','night-operations','golden-hour'];
+  const GRAPHICS_SEED_KEY = 'warworld_graphics_seed_v1';
+  const BUILTIN_GRAPHICS_MODS = [
+    {format:'warworld-mod',schemaVersion:1,id:'ww-ultra-realism',name:'Ultra Realism Pack',version:'1.0.0',author:'WARWORLD Studio',description:'Lumière équilibrée, brouillard léger et contraste renforcé. Ombres réservées aux PC.',type:'graphics-preset',graphics:{profile:'ultra-realism'}},
+    {format:'warworld-mod',schemaVersion:1,id:'ww-cinematic-grade',name:'Cinematic Graphics',version:'1.0.0',author:'WARWORLD Studio',description:'Étalonnage cinématique, couleurs plus profondes et atmosphère de film.',type:'graphics-preset',graphics:{profile:'cinematic-grade'}},
+    {format:'warworld-mod',schemaVersion:1,id:'ww-dynamic-weather',name:'Dynamic Weather',version:'1.0.0',author:'WARWORLD Studio',description:'Active la pluie 3D et une brume froide pendant les parties.',type:'graphics-preset',graphics:{profile:'dynamic-weather'}},
+    {format:'warworld-mod',schemaVersion:1,id:'ww-night-operations',name:'Night Operations',version:'1.0.0',author:'WARWORLD Studio',description:'Ambiance nocturne et contraste renforcé.',type:'graphics-preset',graphics:{profile:'night-operations'}},
+    {format:'warworld-mod',schemaVersion:1,id:'ww-golden-hour',name:'Golden Hour',version:'1.0.0',author:'WARWORLD Studio',description:'Lumière chaude de fin de journée et couleurs dorées.',type:'graphics-preset',graphics:{profile:'golden-hour'}}
+  ];
   const panel = document.getElementById('wwModsPanel');
   const menuButton = document.getElementById('wwModsOpen');
   const closeButton = document.getElementById('wwModsClose');
@@ -3066,32 +3116,30 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('Le fichier ne contient pas un manifeste WARWORLD valide.');
     if (Object.keys(raw).some(key => !ALLOWED_ROOT_KEYS.includes(key))) throw new Error('Le manifeste contient un champ non autorisé.');
     if (raw.format !== 'warworld-mod' || raw.schemaVersion !== 1) throw new Error('Format non reconnu. Utilise WARWORLD Mod v1.');
-    if (raw.type !== 'ui-theme') throw new Error('Type de mod non pris en charge dans cette version.');
+    if (!['ui-theme','graphics-preset'].includes(raw.type)) throw new Error('Type de mod non pris en charge dans cette version.');
     if (typeof raw.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{2,47}$/.test(raw.id)) throw new Error('Identifiant de mod invalide.');
     if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 48) throw new Error('Nom de mod invalide (48 caractères maximum).');
     if (typeof raw.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(raw.version)) throw new Error('Version invalide. Exemple attendu : 1.0.0.');
     if (typeof raw.author !== 'string' || !raw.author.trim() || raw.author.length > 40) throw new Error('Auteur invalide.');
     if (typeof raw.description !== 'string' || raw.description.length > 240) throw new Error('Description invalide (240 caractères maximum).');
-    if (!raw.theme || typeof raw.theme !== 'object' || Array.isArray(raw.theme)) throw new Error('Palette de thème manquante.');
-    const theme = {};
-    const keys = Object.keys(raw.theme);
-    if (!keys.length || keys.some(key => !ALLOWED_THEME_KEYS.includes(key))) throw new Error('La palette contient une couleur non autorisée.');
-    for (const key of keys) {
-      const value = raw.theme[key];
-      if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error('Couleur invalide : utilise le format #RRGGBB.');
-      theme[key] = value.toLowerCase();
+    if (raw.type === 'ui-theme') {
+      if (Object.prototype.hasOwnProperty.call(raw,'graphics')) throw new Error('Un thème ne peut pas contenir de réglages graphiques.');
+      if (!raw.theme || typeof raw.theme !== 'object' || Array.isArray(raw.theme)) throw new Error('Palette de thème manquante.');
+      const theme = {};
+      const keys = Object.keys(raw.theme);
+      if (!keys.length || keys.some(key => !ALLOWED_THEME_KEYS.includes(key))) throw new Error('La palette contient une couleur non autorisée.');
+      for (const key of keys) {
+        const value = raw.theme[key];
+        if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) throw new Error('Couleur invalide : utilise le format #RRGGBB.');
+        theme[key] = value.toLowerCase();
+      }
+      return {format:'warworld-mod',schemaVersion:1,id:raw.id,name:raw.name.trim(),version:raw.version,author:raw.author.trim(),description:raw.description.trim(),type:'ui-theme',theme};
     }
-    return {
-      format: 'warworld-mod',
-      schemaVersion: 1,
-      id: raw.id,
-      name: raw.name.trim(),
-      version: raw.version,
-      author: raw.author.trim(),
-      description: raw.description.trim(),
-      type: 'ui-theme',
-      theme
-    };
+    if (Object.prototype.hasOwnProperty.call(raw,'theme')) throw new Error('Un mod graphique ne peut pas contenir de thème de menu.');
+    if (!raw.graphics || typeof raw.graphics !== 'object' || Array.isArray(raw.graphics)) throw new Error('Réglages graphiques manquants.');
+    const graphicKeys = Object.keys(raw.graphics);
+    if (graphicKeys.length !== 1 || graphicKeys[0] !== 'profile' || !ALLOWED_GRAPHIC_PROFILES.includes(raw.graphics.profile)) throw new Error('Profil graphique inconnu ou non autorisé.');
+    return {format:'warworld-mod',schemaVersion:1,id:raw.id,name:raw.name.trim(),version:raw.version,author:raw.author.trim(),description:raw.description.trim(),type:'graphics-preset',graphics:{profile:raw.graphics.profile}};
   }
 
   function readInstalled() {
@@ -3119,6 +3167,25 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       setStatus('Stockage indisponible ou plein. Libère de la place puis réessaie.', true);
       return false;
     }
+  }
+
+  function seedGraphicsMods() {
+    let alreadySeeded=false;
+    try { alreadySeeded=localStorage.getItem(GRAPHICS_SEED_KEY)==='1'; } catch (_) { return; }
+    if(alreadySeeded)return;
+    const mods=readInstalled();let changed=false;
+    for(const manifest of BUILTIN_GRAPHICS_MODS){
+      if(mods.some(entry=>entry.manifest.id===manifest.id))continue;
+      if(mods.length>=MAX_INSTALLED)break;
+      mods.push({manifest,enabled:false,installedAt:Date.now()});changed=true;
+    }
+    if(!changed){try{localStorage.setItem(GRAPHICS_SEED_KEY,'1')}catch(_){}}
+    else if(writeInstalled(mods)){try{localStorage.setItem(GRAPHICS_SEED_KEY,'1')}catch(_){}}
+  }
+
+  function applyActiveGraphics(){
+    const active=readInstalled().find(entry=>entry.enabled&&entry.manifest.type==='graphics-preset');
+    if(typeof window.dsApplyGraphicsMod==='function')window.dsApplyGraphicsMod(active?active.manifest:null);
   }
 
   function applyActiveTheme() {
@@ -3165,7 +3232,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       card.className = 'wwmod-card';
       const icon = document.createElement('div');
       icon.className = 'wwmod-card-icon';
-      icon.textContent = '🧩';
+      icon.textContent = manifest.type === 'graphics-preset' ? '🎨' : '🧩';
       const main = document.createElement('div');
       main.className = 'wwmod-card-main';
       const title = document.createElement('strong');
@@ -3174,7 +3241,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       description.textContent = manifest.description || 'Aucune description.';
       const meta = document.createElement('div');
       meta.className = 'wwmod-card-meta';
-      meta.textContent = 'Par ' + manifest.author + ' · v' + manifest.version + ' · ' + (entry.enabled ? 'ACTIF' : 'INSTALLÉ');
+      meta.textContent = (manifest.type === 'graphics-preset' ? 'MOD GRAPHIQUE' : 'THÈME MENU') + ' · Par ' + manifest.author + ' · v' + manifest.version + ' · ' + (entry.enabled ? 'ACTIF' : 'INSTALLÉ');
       main.append(title, description, meta);
       const actions = document.createElement('div');
       actions.className = 'wwmod-card-actions';
@@ -3189,6 +3256,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
 
   function refresh() {
     applyActiveTheme();
+    applyActiveGraphics();
     render();
   }
 
@@ -3197,7 +3265,9 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     const target = mods.find(entry => entry.manifest.id === id);
     if (!target) return;
     const activate = !target.enabled;
-    for (const entry of mods) entry.enabled = activate && entry.manifest.id === id;
+    for (const entry of mods) {
+      if (entry.manifest.type === target.manifest.type) entry.enabled = activate && entry.manifest.id === id;
+    }
     if (writeInstalled(mods)) {
       refresh();
       setStatus(activate ? 'Mod activé : ' + target.manifest.name : 'Mod désactivé : ' + target.manifest.name);
@@ -3284,6 +3354,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
   panel.addEventListener('keydown', event => {
     if (event.key === 'Escape') {event.preventDefault();closePanel();}
   });
+  seedGraphicsMods();
   refresh();
 })();
 </script>

@@ -1,0 +1,13 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-golden-hour",
+  "name": "Golden Hour",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Lumière chaude de fin de journée et couleurs dorées.",
+  "type": "graphics-preset",
+  "graphics": {
+    "profile": "golden-hour"
+  }
+}
