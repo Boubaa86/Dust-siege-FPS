@@ -1,0 +1,23 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "desert-heat",
+  "name": "Desert Heat",
+  "description": "Lumière dorée, couleurs chaudes et voile atmosphérique pour les cartes désertiques.",
+  "graphics": {
+    "exposure": 1.17,
+    "saturation": 1.12,
+    "contrast": 1.02,
+    "brightness": 1.03,
+    "fogColor": "#d6aa73",
+    "fogDensity": 0.012,
+    "sunColor": "#ffd09b",
+    "sunIntensity": 2.6,
+    "hemisphereSky": "#ffdfb1",
+    "hemisphereGround": "#55402a",
+    "hemisphereIntensity": 0.5
+  },
+  "version": "1.0.0",
+  "author": "WARWORLD",
+  "type": "graphics-preset"
+}
