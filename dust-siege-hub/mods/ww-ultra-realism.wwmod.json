@@ -1,0 +1,13 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-ultra-realism",
+  "name": "Ultra Realism Pack",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Lumière équilibrée, brouillard léger et contraste renforcé. Ombres réservées aux PC.",
+  "type": "graphics-preset",
+  "graphics": {
+    "profile": "ultra-realism"
+  }
+}
