@@ -3091,7 +3091,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     if (raw.format !== 'warworld-mod' || raw.schemaVersion !== 1) throw new Error('Format non reconnu. Utilise WARWORLD Mod v1.');
     if (typeof raw.id !== 'string' || !/^[a-z0-9][a-z0-9._-]{2,47}$/.test(raw.id)) throw new Error('Identifiant de mod invalide.');
     if (typeof raw.name !== 'string' || !raw.name.trim() || raw.name.length > 48) throw new Error('Nom de mod invalide (48 caractères maximum).');
-    if (typeof raw.version !== 'string' || !/^\\d+\\.\\d+\\.\\d+$/.test(raw.version)) throw new Error('Version invalide. Exemple attendu : 1.0.0.');
+    if (typeof raw.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(raw.version)) throw new Error('Version invalide. Exemple attendu : 1.0.0.');
     if (typeof raw.author !== 'string' || !raw.author.trim() || raw.author.length > 40) throw new Error('Auteur invalide.');
     if (typeof raw.description !== 'string' || raw.description.length > 240) throw new Error('Description invalide (240 caractères maximum).');
 
