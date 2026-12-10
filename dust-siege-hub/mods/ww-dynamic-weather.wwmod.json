@@ -1,0 +1,13 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-dynamic-weather",
+  "name": "Dynamic Weather",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Active la pluie 3D et une brume froide pendant les parties.",
+  "type": "graphics-preset",
+  "graphics": {
+    "profile": "dynamic-weather"
+  }
+}
