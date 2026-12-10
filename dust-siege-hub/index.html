@@ -149,6 +149,45 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
 @media(prefers-reduced-motion:reduce){.hero h1,.hero-art:before,.hero-art:after{animation:none!important}.card,.btn{transition:none!important}}
 </style>
 
+
+<style id="ww-mods-hub-style">
+.wwmods-page{padding:26px 0 36px}
+.wwmods-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(190px,.65fr);gap:22px;align-items:center;overflow:hidden;padding:clamp(22px,4vw,38px);border:1px solid #e3a34c66;border-radius:22px;background:radial-gradient(520px 260px at 90% 0%,#ffb45422,transparent 70%),linear-gradient(135deg,#1b2b3b,#101720 72%);box-shadow:0 20px 55px #0006}
+.wwmods-kicker{color:#ffb454;font-size:11px;font-weight:1000;letter-spacing:.18em;text-transform:uppercase}
+.wwmods-hero h2{margin:10px 0 12px;font-size:clamp(32px,5vw,54px);line-height:1;letter-spacing:-.055em;color:#fff}
+.wwmods-hero p{max-width:620px;margin:0;color:#aebdcb}
+.wwmods-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.wwmods-pills span{padding:7px 10px;border:1px solid #ffffff20;border-radius:99px;background:#08121dcc;color:#dce7f1;font-size:11px;font-weight:800}
+.wwmods-pills b{color:#63dfa6}
+.wwmods-emblem{position:relative;display:flex;min-height:180px;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:1px solid #ffbd6255;border-radius:19px;background:radial-gradient(circle at 50% 45%,#ffad4b27,transparent 58%),linear-gradient(145deg,#26394b,#0c131d);color:#ffb454}
+.wwmods-emblem:before,.wwmods-emblem:after{content:"";position:absolute;width:185px;height:185px;border:1px solid #ffbd6233;border-radius:50%}
+.wwmods-emblem:after{width:135px;height:135px}
+.wwmods-emblem strong{z-index:1;font-size:72px;line-height:1;font-weight:1000;letter-spacing:-.09em;text-shadow:0 10px 30px #000}
+.wwmods-emblem small{z-index:1;margin-top:8px;color:#c5d0dc;font-size:10px;letter-spacing:.2em;font-weight:900}
+.wwmods-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.wwmods-stat{padding:14px 16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#172433,#101720)}
+.wwmods-stat strong{display:block;color:#ffb454;font-size:26px;line-height:1.1}
+.wwmods-stat span{display:block;margin-top:5px;color:#99aabd;font-size:10px;font-weight:900;letter-spacing:.1em}
+.wwmods-empty{display:flex;align-items:center;gap:18px;padding:clamp(18px,3vw,26px);border:1px dashed #64758a;border-radius:18px;background:linear-gradient(115deg,#182533,#101720);box-shadow:0 12px 32px #0003}
+.wwmods-empty-icon{display:grid;place-items:center;flex:0 0 72px;width:72px;height:72px;border:1px solid #ffb45455;border-radius:18px;background:#ffb45412;color:#ffb454;font-size:34px}
+.wwmods-empty-copy{min-width:0;flex:1}
+.wwmods-empty-copy h3{margin:5px 0 7px;font-size:clamp(21px,3vw,28px);line-height:1.12;letter-spacing:-.03em}
+.wwmods-empty-copy p{margin:0;color:var(--muted);font-size:14px}
+.wwmods-empty-status{align-self:flex-start;padding:7px 9px;border:1px solid #53677d;border-radius:99px;color:#cfdae5;font-size:10px;font-weight:900;letter-spacing:.08em;white-space:nowrap}
+.wwmods-columns{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}
+.wwmods-info{padding:20px}
+.wwmods-info>small{color:#ffb454;font-size:10px;font-weight:1000;letter-spacing:.16em}
+.wwmods-info h3{margin:7px 0 8px;font-size:20px}
+.wwmods-info p{margin:7px 0;color:var(--muted);font-size:13px}
+.wwmods-steps{display:grid;gap:9px;margin:12px 0 0;padding:0;list-style:none;counter-reset:wwmods}
+.wwmods-steps li{position:relative;min-height:32px;padding:2px 0 2px 39px;color:#c6d2de;font-size:13px;counter-increment:wwmods}
+.wwmods-steps li:before{content:counter(wwmods,decimal-leading-zero);position:absolute;left:0;top:0;display:grid;place-items:center;width:28px;height:28px;border:1px solid #ffb45455;border-radius:8px;color:#ffb454;font-size:10px;font-weight:900}
+.wwmods-bottom{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-top:14px;padding:16px 18px;border:1px solid #2b4359;border-radius:14px;background:#0c141e}
+.wwmods-bottom strong{display:block;font-size:14px}
+.wwmods-bottom p{margin:3px 0 0;color:var(--muted);font-size:12px}
+@media(max-width:680px){.wwmods-hero{grid-template-columns:1fr}.wwmods-emblem{min-height:105px}.wwmods-emblem strong{font-size:48px}.wwmods-stats{grid-template-columns:1fr}.wwmods-empty{align-items:flex-start;flex-wrap:wrap}.wwmods-empty-icon{flex-basis:54px;width:54px;height:54px;font-size:27px}.wwmods-empty-status{margin-left:72px}.wwmods-columns{grid-template-columns:1fr}}
+</style>
+
 </head>
 <body>
 <header class="wrap hub-header">
@@ -169,6 +208,7 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     <a href="#boutique"><span>▣</span> Boutique <small>Articles et collection</small></a>
     <a href="#credits-euros"><span>€</span> Crédits € <small>Packs disponibles bientôt</small></a>
     <a href="#atelier"><span>⚙</span> Atelier <small>Personnalisation des armes</small></a>
+    <a href="#mods"><span>🧩</span> Mods <small>Bibliothèque et téléchargements</small></a>
     <a href="#communaute"><span>♧</span> Communauté <small>Actualités et activités</small></a>
     <a href="#idees"><span>✦</span> Idées & sondages <small>Propositions des joueurs</small></a>
     <a href="#tournois"><span>♜</span> Tournois <small>Événements et défis</small></a>
@@ -468,6 +508,55 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
 </section>
 <section id="aide" class="hub-page"><h2>Centre d'aide</h2><p class="lead">Une question ou un bug ? Envoie un message à l'équipe WARWORLD.</p><div class="split"><div class="panel"><h3>Contacter l'équipe</h3><form class="form" id="help"><label>Pseudo *<input name="pseudo" required maxlength="30" placeholder="Ton pseudo"></label><label>E-mail (facultatif)<input name="email" type="email" maxlength="120" placeholder="Pour recevoir une réponse"></label><label>Message *<textarea name="message" required maxlength="3000" placeholder="Décris ta question ou ton problème…"></textarea></label><input name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px"><button class="btn" type="submit" id="send">Envoyer</button><div id="msg" role="status" aria-live="polite"></div></form><p class="note">Ne communique jamais ton mot de passe, ton adresse personnelle ou tes codes de connexion.</p></div><div class="panel"><h3>Liens utiles</h3><p class="muted">Le Hub est séparé du portail actuel. Tu peux toujours utiliser les deux.</p><p><a class="tag" href="https://dust-siege-control.onrender.com/">Centre de jeux / Portail ↗</a></p><p><a class="tag" href="https://dust-siege-game-v9.onrender.com">Lancer WARWORLD ↗</a></p><p><a class="tag" href="https://dust-siege-control.onrender.com/admin.html">Console d'administration ↗</a></p></div></div></section>
 <section id="liens" class="hub-page"><h2>Accès rapides</h2><div class="grid"><a class="card" href="https://dust-siege-game-v9.onrender.com"><div class="ico">🎮</div><h3>Le jeu</h3><p>Ouvrir WARWORLD.</p></a><a class="card" href="https://dust-siege-control.onrender.com"><div class="ico">🌐</div><h3>Centre de jeux</h3><p>Actualités, guide et informations.</p></a><a class="card" href="https://dust-siege-control.onrender.com/admin.html"><div class="ico">⚙️</div><h3>Administration</h3><p>Accéder à la console existante.</p></a></div></section>
+
+<section id="mods" class="hub-page wwmods-page">
+  <div class="wwmods-hero">
+    <div>
+      <div class="wwmods-kicker">WARWORLD WORKSHOP · BIBLIOTHÈQUE OFFICIELLE</div>
+      <h2>TES MODS.<br>TON WARWORLD.</h2>
+      <p>Découvre les prochaines personnalisations créées pour WARWORLD. Les fichiers publiés ici seront vérifiés avant d’être proposés au téléchargement.</p>
+      <div class="wwmods-pills"><span><b>●</b> Catalogue officiel</span><span>Format WARWORLD v1</span><span>Installation dans le jeu</span></div>
+    </div>
+    <div class="wwmods-emblem" aria-hidden="true"><strong>WW</strong><small>MODS / WORKSHOP</small></div>
+  </div>
+  <div class="wwmods-stats" aria-label="État de la bibliothèque">
+    <div class="wwmods-stat"><strong>00</strong><span>MODS DISPONIBLES</span></div>
+    <div class="wwmods-stat"><strong>01</strong><span>FORMAT D’IMPORT</span></div>
+    <div class="wwmods-stat"><strong>0</strong><span>TÉLÉCHARGEMENT PUBLIÉ</span></div>
+  </div>
+  <div class="wwmods-empty">
+    <div class="wwmods-empty-icon" aria-hidden="true">🧩</div>
+    <div class="wwmods-empty-copy">
+      <div class="wwmods-kicker">EMPLACEMENT RÉSERVÉ · 00 MOD</div>
+      <h3>La bibliothèque est prête. Les premiers mods arriveront plus tard.</h3>
+      <p>Aucun mod n’est publié pour le moment : aucun faux téléchargement ni fichier de démonstration n’a été ajouté.</p>
+    </div>
+    <span class="wwmods-empty-status">EN PRÉPARATION</span>
+  </div>
+  <div class="wwmods-columns">
+    <article class="panel wwmods-info">
+      <small>01 / FORMAT OFFICIEL</small>
+      <h3>Des fichiers contrôlés</h3>
+      <p>Le premier importateur du jeu reconnaît les fichiers <strong>.wwmod.json</strong> au format WARWORLD Mod v1.</p>
+      <p>Pour cette première version, seuls les mods de thème visuel déclaratifs sont acceptés. Les fichiers importés ne peuvent pas exécuter de JavaScript ni charger de scripts externes.</p>
+      <p class="note">Les autres catégories de mods pourront être ajoutées plus tard avec leurs propres règles de validation.</p>
+    </article>
+    <article class="panel wwmods-info">
+      <small>02 / INSTALLATION DANS LE JEU</small>
+      <h3>Trois étapes simples</h3>
+      <ol class="wwmods-steps">
+        <li>Télécharge un fichier mod publié dans cette bibliothèque.</li>
+        <li>Ouvre WARWORLD puis le bouton « MODS & IMPORTER » du menu principal.</li>
+        <li>Choisis le fichier, puis active le mod depuis le gestionnaire.</li>
+      </ol>
+    </article>
+  </div>
+  <div class="wwmods-bottom">
+    <div><strong>La bibliothèque ne contient encore aucun téléchargement.</strong><p>Le gestionnaire intégré au jeu est déjà prévu pour recevoir les premiers fichiers validés.</p></div>
+    <a class="btn" href="https://dust-siege-game-v9.onrender.com" target="_blank" rel="noopener noreferrer">▶ OUVRIR WARWORLD</a>
+  </div>
+</section>
+
 </main>
 <!-- Accès rapide mobile : le jeu reste accessible depuis toutes les rubriques -->
 <nav id="mobile-play-bar" class="mobile-play-bar" aria-label="Actions rapides WARWORLD">
@@ -1165,7 +1254,7 @@ refreshCommunity();
 (()=>{
  const pages=[...document.querySelectorAll('main > section.hub-page')];
  const links=[...document.querySelectorAll('.drawer-nav a[href^="#"]')];
- const titles={accueil:'ACCUEIL WARWORLD',joueurs:'ESPACE JOUEURS',compte:'COMPTE WARWORLD',boutique:'BOUTIQUE WARWORLD','credits-euros':'CRÉDITS WARWORLD',atelier:'ATELIER DE PERSONNALISATION',communaute:'COMMUNAUTÉ',idees:'IDÉES & SONDAGES',tournois:'TOURNOIS',organisateur:'ESPACE ORGANISATEUR',aide:'CENTRE D’AIDE',liens:'ACCÈS RAPIDES'};
+ const titles={accueil:'ACCUEIL WARWORLD',joueurs:'ESPACE JOUEURS',compte:'COMPTE WARWORLD',boutique:'BOUTIQUE WARWORLD','credits-euros':'CRÉDITS WARWORLD',atelier:'ATELIER DE PERSONNALISATION',mods:'BIBLIOTHÈQUE MODS WARWORLD',communaute:'COMMUNAUTÉ',idees:'IDÉES & SONDAGES',tournois:'TOURNOIS',organisateur:'ESPACE ORGANISATEUR',aide:'CENTRE D’AIDE',liens:'ACCÈS RAPIDES'};
  const home=document.getElementById('page-home-link'),status=document.getElementById('page-status');
  function showPage(){
   let id=(location.hash||'#accueil').slice(1);
