@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const html = readFileSync(new URL('../warworld-v26.2-index.html', import.meta.url), 'utf8');
 const hub = readFileSync(new URL('../dust-siege-hub/index.html', import.meta.url), 'utf8');
 const graphicsTextureIds = ['ww-ultra-realism','ww-cinematic-grade','ww-dynamic-weather','ww-night-operations','ww-golden-hour'];
+const modCatalog = JSON.parse(readFileSync(new URL('../dust-siege-hub/mods/catalog.json', import.meta.url), 'utf8'));
 const graphicsTextureFiles = graphicsTextureIds.map(id => ({
   id,
   source: readFileSync(new URL('../dust-siege-hub/mods/' + id + '.wwmod.svg', import.meta.url), 'utf8')
@@ -36,8 +37,9 @@ const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.u
 
 const checks = [
   ['Hub has a dedicated Mods navigation route and page title', hub.includes('href="#mods"') && hub.includes("mods:'BIBLIOTHÈQUE MODS WARWORLD'")],
-  ['Mods hub publishes five downloadable 2 MB graphics texture packs', /id="mods"[\s\S]*?wwmods-catalog/.test(hub) && ['ww-ultra-realism','ww-cinematic-grade','ww-dynamic-weather','ww-night-operations','ww-golden-hour'].every(id => hub.includes(id + '.wwmod.svg')) && (hub.match(/Télécharger le pack 2 Mo/g)||[]).length===5],
+  ['Mods hub publishes 200 mods split into 100 free and 100 premium', modCatalog.total===200 && modCatalog.items.length===200 && modCatalog.free===100 && modCatalog.premium===100 && modCatalog.items.filter(x=>x.free).length===100 && modCatalog.items.filter(x=>!x.free).length===100 && hub.includes('mods/catalog.json') && hub.includes('wwmods-search')],
   ['five graphics texture assets are valid 2048px packs close to 2 MB', graphicsTextureFiles.length===5 && graphicsTextureFiles.every(({id,source}) => Buffer.byteLength(source,'utf8')>=1900000 && Buffer.byteLength(source,'utf8')<=2000000 && source.startsWith('<svg') && source.includes('data-id="'+id+'"') && source.includes('width="2048"') && source.includes('height="2048"') && !/<script\b|<foreignObject\b|javascript:/i.test(source))],
+  ['mod importer supports up to 200 installed mods', html.includes('const MAX_INSTALLED = 200;') && html.includes('Limite atteinte : 200 mods maximum.')],
   ['main menu exposes the in-game Mods manager', html.includes('id="wwModsOpen"') && html.includes('id="wwModsPanel"') && html.includes('id="wwModsImport"')],
   ['mod importer keeps 64 KB JSON manifests and accepts 2 MB SVG texture packs', html.includes("raw.format !== 'warworld-mod'") && html.includes('raw.schemaVersion !== 1') && html.includes('MAX_JSON_BYTES = 65536') && html.includes('MAX_TEXTURE_BYTES = 2000000') && html.includes("name.endsWith('.wwmod.svg')")],
   ['mod importer accepts only UI themes or five whitelisted graphics profiles', html.includes("['ui-theme','graphics-preset'].includes(raw.type)") && html.includes("ALLOWED_THEME_KEYS = ['accent','panel','text','muted']") && html.includes("ALLOWED_GRAPHIC_PROFILES = ['ultra-realism','cinematic-grade','dynamic-weather','night-operations','golden-hour']") && html.includes("graphicKeys[0] !== 'profile'")],

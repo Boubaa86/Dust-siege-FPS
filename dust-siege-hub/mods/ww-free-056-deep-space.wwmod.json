@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-056-deep-space",
+  "name": "WARWORLD Deep Space",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Deep Space. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#d25c56",
+    "panel": "#301918",
+    "text": "#f4f7fb",
+    "muted": "#baa2a0"
+  }
+}

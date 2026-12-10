@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-025-solar-flare",
+  "name": "WARWORLD Solar Flare",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Solar Flare. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#d2d256",
+    "panel": "#303018",
+    "text": "#f4f7fb",
+    "muted": "#babaa0"
+  }
+}

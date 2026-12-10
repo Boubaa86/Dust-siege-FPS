@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-008-ghost-recon-pro",
+  "name": "WARWORLD Ghost Recon Pro",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Ghost Recon Pro. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#c765ec",
+    "panel": "#1f1224",
+    "text": "#f4f7fb",
+    "muted": "#b3a0ba"
+  }
+}

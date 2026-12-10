@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-014-midnight-emperor",
+  "name": "WARWORLD Midnight Emperor",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Midnight Emperor. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#eca565",
+    "panel": "#241a12",
+    "text": "#f4f7fb",
+    "muted": "#baada0"
+  }
+}

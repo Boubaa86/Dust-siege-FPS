@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-087-titanium-crown",
+  "name": "WARWORLD Titanium Crown",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Titanium Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#ec6583",
+    "panel": "#241216",
+    "text": "#f4f7fb",
+    "muted": "#baa0a6"
+  }
+}

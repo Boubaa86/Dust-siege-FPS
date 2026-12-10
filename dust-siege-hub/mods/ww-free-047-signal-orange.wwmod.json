@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-047-signal-orange",
+  "name": "WARWORLD Signal Orange",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Signal Orange. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#569dd2",
+    "panel": "#182630",
+    "text": "#f4f7fb",
+    "muted": "#a0afba"
+  }
+}

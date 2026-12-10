@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-062-phantom-luxe",
+  "name": "WARWORLD Phantom Luxe",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Phantom Luxe. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#65eca6",
+    "panel": "#12241a",
+    "text": "#f4f7fb",
+    "muted": "#a0baad"
+  }
+}

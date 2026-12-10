@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-062-redline",
+  "name": "WARWORLD Redline",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Redline. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#6fd256",
+    "panel": "#1c3018",
+    "text": "#f4f7fb",
+    "muted": "#a6baa0"
+  }
+}

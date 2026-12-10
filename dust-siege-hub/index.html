@@ -514,18 +514,19 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     <div>
       <div class="wwmods-kicker">WARWORLD WORKSHOP · BIBLIOTHÈQUE OFFICIELLE</div>
       <h2>TES MODS.<br>TON WARWORLD.</h2>
-      <p>Découvre les prochaines personnalisations créées pour WARWORLD. Les fichiers publiés ici seront vérifiés avant d’être proposés au téléchargement.</p>
+      <p>Explore 200 mods WARWORLD : 100 gratuits à télécharger et 100 éditions premium affichées en crédits.</p>
       <div class="wwmods-pills"><span><b>●</b> Catalogue officiel</span><span>Format WARWORLD v1</span><span>Installation dans le jeu</span></div>
     </div>
     <div class="wwmods-emblem" aria-hidden="true"><strong>WW</strong><small>MODS / WORKSHOP</small></div>
   </div>
   <div class="wwmods-stats" aria-label="État de la bibliothèque">
-    <div class="wwmods-stat"><strong>05</strong><span>MODS GRAPHIQUES</span></div>
-    <div class="wwmods-stat"><strong>01</strong><span>FORMAT D’IMPORT</span></div>
-    <div class="wwmods-stat"><strong>100%</strong><span>FICHIERS DÉCLARATIFS</span></div>
+    <div class="wwmods-stat"><strong>200</strong><span>MODS AU TOTAL</span></div>
+    <div class="wwmods-stat"><strong>100</strong><span>GRATUITS</span></div>
+    <div class="wwmods-stat"><strong>100</strong><span>PREMIUM</span></div>
   </div>
   <style id="wwmods-graphics-catalog">
-    .wwmods-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:16px 0 24px}
+    .wwmods-toolbar{display:grid;grid-template-columns:1fr minmax(180px,260px);gap:10px;margin:18px 0 8px}.wwmods-toolbar input,.wwmods-toolbar select{width:100%;padding:12px;border:1px solid #38536a;border-radius:10px;background:#0b1520;color:#f4f7fb;font:inherit}.wwmods-loading,.wwmods-count{color:#aab8c7;font-size:13px;padding:12px}.wwmods-count{text-align:right}@media(max-width:520px){.wwmods-toolbar{grid-template-columns:1fr}}
+.wwmods-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin:16px 0 24px}
     .wwmods-mod-card{position:relative;overflow:hidden;padding:18px;border:1px solid #38536a;border-radius:16px;background:linear-gradient(145deg,#172b3b,#0a121c 78%);box-shadow:0 12px 30px #0005}
     .wwmods-mod-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(#ffbd69,#70d9ee)}
     .wwmods-mod-tag{display:inline-block;padding:5px 8px;border:1px solid #70d9ee55;border-radius:20px;color:#8ce4f2;font:800 9px Arial,sans-serif;letter-spacing:1.2px}
@@ -536,20 +537,15 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     .wwmods-mod-card .btn:hover{filter:brightness(1.08)}
     @media(max-width:520px){.wwmods-catalog{grid-template-columns:1fr}.wwmods-mod-card p{min-height:0}}
   </style>
-  <div class="wwmods-catalog" aria-label="Mods graphiques disponibles">
-    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">RETOUCHE 3D · PC + MOBILE</span><h3>Ultra Realism Pack</h3><p>Sol forestier détaillé : terre sombre, humus, cailloux et micro-relief.</p><div class="wwmods-mod-meta">Pack texture SVG · 2 Mo · ultra-realism</div><a class="btn" href="mods/ww-ultra-realism.wwmod.svg" download="ww-ultra-realism.wwmod.svg">↓ Télécharger le pack 2 Mo</a></article>
-    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">ÉTALONNAGE CINÉMA</span><h3>Cinematic Graphics</h3><p>Sol minéral et poussière avec matière contrastée pour l’ambiance cinéma.</p><div class="wwmods-mod-meta">Pack texture SVG · 2 Mo · cinematic-grade</div><a class="btn" href="mods/ww-cinematic-grade.wwmod.svg" download="ww-cinematic-grade.wwmod.svg">↓ Télécharger le pack 2 Mo</a></article>
-    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">MÉTÉO · EFFET 3D</span><h3>Dynamic Weather</h3><p>Boue humide et terrain détrempé, associés à la pluie 3D et au brouillard froid.</p><div class="wwmods-mod-meta">Pack texture SVG · 2 Mo · dynamic-weather</div><a class="btn" href="mods/ww-dynamic-weather.wwmod.svg" download="ww-dynamic-weather.wwmod.svg">↓ Télécharger le pack 2 Mo</a></article>
-    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">ÉCLAIRAGE NOCTURNE</span><h3>Night Operations</h3><p>Texture minérale sombre conçue pour les opérations nocturnes.</p><div class="wwmods-mod-meta">Pack texture SVG · 2 Mo · night-operations</div><a class="btn" href="mods/ww-night-operations.wwmod.svg" download="ww-night-operations.wwmod.svg">↓ Télécharger le pack 2 Mo</a></article>
-    <article class="wwmods-mod-card"><span class="wwmods-mod-tag">LUMIÈRE CHAUDE</span><h3>Golden Hour</h3><p>Terre sèche et poussiéreuse adaptée à la lumière chaude du soir.</p><div class="wwmods-mod-meta">Pack texture SVG · 2 Mo · golden-hour</div><a class="btn" href="mods/ww-golden-hour.wwmod.svg" download="ww-golden-hour.wwmod.svg">↓ Télécharger le pack 2 Mo</a></article>
-  </div>
+  <div class="wwmods-toolbar"><input id="wwmods-search" type="search" placeholder="Rechercher un mod…" aria-label="Rechercher un mod"><select id="wwmods-filter" aria-label="Filtrer les mods"><option value="all">Tous les mods (200)</option><option value="free">Gratuits (100)</option><option value="premium">Premium (100)</option><option value="Graphismes">Graphismes</option><option value="Météo">Météo</option><option value="Thèmes gratuits">Thèmes gratuits</option><option value="Thèmes premium">Thèmes premium</option></select></div><div id="wwmods-catalog" class="wwmods-catalog" aria-label="Catalogue des 200 mods WARWORLD"><div class="wwmods-loading">Chargement des 200 mods…</div></div><p id="wwmods-count" class="wwmods-count" aria-live="polite">200 mods disponibles.</p>
+<script id="wwmods-catalog-loader">(()=>{const host=document.getElementById('wwmods-catalog'),search=document.getElementById('wwmods-search'),filter=document.getElementById('wwmods-filter'),count=document.getElementById('wwmods-count');if(!host||!search||!filter||!count)return;let items=[];function render(){const q=search.value.trim().toLowerCase(),f=filter.value,shown=items.filter(x=>(f==='all'||(f==='free'&&x.free)||(f==='premium'&&!x.free)||x.category===f)&&(!q||(x.name+' '+x.description+' '+x.category).toLowerCase().includes(q)));host.replaceChildren();for(const x of shown){const c=document.createElement('article');c.className='wwmods-mod-card';const tag=document.createElement('span');tag.className='wwmods-mod-tag';tag.textContent=x.free?'GRATUIT':'PREMIUM · '+x.price+' CRÉDITS';const title=document.createElement('h3');title.textContent=x.name;const d=document.createElement('p');d.textContent=x.description;const meta=document.createElement('div');meta.className='wwmods-mod-meta';meta.textContent=x.category+' · WARWORLD MOD v1';const a=document.createElement('a');a.className='btn';if(x.free){a.href=x.file;a.download=x.file.split('/').pop();a.textContent='↓ Télécharger gratuitement'}else{a.href='#boutique';a.textContent='★ Voir la boutique'}c.append(tag,title,d,meta,a);host.append(c)}count.textContent=shown.length+' / '+items.length+' mods affichés';if(!shown.length){const n=document.createElement('p');n.textContent='Aucun mod ne correspond à cette recherche.';host.append(n)}}search.addEventListener('input',render);filter.addEventListener('change',render);fetch('mods/catalog.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{if(d.format!=='warworld-mod-catalog'||!Array.isArray(d.items)||d.items.length!==200)throw Error();items=d.items;render()}).catch(()=>{host.textContent='Impossible de charger le catalogue.';count.textContent='Catalogue indisponible'})})();</script>
   <div class="wwmods-columns">
     <article class="panel wwmods-info">
       <small>01 / FORMAT OFFICIEL</small>
       <h3>Des fichiers contrôlés</h3>
       <p>Le premier importateur du jeu reconnaît les fichiers <strong>.wwmod.json</strong> au format WARWORLD Mod v1.</p>
       <p>Les manifests JSON restent disponibles pour les profils légers. Les packs .wwmod.svg de 2 Mo ajoutent une véritable texture de terrain haute définition. Le SVG est validé par liste blanche : aucun script, objet embarqué ni chargement externe n’est accepté.</p>
-      <p class="note">Les autres catégories de mods pourront être ajoutées plus tard avec leurs propres règles de validation.</p>
+      <p class="note">Les 195 thèmes visuels utilisent uniquement les quatre couleurs autorisées par le jeu. Les cinq packs graphiques conservent leurs contrôles SVG stricts.</p>
     </article>
     <article class="panel wwmods-info">
       <small>02 / INSTALLATION DANS LE JEU</small>
@@ -562,7 +558,7 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     </article>
   </div>
   <div class="wwmods-bottom">
-    <div><strong>5 packs textures haute définition · 2 Mo chacun.</strong><p>Chaque pack ajoute une vraie texture de terrain et un profil d’éclairage dédié.</p></div>
+    <div><strong>200 mods au catalogue · 100 gratuits · 100 premium.</strong><p>Les thèmes changent l’interface ; les cinq packs SVG modifient aussi le rendu du terrain.</p></div>
     <a class="btn" href="https://dust-siege-game-v9.onrender.com" target="_blank" rel="noopener noreferrer">▶ OUVRIR WARWORLD</a>
   </div>
 </section>

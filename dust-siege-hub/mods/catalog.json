@@ -1,0 +1,1809 @@
+{
+  "format": "warworld-mod-catalog",
+  "version": 1,
+  "total": 200,
+  "free": 100,
+  "premium": 100,
+  "items": [
+    {
+      "id": "ww-ultra-realism",
+      "name": "Ultra Realism Pack",
+      "category": "Graphismes",
+      "description": "Texture haute définition pour terrain forestier et micro-relief.",
+      "file": "mods/ww-ultra-realism.wwmod.svg",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-cinematic-grade",
+      "name": "Cinematic Graphics",
+      "category": "Graphismes",
+      "description": "Étalonnage cinéma, matière minérale et contraste renforcé.",
+      "file": "mods/ww-cinematic-grade.wwmod.svg",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-dynamic-weather",
+      "name": "Dynamic Weather",
+      "category": "Météo",
+      "description": "Boue humide, pluie et brume froide.",
+      "file": "mods/ww-dynamic-weather.wwmod.svg",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-night-operations",
+      "name": "Night Operations",
+      "category": "Graphismes",
+      "description": "Ambiance nocturne et texture minérale sombre.",
+      "file": "mods/ww-night-operations.wwmod.svg",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-golden-hour",
+      "name": "Golden Hour",
+      "category": "Graphismes",
+      "description": "Terre sèche et lumière chaude de fin de journée.",
+      "file": "mods/ww-golden-hour.wwmod.svg",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-001-field-ops",
+      "name": "WARWORLD Field Ops",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Field Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-001-field-ops.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-002-desert-recon",
+      "name": "WARWORLD Desert Recon",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Desert Recon. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-002-desert-recon.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-003-arctic-watch",
+      "name": "WARWORLD Arctic Watch",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Arctic Watch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-003-arctic-watch.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-004-urban-pulse",
+      "name": "WARWORLD Urban Pulse",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Urban Pulse. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-004-urban-pulse.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-005-forest-ghost",
+      "name": "WARWORLD Forest Ghost",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Forest Ghost. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-005-forest-ghost.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-006-steel-division",
+      "name": "WARWORLD Steel Division",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Steel Division. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-006-steel-division.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-007-volcanic-front",
+      "name": "WARWORLD Volcanic Front",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Volcanic Front. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-007-volcanic-front.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-008-imperial-gold",
+      "name": "WARWORLD Imperial Gold",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Imperial Gold. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-008-imperial-gold.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-009-cyber-strike",
+      "name": "WARWORLD Cyber Strike",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Cyber Strike. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-009-cyber-strike.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-010-spectral-ops",
+      "name": "WARWORLD Spectral Ops",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Spectral Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-010-spectral-ops.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-011-red-alert",
+      "name": "WARWORLD Red Alert",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Red Alert. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-011-red-alert.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-012-monochrome",
+      "name": "WARWORLD Monochrome",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Monochrome. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-012-monochrome.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-013-coastal-patrol",
+      "name": "WARWORLD Coastal Patrol",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Coastal Patrol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-013-coastal-patrol.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-014-night-vision",
+      "name": "WARWORLD Night Vision",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Night Vision. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-014-night-vision.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-015-dust-storm",
+      "name": "WARWORLD Dust Storm",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Dust Storm. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-015-dust-storm.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-016-frostbite",
+      "name": "WARWORLD Frostbite",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Frostbite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-016-frostbite.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-017-jungle-warfare",
+      "name": "WARWORLD Jungle Warfare",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Jungle Warfare. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-017-jungle-warfare.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-018-metro-combat",
+      "name": "WARWORLD Metro Combat",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Metro Combat. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-018-metro-combat.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-019-sand-viper",
+      "name": "WARWORLD Sand Viper",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Sand Viper. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-019-sand-viper.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-020-blue-horizon",
+      "name": "WARWORLD Blue Horizon",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Blue Horizon. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-020-blue-horizon.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-021-shadow-unit",
+      "name": "WARWORLD Shadow Unit",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Shadow Unit. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-021-shadow-unit.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-022-copperhead",
+      "name": "WARWORLD Copperhead",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Copperhead. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-022-copperhead.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-023-emerald-guard",
+      "name": "WARWORLD Emerald Guard",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Emerald Guard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-023-emerald-guard.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-024-violet-dawn",
+      "name": "WARWORLD Violet Dawn",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Violet Dawn. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-024-violet-dawn.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-025-solar-flare",
+      "name": "WARWORLD Solar Flare",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Solar Flare. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-025-solar-flare.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-026-deep-ocean",
+      "name": "WARWORLD Deep Ocean",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Deep Ocean. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-026-deep-ocean.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-027-urban-camo",
+      "name": "WARWORLD Urban Camo",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Urban Camo. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-027-urban-camo.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-028-ranger-green",
+      "name": "WARWORLD Ranger Green",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Ranger Green. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-028-ranger-green.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-029-tactical-grey",
+      "name": "WARWORLD Tactical Grey",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Tactical Grey. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-029-tactical-grey.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-030-hazard-zone",
+      "name": "WARWORLD Hazard Zone",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Hazard Zone. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-030-hazard-zone.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-031-midnight-blue",
+      "name": "WARWORLD Midnight Blue",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Midnight Blue. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-031-midnight-blue.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-032-crimson-squad",
+      "name": "WARWORLD Crimson Squad",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Crimson Squad. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-032-crimson-squad.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-033-whiteout",
+      "name": "WARWORLD Whiteout",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Whiteout. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-033-whiteout.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-034-moss-runner",
+      "name": "WARWORLD Moss Runner",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Moss Runner. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-034-moss-runner.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-035-burnt-orange",
+      "name": "WARWORLD Burnt Orange",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Burnt Orange. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-035-burnt-orange.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-036-polar-signal",
+      "name": "WARWORLD Polar Signal",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Polar Signal. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-036-polar-signal.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-037-neon-grid",
+      "name": "WARWORLD Neon Grid",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Neon Grid. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-037-neon-grid.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-038-granite-core",
+      "name": "WARWORLD Granite Core",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Granite Core. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-038-granite-core.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-039-golden-patrol",
+      "name": "WARWORLD Golden Patrol",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Golden Patrol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-039-golden-patrol.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-040-storm-chaser",
+      "name": "WARWORLD Storm Chaser",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Storm Chaser. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-040-storm-chaser.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-041-blackout",
+      "name": "WARWORLD Blackout",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Blackout. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-041-blackout.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-042-sakura-ops",
+      "name": "WARWORLD Sakura Ops",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Sakura Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-042-sakura-ops.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-043-cobalt-team",
+      "name": "WARWORLD Cobalt Team",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Cobalt Team. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-043-cobalt-team.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-044-olive-branch",
+      "name": "WARWORLD Olive Branch",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Olive Branch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-044-olive-branch.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-045-canyon-watch",
+      "name": "WARWORLD Canyon Watch",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Canyon Watch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-045-canyon-watch.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-046-ghost-protocol",
+      "name": "WARWORLD Ghost Protocol",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Ghost Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-046-ghost-protocol.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-047-signal-orange",
+      "name": "WARWORLD Signal Orange",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Signal Orange. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-047-signal-orange.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-048-rainforest",
+      "name": "WARWORLD Rainforest",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Rainforest. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-048-rainforest.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-049-moonlight",
+      "name": "WARWORLD Moonlight",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Moonlight. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-049-moonlight.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-050-iron-wolf",
+      "name": "WARWORLD Iron Wolf",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Iron Wolf. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-050-iron-wolf.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-051-sandstorm-elite",
+      "name": "WARWORLD Sandstorm Elite",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Sandstorm Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-051-sandstorm-elite.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-052-glacier-point",
+      "name": "WARWORLD Glacier Point",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Glacier Point. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-052-glacier-point.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-053-metro-noir",
+      "name": "WARWORLD Metro Noir",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Metro Noir. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-053-metro-noir.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-054-biohazard",
+      "name": "WARWORLD Biohazard",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Biohazard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-054-biohazard.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-055-desert-mirage",
+      "name": "WARWORLD Desert Mirage",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Desert Mirage. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-055-desert-mirage.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-056-deep-space",
+      "name": "WARWORLD Deep Space",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Deep Space. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-056-deep-space.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-057-copper-alloy",
+      "name": "WARWORLD Copper Alloy",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Copper Alloy. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-057-copper-alloy.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-058-lime-circuit",
+      "name": "WARWORLD Lime Circuit",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Lime Circuit. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-058-lime-circuit.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-059-royal-navy",
+      "name": "WARWORLD Royal Navy",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Royal Navy. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-059-royal-navy.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-060-ashen-field",
+      "name": "WARWORLD Ashen Field",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Ashen Field. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-060-ashen-field.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-061-feral-green",
+      "name": "WARWORLD Feral Green",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Feral Green. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-061-feral-green.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-062-redline",
+      "name": "WARWORLD Redline",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Redline. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-062-redline.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-063-blue-steel",
+      "name": "WARWORLD Blue Steel",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Blue Steel. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-063-blue-steel.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-064-sunset-patrol",
+      "name": "WARWORLD Sunset Patrol",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Sunset Patrol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-064-sunset-patrol.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-065-nightfall",
+      "name": "WARWORLD Nightfall",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Nightfall. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-065-nightfall.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-066-tundra",
+      "name": "WARWORLD Tundra",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Tundra. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-066-tundra.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-067-wasteland",
+      "name": "WARWORLD Wasteland",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Wasteland. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-067-wasteland.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-068-phantom",
+      "name": "WARWORLD Phantom",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-068-phantom.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-069-high-voltage",
+      "name": "WARWORLD High Voltage",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit High Voltage. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-069-high-voltage.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-070-carbon-fiber",
+      "name": "WARWORLD Carbon Fiber",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Carbon Fiber. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-070-carbon-fiber.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-071-oceanic",
+      "name": "WARWORLD Oceanic",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Oceanic. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-071-oceanic.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-072-magma-core",
+      "name": "WARWORLD Magma Core",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Magma Core. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-072-magma-core.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-073-aurora",
+      "name": "WARWORLD Aurora",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Aurora. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-073-aurora.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-074-stealth-black",
+      "name": "WARWORLD Stealth Black",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Stealth Black. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-074-stealth-black.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-075-signal-yellow",
+      "name": "WARWORLD Signal Yellow",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Signal Yellow. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-075-signal-yellow.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-076-storm-grey",
+      "name": "WARWORLD Storm Grey",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Storm Grey. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-076-storm-grey.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-077-wildfire",
+      "name": "WARWORLD Wildfire",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Wildfire. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-077-wildfire.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-078-sapphire",
+      "name": "WARWORLD Sapphire",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Sapphire. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-078-sapphire.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-079-hazel-ops",
+      "name": "WARWORLD Hazel Ops",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Hazel Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-079-hazel-ops.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-080-cinder",
+      "name": "WARWORLD Cinder",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Cinder. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-080-cinder.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-081-arid-recon",
+      "name": "WARWORLD Arid Recon",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Arid Recon. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-081-arid-recon.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-082-frost-guard",
+      "name": "WARWORLD Frost Guard",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Frost Guard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-082-frost-guard.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-083-vanguard",
+      "name": "WARWORLD Vanguard",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Vanguard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-083-vanguard.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-084-neon-shadow",
+      "name": "WARWORLD Neon Shadow",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Neon Shadow. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-084-neon-shadow.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-085-camo-classic",
+      "name": "WARWORLD Camo Classic",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Camo Classic. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-085-camo-classic.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-086-titanium",
+      "name": "WARWORLD Titanium",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Titanium. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-086-titanium.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-087-solar-guard",
+      "name": "WARWORLD Solar Guard",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Solar Guard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-087-solar-guard.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-088-deep-forest",
+      "name": "WARWORLD Deep Forest",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Deep Forest. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-088-deep-forest.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-089-pulse-pink",
+      "name": "WARWORLD Pulse Pink",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Pulse Pink. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-089-pulse-pink.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-090-raven",
+      "name": "WARWORLD Raven",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Raven. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-090-raven.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-091-savanna-watch",
+      "name": "WARWORLD Savanna Watch",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Savanna Watch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-091-savanna-watch.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-092-marshland",
+      "name": "WARWORLD Marshland",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Marshland. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-092-marshland.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-093-urban-ghost",
+      "name": "WARWORLD Urban Ghost",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Urban Ghost. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-093-urban-ghost.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-094-copper-storm",
+      "name": "WARWORLD Copper Storm",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Copper Storm. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-094-copper-storm.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-free-095-polar-dawn",
+      "name": "WARWORLD Polar Dawn",
+      "category": "Thèmes gratuits",
+      "description": "Thème gratuit Polar Dawn. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-free-095-polar-dawn.wwmod.json",
+      "free": true,
+      "price": 0
+    },
+    {
+      "id": "ww-premium-001-black-ops-signature",
+      "name": "WARWORLD Black Ops Signature",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Black Ops Signature. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-001-black-ops-signature.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-002-abyssal-command",
+      "name": "WARWORLD Abyssal Command",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Abyssal Command. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-002-abyssal-command.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-003-royal-phantom",
+      "name": "WARWORLD Royal Phantom",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Royal Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-003-royal-phantom.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-004-obsidian-elite",
+      "name": "WARWORLD Obsidian Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Obsidian Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-004-obsidian-elite.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-005-aurora-prime",
+      "name": "WARWORLD Aurora Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Aurora Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-005-aurora-prime.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-006-titanium-luxe",
+      "name": "WARWORLD Titanium Luxe",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Titanium Luxe. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-006-titanium-luxe.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-007-crimson-eclipse",
+      "name": "WARWORLD Crimson Eclipse",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Crimson Eclipse. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-007-crimson-eclipse.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-008-ghost-recon-pro",
+      "name": "WARWORLD Ghost Recon Pro",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Ghost Recon Pro. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-008-ghost-recon-pro.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-009-hyperion-gold",
+      "name": "WARWORLD Hyperion Gold",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Hyperion Gold. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-009-hyperion-gold.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-010-neon-sovereign",
+      "name": "WARWORLD Neon Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Neon Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-010-neon-sovereign.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-011-arctic-sovereign",
+      "name": "WARWORLD Arctic Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Arctic Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-011-arctic-sovereign.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-012-inferno-protocol",
+      "name": "WARWORLD Inferno Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Inferno Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-012-inferno-protocol.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-013-emerald-dominion",
+      "name": "WARWORLD Emerald Dominion",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Emerald Dominion. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-013-emerald-dominion.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-014-midnight-emperor",
+      "name": "WARWORLD Midnight Emperor",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Midnight Emperor. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-014-midnight-emperor.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-015-cyber-monarch",
+      "name": "WARWORLD Cyber Monarch",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Cyber Monarch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-015-cyber-monarch.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-016-platinum-strike",
+      "name": "WARWORLD Platinum Strike",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Platinum Strike. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-016-platinum-strike.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-017-blood-moon",
+      "name": "WARWORLD Blood Moon",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Blood Moon. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-017-blood-moon.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-018-violet-reign",
+      "name": "WARWORLD Violet Reign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Violet Reign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-018-violet-reign.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-019-desert-sovereign",
+      "name": "WARWORLD Desert Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Desert Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-019-desert-sovereign.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-020-stormbreaker",
+      "name": "WARWORLD Stormbreaker",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Stormbreaker. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-020-stormbreaker.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-021-black-ice",
+      "name": "WARWORLD Black Ice",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Black Ice. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-021-black-ice.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-022-quantum-blue",
+      "name": "WARWORLD Quantum Blue",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Quantum Blue. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-022-quantum-blue.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-023-solar-dominion",
+      "name": "WARWORLD Solar Dominion",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Solar Dominion. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-023-solar-dominion.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-024-rogue-spectrum",
+      "name": "WARWORLD Rogue Spectrum",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Rogue Spectrum. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-024-rogue-spectrum.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-025-phantom-crown",
+      "name": "WARWORLD Phantom Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Phantom Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-025-phantom-crown.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-026-nuclear-dawn",
+      "name": "WARWORLD Nuclear Dawn",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Nuclear Dawn. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-026-nuclear-dawn.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-027-apex-predator",
+      "name": "WARWORLD Apex Predator",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Apex Predator. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-027-apex-predator.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-028-sable-division",
+      "name": "WARWORLD Sable Division",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Sable Division. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-028-sable-division.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-029-diamond-ops",
+      "name": "WARWORLD Diamond Ops",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Diamond Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-029-diamond-ops.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-030-night-emperor",
+      "name": "WARWORLD Night Emperor",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Night Emperor. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-030-night-emperor.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-031-venom-protocol",
+      "name": "WARWORLD Venom Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Venom Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-031-venom-protocol.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-032-eclipse-prime",
+      "name": "WARWORLD Eclipse Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Eclipse Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-032-eclipse-prime.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-033-glacier-crown",
+      "name": "WARWORLD Glacier Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Glacier Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-033-glacier-crown.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-034-ruby-vanguard",
+      "name": "WARWORLD Ruby Vanguard",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Ruby Vanguard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-034-ruby-vanguard.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-035-sapphire-elite",
+      "name": "WARWORLD Sapphire Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Sapphire Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-035-sapphire-elite.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-036-golden-revenant",
+      "name": "WARWORLD Golden Revenant",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Golden Revenant. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-036-golden-revenant.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-037-shadow-monarch",
+      "name": "WARWORLD Shadow Monarch",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Shadow Monarch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-037-shadow-monarch.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-038-nova-strike",
+      "name": "WARWORLD Nova Strike",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Nova Strike. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-038-nova-strike.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-039-toxic-circuit",
+      "name": "WARWORLD Toxic Circuit",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Toxic Circuit. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-039-toxic-circuit.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-040-obsidian-crown",
+      "name": "WARWORLD Obsidian Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Obsidian Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-040-obsidian-crown.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-041-warborn-prestige",
+      "name": "WARWORLD Warborn Prestige",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Warborn Prestige. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-041-warborn-prestige.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-042-spectre-prime",
+      "name": "WARWORLD Spectre Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Spectre Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-042-spectre-prime.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-043-redshift-elite",
+      "name": "WARWORLD Redshift Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Redshift Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-043-redshift-elite.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-044-celestial-guard",
+      "name": "WARWORLD Celestial Guard",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Celestial Guard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-044-celestial-guard.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-045-iron-dynasty",
+      "name": "WARWORLD Iron Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Iron Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-045-iron-dynasty.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-046-prism-warfare",
+      "name": "WARWORLD Prism Warfare",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Prism Warfare. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-046-prism-warfare.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-047-tempest-black",
+      "name": "WARWORLD Tempest Black",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Tempest Black. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-047-tempest-black.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-048-royal-cobalt",
+      "name": "WARWORLD Royal Cobalt",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Royal Cobalt. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-048-royal-cobalt.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-049-infernal-gold",
+      "name": "WARWORLD Infernal Gold",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Infernal Gold. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-049-infernal-gold.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-050-arctic-phantom",
+      "name": "WARWORLD Arctic Phantom",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Arctic Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-050-arctic-phantom.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-051-void-walker",
+      "name": "WARWORLD Void Walker",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Void Walker. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-051-void-walker.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-052-ethereal-command",
+      "name": "WARWORLD Ethereal Command",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Ethereal Command. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-052-ethereal-command.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-053-lunar-vanguard",
+      "name": "WARWORLD Lunar Vanguard",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Lunar Vanguard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-053-lunar-vanguard.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-054-solaris-elite",
+      "name": "WARWORLD Solaris Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Solaris Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-054-solaris-elite.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-055-blackout-prestige",
+      "name": "WARWORLD Blackout Prestige",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Blackout Prestige. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-055-blackout-prestige.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-056-crimson-sovereign",
+      "name": "WARWORLD Crimson Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Crimson Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-056-crimson-sovereign.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-057-aether-ops",
+      "name": "WARWORLD Aether Ops",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Aether Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-057-aether-ops.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-058-titan-prime",
+      "name": "WARWORLD Titan Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Titan Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-058-titan-prime.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-059-omega-division",
+      "name": "WARWORLD Omega Division",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Omega Division. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-059-omega-division.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-060-vortex-elite",
+      "name": "WARWORLD Vortex Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Vortex Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-060-vortex-elite.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-061-rift-commander",
+      "name": "WARWORLD Rift Commander",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Rift Commander. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-061-rift-commander.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-062-phantom-luxe",
+      "name": "WARWORLD Phantom Luxe",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Phantom Luxe. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-062-phantom-luxe.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-063-neon-overlord",
+      "name": "WARWORLD Neon Overlord",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Neon Overlord. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-063-neon-overlord.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-064-frost-monarch",
+      "name": "WARWORLD Frost Monarch",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Frost Monarch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-064-frost-monarch.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-065-abyss-protocol",
+      "name": "WARWORLD Abyss Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Abyss Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-065-abyss-protocol.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-066-gold-standard",
+      "name": "WARWORLD Gold Standard",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Gold Standard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-066-gold-standard.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-067-night-specter",
+      "name": "WARWORLD Night Specter",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Night Specter. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-067-night-specter.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-068-quantum-reign",
+      "name": "WARWORLD Quantum Reign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Quantum Reign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-068-quantum-reign.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-069-raven-sovereign",
+      "name": "WARWORLD Raven Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Raven Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-069-raven-sovereign.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-070-magma-dynasty",
+      "name": "WARWORLD Magma Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Magma Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-070-magma-dynasty.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-071-cyber-phantom",
+      "name": "WARWORLD Cyber Phantom",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Cyber Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-071-cyber-phantom.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-072-plasma-elite",
+      "name": "WARWORLD Plasma Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Plasma Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-072-plasma-elite.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-073-storm-crown",
+      "name": "WARWORLD Storm Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Storm Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-073-storm-crown.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-074-ghost-emperor",
+      "name": "WARWORLD Ghost Emperor",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Ghost Emperor. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-074-ghost-emperor.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-075-cobalt-dynasty",
+      "name": "WARWORLD Cobalt Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Cobalt Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-075-cobalt-dynasty.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-076-ruby-protocol",
+      "name": "WARWORLD Ruby Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Ruby Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-076-ruby-protocol.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-077-emerald-prime",
+      "name": "WARWORLD Emerald Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Emerald Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-077-emerald-prime.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-078-void-sovereign",
+      "name": "WARWORLD Void Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Void Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-078-void-sovereign.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-079-aurora-elite",
+      "name": "WARWORLD Aurora Elite",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Aurora Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-079-aurora-elite.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-080-inferno-crown",
+      "name": "WARWORLD Inferno Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Inferno Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-080-inferno-crown.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-081-shadow-dynasty",
+      "name": "WARWORLD Shadow Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Shadow Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-081-shadow-dynasty.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-082-hypernova",
+      "name": "WARWORLD Hypernova",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Hypernova. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-082-hypernova.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-083-obsidian-protocol",
+      "name": "WARWORLD Obsidian Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Obsidian Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-083-obsidian-protocol.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-084-vanguard-luxe",
+      "name": "WARWORLD Vanguard Luxe",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Vanguard Luxe. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-084-vanguard-luxe.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-085-polar-sovereign",
+      "name": "WARWORLD Polar Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Polar Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-085-polar-sovereign.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-086-eclipse-commander",
+      "name": "WARWORLD Eclipse Commander",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Eclipse Commander. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-086-eclipse-commander.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-087-titanium-crown",
+      "name": "WARWORLD Titanium Crown",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Titanium Crown. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-087-titanium-crown.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-088-spectral-dynasty",
+      "name": "WARWORLD Spectral Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Spectral Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-088-spectral-dynasty.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-089-solar-phantom",
+      "name": "WARWORLD Solar Phantom",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Solar Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-089-solar-phantom.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-090-omega-prime",
+      "name": "WARWORLD Omega Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Omega Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-090-omega-prime.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-091-crimson-protocol",
+      "name": "WARWORLD Crimson Protocol",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Crimson Protocol. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-091-crimson-protocol.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-092-diamond-vanguard",
+      "name": "WARWORLD Diamond Vanguard",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Diamond Vanguard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-092-diamond-vanguard.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-093-neon-dynasty",
+      "name": "WARWORLD Neon Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Neon Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-093-neon-dynasty.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-094-apex-sovereign",
+      "name": "WARWORLD Apex Sovereign",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Apex Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-094-apex-sovereign.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-095-blackout-monarch",
+      "name": "WARWORLD Blackout Monarch",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Blackout Monarch. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-095-blackout-monarch.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-096-celestial-prime",
+      "name": "WARWORLD Celestial Prime",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Celestial Prime. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-096-celestial-prime.wwmod.json",
+      "free": false,
+      "price": 550
+    },
+    {
+      "id": "ww-premium-097-vortex-commander",
+      "name": "WARWORLD Vortex Commander",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Vortex Commander. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-097-vortex-commander.wwmod.json",
+      "free": false,
+      "price": 250
+    },
+    {
+      "id": "ww-premium-098-phantom-dynasty",
+      "name": "WARWORLD Phantom Dynasty",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Phantom Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-098-phantom-dynasty.wwmod.json",
+      "free": false,
+      "price": 350
+    },
+    {
+      "id": "ww-premium-099-warworld-legend",
+      "name": "WARWORLD Warworld Legend",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Warworld Legend. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-099-warworld-legend.wwmod.json",
+      "free": false,
+      "price": 450
+    },
+    {
+      "id": "ww-premium-100-eternal-ops",
+      "name": "WARWORLD Eternal Ops",
+      "category": "Thèmes premium",
+      "description": "Thème prestige Eternal Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+      "file": "mods/ww-premium-100-eternal-ops.wwmod.json",
+      "free": false,
+      "price": 550
+    }
+  ]
+}

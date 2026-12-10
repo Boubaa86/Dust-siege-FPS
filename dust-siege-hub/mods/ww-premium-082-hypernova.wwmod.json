@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-082-hypernova",
+  "name": "WARWORLD Hypernova",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Hypernova. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#ec9065",
+    "panel": "#241712",
+    "text": "#f4f7fb",
+    "muted": "#baa9a0"
+  }
+}

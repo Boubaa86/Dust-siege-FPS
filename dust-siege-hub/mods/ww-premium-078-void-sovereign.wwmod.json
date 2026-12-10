@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-078-void-sovereign",
+  "name": "WARWORLD Void Sovereign",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Void Sovereign. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#65d7ec",
+    "panel": "#122124",
+    "text": "#f4f7fb",
+    "muted": "#a0b6ba"
+  }
+}

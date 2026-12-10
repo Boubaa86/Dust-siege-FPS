@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-043-redshift-elite",
+  "name": "WARWORLD Redshift Elite",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Redshift Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#ece465",
+    "panel": "#242312",
+    "text": "#f4f7fb",
+    "muted": "#bab9a0"
+  }
+}

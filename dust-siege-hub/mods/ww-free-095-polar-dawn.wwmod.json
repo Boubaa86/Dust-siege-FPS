@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-095-polar-dawn",
+  "name": "WARWORLD Polar Dawn",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Polar Dawn. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#d2569d",
+    "panel": "#301825",
+    "text": "#f4f7fb",
+    "muted": "#baa0af"
+  }
+}

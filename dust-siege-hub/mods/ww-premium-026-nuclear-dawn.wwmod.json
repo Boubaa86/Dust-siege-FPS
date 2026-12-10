@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-026-nuclear-dawn",
+  "name": "WARWORLD Nuclear Dawn",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Nuclear Dawn. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#6568ec",
+    "panel": "#121224",
+    "text": "#f4f7fb",
+    "muted": "#a0a1ba"
+  }
+}

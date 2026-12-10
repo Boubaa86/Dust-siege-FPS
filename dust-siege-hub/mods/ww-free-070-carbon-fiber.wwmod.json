@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-070-carbon-fiber",
+  "name": "WARWORLD Carbon Fiber",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Carbon Fiber. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#56d266",
+    "panel": "#18301b",
+    "text": "#f4f7fb",
+    "muted": "#a0baa4"
+  }
+}

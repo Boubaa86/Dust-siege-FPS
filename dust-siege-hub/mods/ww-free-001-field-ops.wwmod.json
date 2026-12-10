@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-001-field-ops",
+  "name": "WARWORLD Field Ops",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Field Ops. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#d25656",
+    "panel": "#301818",
+    "text": "#f4f7fb",
+    "muted": "#baa0a0"
+  }
+}

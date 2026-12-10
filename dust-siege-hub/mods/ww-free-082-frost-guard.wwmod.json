@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-082-frost-guard",
+  "name": "WARWORLD Frost Guard",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Frost Guard. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#d25683",
+    "panel": "#301820",
+    "text": "#f4f7fb",
+    "muted": "#baa0aa"
+  }
+}

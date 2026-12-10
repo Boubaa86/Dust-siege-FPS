@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-071-cyber-phantom",
+  "name": "WARWORLD Cyber Phantom",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Cyber Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#ec65dd",
+    "panel": "#241222",
+    "text": "#f4f7fb",
+    "muted": "#baa0b8"
+  }
+}

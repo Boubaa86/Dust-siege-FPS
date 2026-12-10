@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-026-deep-ocean",
+  "name": "WARWORLD Deep Ocean",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Deep Ocean. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#56add2",
+    "panel": "#182930",
+    "text": "#f4f7fb",
+    "muted": "#a0b3ba"
+  }
+}

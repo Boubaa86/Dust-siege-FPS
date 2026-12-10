@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-079-aurora-elite",
+  "name": "WARWORLD Aurora Elite",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Aurora Elite. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#ec65b0",
+    "panel": "#24121c",
+    "text": "#f4f7fb",
+    "muted": "#baa0af"
+  }
+}

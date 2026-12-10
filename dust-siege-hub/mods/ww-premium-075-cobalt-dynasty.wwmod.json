@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-075-cobalt-dynasty",
+  "name": "WARWORLD Cobalt Dynasty",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Cobalt Dynasty. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#65ec8a",
+    "panel": "#122417",
+    "text": "#f4f7fb",
+    "muted": "#a0baa8"
+  }
+}

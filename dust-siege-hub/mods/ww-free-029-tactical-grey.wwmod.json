@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-029-tactical-grey",
+  "name": "WARWORLD Tactical Grey",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Tactical Grey. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#6b56d2",
+    "panel": "#1c1830",
+    "text": "#f4f7fb",
+    "muted": "#a5a0ba"
+  }
+}

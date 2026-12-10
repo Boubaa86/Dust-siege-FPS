@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-005-forest-ghost",
+  "name": "WARWORLD Forest Ghost",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Forest Ghost. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#56bdd2",
+    "panel": "#182c30",
+    "text": "#f4f7fb",
+    "muted": "#a0b6ba"
+  }
+}

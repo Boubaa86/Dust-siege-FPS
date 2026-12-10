@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-050-arctic-phantom",
+  "name": "WARWORLD Arctic Phantom",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Arctic Phantom. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#e965ec",
+    "panel": "#241224",
+    "text": "#f4f7fb",
+    "muted": "#baa0ba"
+  }
+}

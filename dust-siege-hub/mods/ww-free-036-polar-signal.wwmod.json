@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-036-polar-signal",
+  "name": "WARWORLD Polar Signal",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Polar Signal. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#56d270",
+    "panel": "#18301d",
+    "text": "#f4f7fb",
+    "muted": "#a0baa6"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-premium-017-blood-moon",
+  "name": "WARWORLD Blood Moon",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème prestige Blood Moon. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#bcec65",
+    "panel": "#1d2412",
+    "text": "#f4f7fb",
+    "muted": "#b1baa0"
+  }
+}

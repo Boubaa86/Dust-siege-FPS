@@ -3089,7 +3089,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
   const STORAGE_KEY = 'warworld_mods_v1';
   const MAX_JSON_BYTES = 65536;
   const MAX_TEXTURE_BYTES = 2000000;
-  const MAX_INSTALLED = 20;
+  const MAX_INSTALLED = 200;
   const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme','graphics'];
   const ALLOWED_THEME_KEYS = ['accent','panel','text','muted'];
   const ALLOWED_GRAPHIC_PROFILES = ['ultra-realism','cinematic-grade','dynamic-weather','night-operations','golden-hour'];
@@ -3362,7 +3362,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       else manifest=validateManifest(JSON.parse(source));
       const mods=readInstalled(),existing=mods.find(entry=>entry.manifest.id===manifest.id);
       if(existing&&!window.confirm('Ce mod existe déjà. Remplacer sa version installée ?'))return;
-      if(!existing&&mods.length>=MAX_INSTALLED){setStatus('Limite atteinte : 20 mods maximum.',true);return}
+      if(!existing&&mods.length>=MAX_INSTALLED){setStatus('Limite atteinte : 200 mods maximum.',true);return}
       if(textureSource)await storeGraphicAsset(manifest.id,textureSource);
       else await deleteGraphicAsset(manifest.id);
       const next=mods.filter(entry=>entry.manifest.id!==manifest.id);

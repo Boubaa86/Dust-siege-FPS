@@ -1,0 +1,16 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "ww-free-075-signal-yellow",
+  "name": "WARWORLD Signal Yellow",
+  "version": "1.0.0",
+  "author": "WARWORLD Studio",
+  "description": "Thème gratuit Signal Yellow. Palette visuelle dédiée à l’interface et au menu WARWORLD.",
+  "type": "ui-theme",
+  "theme": {
+    "accent": "#88d256",
+    "panel": "#213018",
+    "text": "#f4f7fb",
+    "muted": "#abbaa0"
+  }
+}
