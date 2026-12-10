@@ -1,0 +1,23 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "cinematic-grade",
+  "name": "Cinematic Grade",
+  "description": "Contraste renforcé et couleurs plus retenues pour une ambiance de film militaire.",
+  "graphics": {
+    "exposure": 1.06,
+    "saturation": 0.88,
+    "contrast": 1.14,
+    "brightness": 0.98,
+    "fogColor": "#8b7b68",
+    "fogDensity": 0.008,
+    "sunColor": "#ffd2a1",
+    "sunIntensity": 2.2,
+    "hemisphereSky": "#c6d1de",
+    "hemisphereGround": "#2c2d31",
+    "hemisphereIntensity": 0.42
+  },
+  "version": "1.0.0",
+  "author": "WARWORLD",
+  "type": "graphics-preset"
+}
