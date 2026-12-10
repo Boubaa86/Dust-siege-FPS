@@ -538,8 +538,8 @@ section h2:after{content:"";display:block;width:46px;height:3px;border-radius:4p
     @media(max-width:520px){.wwmods-catalog{grid-template-columns:1fr}.wwmods-mod-card p{min-height:0}}
   </style>
   <div class="panel" style="margin:16px 0;display:grid;gap:10px">
-    <div><div class="tag">CODE D'ACHAT</div><h3 style="margin:5px 0">Tu as reçu un code DUST ?</h3><p class="note">Entre le code transmis par l'équipe après vérification de ton achat. Chaque code ne peut être utilisé qu'une seule fois.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wwmod-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="17" placeholder="DUST-XXXXXX" aria-label="Code d'achat DUST" style="flex:1;min-width:190px;padding:12px;border:1px solid #38536a;border-radius:10px;background:#0b1520;color:#f4f7fb;font:inherit"><button class="btn" id="wwmod-redeem" type="button">Valider le code</button></div>
+    <div><div class="tag">CODE DE RÉCOMPENSE</div><h3 style="margin:5px 0">Tu as un code de la console WARWORLD ?</h3><p class="note">Utilise ici les mêmes codes que ceux créés dans la console admin (DS-…). La récompense en argent du jeu ou en XP sera ajoutée à ton compte connecté. Chaque activation respecte le nombre d'utilisations et l'expiration définis dans la console.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="wwmod-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="DS-XXXXXXXXXXXX" aria-label="Code de récompense WARWORLD" style="flex:1;min-width:190px;padding:12px;border:1px solid #38536a;border-radius:10px;background:#0b1520;color:#f4f7fb;font:inherit"><button class="btn" id="wwmod-redeem" type="button">Activer la récompense</button></div>
     <p id="wwmod-code-message" class="note" role="status" aria-live="polite"></p>
   </div>
   <div class="wwmods-toolbar"><input id="wwmods-search" type="search" placeholder="Rechercher un mod…" aria-label="Rechercher un mod"><select id="wwmods-filter" aria-label="Filtrer les mods"><option value="all">Tous les mods (200)</option><option value="free">Gratuits (100)</option><option value="premium">Premium (100)</option><option value="Graphismes">Graphismes</option><option value="Météo">Météo</option><option value="Thèmes gratuits">Thèmes gratuits</option><option value="Thèmes premium">Thèmes premium</option></select></div><div id="wwmods-catalog" class="wwmods-catalog" aria-label="Catalogue des 200 mods WARWORLD"><div class="wwmods-loading">Chargement des 200 mods…</div></div><p id="wwmods-count" class="wwmods-count" aria-live="polite">200 mods disponibles.</p>
@@ -856,17 +856,18 @@ async function refreshWorkshopModButtons(){
 }
 async function redeemWarworldModCode(){
  const input=$('wwmod-code'),button=$('wwmod-redeem'),message=$('wwmod-code-message');
- if(!currentUser){message.textContent='Connecte-toi à ton compte WARWORLD avant de valider un code.';return;}
+ if(!currentUser){message.textContent='Connecte-toi à ton compte WARWORLD avant d’activer un code.';return;}
  const code=String(input.value||'').toUpperCase().replace(/\\s+/g,'').trim();
- if(!/^DUST-[A-Z0-9]{6,12}$/.test(code)){message.textContent='Format attendu : DUST-XXXXXX.';return;}
- button.disabled=true;button.textContent='Vérification…';message.textContent='';
+ if(!/^[A-Z0-9-]{6,40}$/.test(code)){message.textContent='Saisis le code DS-… exactement comme il apparaît dans la console admin.';return;}
+ button.disabled=true;button.textContent='Activation…';message.textContent='';
  try{
-  const result=await shopFetch('/api/mods/redeem-code',{method:'POST',body:JSON.stringify({code})});
-  message.textContent='Code accepté ! '+(result.name||'Le mod')+' est maintenant dans ta collection.';
+  const result=await shopFetch('/api/player/codes/redeem',{method:'POST',body:JSON.stringify({code})});
+  const label=result.rewardType==='xp'?'XP':'crédits du jeu';
+  message.textContent='Récompense activée : +'+Number(result.rewardAmount||0).toLocaleString('fr-FR')+' '+label+'. Nouveau solde : '+Number(result.newBalance||0).toLocaleString('fr-FR')+'.';
   input.value='';
-  await refreshWorkshopModButtons();
+  if(typeof refreshShop==='function')await refreshShop();
  }catch(error){message.textContent=error.message||'Code refusé.';}
- finally{button.disabled=false;button.textContent='Valider le code';}
+ finally{button.disabled=false;button.textContent='Activer la récompense';}
 }
 $('wwmod-redeem')?.addEventListener('click',redeemWarworldModCode);
 $('wwmod-code')?.addEventListener('keydown',event=>{if(event.key==='Enter')redeemWarworldModCode();});
