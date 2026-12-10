@@ -3242,10 +3242,13 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     else if(writeInstalled(mods)){try{localStorage.setItem(GRAPHICS_SEED_KEY,'1')}catch(_){}}
   }
 
+  let graphicsApplyRequest=0;
   async function applyActiveGraphics(){
+    const request=++graphicsApplyRequest;
     const active=readInstalled().find(entry=>entry.enabled&&entry.manifest.type==='graphics-preset');
     let source='';
     if(active){try{source=await readGraphicAsset(active.manifest.id)||''}catch(_){}}
+    if(request!==graphicsApplyRequest)return;
     if(typeof window.dsApplyGraphicsMod==='function')window.dsApplyGraphicsMod(active?active.manifest:null,source);
   }
 
@@ -3361,6 +3364,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
       if(existing&&!window.confirm('Ce mod existe déjà. Remplacer sa version installée ?'))return;
       if(!existing&&mods.length>=MAX_INSTALLED){setStatus('Limite atteinte : 20 mods maximum.',true);return}
       if(textureSource)await storeGraphicAsset(manifest.id,textureSource);
+      else await deleteGraphicAsset(manifest.id);
       const next=mods.filter(entry=>entry.manifest.id!==manifest.id);
       next.push({manifest,enabled:false,installedAt:Date.now()});
       if(writeInstalled(next)){refresh();setStatus('Import réussi : '+manifest.name+'. Texture enregistrée sur cet appareil.')}
