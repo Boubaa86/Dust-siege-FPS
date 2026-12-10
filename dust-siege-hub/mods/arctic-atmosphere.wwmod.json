@@ -1,0 +1,23 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "arctic-atmosphere",
+  "name": "Arctic Atmosphere",
+  "description": "Éclairage froid, brume claire et nuances bleutées pour les cartes enneigées.",
+  "graphics": {
+    "exposure": 1.08,
+    "saturation": 0.93,
+    "contrast": 1.04,
+    "brightness": 1.02,
+    "fogColor": "#b8cbd7",
+    "fogDensity": 0.0105,
+    "sunColor": "#d2e7ff",
+    "sunIntensity": 2,
+    "hemisphereSky": "#d7eaff",
+    "hemisphereGround": "#354958",
+    "hemisphereIntensity": 0.55
+  },
+  "version": "1.0.0",
+  "author": "WARWORLD",
+  "type": "graphics-preset"
+}
