@@ -1,0 +1,23 @@
+{
+  "format": "warworld-mod",
+  "schemaVersion": 1,
+  "id": "night-operations",
+  "name": "Night Operations",
+  "description": "Rendu sombre, nuances bleutées et brouillard froid pour les opérations nocturnes.",
+  "graphics": {
+    "exposure": 0.86,
+    "saturation": 0.82,
+    "contrast": 1.16,
+    "brightness": 0.88,
+    "fogColor": "#13243a",
+    "fogDensity": 0.0115,
+    "sunColor": "#6f8fc9",
+    "sunIntensity": 0.75,
+    "hemisphereSky": "#7f9acb",
+    "hemisphereGround": "#182335",
+    "hemisphereIntensity": 0.24
+  },
+  "version": "1.0.0",
+  "author": "WARWORLD",
+  "type": "graphics-preset"
+}
