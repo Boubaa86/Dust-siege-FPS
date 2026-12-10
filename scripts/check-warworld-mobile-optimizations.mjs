@@ -26,16 +26,23 @@ if (embeddedLiteral) {
   }
 }
 
+const graphicsModFiles = ['ultra-realism.wwmod.json','cinematic-grade.wwmod.json','night-operations.wwmod.json','arctic-atmosphere.wwmod.json','desert-heat.wwmod.json'];
+const graphicsManifests = graphicsModFiles.map(file => JSON.parse(readFileSync(new URL('../dust-siege-hub/mods/' + file, import.meta.url), 'utf8')));
 const adminOps = readFileSync(new URL('../admin-site/ops.html', import.meta.url), 'utf8');
 const aiApi = readFileSync(new URL('../warworld-ai-api/server.js', import.meta.url), 'utf8');
 
 const checks = [
   ['Hub has a dedicated Mods navigation route and page title', hub.includes('href="#mods"') && hub.includes("mods:'BIBLIOTHÈQUE MODS WARWORLD'")],
-  ['Mods library clearly reports that no downloads are published yet', /id="mods"[\s\S]*?Aucun mod n’est publié pour le moment/.test(hub) && /00<\/strong>/.test(hub)],
+  ['Hub publishes five downloadable graphic mod files', graphicsModFiles.length === 5 && graphicsModFiles.every(file => hub.includes('./mods/' + file) && hub.includes('TÉLÉCHARGER LE MOD'))],
+  ['all five published graphic mod manifests are valid WARWORLD v1 presets', graphicsManifests.length === 5 && graphicsManifests.every(mod => mod.format === 'warworld-mod' && mod.schemaVersion === 1 && mod.type === 'graphics-preset' && mod.graphics && Object.keys(mod.graphics).length === 11)],
   ['main menu exposes the in-game Mods manager', html.includes('id="wwModsOpen"') && html.includes('id="wwModsPanel"') && html.includes('id="wwModsImport"')],
   ['mod importer validates the WARWORLD v1 manifest and 64 KB file limit', html.includes("raw.format !== 'warworld-mod'") && html.includes('raw.schemaVersion !== 1') && html.includes('MAX_FILE_BYTES = 65536')],
-  ['mod importer only accepts declarative UI themes and whitelisted hex colors', html.includes("raw.type !== 'ui-theme'") && html.includes("ALLOWED_THEME_KEYS = ['accent','panel','text','muted']") && html.includes('/^#[0-9a-fA-F]{6}$/')],
+  ['mod importer keeps UI themes and adds a strictly whitelisted graphics-preset schema', html.includes("raw.type === 'ui-theme'") && html.includes("raw.type === 'graphics-preset'") && html.includes("ALLOWED_THEME_KEYS = ['accent','panel','text','muted']") && html.includes("GRAPHICS_LIMITS = {exposure:[0.7,1.35]") && html.includes("GRAPHICS_COLORS = ['fogColor','sunColor','hemisphereSky','hemisphereGround']")],
+  ['graphics presets reject unknown fields and validate every numeric range and hex color', html.includes('keys.length !== GRAPHICS_KEYS.length') && html.includes('Number.isFinite(value)') && html.includes('limits[0] || value > limits[1]') && html.includes('Couleur graphique invalide')],
   ['installed mods persist locally and can be activated, disabled and removed', html.includes("STORAGE_KEY = 'warworld_mods_v1'") && html.includes('function toggleMod(id)') && html.includes('function removeMod(id)') && html.includes('function applyActiveTheme()')],
+  ['graphics mods visibly adjust renderer exposure, color grading, lighting and fog', html.includes('window.__wwApplyGraphicsMod=function(manifest)') && html.includes('ren.toneMappingExposure=g.exposure') && html.includes("style.filter='saturate('") && html.includes('sun.color.set(g.sunColor)') && html.includes('scene.fog.density=g.fogDensity')],
+  ['graphics effects are reapplied after map and day/night changes', html.includes('window.__wwApplyGraphicsMod(window.__wwCurrentGraphicsMod)') && html.includes('const oldSetMap=setMap;setMap=function(i)')],
+  ['disabling a graphics mod restores the current game lighting and fog defaults', html.includes("ren.domElement.style.filter=''") && html.includes('scene.fog.density=.008') && html.includes('wwHemisphereLight.intensity=night?.15:.45')],
   ['imported mod data is never executed as JavaScript', (() => { const start = html.indexOf('<script id="warworld-mod-loader-v1">'); const end = start >= 0 ? html.indexOf('</script>', start) : -1; const source = start >= 0 && end > start ? html.slice(start, end) : ''; return !!source && !/\beval\s*\(|new Function|\bimport\s*\(/.test(source); })()],
   ['nearby vehicle candidates are cached instead of rebuilt every frame', /const dsVehicleTargets=\[\{group:jeep,wheels:\[\],name:'Blindé APC'\},\{\.\.\.dsCars\[0\],name:'4×4'\},\{\.\.\.dsCars\[1\],name:'Camion'\}\]/.test(html) && /function dsNearestVehicle\(\)\{let best=null,dist=4\.8;for\(const v of dsVehicleTargets\)/.test(html)],
   ['HUD and proximity UI refresh are throttled to 200 ms', /dsUiRefreshAt=0/.test(html) && /if\(t-dsUiRefreshAt>=200\)\{dsUiRefreshAt=t;document\.body\.classList\.toggle/.test(html) && !/U\.value=t\/1000;if\(typeof dsActionDock/.test(html)],
