@@ -645,45 +645,52 @@ room.on('hit',m=>{const d=m.data;if(d&&d.to===myPeer&&mode=='pvp'&&playing){last
 room.on('dead',m=>{const d=m.data;if(d&&d.by===myPeer&&mode=='pvp'){kills++;score+=200;cash+=dsReward(50);kf('DUEL +200');hud()}});room.on('msg',m=>{const d=m.data;if(d&&MSGS[d.i])say('Équipier : '+MSGS[d.i])});
 setInterval(()=>{if(playing&&room)room.presence({x:+pos.x.toFixed(1),z:+pos.z.toFixed(1),ya:+yaw.toFixed(2),k:kills,d:deaths}).catch(()=>{})},120)}catch(e){room=null;say('Multijoueur indisponible, partie solo.')}}
 let night=false,env0=null;function setNight(i){night=!!i;sky.material.uniforms.uN.value=i?1:0;sun.color.set(i?0x7090d0:0xffb070);scene.fog.color.set(i?0x0a1020:(MAPS[mapI]?.fog??0xd9a07a));scene.traverse(o=>{if(o.isHemisphereLight)o.intensity=i?.15:.45});if(i){env0=scene.environment;scene.environment=null}else if(env0)scene.environment=env0;fls.intensity=i?9:0}
-let wwGraphicsBaseline=null;
+let wwGraphicsBaseline=null,wwGraphicsGroundBaseline=null,wwGraphicsTexture=null,wwGraphicsTextureToken=0;
+function wwResetGroundTexture(){
+ wwGraphicsTextureToken++;
+ if(wwGraphicsTexture){wwGraphicsTexture.dispose();wwGraphicsTexture=null}
+ if(wwGraphicsGroundBaseline){mG.map=wwGraphicsGroundBaseline.map;mG.bumpMap=wwGraphicsGroundBaseline.bumpMap;mG.bumpScale=wwGraphicsGroundBaseline.bumpScale;mG.roughness=wwGraphicsGroundBaseline.roughness;mG.metalness=wwGraphicsGroundBaseline.metalness;mG.needsUpdate=true}
+}
+function wwLoadGroundTexture(source,profile){
+ if(!source||!wwGraphicsGroundBaseline)return;
+ const token=++wwGraphicsTextureToken,blob=new Blob([source],{type:'image/svg+xml'}),url=URL.createObjectURL(blob),img=new Image();
+ img.onload=()=>{
+  if(token!==wwGraphicsTextureToken){URL.revokeObjectURL(url);return}
+  const texture=new T.Texture(img);texture.encoding=T.sRGBEncoding;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(8,8);
+  texture.anisotropy=Math.min(wwMobile?3:8,ren.capabilities.getMaxAnisotropy());texture.needsUpdate=true;
+  if(wwGraphicsTexture)wwGraphicsTexture.dispose();wwGraphicsTexture=texture;
+  mG.map=texture;mG.bumpMap=texture;mG.bumpScale=profile==='dynamic-weather'?.24:profile==='ultra-realism'?.2:.16;
+  mG.roughness=profile==='dynamic-weather'?.72:profile==='cinematic-grade'?.86:.94;mG.metalness=profile==='dynamic-weather'?.035:0;mG.needsUpdate=true;
+  URL.revokeObjectURL(url);
+ };
+ img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
+}
 function wwRestoreGraphicsBaseline(keepBaseline){
  const b=wwGraphicsBaseline;if(!b)return;
  if(night!==b.night)setNight(b.night);
- scene.fog.color.copy(b.fogColor);scene.fog.density=b.fogDensity;
- sun.color.copy(b.sunColor);sun.intensity=b.sunIntensity;sun.castShadow=b.sunCastShadow;
- ren.shadowMap.enabled=b.shadowEnabled;ren.toneMappingExposure=b.exposure;
- ren.domElement.style.filter=b.canvasFilter;
+ scene.fog.color.copy(b.fogColor);scene.fog.density=b.fogDensity;sun.color.copy(b.sunColor);sun.intensity=b.sunIntensity;sun.castShadow=b.sunCastShadow;
+ ren.shadowMap.enabled=b.shadowEnabled;ren.toneMappingExposure=b.exposure;ren.domElement.style.filter=b.canvasFilter;
  scene.environment=b.environment;sky.material.uniforms.uN.value=b.night?1:0;fls.intensity=b.flashlightIntensity;
  for(const entry of b.hemisphereLights)entry.light.intensity=entry.intensity;
- wwForceRainMod=false;
- if(!keepBaseline)wwGraphicsBaseline=null;
+ wwForceRainMod=false;wwResetGroundTexture();
+ if(!keepBaseline){wwGraphicsBaseline=null;wwGraphicsGroundBaseline=null}
 }
-window.dsApplyGraphicsMod=function(manifest){
+window.dsApplyGraphicsMod=function(manifest,textureSource){
  const profiles=['ultra-realism','cinematic-grade','dynamic-weather','night-operations','golden-hour'];
  const profile=manifest&&manifest.type==='graphics-preset'&&manifest.graphics&&manifest.graphics.profile;
- if(!profiles.includes(profile)){wwRestoreGraphicsBaseline(false);return;}
+ if(!profiles.includes(profile)){wwRestoreGraphicsBaseline(false);return}
  if(!wwGraphicsBaseline){
   const hemisphereLights=[];scene.traverse(o=>{if(o.isHemisphereLight)hemisphereLights.push({light:o,intensity:o.intensity})});
   wwGraphicsBaseline={night,fogColor:scene.fog.color.clone(),fogDensity:scene.fog.density,sunColor:sun.color.clone(),sunIntensity:sun.intensity,sunCastShadow:sun.castShadow,shadowEnabled:ren.shadowMap.enabled,exposure:ren.toneMappingExposure,canvasFilter:ren.domElement.style.filter||'',environment:scene.environment,flashlightIntensity:fls.intensity,hemisphereLights};
+  wwGraphicsGroundBaseline={map:mG.map,bumpMap:mG.bumpMap,bumpScale:mG.bumpScale,roughness:mG.roughness,metalness:mG.metalness};
  }else wwRestoreGraphicsBaseline(true);
- wwForceRainMod=false;
+ wwForceRainMod=false;if(textureSource)wwLoadGroundTexture(textureSource,profile);
  switch(profile){
-  case 'ultra-realism':
-   ren.toneMappingExposure=1.18;scene.fog.density=.0065;
-   ren.domElement.style.filter='saturate(1.13) contrast(1.08)';
-   sun.intensity=Math.max(sun.intensity,2.2);if(!wwMobile)ren.shadowMap.enabled=true;break;
-  case 'cinematic-grade':
-   ren.toneMappingExposure=1.08;scene.fog.density=.0072;scene.fog.color.setHex(0x7e8f91);
-   ren.domElement.style.filter='saturate(1.18) contrast(1.13)';if(!wwMobile)ren.shadowMap.enabled=true;break;
-  case 'dynamic-weather':
-   ren.toneMappingExposure=1.02;scene.fog.density=.012;scene.fog.color.setHex(0x71899a);
-   ren.domElement.style.filter='saturate(.90) contrast(1.06)';wwForceRainMod=true;break;
-  case 'night-operations':
-   setNight(true);ren.toneMappingExposure=.96;scene.fog.density=.010;
-   ren.domElement.style.filter='saturate(.84) contrast(1.16)';break;
-  case 'golden-hour':
-   ren.toneMappingExposure=1.16;scene.fog.density=.006;scene.fog.color.setHex(0xc79a6f);
-   sun.color.setHex(0xffc18a);sun.intensity=2.8;ren.domElement.style.filter='saturate(1.22) contrast(1.05)';break;
+  case 'ultra-realism':ren.toneMappingExposure=1.12;scene.fog.density=.0058;scene.fog.color.setHex(0xa6a18d);ren.domElement.style.filter='saturate(1.08) contrast(1.09)';sun.intensity=Math.max(sun.intensity,2.1);if(!wwMobile)ren.shadowMap.enabled=true;break;
+  case 'cinematic-grade':ren.toneMappingExposure=1.04;scene.fog.density=.007;scene.fog.color.setHex(0x7e8f91);ren.domElement.style.filter='saturate(1.12) contrast(1.14)';if(!wwMobile)ren.shadowMap.enabled=true;break;
+  case 'dynamic-weather':ren.toneMappingExposure=1;scene.fog.density=.0105;scene.fog.color.setHex(0x71899a);ren.domElement.style.filter='saturate(.88) contrast(1.08)';wwForceRainMod=true;break;
+  case 'night-operations':setNight(true);ren.toneMappingExposure=.92;scene.fog.density=.009;ren.domElement.style.filter='saturate(.78) contrast(1.18)';break;
+  case 'golden-hour':ren.toneMappingExposure=1.12;scene.fog.density=.0055;scene.fog.color.setHex(0xc79a6f);sun.color.setHex(0xffc18a);sun.intensity=2.65;ren.domElement.style.filter='saturate(1.16) contrast(1.06)';break;
  }
 };
 function syncVegetationVisibility(){const currentMap=MAPS[mapI];const visible=!!(currentMap&&currentMap.gr)&&!lowQ;for(const mesh of grassPatches)mesh.visible=visible;flowerStem.visible=visible;flowerPetals.visible=visible}
@@ -3066,8 +3073,8 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     <p class="wwmod-intro">Installe des thèmes de menu ou des packs graphiques validés, puis active-les. Les choix sont conservés sur cet appareil.</p>
     <div class="wwmod-toolbar">
       <button class="wwmod-btn" id="wwModsImport" type="button">＋ IMPORTER UN FICHIER</button>
-      <input id="wwModsFile" type="file" accept=".wwmod.json,.json,application/json" hidden>
-      <span class="wwmod-format">Format : .wwmod.json · 64 Ko max · thèmes et graphismes</span>
+      <input id="wwModsFile" type="file" accept=".wwmod.json,.json,.wwmod.svg,application/json,image/svg+xml" hidden>
+      <span class="wwmod-format">JSON : 64 Ko · Packs textures .wwmod.svg : 2 Mo chacun</span>
     </div>
     <div class="wwmod-drop" id="wwModsDrop" tabindex="0"><strong>Dépose ton fichier ici</strong>ou utilise le bouton d’importation ci-dessus.</div>
     <div class="wwmod-status" id="wwModsStatus" role="status" aria-live="polite">Prêt. Aucun mod installé.</div>
@@ -3080,7 +3087,8 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
 (() => {
   'use strict';
   const STORAGE_KEY = 'warworld_mods_v1';
-  const MAX_FILE_BYTES = 65536;
+  const MAX_JSON_BYTES = 65536;
+  const MAX_TEXTURE_BYTES = 2000000;
   const MAX_INSTALLED = 20;
   const ALLOWED_ROOT_KEYS = ['format','schemaVersion','id','name','version','author','description','type','theme','graphics'];
   const ALLOWED_THEME_KEYS = ['accent','panel','text','muted'];
@@ -3142,6 +3150,26 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     return {format:'warworld-mod',schemaVersion:1,id:raw.id,name:raw.name.trim(),version:raw.version,author:raw.author.trim(),description:raw.description.trim(),type:'graphics-preset',graphics:{profile:raw.graphics.profile}};
   }
 
+  function validateTexturePackage(source) {
+    if (typeof source !== 'string' || !source.startsWith('<svg')) throw new Error('Pack texture SVG invalide.');
+    const doc = new DOMParser().parseFromString(source, 'image/svg+xml');
+    const root = doc.documentElement;
+    if (!root || root.localName !== 'svg' || root.namespaceURI !== 'http://www.w3.org/2000/svg' || doc.querySelector('parsererror')) throw new Error('Le pack texture n’est pas un SVG valide.');
+    if (root.getAttribute('data-format') !== 'warworld-mod-texture' || root.getAttribute('data-version') !== '1') throw new Error('Format de pack WARWORLD non reconnu.');
+    const profile = root.getAttribute('data-profile'), id = root.getAttribute('data-id');
+    if (!ALLOWED_GRAPHIC_PROFILES.includes(profile) || id !== 'ww-' + profile) throw new Error('Identifiant ou profil graphique non autorisé.');
+    const allowedTags = new Set(['svg','title','defs','filter','feTurbulence','feColorMatrix','feBlend','linearGradient','stop','rect','path']);
+    const allowedAttrs = new Set(['xmlns','width','height','viewBox','data-format','data-version','data-id','data-profile','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','opacity','fill-opacity','stroke-opacity','d','filter','x','y','offset','stop-color','stop-opacity','id','result','type','baseFrequency','numOctaves','seed','values','in','in2','mode','x1','y1','x2','y2']);
+    for (const node of [root, ...root.querySelectorAll('*')]) {
+      if (!allowedTags.has(node.localName)) throw new Error('Le pack contient un élément SVG non autorisé.');
+      for (const attr of Array.from(node.attributes)) {
+        if (!allowedAttrs.has(attr.name) || /^on/i.test(attr.name) || /url\s*\(\s*https?:/i.test(attr.value) || /javascript:/i.test(attr.value)) throw new Error('Le pack contient une ressource externe ou un attribut interdit.');
+      }
+    }
+    const names = {'ultra-realism':'Ultra Realism Pack','cinematic-grade':'Cinematic Graphics','dynamic-weather':'Dynamic Weather','night-operations':'Night Operations','golden-hour':'Golden Hour'};
+    return {manifest:{format:'warworld-mod',schemaVersion:1,id,name:names[profile],version:'2.0.0',author:'WARWORLD Studio',description:'Texture de terrain haute définition de 2 Mo avec détails de surface et relief visuel.',type:'graphics-preset',graphics:{profile}},source};
+  }
+
   function readInstalled() {
     try {
       const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -3169,6 +3197,37 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     }
   }
 
+  const ASSET_DB='warworld_mod_assets_v1', ASSET_STORE='textures';
+  function openAssetDb(){
+    return new Promise((resolve,reject)=>{
+      if(!window.indexedDB){reject(new Error('Le stockage des textures n’est pas disponible sur cet appareil.'));return}
+      const request=window.indexedDB.open(ASSET_DB,1);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(ASSET_STORE))db.createObjectStore(ASSET_STORE)};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error('Ouverture du stockage impossible.'));
+    });
+  }
+  async function storeGraphicAsset(id,source){
+    const db=await openAssetDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(ASSET_STORE,'readwrite');tx.objectStore(ASSET_STORE).put(source,id);
+      tx.oncomplete=()=>{db.close();resolve(true)};
+      tx.onerror=tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Enregistrement du pack impossible.'))};
+    });
+  }
+  async function readGraphicAsset(id){
+    const db=await openAssetDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(ASSET_STORE,'readonly'),request=tx.objectStore(ASSET_STORE).get(id);let value=null;
+      request.onsuccess=()=>{value=typeof request.result==='string'?request.result:null};
+      tx.oncomplete=()=>{db.close();resolve(value)};
+      tx.onerror=tx.onabort=()=>{const error=tx.error;db.close();reject(error||new Error('Lecture du pack impossible.'))};
+    });
+  }
+  async function deleteGraphicAsset(id){
+    try{const db=await openAssetDb();await new Promise((resolve,reject)=>{const tx=db.transaction(ASSET_STORE,'readwrite');tx.objectStore(ASSET_STORE).delete(id);tx.oncomplete=resolve;tx.onerror=tx.onabort=()=>reject(tx.error||new Error('Suppression impossible.'))});db.close()}catch(_){}
+  }
+
   function seedGraphicsMods() {
     let alreadySeeded=false;
     try { alreadySeeded=localStorage.getItem(GRAPHICS_SEED_KEY)==='1'; } catch (_) { return; }
@@ -3183,9 +3242,11 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     else if(writeInstalled(mods)){try{localStorage.setItem(GRAPHICS_SEED_KEY,'1')}catch(_){}}
   }
 
-  function applyActiveGraphics(){
+  async function applyActiveGraphics(){
     const active=readInstalled().find(entry=>entry.enabled&&entry.manifest.type==='graphics-preset');
-    if(typeof window.dsApplyGraphicsMod==='function')window.dsApplyGraphicsMod(active?active.manifest:null);
+    let source='';
+    if(active){try{source=await readGraphicAsset(active.manifest.id)||''}catch(_){}}
+    if(typeof window.dsApplyGraphicsMod==='function')window.dsApplyGraphicsMod(active?active.manifest:null,source);
   }
 
   function applyActiveTheme() {
@@ -3274,49 +3335,38 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
     }
   }
 
-  function removeMod(id) {
+  async function removeMod(id) {
     const mods = readInstalled();
     const target = mods.find(entry => entry.manifest.id === id);
     if (!target || !window.confirm('Supprimer le mod « ' + target.manifest.name + ' » de cet appareil ?')) return;
     const remaining = mods.filter(entry => entry.manifest.id !== id);
     if (writeInstalled(remaining)) {
+      await deleteGraphicAsset(id);
       refresh();
       setStatus('Mod supprimé.');
     }
   }
 
   async function importFile(file) {
-    if (!file) return;
-    const name = String(file.name || '').toLowerCase();
-    if (!(name.endsWith('.wwmod.json') || name.endsWith('.json'))) {
-      setStatus('Choisis un fichier .wwmod.json.', true);
-      return;
-    }
-    if (file.size > MAX_FILE_BYTES) {
-      setStatus('Fichier trop volumineux : maximum 64 Ko.', true);
-      return;
-    }
-    try {
-      const raw = JSON.parse(await file.text());
-      const manifest = validateManifest(raw);
-      const mods = readInstalled();
-      const existing = mods.find(entry => entry.manifest.id === manifest.id);
-      if (existing && !window.confirm('Ce mod existe déjà. Remplacer sa version installée ?')) return;
-      if (!existing && mods.length >= MAX_INSTALLED) {
-        setStatus('Limite atteinte : 20 mods maximum.', true);
-        return;
-      }
-      const next = mods.filter(entry => entry.manifest.id !== manifest.id);
-      next.push({manifest, enabled:false, installedAt:Date.now()});
-      if (writeInstalled(next)) {
-        refresh();
-        setStatus('Import réussi : ' + manifest.name + '. Tu peux maintenant l’activer.');
-      }
-    } catch (error) {
-      setStatus(error && error.message ? error.message : 'Impossible de lire ce fichier.', true);
-    } finally {
-      fileInput.value = '';
-    }
+    if(!file)return;
+    const name=String(file.name||'').toLowerCase(),isTexture=name.endsWith('.wwmod.svg'),isJson=name.endsWith('.wwmod.json')||name.endsWith('.json');
+    if(!isTexture&&!isJson){setStatus('Choisis un fichier .wwmod.svg ou .wwmod.json.',true);return}
+    if(isTexture&&file.size>MAX_TEXTURE_BYTES){setStatus('Pack trop volumineux : maximum 2 Mo par mod.',true);return}
+    if(isJson&&file.size>MAX_JSON_BYTES){setStatus('Manifeste trop volumineux : maximum 64 Ko.',true);return}
+    try{
+      const source=await file.text();let manifest,textureSource='';
+      if(isTexture){const pack=validateTexturePackage(source);manifest=pack.manifest;textureSource=pack.source}
+      else manifest=validateManifest(JSON.parse(source));
+      const mods=readInstalled(),existing=mods.find(entry=>entry.manifest.id===manifest.id);
+      if(existing&&!window.confirm('Ce mod existe déjà. Remplacer sa version installée ?'))return;
+      if(!existing&&mods.length>=MAX_INSTALLED){setStatus('Limite atteinte : 20 mods maximum.',true);return}
+      if(textureSource)await storeGraphicAsset(manifest.id,textureSource);
+      const next=mods.filter(entry=>entry.manifest.id!==manifest.id);
+      next.push({manifest,enabled:false,installedAt:Date.now()});
+      if(writeInstalled(next)){refresh();setStatus('Import réussi : '+manifest.name+'. Texture enregistrée sur cet appareil.')}
+      else if(textureSource)await deleteGraphicAsset(manifest.id);
+    }catch(error){setStatus(error&&error.message?error.message:'Impossible de lire ce fichier.',true)}
+    finally{fileInput.value=''}
   }
 
   function openPanel() {
