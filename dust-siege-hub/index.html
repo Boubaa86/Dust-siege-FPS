@@ -680,6 +680,7 @@ function shopSay(text,error=false){const el=$('shop-message');if(el){el.textCont
 // Paiement PayPal Checkout côté serveur : aucun identifiant PayPal n'est exposé dans le navigateur.
 const PAYPAL_API='https://dust-siege-server-1.onrender.com';
 let paypalAvailable=false;
+let paypalStatusMessage='Paiement temporairement indisponible.';
 async function refreshPaypalButtons(){
  const buttons=[...document.querySelectorAll('.paypal-buy,.wwmod-paypal-buy')];
  buttons.forEach(button=>{
@@ -690,10 +691,12 @@ async function refreshPaypalButtons(){
   const response=await fetch(PAYPAL_API+'/api/paypal/status',{cache:'no-store'});
   const status=await response.json().catch(()=>({}));
   paypalAvailable=response.ok&&status.available===true;
+  paypalStatusMessage=status.message||'Paiement temporairement indisponible.';
+  if(status.reason==='merchant_restricted')shopSay(paypalStatusMessage,true);
  }catch(_){paypalAvailable=false;}
  buttons.forEach(button=>{
   button.disabled=!currentUser||!paypalAvailable;
-  button.textContent=!currentUser?'Connecte-toi pour acheter':(paypalAvailable?'Acheter avec PayPal':'Paiement temporairement indisponible');
+  button.textContent=!currentUser?'Connecte-toi pour acheter':(paypalAvailable?'Acheter avec PayPal':(paypalStatusMessage.includes('compte vendeur')?'Compte PayPal restreint':'Paiement temporairement indisponible'));
  });
 }
 async function refreshShop(){
@@ -811,7 +814,7 @@ $('shop-refresh').addEventListener('click',refreshShop);
 
 async function startPaypalCheckout(packId,button){
  if(!currentUser){shopSay('Connecte-toi avant de choisir un pack.',true);return;}
- if(!paypalAvailable){shopSay('Le paiement PayPal est indisponible pour le moment.',true);return;}
+ if(!paypalAvailable){shopSay(paypalStatusMessage,true);return;}
  const original=button.textContent;
  button.disabled=true;button.textContent='Préparation du paiement…';shopSay('');
  try{
@@ -821,6 +824,7 @@ async function startPaypalCheckout(packId,button){
  }catch(error){
   shopSay(error.message||'Impossible de préparer le paiement PayPal.',true);
   button.disabled=false;button.textContent=original;
+  if(String(error.message||'').includes('compte vendeur')||String(error.message||'').includes('restreint')){await refreshPaypalButtons();await refreshWorkshopModButtons();}
  }
 }
 document.querySelectorAll('.paypal-buy').forEach(button=>{
@@ -828,7 +832,7 @@ document.querySelectorAll('.paypal-buy').forEach(button=>{
 });
 async function startPaypalModCheckout(modId,button){
  if(!currentUser){shopSay('Connecte-toi avant d’acheter un mod.',true);return;}
- if(!paypalAvailable){shopSay('Le paiement PayPal est indisponible pour le moment.',true);return;}
+ if(!paypalAvailable){shopSay(paypalStatusMessage,true);return;}
  const original=button.textContent;
  button.disabled=true;button.textContent='Préparation du paiement…';shopSay('');
  try{
@@ -838,13 +842,14 @@ async function startPaypalModCheckout(modId,button){
  }catch(error){
   shopSay(error.message||'Impossible de préparer le paiement du mod.',true);
   button.disabled=false;button.textContent=original;
+  if(String(error.message||'').includes('compte vendeur')||String(error.message||'').includes('restreint')){await refreshPaypalButtons();await refreshWorkshopModButtons();}
  }
 }
 async function refreshWorkshopModButtons(){
  const buttons=[...document.querySelectorAll('.wwmod-paypal-buy')];
  if(!buttons.length)return;
  if(!currentUser){buttons.forEach(b=>{b.disabled=true;b.textContent='Connecte-toi pour acheter';});return;}
- if(!paypalAvailable){buttons.forEach(b=>{b.disabled=true;b.textContent='Paiement indisponible';});return;}
+ if(!paypalAvailable){buttons.forEach(b=>{b.disabled=true;b.textContent=paypalStatusMessage.includes('compte vendeur')?'Compte PayPal restreint':'Paiement indisponible';});return;}
  try{
   const result=await shopFetch('/api/mods/purchases');
   const owned=new Set((result.items||[]).map(item=>item.id));
