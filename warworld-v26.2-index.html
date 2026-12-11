@@ -2584,7 +2584,7 @@ if(!window.__wwUrbanGameplay15){
  function useItem(it){
   if(!it)return;
   if(it.type==='door'){if(gp.doorOpen&&!gp.inside){gp.inside=true;pos.x=gp.center.x;pos.z=gp.center.z+2.8;kf('BÂTIMENT EXPLORABLE');}else useDoor();return;}
-  if(it.type==='ladder'||it.type==='lift'){gp.onRoof=!gp.onRoof;jy=gp.onRoof?3.15:0;jv=0;pos.x=gp.center.x+(it.type==='ladder'?(gp.onRoof?0:6.35):-3.2);pos.z=gp.center.z+(it.type==='ladder'?(gp.onRoof?0:1.6):-2.2);banner(gp.onRoof?'TOIT ATTEINT':'RETOUR AU SOL');return;}
+  if(it.type==='ladder'||it.type==='lift'){const kind=it.type;gp.onRoof=!gp.onRoof;jy=gp.onRoof?3.15:0;jv=0;if(gp.onRoof){pos.x=gp.center.x+(kind==='ladder'?5:-2.2);pos.z=gp.center.z+(kind==='ladder'?1.6:-1.6);}else{pos.x=gp.center.x+(kind==='ladder'?6.35:-3.2);pos.z=gp.center.z+(kind==='ladder'?1.6:-2.2);}banner(gp.onRoof?'TOIT ATTEINT':'RETOUR AU SOL');return;}
   if(it.type==='loot'){it.used=true;hp=Math.min(100,hp+35);ammo=Math.min(W[wi].mag,ammo+Math.ceil(W[wi].mag*.65));am[wi]=ammo;it.mesh.material=trim;hud();kf('CAISSE RÉCUPÉRÉE · SOIN + MUNITIONS');return;}
   if(it.type==='repair'){hp=100;ammo=W[wi].mag;am[wi]=ammo;gn=Math.min(8,gn+1);hud();kf('SANTÉ ET MUNITIONS RESTAURÉES');return;}
   if(it.type==='vehicle'){useVehicle(it.vehicle);return;}
