@@ -70,9 +70,17 @@ public class WarworldBootstrap : MonoBehaviour
     {
         GameObject item = GameObject.CreatePrimitive(type);
         item.name = name;
-        item.transform.position = position;
-        item.transform.localScale = scale;
-        if (parent != null) item.transform.SetParent(parent, true);
+        if (parent != null)
+        {
+            item.transform.SetParent(parent,false);
+            item.transform.localPosition = position;
+            item.transform.localScale = scale;
+        }
+        else
+        {
+            item.transform.position = position;
+            item.transform.localScale = scale;
+        }
         Renderer renderer = item.GetComponent<Renderer>();
         if (renderer != null && material != null) renderer.sharedMaterial = material;
         return item;
@@ -154,8 +162,8 @@ public class WarworldBootstrap : MonoBehaviour
         if (FindObjectOfType<EventSystem>() == null)
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
-        statusText = AddText(canvas.transform,"WARWORLD · REAL WORLD",30,new Vector2(.5f,.965f),new Vector2(900,65),TextAnchor.MiddleCenter);
-        objectiveText = AddText(canvas.transform,"Mission : sécurise la zone",24,new Vector2(.5f,.89f),new Vector2(900,54),TextAnchor.MiddleCenter);
+        statusText = AddText(canvas.transform,"WARWORLD · REAL WORLD",30,new Vector2(.5f,.885f),new Vector2(900,60),TextAnchor.MiddleCenter);
+        objectiveText = AddText(canvas.transform,"Mission : sécurise la zone",24,new Vector2(.5f,.825f),new Vector2(900,54),TextAnchor.MiddleCenter);
         healthText = AddText(canvas.transform,"PV 100",24,new Vector2(.10f,.08f),new Vector2(270,60),TextAnchor.MiddleLeft);
         ammoText = AddText(canvas.transform,"30 / 150",24,new Vector2(.90f,.08f),new Vector2(300,60),TextAnchor.MiddleRight);
         creditsText = AddText(canvas.transform,"500 crédits",20,new Vector2(.88f,.96f),new Vector2(360,48),TextAnchor.MiddleRight);
@@ -597,7 +605,8 @@ public class WarworldBootstrap : MonoBehaviour
             objectiveText.text = "VAGUE " + wave + " · " + enemies.Count + " ennemis · " + missionTitle;
         else if (mode == Mode.Creative)
             objectiveText.text = "CRÉATIF · " + buildObjects.Count + "/100 objets · sauvegarde locale";
-        hintText.text = hintText.text;
+        else if (mode == Mode.Parkour && !parkourFinished)
+            objectiveText.text = "PARCOURS · " + Mathf.Min(checkpointIndex+1,checkpoints.Count) + "/" + checkpoints.Count + " · " + parkourTimer.ToString("0.0") + " s";
     }
 
     void CreateModal(string title, string body)
@@ -616,7 +625,7 @@ public class WarworldBootstrap : MonoBehaviour
 
     void AddModalButton(string title, Vector2 anchor, UnityEngine.Events.UnityAction action)
     {
-        AddButton(modal.transform,title,anchor,new Vector2(360,84),action);
+        AddButton(modal.transform,title,anchor,new Vector2(520,62),action);
     }
 
     void CloseModal()
@@ -633,7 +642,7 @@ public class WarworldBootstrap : MonoBehaviour
         CreateModal("PAUSE · WARWORLD","Partie mise en pause. Ta progression locale est conservée.");
         AddModalButton("REPRENDRE",new Vector2(.5f,.45f),CloseModal);
         AddModalButton("PARAMÈTRES",new Vector2(.5f,.32f),OpenSettings);
-        AddModalButton("MENU PRINCIPAL",new Vector2(.5f,.19f),OpenPause);
+        AddModalButton("RECOMMENCER",new Vector2(.5f,.19f),()=>SetMode(mode));
     }
 
     void OpenSettings()
