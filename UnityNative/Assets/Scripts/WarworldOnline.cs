@@ -87,7 +87,7 @@ public class WarworldOnline : MonoBehaviour
 
     IEnumerator LoadCloudProgress()
     {
-        using (UnityWebRequest request = UnityWebRequest.Get(GameApi+"/api/sauvegarde"))
+        using (UnityWebRequest request = UnityWebRequest.Get(GameApi+"/api/unity/progress"))
         {
             request.SetRequestHeader("Authorization","Bearer "+AccessToken);
             request.timeout = 15;
@@ -128,7 +128,7 @@ public class WarworldOnline : MonoBehaviour
         {
             SavePayload payload = new SavePayload { data=pendingSave };
             byte[] body = Encoding.UTF8.GetBytes(JsonUtility.ToJson(payload));
-            using (UnityWebRequest request = new UnityWebRequest(GameApi+"/api/sauvegarde","PUT"))
+            using (UnityWebRequest request = new UnityWebRequest(GameApi+"/api/unity/progress","PUT"))
             {
                 request.uploadHandler = new UploadHandlerRaw(body);
                 request.downloadHandler = new DownloadHandlerBuffer();
