@@ -2,6 +2,12 @@ name: WARWORLD — Unity Native Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - unity-native-prototype
+    paths:
+      - "UnityNative/**"
+      - ".github/workflows/warworld-unity-android.yml"
 
 permissions:
   contents: read
@@ -10,6 +16,7 @@ jobs:
   build-unity-android:
     name: Build native Unity APK
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
