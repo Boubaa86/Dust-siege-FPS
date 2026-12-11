@@ -100,7 +100,7 @@ public class WarworldOnline : MonoBehaviour
                     if (envelope != null && envelope.data != null)
                     {
                         int bank = envelope.data.bank;
-                        int xp = Mathf.Max(envelope.data.xp,envelope.data.best);
+                        int xp = envelope.data.xp;
                         WarworldProfile.MergeCloud(bank,xp,envelope.data.kills,envelope.data.bestWave);
                         LastStatus = "sauvegarde cloud chargée";
                     }
