@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 
 const html = await readFile(new URL('./warworld-v26.2-index.html', import.meta.url), 'utf8');
-const match = html.match(/<script id="warworld-player-reward-codes">([\\s\\S]*?)<\\/script>/);
+const match = html.match(/<script id="warworld-player-reward-codes">([\s\S]*?)<\/script>/);
 assert.ok(match, 'the shared reward-code client helper must be embedded in the game page');
 const context = { window: {} };
 vm.runInNewContext(match[1], context);
