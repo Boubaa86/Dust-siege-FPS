@@ -111,6 +111,30 @@ for (const [name, passed] of checks) {
 }
 assert.equal(failed, 0, `${failed} Warworld mobile optimization check(s) failed`);
 
+// Exercise the real authenticated API helper with a fake transport. This catches
+// malformed RequestInit serialization and missing Supabase Bearer tokens.
+{
+  const apiHelper = html.match(/async function api\\(p,options\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(apiHelper, "authenticated game API helper must exist");
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({url, init});
+    return {ok:true,status:200,json:async()=>({ok:true})};
+  };
+  const runApi = new Function("apiBase","cloudSession","did","fetch",
+    "return (async()=>{" + apiHelper[0] +
+    "; await api('/api/player/codes/redeem',{method:'POST',body:JSON.stringify({code:'TEST123'})});" +
+    " await api('/api/sauvegarde'); })()");
+  await runApi(() => "https://api.example", {access_token:"test-access-token"}, "device-1", fakeFetch);
+  assert.equal(calls.length, 2, "both authenticated API calls must be sent");
+  assert.equal(calls[0].init.method, "POST", "redeem must remain POST");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer test-access-token", "POST must carry the signed-in token");
+  assert.deepEqual(JSON.parse(calls[0].init.body), {code:"TEST123"}, "request JSON must not be wrapped in a RequestInit object");
+  assert.equal(calls[1].init.headers.Authorization, "Bearer test-access-token", "GET must carry the signed-in token");
+  assert.equal(calls[1].init.cache, "no-store", "authenticated game data must not be cached");
+}
+
+
 
 // Execute the actual mobile joystick handlers against the actual player movement
 // block. This catches regressions that a source-marker-only test cannot detect.
