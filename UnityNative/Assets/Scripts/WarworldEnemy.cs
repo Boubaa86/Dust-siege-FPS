@@ -28,8 +28,7 @@ public class WarworldEnemy : MonoBehaviour
         if (distance > 2.2f && distance < 65f)
         {
             Vector3 direction = flat.normalized;
-            if (!Physics.SphereCast(transform.position + Vector3.up * .7f, .35f, direction, out RaycastHit hit, .8f))
-                transform.position += direction * moveSpeed * Time.deltaTime;
+            transform.position += direction * moveSpeed * Time.deltaTime;
             if (direction.sqrMagnitude > .01f)
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(direction), 7f * Time.deltaTime);
         }
