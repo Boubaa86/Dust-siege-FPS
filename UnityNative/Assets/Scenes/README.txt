@@ -1,0 +1,1 @@
+The first native prototype scene is generated at runtime by WarworldBootstrap. Open the project in Unity 6, create a scene, add an empty GameObject with WarworldBootstrap, and save it as Assets/Scenes/Warworld.unity. The CI build workflow uses this scene via the editor build script.
