@@ -9,13 +9,14 @@ public class WarworldNetwork : MonoBehaviour
     const string ServerUrl = "wss://dust-siege-server-1.onrender.com";
     [Serializable] class JoinMessage { public string t="join"; public string room; public string name; public string uid; public string token=""; public bool auth=false; }
     [Serializable] class PositionMessage { public string t="p"; public float x; public float z; public float ya; public int k; public int d; }
+    [Serializable] class PeerInfo { public string id; }
     [Serializable] class ServerMessage
     {
         public string t;
         public string id;
         public string from;
         public string host;
-        public string[] peers;
+        public PeerInfo[] peers;
         public float x;
         public float z;
         public float ya;
@@ -94,8 +95,10 @@ public class WarworldNetwork : MonoBehaviour
 
         if (message.t == "welcome")
         {
+            selfId = message.id;
             if (message.peers != null)
-                foreach (string peer in message.peers) AddRemote(peer);
+                foreach (PeerInfo peer in message.peers)
+                    if (peer != null) AddRemote(peer.id);
             Status = "COOP connecté · salle "+room;
             owner.SetWorldMessage(Status);
         }
@@ -112,10 +115,10 @@ public class WarworldNetwork : MonoBehaviour
         else if (message.t == "p")
         {
             string peerId = message.from;
-            if (string.IsNullOrEmpty(peerId) || peerId == uid) return;
+            if (string.IsNullOrEmpty(peerId) || peerId == selfId || peerId == uid) return;
             RemotePlayer remote = AddRemote(peerId);
             remote.target = new Vector3(message.x,1f,message.z);
-            remote.yaw = message.ya;
+            remote.yaw = message.ya * Mathf.Rad2Deg;
         }
         else if (message.t == "admin_message")
         {
@@ -126,6 +129,7 @@ public class WarworldNetwork : MonoBehaviour
         {
             Status = "Salle complète. Essaie une autre salle.";
             owner.SetWorldMessage(Status);
+            Disconnect();
         }
     }
 
@@ -135,6 +139,7 @@ public class WarworldNetwork : MonoBehaviour
         if (remotes.TryGetValue(peerId,out RemotePlayer current)) return current;
         GameObject avatar = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         avatar.name = "Coop player "+peerId;
+        avatar.layer = 2;
         avatar.transform.localScale = new Vector3(.9f,1.8f,.9f);
         Renderer renderer = avatar.GetComponent<Renderer>();
         Material material = new Material(Shader.Find("Standard"));
@@ -148,6 +153,7 @@ public class WarworldNetwork : MonoBehaviour
         marker.GetComponent<Renderer>().sharedMaterial = material;
         Collider markerCollider = marker.GetComponent<Collider>();
         if (markerCollider != null) Destroy(markerCollider);
+        marker.layer = 2;
         RemotePlayer remote = new RemotePlayer { root=avatar, target=Vector3.zero, yaw=0 };
         remotes[peerId]=remote;
         return remote;
