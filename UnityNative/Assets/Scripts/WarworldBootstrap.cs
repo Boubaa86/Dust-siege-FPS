@@ -17,6 +17,7 @@ public class WarworldBootstrap : MonoBehaviour
     Canvas canvas;
     GameObject worldRoot;
     WarworldOnline online;
+    WarworldNetwork network;
     InputField emailField, passwordField;
     Text accountStatusText;
     Text statusText, objectiveText, healthText, ammoText, creditsText, hintText;
@@ -42,6 +43,7 @@ public class WarworldBootstrap : MonoBehaviour
     void Start()
     {
         Application.targetFrameRate = 60;
+        Application.runInBackground = true;
         QualitySettings.vSyncCount = 0;
         Screen.orientation = ScreenOrientation.LandscapeLeft;
         WarworldProfile.Load();
@@ -57,6 +59,8 @@ public class WarworldBootstrap : MonoBehaviour
         BuildEnvironment();
         BuildPlayer();
         online = gameObject.AddComponent<WarworldOnline>();
+        network = gameObject.AddComponent<WarworldNetwork>();
+        network.Init(this,player);
         BuildUI();
         WarworldOsmLoader osmLoader = gameObject.AddComponent<WarworldOsmLoader>();
         osmLoader.Init(this);
@@ -124,7 +128,7 @@ public class WarworldBootstrap : MonoBehaviour
             float z = -75 + i*16;
             Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(8,.0f,z), new Vector3(.12f,4.7f,.12f), trimMat, worldRoot.transform);
             Primitive(PrimitiveType.Sphere, "Street lamp", new Vector3(8,2.4f,z), new Vector3(.45f,.22f,.45f), checkpointMat, worldRoot.transform);
-            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(-8,.0f,z+8), new Vector3(.12f,4.7f,.12f), trimMat);
+            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(-8,.0f,z+8), new Vector3(.12f,4.7f,.12f), trimMat, worldRoot.transform);
         }
 
         Light sun = new GameObject("WARWORLD Sun").AddComponent<Light>();
@@ -197,6 +201,7 @@ public class WarworldBootstrap : MonoBehaviour
         AddButton(canvas.transform,"SOIN",new Vector2(.89f,.55f),new Vector2(125,60),UseMedkit);
         AddButton(canvas.transform,"POSER",new Vector2(.11f,.12f),new Vector2(125,58),PlaceBuild);
         AddButton(canvas.transform,"RETIRER",new Vector2(.23f,.12f),new Vector2(130,58),RemoveBuild);
+        AddButton(canvas.transform,"COOP",new Vector2(.40f,.12f),new Vector2(145,58),ToggleCoop);
     }
 
     Text AddText(Transform root, string value, int size, Vector2 anchor, Vector2 dimensions, TextAnchor alignment)
@@ -341,6 +346,13 @@ public class WarworldBootstrap : MonoBehaviour
         controller.center = new Vector3(0,controller.height*.5f,0);
         cam.transform.localPosition = new Vector3(0,crouched?1.0f:1.55f,0);
         hintText.text = crouched ? "Accroupi · touche C pour se relever" : "Position debout";
+    }
+
+    void ToggleCoop()
+    {
+        if (network == null) return;
+        if (network.IsConnected) network.Disconnect();
+        else network.Connect("salon");
     }
 
     void Fire()
@@ -696,7 +708,8 @@ public class WarworldBootstrap : MonoBehaviour
     {
         CreateModal("PROFIL JOUEUR","Niveau " + WarworldProfile.Level + " · " + WarworldProfile.XP + " XP\nÉliminations : " + WarworldProfile.Kills + "\nMeilleure vague : " + WarworldProfile.BestWave + "\nCrédits : " + WarworldProfile.Credits);
         AddModalButton("COMPTE EN LIGNE",new Vector2(.5f,.43f),OpenOnlineAccount);
-        AddModalButton("FERMER",new Vector2(.5f,.25f),CloseModal);
+        AddModalButton("COOP MULTIJOUEUR",new Vector2(.5f,.34f),ToggleCoop);
+        AddModalButton("FERMER",new Vector2(.5f,.20f),CloseModal);
     }
 
     InputField AddInputField(Transform root,string placeholder,Vector2 anchor,bool password)
