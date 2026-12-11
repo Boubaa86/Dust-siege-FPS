@@ -79,6 +79,15 @@ public static class WarworldProfile
         Save();
     }
 
+    public static void MergeCloud(int bank, int xp, int kills, int bestWave)
+    {
+        if (bank >= 0) Credits = bank;
+        XP = Mathf.Max(XP,xp);
+        Kills = Mathf.Max(Kills,kills);
+        BestWave = Mathf.Max(BestWave,bestWave);
+        Save();
+    }
+
     public static void SetBestWave(int wave)
     {
         if (wave > BestWave) { BestWave = wave; Save(); }
