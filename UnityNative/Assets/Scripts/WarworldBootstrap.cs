@@ -16,6 +16,9 @@ public class WarworldBootstrap : MonoBehaviour
     GameObject viewWeapon;
     Canvas canvas;
     GameObject worldRoot;
+    WarworldOnline online;
+    InputField emailField, passwordField;
+    Text accountStatusText;
     Text statusText, objectiveText, healthText, ammoText, creditsText, hintText;
     GameObject modal;
     readonly List<WarworldEnemy> enemies = new List<WarworldEnemy>();
@@ -53,6 +56,7 @@ public class WarworldBootstrap : MonoBehaviour
         buildMat = MakeMat(new Color(.18f,.55f,.78f));
         BuildEnvironment();
         BuildPlayer();
+        online = gameObject.AddComponent<WarworldOnline>();
         BuildUI();
         WarworldOsmLoader osmLoader = gameObject.AddComponent<WarworldOsmLoader>();
         osmLoader.Init(this);
@@ -180,6 +184,7 @@ public class WarworldBootstrap : MonoBehaviour
         AddButton(canvas.transform,"ATELIER",new Vector2(.47f,.965f),new Vector2(150,66),OpenShop);
         AddButton(canvas.transform,"PAUSE",new Vector2(.57f,.965f),new Vector2(130,66),OpenPause);
         AddButton(canvas.transform,"PROFIL",new Vector2(.68f,.965f),new Vector2(140,66),OpenProfile);
+        AddButton(canvas.transform,"EN LIGNE",new Vector2(.79f,.965f),new Vector2(150,66),OpenOnlineAccount);
 
         AddStick(canvas.transform);
         AddLookArea(canvas.transform);
@@ -401,6 +406,7 @@ public class WarworldBootstrap : MonoBehaviour
         WarworldProfile.AddKill();
         WarworldProfile.AddXP(25);
         WarworldProfile.AddCredits(15);
+        if (online != null) online.RequestSync(WarworldProfile.Credits,WarworldProfile.XP,WarworldProfile.Kills,WarworldProfile.BestWave);
         killsThisWave++;
         missionKills++;
         if (missionKills >= 10)
@@ -538,6 +544,7 @@ public class WarworldBootstrap : MonoBehaviour
                 int reward = Mathf.Max(50,300-(int)parkourTimer*2);
                 WarworldProfile.AddCredits(reward);
                 WarworldProfile.AddXP(150);
+                if (online != null) online.RequestSync(WarworldProfile.Credits,WarworldProfile.XP,WarworldProfile.Kills,WarworldProfile.BestWave);
                 objectiveText.text = "PARCOURS TERMINÉ · " + parkourTimer.ToString("0.0") + " s";
                 hintText.text = "Bravo · +" + reward + " crédits · recommence pour battre ton temps";
             }
@@ -688,7 +695,80 @@ public class WarworldBootstrap : MonoBehaviour
     void OpenProfile()
     {
         CreateModal("PROFIL JOUEUR","Niveau " + WarworldProfile.Level + " · " + WarworldProfile.XP + " XP\nÉliminations : " + WarworldProfile.Kills + "\nMeilleure vague : " + WarworldProfile.BestWave + "\nCrédits : " + WarworldProfile.Credits);
+        AddModalButton("COMPTE EN LIGNE",new Vector2(.5f,.43f),OpenOnlineAccount);
         AddModalButton("FERMER",new Vector2(.5f,.25f),CloseModal);
+    }
+
+    InputField AddInputField(Transform root,string placeholder,Vector2 anchor,bool password)
+    {
+        GameObject go = new GameObject("Account input",typeof(RectTransform),typeof(Image),typeof(InputField));
+        go.transform.SetParent(root,false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchor; rect.anchorMax = anchor; rect.sizeDelta = new Vector2(680,70);
+        Image image = go.GetComponent<Image>(); image.color = new Color(.10f,.13f,.16f,1f);
+        InputField input = go.GetComponent<InputField>();
+        input.targetGraphic = image;
+        input.lineType = InputField.LineType.SingleLine;
+        input.contentType = password ? InputField.ContentType.Password : InputField.ContentType.EmailAddress;
+        Text value = AddText(go.transform,"",22,new Vector2(.5f,.5f),new Vector2(640,62),TextAnchor.MiddleLeft);
+        value.alignment = TextAnchor.MiddleLeft;
+        Text hint = AddText(go.transform,placeholder,21,new Vector2(.5f,.5f),new Vector2(640,62),TextAnchor.MiddleLeft);
+        hint.color = new Color(.62f,.68f,.72f);
+        hint.alignment = TextAnchor.MiddleLeft;
+        input.textComponent = value;
+        input.placeholder = hint;
+        return input;
+    }
+
+    void OpenOnlineAccount()
+    {
+        if (online == null) return;
+        if (online.IsSignedIn)
+        {
+            CreateModal("COMPTE WARWORLD","Connecté. " + online.LastStatus + "\\nLa sauvegarde locale peut être synchronisée sur ton compte.");
+            AddModalButton("SYNCHRONISER",new Vector2(.5f,.43f),()=>{online.RequestSync(WarworldProfile.Credits,WarworldProfile.XP,WarworldProfile.Kills,WarworldProfile.BestWave);hintText.text="Synchronisation demandée.";OpenOnlineAccount();});
+            AddModalButton("TESTER LE SERVEUR",new Vector2(.5f,.30f),()=>online.CheckServer(message=>{if(accountStatusText!=null)accountStatusText.text=message;hintText.text=message;}));
+            AddModalButton("DÉCONNEXION",new Vector2(.5f,.17f),()=>{online.SignOut();OpenOnlineAccount();});
+            AddModalButton("FERMER",new Vector2(.5f,.06f),CloseModal);
+            accountStatusText = AddText(modal.transform,"",19,new Vector2(.5f,.52f),new Vector2(900,42),TextAnchor.MiddleCenter);
+            return;
+        }
+
+        CreateModal("COMPTE WARWORLD","Connecte-toi pour tenter de synchroniser ta progression avec le serveur du jeu.");
+        emailField = AddInputField(modal.transform,"Adresse e-mail",new Vector2(.5f,.53f),false);
+        passwordField = AddInputField(modal.transform,"Mot de passe",new Vector2(.5f,.42f),true);
+        accountStatusText = AddText(modal.transform,"Le mode invité reste disponible sans compte.",18,new Vector2(.5f,.34f),new Vector2(1000,48),TextAnchor.MiddleCenter);
+        AddModalButton("CONNEXION",new Vector2(.5f,.25f),AccountSignIn);
+        AddModalButton("CRÉER UN COMPTE",new Vector2(.5f,.16f),AccountSignUp);
+        AddModalButton("FERMER",new Vector2(.5f,.07f),CloseModal);
+    }
+
+    void AccountSignIn()
+    {
+        if (emailField == null || passwordField == null || accountStatusText == null) return;
+        accountStatusText.text = "Connexion…";
+        online.SignIn(emailField.text,passwordField.text,message=>
+        {
+            if (message.StartsWith("Connecté",StringComparison.Ordinal))
+            {
+                passwordField.text = "";
+                hintText.text = message;
+                CloseModal();
+                RefreshHUD();
+            }
+            else accountStatusText.text = message;
+        });
+    }
+
+    void AccountSignUp()
+    {
+        if (emailField == null || passwordField == null || accountStatusText == null) return;
+        accountStatusText.text = "Création du compte…";
+        online.SignUp(emailField.text,passwordField.text,message=>
+        {
+            passwordField.text = "";
+            accountStatusText.text = message;
+        });
     }
 
     void OpenShop()
