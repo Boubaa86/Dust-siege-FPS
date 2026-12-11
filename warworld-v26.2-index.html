@@ -1502,7 +1502,19 @@ const did=(()=>{try{let d=localStorage.getItem('dsid');if(!d){d=Array.from({leng
 const myName=()=>{try{return localStorage.getItem('dsn')||('Joueur'+did.slice(0,4))}catch(e){return'Joueur'}};
 const roomName=()=>{try{return localStorage.getItem('dsroom')||'salon'}catch(e){return'salon'}};
 const apiBase=()=>sv_().replace(/^ws/,'http').replace(/\/$/,'');
-async function api(p,b){const r=await fetch(apiBase()+p,b?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({id:did},b))}:{});return r.json()}
+async function api(p,options){
+ const isRequestInit=!!(options&&typeof options==='object'&&('method'in options||'headers'in options||'body'in options));
+ const request=isRequestInit?{...options,headers:{...(options.headers||{})}}:options!==undefined?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({id:did},options))}:{headers:{}};
+ const token=typeof cloudSession!=='undefined'&&cloudSession&&typeof cloudSession.access_token==='string'?cloudSession.access_token:'';
+ if(token)request.headers.Authorization='Bearer '+token;
+ if(request.body!==undefined&&typeof request.body!=='string')request.body=JSON.stringify(request.body);
+ if(request.body!==undefined&&!Object.keys(request.headers).some(key=>key.toLowerCase()==='content-type'))request.headers['content-type']='application/json';
+ request.cache='no-store';
+ const response=await fetch(apiBase()+p,request);
+ const payload=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(payload.error||('Erreur HTTP '+response.status));
+ return payload;
+}
 // ===== AMIS & ÉQUIPES =====
 const socialBtn=document.createElement('button');socialBtn.id='socialOpen';socialBtn.textContent='👥 AMIS & ÉQUIPES';socialBtn.style.cssText='font-size:18px!important';document.getElementById('menu').appendChild(socialBtn);
 const socialBox=mkOv('<h1 style="font-size:34px">AMIS & ÉQUIPES</h1><p id="socialMsg" style="max-width:420px"></p><div style="width:min(440px,94vw);display:flex;gap:7px"><input id="socialSearch" placeholder="Rechercher un pseudo…" style="min-width:0;flex:1;padding:12px;font-size:16px"><button id="socialFind" style="font-size:15px;padding:10px 14px;margin:0">CHERCHER</button></div><div id="socialResults" style="width:min(440px,94vw)"></div><div id="socialContent" style="width:min(440px,94vw);text-align:left;font-family:Arial,sans-serif;font-size:14px"></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><input id="socialTeamName" placeholder="Nom de ton équipe" maxlength="20" style="padding:10px;font-size:15px"><button id="socialCreate" style="font-size:15px;padding:10px 14px;margin:0">CRÉER ÉQUIPE</button></div><button id="socialClose" style="font-size:18px">RETOUR</button>');
