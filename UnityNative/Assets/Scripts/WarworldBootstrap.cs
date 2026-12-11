@@ -97,9 +97,9 @@ public class WarworldBootstrap : MonoBehaviour
 
     void AddStick(Transform root)
     {
-        var go=new GameObject("Joystick",typeof(RectTransform),typeof(Image),typeof(JoyStick)); go.transform.SetParent(root,false);
+        var go=new GameObject("Joystick",typeof(RectTransform),typeof(Image),typeof(WarworldMobileJoystick)); go.transform.SetParent(root,false);
         var rt=go.GetComponent<RectTransform>(); rt.anchorMin=new Vector2(.13f,.25f); rt.anchorMax=rt.anchorMin; rt.sizeDelta=new Vector2(230,230);
-        go.GetComponent<Image>().color=new Color(.7f,.7f,.7f,.2f); go.GetComponent<JoyStick>().Init(this);
+        go.GetComponent<Image>().color=new Color(.7f,.7f,.7f,.2f); go.GetComponent<WarworldMobileJoystick>().Init(this);
     }
 
     void AddLookArea(Transform root)
@@ -134,12 +134,4 @@ public class WarworldBootstrap : MonoBehaviour
         }
     }
 
-    public class JoyStick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
-    {
-        WarworldBootstrap owner; RectTransform rect;
-        public void Init(WarworldBootstrap o){owner=o;rect=GetComponent<RectTransform>();}
-        public void OnPointerDown(PointerEventData e){OnDrag(e);}
-        public void OnDrag(PointerEventData e){if(RectTransformUtility.ScreenPointToLocalPointInRectangle(rect,e.position,e.pressEventCamera,out var p)) owner.SetMove(new Vector2(p.x/115f,p.y/115f));}
-        public void OnPointerUp(PointerEventData e){owner.SetMove(Vector2.zero);}
-    }
 }
