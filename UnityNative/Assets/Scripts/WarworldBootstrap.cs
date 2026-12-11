@@ -1,137 +1,693 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using System.Collections.Generic;
 
 public class WarworldBootstrap : MonoBehaviour
 {
-    Material groundMat, wallMat, accentMat;
+    enum Mode { RealWorld, Creative, Parkour }
+
+    [Header("Runtime")]
+    Material groundMat, roadMat, buildingMat, trimMat, enemyMat, bossMat, playerWeaponMat, checkpointMat, buildMat;
     Transform player;
     CharacterController controller;
     Camera cam;
-    Text status;
-    Vector2 moveInput, lookInput;
-    float yaw, pitch = 12f, fireCooldown;
-    bool firing, jumpQueued;
-    string modeName = "REAL WORLD";
-    readonly List<GameObject> targets = new List<GameObject>();
+    GameObject viewWeapon;
+    Canvas canvas;
+    Text statusText, objectiveText, healthText, ammoText, creditsText, hintText;
+    GameObject modal;
+    readonly List<WarworldEnemy> enemies = new List<WarworldEnemy>();
+    readonly List<GameObject> buildObjects = new List<GameObject>();
+    readonly List<GameObject> courseObjects = new List<GameObject>();
+    readonly List<Vector3> checkpoints = new List<Vector3>();
+
+    Mode mode = Mode.RealWorld;
+    Vector2 moveInput;
+    float yaw, pitch = 8f, verticalSpeed, nextShot, hudTimer, parkourTimer;
+    int health = 100, ammo = 30, reserveAmmo = 150, medkits = 2;
+    int killsThisWave, wave = 1, missionKills, checkpointIndex;
+    int weaponIndex;
+    bool sprint, crouched, paused, parkourFinished;
+    float lookSensitivity = .12f;
+    string missionTitle = "Sécurise la zone";
+    Vector3 spawnPoint = new Vector3(0, 1, 0);
+
+    const int ClipSize = 30;
 
     void Start()
     {
         Application.targetFrameRate = 60;
+        QualitySettings.vSyncCount = 0;
         Screen.orientation = ScreenOrientation.LandscapeLeft;
-        groundMat = MakeMat(new Color(.19f,.22f,.19f));
-        wallMat = MakeMat(new Color(.38f,.4f,.42f));
-        accentMat = MakeMat(new Color(.9f,.48f,.12f));
-        BuildWorld();
+        WarworldProfile.Load();
+        groundMat = MakeMat(new Color(.22f,.24f,.22f));
+        roadMat = MakeMat(new Color(.09f,.105f,.11f));
+        buildingMat = MakeMat(new Color(.37f,.40f,.42f));
+        trimMat = MakeMat(new Color(.18f,.22f,.25f));
+        enemyMat = MakeMat(new Color(.55f,.13f,.10f));
+        bossMat = MakeMat(new Color(.32f,.06f,.08f));
+        playerWeaponMat = MakeMat(new Color(.18f,.21f,.23f));
+        checkpointMat = MakeMat(new Color(.10f,.85f,.95f));
+        buildMat = MakeMat(new Color(.18f,.55f,.78f));
+        BuildEnvironment();
         BuildPlayer();
         BuildUI();
+        SetMode(Mode.RealWorld);
+        RefreshHUD();
     }
 
-    Material MakeMat(Color c) { var m = new Material(Shader.Find("Standard")); m.color=c; return m; }
-
-    void BuildWorld()
+    Material MakeMat(Color color)
     {
-        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        floor.name="WARWORLD Ground"; floor.transform.localScale=new Vector3(12,1,12); floor.GetComponent<Renderer>().material=groundMat;
-        for(int x=-5;x<=5;x++) for(int z=-5;z<=5;z++)
+        Shader shader = Shader.Find("Standard");
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
+        Material material = new Material(shader);
+        material.color = color;
+        return material;
+    }
+
+    GameObject Primitive(PrimitiveType type, string name, Vector3 position, Vector3 scale, Material material, Transform parent = null)
+    {
+        GameObject item = GameObject.CreatePrimitive(type);
+        item.name = name;
+        item.transform.position = position;
+        item.transform.localScale = scale;
+        if (parent != null) item.transform.SetParent(parent, true);
+        Renderer renderer = item.GetComponent<Renderer>();
+        if (renderer != null && material != null) renderer.sharedMaterial = material;
+        return item;
+    }
+
+    void BuildEnvironment()
+    {
+        Primitive(PrimitiveType.Plane, "WARWORLD terrain", Vector3.zero, new Vector3(18,1,18), groundMat);
+        Primitive(PrimitiveType.Cube, "Main avenue", new Vector3(0,.025f,0), new Vector3(13,.05f,190), roadMat);
+        Primitive(PrimitiveType.Cube, "Cross street", new Vector3(0,.03f,0), new Vector3(190,.06f,13), roadMat);
+
+        System.Random random = new System.Random(1406);
+        for (int x=-4; x<=4; x++)
+        for (int z=-4; z<=4; z++)
         {
-            if(Mathf.Abs(x)<2 && Mathf.Abs(z)<2) continue;
-            if((x+z)%2==0) continue;
-            var b=GameObject.CreatePrimitive(PrimitiveType.Cube);
-            b.name="City building"; b.transform.position=new Vector3(x*7,Random.Range(2f,5f),z*7);
-            b.transform.localScale=new Vector3(Random.Range(3f,5f),Random.Range(4f,10f),Random.Range(3f,5f));
-            b.GetComponent<Renderer>().material=wallMat;
+            if (Mathf.Abs(x) <= 1 && Mathf.Abs(z) <= 1) continue;
+            if (Mathf.Abs(x) % 2 == 0 && Mathf.Abs(z) % 2 == 0) continue;
+            float px = x * 18f + (float)(random.NextDouble() * 3 - 1.5);
+            float pz = z * 18f + (float)(random.NextDouble() * 3 - 1.5);
+            float h = 5f + (float)random.NextDouble() * 10f;
+            float w = 5f + (float)random.NextDouble() * 3f;
+            float d = 5f + (float)random.NextDouble() * 3f;
+            Primitive(PrimitiveType.Cube, "City block", new Vector3(px,h*.5f,pz), new Vector3(w,h,d), buildingMat);
+            Primitive(PrimitiveType.Cube, "Flat roof", new Vector3(px,h+.10f,pz), new Vector3(w+.2f,.2f,d+.2f), trimMat);
+            for (int side=-1; side<=1; side+=2)
+            {
+                Primitive(PrimitiveType.Cube, "Facade window", new Vector3(px+side*(w*.5f+.012f),h*.63f,pz), new Vector3(.03f,1.1f,1.25f), checkpointMat);
+            }
         }
-        for(int i=0;i<8;i++)
+
+        for (int i=0; i<10; i++)
         {
-            var enemy=GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            enemy.name="Training target"; enemy.transform.position=new Vector3(Random.Range(-18,18),1,Random.Range(12,28));
-            enemy.GetComponent<Renderer>().material=accentMat; targets.Add(enemy);
+            float z = -75 + i*16;
+            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(8,.0f,z), new Vector3(.12f,4.7f,.12f), trimMat);
+            Primitive(PrimitiveType.Sphere, "Street lamp", new Vector3(8,2.4f,z), new Vector3(.45f,.22f,.45f), checkpointMat);
+            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(-8,.0f,z+8), new Vector3(.12f,4.7f,.12f), trimMat);
         }
-        var light= new GameObject("Sun").AddComponent<Light>(); light.type=LightType.Directional; light.intensity=1.15f; light.transform.rotation=Quaternion.Euler(50,-30,0);
+
+        Light sun = new GameObject("WARWORLD Sun").AddComponent<Light>();
+        sun.type = LightType.Directional;
+        sun.intensity = 1.15f;
+        sun.transform.rotation = Quaternion.Euler(48,-32,0);
+        RenderSettings.ambientLight = new Color(.53f,.56f,.60f);
     }
 
     void BuildPlayer()
     {
-        var p=new GameObject("WARWORLD Player"); p.transform.position=new Vector3(0,1,0);
-        controller=p.AddComponent<CharacterController>(); controller.height=1.8f; controller.radius=.35f; controller.center=new Vector3(0,.9f,0);
-        player=p.transform;
-        var c=new GameObject("FPS Camera"); c.transform.SetParent(player); c.transform.localPosition=new Vector3(0,1.55f,0);
-        cam=c.AddComponent<Camera>(); cam.fieldOfView=78; cam.tag="MainCamera";
-        yaw=player.eulerAngles.y;
+        GameObject root = new GameObject("WARWORLD Player");
+        root.transform.position = spawnPoint;
+        controller = root.AddComponent<CharacterController>();
+        controller.height = 1.8f;
+        controller.radius = .36f;
+        controller.center = new Vector3(0,.9f,0);
+        player = root.transform;
+
+        GameObject cameraObject = new GameObject("FPS Camera");
+        cameraObject.transform.SetParent(player, false);
+        cameraObject.transform.localPosition = new Vector3(0,1.55f,0);
+        cam = cameraObject.AddComponent<Camera>();
+        cam.fieldOfView = 78;
+        cam.nearClipPlane = .05f;
+        cam.tag = "MainCamera";
+
+        viewWeapon = Primitive(PrimitiveType.Cube, "View weapon", new Vector3(.32f,-.27f,.62f), new Vector3(.16f,.16f,.72f), playerWeaponMat, cam.transform);
+        Primitive(PrimitiveType.Cube, "Weapon barrel", new Vector3(.32f,-.22f,1.0f), new Vector3(.055f,.055f,.42f), trimMat, cam.transform);
+        ApplyWeaponSkin();
     }
 
     void BuildUI()
     {
-        var canvasObj=new GameObject("WARWORLD Mobile HUD",typeof(Canvas),typeof(CanvasScaler),typeof(GraphicRaycaster));
-        var canvas=canvasObj.GetComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay;
-        var scaler=canvasObj.GetComponent<CanvasScaler>(); scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution=new Vector2(1920,1080);
-        if(FindObjectOfType<EventSystem>()==null) new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
-        status=AddText(canvas.transform,"WARWORLD  |  "+modeName+"  |  ÉLIMINATIONS : 0",30,new Vector2(.5f,.95f),new Vector2(.8f,.08f));
-        AddButton(canvas.transform,"REAL WORLD",new Vector2(.17f,.91f),()=>SetMode("REAL WORLD"));
-        AddButton(canvas.transform,"CRÉATIF",new Vector2(.29f,.91f),()=>SetMode("CRÉATIF"));
-        AddButton(canvas.transform,"PARCOURS",new Vector2(.41f,.91f),()=>SetMode("PARCOURS"));
+        GameObject canvasObject = new GameObject("WARWORLD Mobile HUD", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvas = canvasObject.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920,1080);
+        scaler.matchWidthOrHeight = .5f;
+
+        if (FindObjectOfType<EventSystem>() == null)
+            new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+
+        statusText = AddText(canvas.transform,"WARWORLD · REAL WORLD",30,new Vector2(.5f,.965f),new Vector2(900,65),TextAnchor.MiddleCenter);
+        objectiveText = AddText(canvas.transform,"Mission : sécurise la zone",24,new Vector2(.5f,.89f),new Vector2(900,54),TextAnchor.MiddleCenter);
+        healthText = AddText(canvas.transform,"PV 100",24,new Vector2(.10f,.08f),new Vector2(270,60),TextAnchor.MiddleLeft);
+        ammoText = AddText(canvas.transform,"30 / 150",24,new Vector2(.90f,.08f),new Vector2(300,60),TextAnchor.MiddleRight);
+        creditsText = AddText(canvas.transform,"500 crédits",20,new Vector2(.88f,.96f),new Vector2(360,48),TextAnchor.MiddleRight);
+        hintText = AddText(canvas.transform,"Joystick gauche · glisse à droite pour viser",18,new Vector2(.5f,.03f),new Vector2(780,42),TextAnchor.MiddleCenter);
+
+        AddButton(canvas.transform,"REAL WORLD",new Vector2(.12f,.965f),new Vector2(190,66),()=>SetMode(Mode.RealWorld));
+        AddButton(canvas.transform,"CRÉATIF",new Vector2(.25f,.965f),new Vector2(160,66),()=>SetMode(Mode.Creative));
+        AddButton(canvas.transform,"PARCOURS",new Vector2(.37f,.965f),new Vector2(170,66),()=>SetMode(Mode.Parkour));
+        AddButton(canvas.transform,"ATELIER",new Vector2(.47f,.965f),new Vector2(150,66),OpenShop);
+        AddButton(canvas.transform,"PAUSE",new Vector2(.57f,.965f),new Vector2(130,66),OpenPause);
+        AddButton(canvas.transform,"PROFIL",new Vector2(.68f,.965f),new Vector2(140,66),OpenProfile);
+
         AddStick(canvas.transform);
-        AddButton(canvas.transform,"TIR",new Vector2(.88f,.30f),()=>Fire());
-        AddButton(canvas.transform,"SAUT",new Vector2(.77f,.18f),()=>jumpQueued=true);
-        AddButton(canvas.transform,"SPRINT",new Vector2(.88f,.13f),()=>moveInput=Vector2.ClampMagnitude(moveInput*1.6f,1));
         AddLookArea(canvas.transform);
+        AddButton(canvas.transform,"TIR",new Vector2(.89f,.30f),new Vector2(150,96),Fire);
+        AddButton(canvas.transform,"SAUT",new Vector2(.76f,.19f),new Vector2(125,72),Jump);
+        AddButton(canvas.transform,"SPRINT",new Vector2(.88f,.15f),new Vector2(135,64),ToggleSprint);
+        AddButton(canvas.transform,"ACCROUPI",new Vector2(.66f,.11f),new Vector2(150,62),ToggleCrouch);
+        AddButton(canvas.transform,"RECHARGER",new Vector2(.89f,.43f),new Vector2(165,64),Reload);
+        AddButton(canvas.transform,"ARME",new Vector2(.77f,.43f),new Vector2(125,64),SwitchWeapon);
+        AddButton(canvas.transform,"SOIN",new Vector2(.89f,.55f),new Vector2(125,60),UseMedkit);
+        AddButton(canvas.transform,"POSER",new Vector2(.11f,.12f),new Vector2(125,58),PlaceBuild);
+        AddButton(canvas.transform,"RETIRER",new Vector2(.23f,.12f),new Vector2(130,58),RemoveBuild);
     }
 
-    Text AddText(Transform root,string value,int size,Vector2 anchor,Vector2 dimensions)
+    Text AddText(Transform root, string value, int size, Vector2 anchor, Vector2 dimensions, TextAnchor alignment)
     {
-        var go=new GameObject("HUD Text",typeof(RectTransform),typeof(Text)); go.transform.SetParent(root,false);
-        var rt=go.GetComponent<RectTransform>(); rt.anchorMin=anchor; rt.anchorMax=anchor; rt.sizeDelta=new Vector2(900,90); rt.anchoredPosition=Vector2.zero;
-        var t=go.GetComponent<Text>(); t.text=value; t.font=Resources.GetBuiltinResource<Font>("Arial.ttf"); t.fontSize=size; t.alignment=TextAnchor.MiddleCenter; t.color=Color.white; return t;
+        GameObject go = new GameObject("HUD Text",typeof(RectTransform),typeof(Text));
+        go.transform.SetParent(root,false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = dimensions;
+        rect.anchoredPosition = Vector2.zero;
+        Text text = go.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+        text.fontSize = size;
+        text.alignment = alignment;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.horizontalOverflow = HorizontalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Overflow;
+        return text;
     }
 
-    void AddButton(Transform root,string label,Vector2 anchor,UnityEngine.Events.UnityAction action)
+    void AddButton(Transform root, string label, Vector2 anchor, Vector2 size, UnityEngine.Events.UnityAction action)
     {
-        var go=new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button)); go.transform.SetParent(root,false);
-        var rt=go.GetComponent<RectTransform>(); rt.anchorMin=anchor; rt.anchorMax=anchor; rt.sizeDelta=new Vector2(180,82);
-        var img=go.GetComponent<Image>(); img.color=new Color(.08f,.1f,.13f,.82f);
-        var b=go.GetComponent<Button>(); b.onClick.AddListener(action);
-        var txt=AddText(go.transform,label,22,new Vector2(.5f,.5f),Vector2.one); txt.rectTransform.sizeDelta=rt.sizeDelta;
+        GameObject go = new GameObject(label,typeof(RectTransform),typeof(Image),typeof(Button));
+        go.transform.SetParent(root,false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = anchor;
+        rect.anchorMax = anchor;
+        rect.sizeDelta = size;
+        Image image = go.GetComponent<Image>();
+        image.color = new Color(.045f,.075f,.10f,.86f);
+        Button button = go.GetComponent<Button>();
+        button.onClick.AddListener(action);
+        Text labelText = AddText(go.transform,label,20,new Vector2(.5f,.5f),size,TextAnchor.MiddleCenter);
+        labelText.color = new Color(1f,.88f,.66f);
     }
 
     void AddStick(Transform root)
     {
-        var go=new GameObject("Joystick",typeof(RectTransform),typeof(Image),typeof(WarworldMobileJoystick)); go.transform.SetParent(root,false);
-        var rt=go.GetComponent<RectTransform>(); rt.anchorMin=new Vector2(.13f,.25f); rt.anchorMax=rt.anchorMin; rt.sizeDelta=new Vector2(230,230);
-        go.GetComponent<Image>().color=new Color(.7f,.7f,.7f,.2f); go.GetComponent<WarworldMobileJoystick>().Init(this);
+        GameObject stick = new GameObject("Movement joystick",typeof(RectTransform),typeof(Image),typeof(WarworldMobileJoystick));
+        stick.transform.SetParent(root,false);
+        RectTransform rect = stick.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(.13f,.28f);
+        rect.anchorMax = rect.anchorMin;
+        rect.sizeDelta = new Vector2(235,235);
+        stick.GetComponent<Image>().color = new Color(.65f,.72f,.76f,.20f);
+        stick.GetComponent<WarworldMobileJoystick>().Init(this);
     }
 
     void AddLookArea(Transform root)
     {
-        var go=new GameObject("Look Area",typeof(RectTransform),typeof(Image),typeof(EventTrigger)); go.transform.SetParent(root,false);
-        var rt=go.GetComponent<RectTransform>(); rt.anchorMin=new Vector2(.53f,.28f); rt.anchorMax=new Vector2(.96f,.83f); rt.offsetMin=Vector2.zero; rt.offsetMax=Vector2.zero;
-        go.GetComponent<Image>().color=new Color(1,1,1,.001f);
-        var trigger=go.GetComponent<EventTrigger>(); trigger.triggers=new List<EventTrigger.Entry>();
-        var entry=new EventTrigger.Entry{eventID=EventTriggerType.Drag}; entry.callback.AddListener(d=>{var e=(PointerEventData)d; yaw+=e.delta.x*.12f; pitch=Mathf.Clamp(pitch-e.delta.y*.1f,-55,65);}); trigger.triggers.Add(entry);
+        GameObject area = new GameObject("Look touch area",typeof(RectTransform),typeof(Image),typeof(WarworldMobileLook));
+        area.transform.SetParent(root,false);
+        RectTransform rect = area.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(.51f,.28f);
+        rect.anchorMax = new Vector2(.97f,.84f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        Image image = area.GetComponent<Image>();
+        image.color = new Color(1,1,1,.002f);
+        image.raycastTarget = true;
+        area.GetComponent<WarworldMobileLook>().Init(this);
     }
 
-    public void SetMove(Vector2 v){moveInput=Vector2.ClampMagnitude(v,1);}
-    void SetMode(string value){modeName=value; if(status) status.text="WARWORLD  |  "+modeName+"  |  ZONE D'ENTRAÎNEMENT";}
+    public void SetMove(Vector2 value) { moveInput = Vector2.ClampMagnitude(value,1); }
+    public void Look(Vector2 delta)
+    {
+        if (paused) return;
+        yaw += delta.x * lookSensitivity;
+        pitch = Mathf.Clamp(pitch - delta.y * lookSensitivity * .8f,-65,70);
+    }
 
     void Update()
     {
-        if(player==null)return;
-        player.rotation=Quaternion.Euler(0,yaw,0); cam.transform.localRotation=Quaternion.Euler(pitch,0,0);
-        Vector3 move=(player.forward*moveInput.y+player.right*moveInput.x)*6f;
-        if(controller.isGrounded && jumpQueued) move.y=6f; else move.y=-12f;
-        controller.Move(move*Time.deltaTime); jumpQueued=false;
-        if(firing && Time.time>fireCooldown){fireCooldown=Time.time+.22f; Fire();}
+        if (paused || player == null) return;
+        HandleKeyboard();
+        MovePlayer();
+        if (mode == Mode.Parkour) UpdateParkour();
+        hudTimer += Time.unscaledDeltaTime;
+        if (hudTimer >= .25f) { hudTimer = 0; RefreshHUD(); }
+    }
+
+    void HandleKeyboard()
+    {
+        if (Input.GetKeyDown(KeyCode.Space)) Jump();
+        if (Input.GetKeyDown(KeyCode.R)) Reload();
+        if (Input.GetKeyDown(KeyCode.LeftShift)) sprint = !sprint;
+        if (Input.GetKeyDown(KeyCode.C)) ToggleCrouch();
+        if (Input.GetMouseButtonDown(0)) Fire();
+        if (Input.GetKeyDown(KeyCode.Alpha1)) SetMode(Mode.RealWorld);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) SetMode(Mode.Creative);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) SetMode(Mode.Parkour);
+    }
+
+    void MovePlayer()
+    {
+        player.rotation = Quaternion.Euler(0,yaw,0);
+        cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
+        Vector2 input = moveInput;
+        if (Input.GetKey(KeyCode.W)) input.y = 1;
+        if (Input.GetKey(KeyCode.S)) input.y = -1;
+        if (Input.GetKey(KeyCode.A)) input.x = -1;
+        if (Input.GetKey(KeyCode.D)) input.x = 1;
+        input = Vector2.ClampMagnitude(input,1);
+
+        float speed = crouched ? 2.2f : (sprint ? 9f : 5.7f);
+        Vector3 horizontal = (player.forward * input.y + player.right * input.x) * speed;
+        if (controller.isGrounded)
+        {
+            if (verticalSpeed < 0) verticalSpeed = -2f;
+        }
+        else verticalSpeed -= 22f * Time.deltaTime;
+
+        controller.Move((horizontal + Vector3.up * verticalSpeed) * Time.deltaTime);
+    }
+
+    void Jump()
+    {
+        if (paused) return;
+        if (controller != null && controller.isGrounded) verticalSpeed = 8f;
+    }
+
+    void ToggleSprint() { sprint = !sprint; hintText.text = sprint ? "Sprint activé" : "Sprint désactivé"; }
+    void ToggleCrouch()
+    {
+        crouched = !crouched;
+        controller.height = crouched ? 1.15f : 1.8f;
+        controller.center = new Vector3(0,controller.height*.5f,0);
+        cam.transform.localPosition = new Vector3(0,crouched?1.0f:1.55f,0);
+        hintText.text = crouched ? "Accroupi · touche C pour se relever" : "Position debout";
     }
 
     void Fire()
     {
-        if(cam==null)return;
-        if(Physics.Raycast(cam.transform.position,cam.transform.forward,out RaycastHit hit,90f))
+        if (paused || mode == Mode.Creative) return;
+        float interval = weaponIndex == 1 ? .75f : .16f;
+        if (Time.time < nextShot) return;
+        if (ammo <= 0) { hintText.text = "Chargeur vide · recharge"; return; }
+        nextShot = Time.time + interval;
+        ammo--;
+        if (Physics.Raycast(cam.transform.position,cam.transform.forward,out RaycastHit hit,120f))
         {
-            var target=hit.collider.gameObject;
-            if(targets.Contains(target)){targets.Remove(target); Destroy(target); if(status) status.text="WARWORLD  |  "+modeName+"  |  CIBLE TOUCHÉE";}
+            WarworldEnemy enemy = hit.collider.GetComponent<WarworldEnemy>();
+            if (enemy != null) enemy.ApplyDamage(weaponIndex == 1 ? 130 : 34);
+        }
+        RefreshHUD();
+    }
+
+    void Reload()
+    {
+        if (ammo >= ClipSize || reserveAmmo <= 0) return;
+        int amount = Mathf.Min(ClipSize - ammo,reserveAmmo);
+        ammo += amount;
+        reserveAmmo -= amount;
+        RefreshHUD();
+    }
+
+    void SwitchWeapon()
+    {
+        weaponIndex = 1 - weaponIndex;
+        ammo = weaponIndex == 0 ? 30 : 5;
+        reserveAmmo = weaponIndex == 0 ? 150 : 25;
+        hintText.text = weaponIndex == 0 ? "Fusil d'assaut équipé" : "Fusil de précision équipé";
+        viewWeapon.transform.localScale = weaponIndex == 0 ? new Vector3(.16f,.16f,.72f) : new Vector3(.22f,.20f,1.0f);
+        RefreshHUD();
+    }
+
+    void UseMedkit()
+    {
+        if (medkits <= 0 || health >= 100) { hintText.text = "Aucun soin disponible"; return; }
+        medkits--;
+        health = Mathf.Min(100,health+45);
+        RefreshHUD();
+    }
+
+    public void PlayerTakeDamage(int amount)
+    {
+        if (paused) return;
+        health = Mathf.Max(0,health-Mathf.Max(1,amount));
+        if (health == 0)
+        {
+            health = 100;
+            player.position = spawnPoint;
+            medkits = Mathf.Max(0,medkits-1);
+            hintText.text = "Réapparition · soigne-toi et reprends le combat";
+        }
+        RefreshHUD();
+    }
+
+    public void EnemyEliminated(WarworldEnemy enemy, GameObject target)
+    {
+        enemies.Remove(enemy);
+        WarworldProfile.AddKill();
+        WarworldProfile.AddXP(25);
+        WarworldProfile.AddCredits(15);
+        killsThisWave++;
+        missionKills++;
+        if (missionKills >= 10)
+        {
+            missionKills = 0;
+            WarworldProfile.AddXP(100);
+            WarworldProfile.AddCredits(100);
+            hintText.text = "Mission accomplie : +100 crédits · +100 XP";
+        }
+        if (mode == Mode.RealWorld && enemies.Count == 0)
+        {
+            int required = 5 + wave * 2;
+            if (killsThisWave >= required)
+            {
+                wave++;
+                killsThisWave = 0;
+                WarworldProfile.SetBestWave(wave);
+                WarworldProfile.AddCredits(100 + wave*10);
+                WarworldProfile.AddXP(75);
+                missionTitle = "Vague " + wave + " · défends la zone";
+                hintText.text = "Vague terminée · bonus de crédits et XP";
+            }
+            SpawnWave();
+        }
+        RefreshHUD();
+    }
+
+    void SpawnWave()
+    {
+        int count = 5 + Mathf.Min(wave*2,15);
+        for (int i=0; i<count; i++)
+        {
+            float angle = (i/(float)count)*Mathf.PI*2f;
+            float radius = 18f + (i%3)*3f;
+            Vector3 position = player.position + new Vector3(Mathf.Cos(angle)*radius,1,Mathf.Sin(angle)*radius);
+            bool boss = wave % 5 == 0 && i == count-1;
+            GameObject enemy = Primitive(PrimitiveType.Capsule,boss?"Boss":"Enemy",position,boss?new Vector3(1.7f,2.4f,1.7f):new Vector3(.9f,1.8f,.9f),boss?bossMat:enemyMat);
+            WarworldEnemy ai = enemy.AddComponent<WarworldEnemy>();
+            ai.Init(this,player,boss);
+            enemies.Add(ai);
+        }
+        objectiveText.text = "VAGUE " + wave + " · élimine les ennemis (" + count + ")";
+    }
+
+    void ClearEnemies()
+    {
+        foreach (WarworldEnemy enemy in enemies)
+            if (enemy != null) Destroy(enemy.gameObject);
+        enemies.Clear();
+    }
+
+    void SetMode(Mode next)
+    {
+        if (player == null) return;
+        CloseModal();
+        Time.timeScale = 1;
+        paused = false;
+        mode = next;
+        ClearEnemies();
+        player.position = spawnPoint;
+        verticalSpeed = 0;
+        health = 100;
+        sprint = false;
+        crouched = false;
+        controller.height = 1.8f;
+        controller.center = new Vector3(0,.9f,0);
+        cam.transform.localPosition = new Vector3(0,1.55f,0);
+
+        if (mode == Mode.RealWorld)
+        {
+            missionTitle = "Sécurise la zone";
+            SpawnWave();
+            hintText.text = "Élimine les ennemis · gagne des crédits et de l'XP";
+        }
+        else if (mode == Mode.Creative)
+        {
+            missionTitle = "Construis ta base";
+            LoadCreativeBuild();
+            objectiveText.text = "CRÉATIF · place et sauvegarde tes constructions";
+            hintText.text = "Utilise POSER et RETIRER pour construire";
+        }
+        else
+        {
+            missionTitle = "Parcours chronométré";
+            BuildParkourCourse();
+            parkourTimer = 0;
+            checkpointIndex = 0;
+            parkourFinished = false;
+            objectiveText.text = "PARCOURS · checkpoint 1/" + checkpoints.Count;
+            hintText.text = "Atteins les balises dans l'ordre";
+        }
+        statusText.text = "WARWORLD · " + ModeLabel(mode);
+        RefreshHUD();
+    }
+
+    string ModeLabel(Mode value)
+    {
+        if (value == Mode.Creative) return "CRÉATIF";
+        if (value == Mode.Parkour) return "PARCOURS";
+        return "REAL WORLD";
+    }
+
+    void BuildParkourCourse()
+    {
+        foreach (GameObject item in courseObjects) if (item != null) Destroy(item);
+        courseObjects.Clear();
+        checkpoints.Clear();
+        Vector3[] points = {
+            new Vector3(0,1,9), new Vector3(5,1,18), new Vector3(-5,1,28),
+            new Vector3(5,1,38), new Vector3(-4,1,48), new Vector3(0,1,60)
+        };
+        for (int i=0;i<points.Length;i++)
+        {
+            Vector3 point = points[i];
+            checkpoints.Add(point);
+            GameObject gate = Primitive(PrimitiveType.Cylinder,"Parkour checkpoint",point,new Vector3(2.4f,.12f,2.4f),checkpointMat);
+            courseObjects.Add(gate);
+            GameObject left = Primitive(PrimitiveType.Cube,"Parkour gate",point+new Vector3(-2,1.4f,0),new Vector3(.25f,2.8f,.25f),checkpointMat);
+            GameObject right = Primitive(PrimitiveType.Cube,"Parkour gate",point+new Vector3(2,1.4f,0),new Vector3(.25f,2.8f,.25f),checkpointMat);
+            GameObject top = Primitive(PrimitiveType.Cube,"Parkour gate",point+new Vector3(0,2.8f,0),new Vector3(4.25f,.25f,.25f),checkpointMat);
+            courseObjects.Add(left); courseObjects.Add(right); courseObjects.Add(top);
         }
     }
 
+    void UpdateParkour()
+    {
+        if (parkourFinished || checkpoints.Count == 0) return;
+        parkourTimer += Time.deltaTime;
+        if (Vector3.Distance(player.position,checkpoints[checkpointIndex]) < 3.2f)
+        {
+            checkpointIndex++;
+            if (checkpointIndex >= checkpoints.Count)
+            {
+                parkourFinished = true;
+                int reward = Mathf.Max(50,300-(int)parkourTimer*2);
+                WarworldProfile.AddCredits(reward);
+                WarworldProfile.AddXP(150);
+                objectiveText.text = "PARCOURS TERMINÉ · " + parkourTimer.ToString("0.0") + " s";
+                hintText.text = "Bravo · +" + reward + " crédits · recommence pour battre ton temps";
+            }
+            else
+            {
+                objectiveText.text = "PARCOURS · checkpoint " + (checkpointIndex+1) + "/" + checkpoints.Count;
+            }
+        }
+        else objectiveText.text = "PARCOURS · " + (checkpointIndex+1) + "/" + checkpoints.Count + " · " + parkourTimer.ToString("0.0") + " s";
+    }
+
+    [Serializable] class BuildSave { public Vector3[] positions; }
+
+    void PlaceBuild()
+    {
+        if (mode != Mode.Creative || paused) { hintText.text = "Disponible en mode Créatif"; return; }
+        if (buildObjects.Count >= 100) { hintText.text = "Limite de 100 objets atteinte"; return; }
+        Vector3 point = player.position + player.forward * 5f;
+        point.y = 1f;
+        point.x = Mathf.Round(point.x/2f)*2f;
+        point.z = Mathf.Round(point.z/2f)*2f;
+        GameObject block = Primitive(PrimitiveType.Cube,"Construction joueur",point,new Vector3(2,2,2),buildMat);
+        buildObjects.Add(block);
+        SaveCreativeBuild();
+    }
+
+    void RemoveBuild()
+    {
+        if (mode != Mode.Creative || buildObjects.Count == 0) { hintText.text = "Aucun objet à retirer"; return; }
+        GameObject last = buildObjects[buildObjects.Count-1];
+        buildObjects.RemoveAt(buildObjects.Count-1);
+        Destroy(last);
+        SaveCreativeBuild();
+    }
+
+    void SaveCreativeBuild()
+    {
+        BuildSave save = new BuildSave();
+        List<Vector3> positions = new List<Vector3>();
+        foreach (GameObject item in buildObjects) if (item != null) positions.Add(item.transform.position);
+        save.positions = positions.ToArray();
+        PlayerPrefs.SetString("ww_native_creative",JsonUtility.ToJson(save));
+        PlayerPrefs.Save();
+    }
+
+    void LoadCreativeBuild()
+    {
+        foreach (GameObject item in buildObjects) if (item != null) Destroy(item);
+        buildObjects.Clear();
+        string raw = PlayerPrefs.GetString("ww_native_creative","");
+        if (string.IsNullOrEmpty(raw)) return;
+        try
+        {
+            BuildSave save = JsonUtility.FromJson<BuildSave>(raw);
+            if (save == null || save.positions == null) return;
+            foreach (Vector3 point in save.positions)
+            {
+                if (buildObjects.Count >= 100) break;
+                buildObjects.Add(Primitive(PrimitiveType.Cube,"Construction sauvegardée",point,new Vector3(2,2,2),buildMat));
+            }
+        }
+        catch (Exception) { PlayerPrefs.DeleteKey("ww_native_creative"); }
+    }
+
+    void ApplyWeaponSkin()
+    {
+        int skin = WarworldProfile.EquippedSkin;
+        Color[] colors = {
+            new Color(.18f,.21f,.23f), new Color(.72f,.52f,.28f),
+            new Color(.25f,.36f,.48f), new Color(.18f,.48f,.33f),
+            new Color(.70f,.76f,.80f), new Color(.46f,.20f,.22f)
+        };
+        playerWeaponMat.color = colors[Mathf.Clamp(skin,0,colors.Length-1)];
+    }
+
+    void RefreshHUD()
+    {
+        if (statusText == null) return;
+        healthText.text = "PV " + health + " · soins " + medkits;
+        ammoText.text = ammo + " / " + reserveAmmo + (weaponIndex==1?" · PRÉCISION":" · ASSAUT");
+        creditsText.text = WarworldProfile.Credits.ToString("N0") + " crédits";
+        if (mode == Mode.RealWorld)
+            objectiveText.text = "VAGUE " + wave + " · " + enemies.Count + " ennemis · " + missionTitle;
+        else if (mode == Mode.Creative)
+            objectiveText.text = "CRÉATIF · " + buildObjects.Count + "/100 objets · sauvegarde locale";
+        hintText.text = hintText.text;
+    }
+
+    void CreateModal(string title, string body)
+    {
+        CloseModal();
+        paused = true;
+        Time.timeScale = 0;
+        modal = new GameObject("WARWORLD Modal",typeof(RectTransform),typeof(Image));
+        modal.transform.SetParent(canvas.transform,false);
+        RectTransform rect = modal.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one; rect.offsetMin = Vector2.zero; rect.offsetMax = Vector2.zero;
+        modal.GetComponent<Image>().color = new Color(.015f,.025f,.035f,.94f);
+        AddText(modal.transform,title,38,new Vector2(.5f,.76f),new Vector2(1050,100),TextAnchor.MiddleCenter);
+        AddText(modal.transform,body,23,new Vector2(.5f,.60f),new Vector2(1050,140),TextAnchor.MiddleCenter);
+    }
+
+    void AddModalButton(string title, Vector2 anchor, UnityEngine.Events.UnityAction action)
+    {
+        AddButton(modal.transform,title,anchor,new Vector2(360,84),action);
+    }
+
+    void CloseModal()
+    {
+        if (modal != null) Destroy(modal);
+        modal = null;
+        paused = false;
+        Time.timeScale = 1;
+    }
+
+    void OpenPause()
+    {
+        if (paused) return;
+        CreateModal("PAUSE · WARWORLD","Partie mise en pause. Ta progression locale est conservée.");
+        AddModalButton("REPRENDRE",new Vector2(.5f,.45f),CloseModal);
+        AddModalButton("PARAMÈTRES",new Vector2(.5f,.32f),OpenSettings);
+        AddModalButton("MENU PRINCIPAL",new Vector2(.5f,.19f),OpenPause);
+    }
+
+    void OpenSettings()
+    {
+        CreateModal("PARAMÈTRES","Réglages appliqués immédiatement sur cet appareil.");
+        AddModalButton("QUALITÉ : " + QualitySettings.names[QualitySettings.GetQualityLevel()],new Vector2(.5f,.45f),CycleQuality);
+        AddModalButton("SENSIBILITÉ : " + lookSensitivity.ToString("0.00"),new Vector2(.5f,.32f),CycleSensitivity);
+        AddModalButton("RETOUR",new Vector2(.5f,.19f),OpenPause);
+    }
+
+    void CycleQuality()
+    {
+        int next = (QualitySettings.GetQualityLevel()+1)%QualitySettings.names.Length;
+        QualitySettings.SetQualityLevel(next,true);
+        OpenSettings();
+    }
+
+    void CycleSensitivity()
+    {
+        lookSensitivity += .04f;
+        if (lookSensitivity > .24f) lookSensitivity = .08f;
+        OpenSettings();
+    }
+
+    void OpenProfile()
+    {
+        CreateModal("PROFIL JOUEUR","Niveau " + WarworldProfile.Level + " · " + WarworldProfile.XP + " XP\nÉliminations : " + WarworldProfile.Kills + "\nMeilleure vague : " + WarworldProfile.BestWave + "\nCrédits : " + WarworldProfile.Credits);
+        AddModalButton("FERMER",new Vector2(.5f,.25f),CloseModal);
+    }
+
+    void OpenShop()
+    {
+        CreateModal("ATELIER · APPARENCES","Dépense tes crédits gagnés en jouant. Les achats sont enregistrés sur cet appareil.");
+        string[] names = {"Standard","Désert","Arctique","Forêt","Chrome","Rouge"};
+        int[] prices = {0,150,250,350,500,700};
+        for (int i=0;i<names.Length;i++)
+        {
+            int id = i;
+            string label = names[i] + (WarworldProfile.OwnsSkin(id) ? " · ÉQUIPER" : " · " + prices[i] + " crédits");
+            Vector2 anchor = new Vector2(.5f,.48f-(i*.065f));
+            AddModalButton(label,anchor,()=>BuyOrEquipSkin(id,prices[id]));
+        }
+        AddModalButton("FERMER",new Vector2(.5f,.07f),CloseModal);
+    }
+
+    void BuyOrEquipSkin(int id,int price)
+    {
+        if (!WarworldProfile.OwnsSkin(id) && !WarworldProfile.BuySkin(id,price))
+        {
+            hintText.text = "Crédits insuffisants";
+            return;
+        }
+        WarworldProfile.EquipSkin(id);
+        ApplyWeaponSkin();
+        OpenShop();
+    }
 }
