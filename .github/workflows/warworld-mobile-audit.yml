@@ -38,6 +38,7 @@ jobs:
         with:
           node-version: 22
       - name: Synchronize browser modules into the Render source archive
+        if: github.event_name == 'push'
         run: |
           python scripts/sync-warworld-render-archive.py
           if ! git diff --quiet -- WARWORLD-V25-Historique-Render-Postgres.zip; then
