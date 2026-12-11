@@ -1,12 +1,67 @@
-name: DEPRECATED — WARWORLD Android WebView wrapper (disabled)
+name: WARWORLD — APK Android WebView
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - "android-wrapper/**"
+      - ".github/workflows/warworld-android-apk.yml"
+
+permissions:
+  contents: read
 
 jobs:
-  disabled:
-    name: No-op — legacy wrapper retired
+  build-webview-apk:
+    name: Build WARWORLD Android APK
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Explain retirement
-        run: echo "Disabled. This old Capacitor WebView package is not a native WARWORLD game build; native Unity build will replace it after feature parity."
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: android-wrapper/package.json
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android wrapper dependencies
+        working-directory: android-wrapper
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android project
+        working-directory: android-wrapper
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Build debug APK
+        working-directory: android-wrapper/android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare APK artifact
+        run: |
+          mkdir -p dist
+          cp android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk dist/WARWORLD-WebView-debug.apk
+          sha256sum dist/WARWORLD-WebView-debug.apk | tee dist/SHA256SUMS.txt
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-WebView-APK
+          path: |
+            dist/WARWORLD-WebView-debug.apk
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
