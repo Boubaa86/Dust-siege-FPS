@@ -114,7 +114,7 @@ assert.equal(failed, 0, `${failed} Warworld mobile optimization check(s) failed`
 // Exercise the real authenticated API helper with a fake transport. This catches
 // malformed RequestInit serialization and missing Supabase Bearer tokens.
 {
-  const apiHelper = html.match(/async function api\\(p,options\\)\\{[\\s\\S]*?\\n\\}/);
+  const apiHelper = html.match(/async function api\(p,options\)\{[\s\S]*?\n\}/);
   assert.ok(apiHelper, "authenticated game API helper must exist");
   const calls = [];
   const fakeFetch = async (url, init) => {
