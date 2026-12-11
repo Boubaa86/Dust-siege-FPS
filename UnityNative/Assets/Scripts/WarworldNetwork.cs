@@ -80,11 +80,11 @@ public class WarworldNetwork : MonoBehaviour
 
     async System.Threading.Tasks.Task ConnectRoom(string roomName,bool authoritativeArena,string accessToken)
     {
-        if (socket != null && (socket.State == WebSocketState.Open || socket.State == WebSocketState.Connecting))
+        if (socket != null && socket.State != WebSocketState.Closed)
         {
-            Status = "Déconnecte-toi de la salle actuelle avant d'en rejoindre une autre.";
-            owner.SetWorldMessage(Status);
-            return;
+            try { await socket.Close(); }
+            catch (Exception) { }
+            socket = null;
         }
 
         arenaMode = authoritativeArena;
