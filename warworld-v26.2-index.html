@@ -2592,9 +2592,82 @@ if(!window.__wwUrbanGameplay15){
   if(it.type==='civilian'){const c=it.civilian;if(c.rescued)return;c.rescued=true;scene.remove(c.group);gp.rescued++;kf('CIVIL ÉVACUÉ · '+gp.rescued+'/3');if(gp.mission==='rescue'&&gp.rescued>=3)finish(true,'Les trois civils ont été évacués.');}
  }
  function finish(success,msg){
-  if(!gp.mission)return;gp.mission='';if(success){cash+=dsReward(250);score+=300;kf('MISSION RÉUSSIE · +250 
+  if(!gp.mission)return;
+  gp.mission='';
+  if(success){cash+=dsReward(250);score+=300;kf('MISSION RÉUSSIE · +250 $');}
 
-<script>
+  else kf('MISSION ÉCHOUÉE');say(msg);hud();try{saveAcct(true)}catch(e){}
+  playing=false;firing=false;over=true;const panel=$('end');if(panel){$('res').textContent=msg+' · Score '+score;panel.querySelector('h1').textContent=success?'MISSION ACCOMPLIE':'MISSION ÉCHOUÉE';panel.style.display='flex';}
+ }
+
+ function startMission(key){
+  gp.mission=key;gp.rescued=0;gp.alarmUsed=false;gp.inside=false;gp.onRoof=false;
+  gp.civilians.forEach(c=>{c.rescued=false;c.group.visible=true;scene.add(c.group);});
+  if(key==='convoy'){
+   const c=gp.center,route=[{x:c.x-20,z:c.z+23},{x:c.x-7,z:c.z+23},{x:c.x+7,z:c.z+23},{x:c.x+22,z:c.z+18}],meshGroup=new T.Group();gp.group.add(meshGroup);
+   mesh(new T.BoxGeometry(2.5,1.25,4.8),new T.MeshStandardMaterial({color:0x4e6247,roughness:.8}),0,.75,0,meshGroup);
+   mesh(new T.BoxGeometry(1.9,.8,1.8),new T.MeshStandardMaterial({color:0x274653,roughness:.3}),0,1.68,-.25,meshGroup);
+   meshGroup.position.set(route[0].x,0,route[0].z);gp.convoy={mesh:meshGroup,route,index:0,hp:100,spawn:0};say('CONVOI : protège le véhicule jusqu’au point de contrôle.');
+  }else if(key==='rescue')say('SAUVETAGE : retrouve les trois civils et interagis près d’eux.');
+  else if(key==='boss'){const c=gp.center;mkEn(c.x+22,c.z-17,true);gp.boss=en[en.length-1];if(gp.boss){gp.boss.hp=Math.max(gp.boss.hp||0,1800);gp.boss.mh=gp.boss.hp;gp.boss.wwUrbanBoss=true;}say('BOSS URBAIN : élimine la cible lourde.');}
+  else say('OPÉRATIONS URBAINES : explore les bâtiments, ravitaille-toi et protège le quartier.');
+ }
+ function objective(){
+  if(!gp.objective){const n=document.createElement('div');n.id='wwGPObjective';n.style.cssText='position:fixed;left:12px;top:calc(190px + env(safe-area-inset-top,0px));z-index:91;max-width:min(300px,62vw);padding:8px 10px;border:1px solid #65cbe4aa;border-radius:9px;background:#07131de8;color:#f4f8fa;font:700 12px/1.45 Arial;pointer-events:none;display:none;text-shadow:0 1px 3px #000';document.body.appendChild(n);gp.objective=n;}
+  if(!playing||mapI!==3||!gp.mission){gp.objective.style.display='none';return;}gp.objective.style.display='block';
+  if(gp.mission==='rescue')gp.objective.innerHTML='<b>SAUVETAGE CIVIL</b><br>Personnes évacuées : '+gp.rescued+' / 3';
+  else if(gp.mission==='boss')gp.objective.innerHTML='<b>BOSS URBAIN</b><br>'+((gp.boss&&!gp.boss.dead)?'Cible : '+Math.max(0,Math.ceil(gp.boss.hp))+' PV':'Cible neutralisée');
+  else if(gp.mission==='convoy'&&gp.convoy)gp.objective.innerHTML='<b>ESCORTE DE CONVOI</b><br>Blindage : '+Math.max(0,Math.ceil(gp.convoy.hp))+' %<br>Étape : '+(gp.convoy.index+1)+' / '+gp.convoy.route.length;
+  else gp.objective.innerHTML='<b>OPÉRATIONS URBAINES</b><br>Explore la ville · Ouvre les portes · Récupère les caisses';
+ }
+ function interact(){
+  if(!playing||mapI!==3)return;if(drv&&gp.driver){useVehicle(gp.driver);return;}
+  const it=nearest();if(!it){kf('AUCUNE ACTION À PORTÉE');return;}useItem(it);
+ }
+ function tick(dt){
+  if(mapI!==3||!gp.built)return;
+  if(gp.alarmTime>0){gp.alarmTime-=dt;if(gp.alarmLight)gp.alarmLight.intensity=Math.sin(performance.now()*.018)>0?4:0;}else if(gp.alarmLight)gp.alarmLight.intensity=0;
+  for(const c of gp.civilians){if(c.rescued)continue;const threatened=en.some(e=>!e.dead&&Math.hypot(e.g.position.x-c.group.position.x,e.g.position.z-c.group.position.z)<9);if(threatened){const dx=c.group.position.x-pos.x,dz=c.group.position.z-pos.z,d=Math.hypot(dx,dz)||1;c.group.position.x+=dx/d*dt*2.8;c.group.position.z+=dz/d*dt*2.8;}c.group.position.y=Math.abs(Math.sin(performance.now()*.003+c.phase))*.025;}
+  if(gp.driver){const v=gp.driver;v.mesh.position.set(pos.x,0,pos.z);v.mesh.rotation.y=yaw+Math.PI;if(vel.length()>6)for(const e of en){if(e.dead)continue;if(Math.hypot(e.g.position.x-pos.x,e.g.position.z-pos.z)<2.8){e.hp-=e.boss?90:250;if(e.hp<=0){e.dead=.001;score+=100;kills++;cash+=dsReward(10);hud();}}}}
+  if(gp.onRoof){const c=gp.center;if(Math.abs(pos.x-c.x)>6.8||Math.abs(pos.z-c.z)>5.8){gp.onRoof=false;jy=0;jv=0;pos.y=1.7;kf('RETOUR AU SOL');}else{jy=3.15;jv=0;pos.y=4.85;}}
+  if(gp.convoy&&gp.mission==='convoy'){const cv=gp.convoy,goal=cv.route[cv.index];if(goal){const dx=goal.x-cv.mesh.position.x,dz=goal.z-cv.mesh.position.z,d=Math.hypot(dx,dz)||1;cv.mesh.position.x+=dx/d*dt*3.2;cv.mesh.position.z+=dz/d*dt*3.2;cv.mesh.rotation.y=Math.atan2(dx,dz);if(d<2.4)cv.index++;}
+   cv.spawn-=dt;if(cv.spawn<=0&&cv.index<cv.route.length){cv.spawn=14;for(let i=0;i<2;i++)mkEn(cv.mesh.position.x+(R()-.5)*12,cv.mesh.position.z+(R()-.5)*12,false);}
+   const near=en.filter(e=>!e.dead&&Math.hypot(e.g.position.x-cv.mesh.position.x,e.g.position.z-cv.mesh.position.z)<9).length;cv.hp=Math.max(0,cv.hp-dt*near*2.4);
+   if(cv.hp<=0){finish(false,'Le convoi a été détruit.');return;}if(cv.index>=cv.route.length){finish(true,'Le convoi est arrivé au point de contrôle.');return;}
+  }
+  if(gp.mission==='boss'&&gp.boss&&gp.boss.dead)finish(true,'Le boss urbain a été neutralisé.');
+  objective();const it=nearest();if(gp.action){gp.action.style.display=playing&&mapI===3&&it?'block':'none';if(it)gp.action.textContent=it.label||'INTERAGIR';}
+  if(gp.crouchBtn)gp.crouchBtn.style.display=playing?'block':'none';if(gp.allyBtn)gp.allyBtn.style.display=playing&&ally?'block':'none';
+ }
+ const baseUpdate=update;update=function(dt){baseUpdate(dt);if(playing){if(gp.crouch)pos.y=1.18+jy;tick(dt);}};
+ const baseShoot=shoot;shoot=function(){baseShoot.apply(this,arguments);if(mapI!==3||!playing)return;try{
+  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(0,0),cam);ray.far=110;
+  const hit=ray.intersectObjects(gp.breakables.filter(x=>x.hp>0).map(x=>x.mesh),false)[0];
+  if(hit){const d=gp.breakables.find(x=>x.mesh===hit.object);if(d){d.hp-=Math.max(1,W[wi].bd/45);if(d.hp<=0){scene.remove(d.mesh);const oi=om.indexOf(d.mesh);if(oi>=0)om.splice(oi,1);const ci=obs.indexOf(d.collision);if(ci>=0)obs.splice(ci,1);d.mesh.visible=false;burst(d.mesh.position,12,0xffbd66,4);cash+=dsReward(5);score+=40;hud();kf('BARRICADE DÉTRUITE');}}}
+ }catch(e){console.warn('Destructibles urbains:',e);}};
+ const baseJeepToggle=jeepToggle;jeepToggle=function(){if(playing&&mapI===3&&drv&&gp.driver){useVehicle(gp.driver);return;}if(playing&&mapI===3&&!drv){const v=gp.vehicles.find(v=>Math.hypot(pos.x-v.mesh.position.x,pos.z-v.mesh.position.z)<4.5);if(v){useVehicle(v);return;}}baseJeepToggle.apply(this,arguments);};
+ const baseVehUp=vehUp;vehUp=function(dt){if(gp.driver){gp.driver.mesh.position.set(pos.x,0,pos.z);gp.driver.mesh.rotation.y=yaw+Math.PI;}else baseVehUp(dt);};
+ const baseEnShoot=enShoot;enShoot=function(e){if(gp.crouch&&R()<.45)return;baseEnShoot.apply(this,arguments);};
+ const baseAllyUp=allyUp;allyUp=function(dt){baseAllyUp(dt);if(gp.allyHold&&ally&&playing&&gp.allySpot){ally.g.position.x=gp.allySpot.x;ally.g.position.z=gp.allySpot.z;}};
+ addEventListener('keydown',e=>{if(e.code==='KeyT')interact();if(e.code==='ControlLeft'||e.code==='ControlRight'){gp.crouch=!gp.crouch;kf(gp.crouch?'MODE FURTIF':'DEBOUT');}if(e.code==='KeyC'&&ally){gp.allyHold=!gp.allyHold;if(gp.allyHold)gp.allySpot={x:ally.g.position.x,z:ally.g.position.z};else gp.allySpot=null;kf(gp.allyHold?'ALLIÉ : POSITION TENUE':'ALLIÉ : SUIVI');}});
+ function gpButton(id,label,bottom,right,fn){const b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.style.cssText='display:none;position:fixed;z-index:100005;right:'+right+';bottom:calc('+bottom+' + env(safe-area-inset-bottom,0px));min-height:44px;padding:9px 12px;border:1px solid #68cce5;border-radius:10px;background:#0b1b28ef;color:#eafaff;font:800 12px Arial;box-shadow:0 4px 16px #0008;touch-action:manipulation;';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});document.body.appendChild(b);return b;}
+ gp.action=gpButton('wwGPInteract','INTERAGIR','185px','12px',interact);
+ gp.crouchBtn=gpButton('wwGPCrouch','S’ACCROUPIR','132px','12px',()=>{gp.crouch=!gp.crouch;kf(gp.crouch?'MODE FURTIF':'DEBOUT');});
+ gp.allyBtn=gpButton('wwGPAlly','ALLIÉ : SUIVRE','79px','12px',()=>{if(!ally)return;gp.allyHold=!gp.allyHold;if(gp.allyHold)gp.allySpot={x:ally.g.position.x,z:ally.g.position.z};else gp.allySpot=null;gp.allyBtn.textContent=gp.allyHold?'ALLIÉ : TENIR':'ALLIÉ : SUIVRE';});
+ let pending='';
+ function addMode(key,icon,label,desc){const holder=$('modes');if(!holder||holder.querySelector('[data-ww-gp-mode="'+key+'"]'))return;const b=document.createElement('button');b.type='button';b.className='mc ww-playable-mode';b.dataset.wwGpMode=key;b.innerHTML='<span class="mi">'+icon+'</span><span>'+label+'<small>'+desc+'</small></span>';b.addEventListener('click',()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return;}pending=key;mode='survie';wave=0;over=false;setMap(3);ac=ac||new(window.AudioContext||window.webkitAudioContext)();$('go').click();});holder.appendChild(b);}
+ const baseGo=$('go').onclick;$('go').onclick=function(e){const r=baseGo.call(this,e);const k=pending;pending='';startMission(k||'urban');return r;};
+ addMode('urban','🏙️','OPÉRATIONS URBAINES','Explore la ville, entre dans les bâtiments et ravitaille-toi');
+ addMode('convoy','🚚','ESCORTE DE CONVOI','Protège un véhicule jusqu’au point de contrôle');
+ addMode('rescue','🧑‍🚒','SAUVETAGE CIVIL','Évacue les trois civils du quartier');
+ addMode('boss','☠️','BOSS URBAIN','Affronte une cible lourde dans la ville');
+ const baseStop=stopGame;stopGame=function(){gp.mission='';gp.inside=false;gp.onRoof=false;gp.crouch=false;gp.driver=null;gp.convoy=null;baseStop.apply(this,arguments);objective();};
+ window.__wwUrbanGameplay15={version:'29.0',features:['bâtiment accessible','portes interactives','échelle de toit','ascenseur','caisses de ravitaillement','civils mobiles','sauvetage civil','camion pilotable','bus pilotable','station de soin','barricades destructibles','alarme et renforts','escorte de convoi','boss urbain','mode furtif','ordres à l’allié']};
+}
+
+})();
+window.__wwMainReady=true;
+</script><script>
 /* WARWORLD V8 — stabilité mobile, état réseau et récupération WebGL */
 (()=>{
   if(window.__dsV8Installed)return;window.__dsV8Installed=true;
@@ -4022,78 +4095,7 @@ body.wwmod-theme-active #menu>button:not(.mc){background:var(--wwmod-accent,#d9a
 })();
 </script>
 
-</body></html>);}
-  else kf('MISSION ÉCHOUÉE');say(msg);hud();try{saveAcct(true)}catch(e){}
-  playing=false;firing=false;over=true;const panel=$('end');if(panel){$('res').textContent=msg+' · Score '+score;panel.querySelector('h1').textContent=success?'MISSION ACCOMPLIE':'MISSION ÉCHOUÉE';panel.style.display='flex';}
- }
- function startMission(key){
-  gp.mission=key;gp.rescued=0;gp.alarmUsed=false;gp.inside=false;gp.onRoof=false;
-  gp.civilians.forEach(c=>{c.rescued=false;c.group.visible=true;scene.add(c.group);});
-  if(key==='convoy'){
-   const c=gp.center,route=[{x:c.x-20,z:c.z+23},{x:c.x-7,z:c.z+23},{x:c.x+7,z:c.z+23},{x:c.x+22,z:c.z+18}],meshGroup=new T.Group();gp.group.add(meshGroup);
-   mesh(new T.BoxGeometry(2.5,1.25,4.8),new T.MeshStandardMaterial({color:0x4e6247,roughness:.8}),0,.75,0,meshGroup);
-   mesh(new T.BoxGeometry(1.9,.8,1.8),new T.MeshStandardMaterial({color:0x274653,roughness:.3}),0,1.68,-.25,meshGroup);
-   meshGroup.position.set(route[0].x,0,route[0].z);gp.convoy={mesh:meshGroup,route,index:0,hp:100,spawn:0};say('CONVOI : protège le véhicule jusqu’au point de contrôle.');
-  }else if(key==='rescue')say('SAUVETAGE : retrouve les trois civils et interagis près d’eux.');
-  else if(key==='boss'){const c=gp.center;mkEn(c.x+22,c.z-17,true);gp.boss=en[en.length-1];if(gp.boss){gp.boss.hp=Math.max(gp.boss.hp||0,1800);gp.boss.mh=gp.boss.hp;gp.boss.wwUrbanBoss=true;}say('BOSS URBAIN : élimine la cible lourde.');}
-  else say('OPÉRATIONS URBAINES : explore les bâtiments, ravitaille-toi et protège le quartier.');
- }
- function objective(){
-  if(!gp.objective){const n=document.createElement('div');n.id='wwGPObjective';n.style.cssText='position:fixed;left:12px;top:calc(190px + env(safe-area-inset-top,0px));z-index:91;max-width:min(300px,62vw);padding:8px 10px;border:1px solid #65cbe4aa;border-radius:9px;background:#07131de8;color:#f4f8fa;font:700 12px/1.45 Arial;pointer-events:none;display:none;text-shadow:0 1px 3px #000';document.body.appendChild(n);gp.objective=n;}
-  if(!playing||mapI!==3||!gp.mission){gp.objective.style.display='none';return;}gp.objective.style.display='block';
-  if(gp.mission==='rescue')gp.objective.innerHTML='<b>SAUVETAGE CIVIL</b><br>Personnes évacuées : '+gp.rescued+' / 3';
-  else if(gp.mission==='boss')gp.objective.innerHTML='<b>BOSS URBAIN</b><br>'+((gp.boss&&!gp.boss.dead)?'Cible : '+Math.max(0,Math.ceil(gp.boss.hp))+' PV':'Cible neutralisée');
-  else if(gp.mission==='convoy'&&gp.convoy)gp.objective.innerHTML='<b>ESCORTE DE CONVOI</b><br>Blindage : '+Math.max(0,Math.ceil(gp.convoy.hp))+' %<br>Étape : '+(gp.convoy.index+1)+' / '+gp.convoy.route.length;
-  else gp.objective.innerHTML='<b>OPÉRATIONS URBAINES</b><br>Explore la ville · Ouvre les portes · Récupère les caisses';
- }
- function interact(){
-  if(!playing||mapI!==3)return;if(drv&&gp.driver){useVehicle(gp.driver);return;}
-  const it=nearest();if(!it){kf('AUCUNE ACTION À PORTÉE');return;}useItem(it);
- }
- function tick(dt){
-  if(mapI!==3||!gp.built)return;
-  if(gp.alarmTime>0){gp.alarmTime-=dt;if(gp.alarmLight)gp.alarmLight.intensity=Math.sin(performance.now()*.018)>0?4:0;}else if(gp.alarmLight)gp.alarmLight.intensity=0;
-  for(const c of gp.civilians){if(c.rescued)continue;const threatened=en.some(e=>!e.dead&&Math.hypot(e.g.position.x-c.group.position.x,e.g.position.z-c.group.position.z)<9);if(threatened){const dx=c.group.position.x-pos.x,dz=c.group.position.z-pos.z,d=Math.hypot(dx,dz)||1;c.group.position.x+=dx/d*dt*2.8;c.group.position.z+=dz/d*dt*2.8;}c.group.position.y=Math.abs(Math.sin(performance.now()*.003+c.phase))*.025;}
-  if(gp.driver){const v=gp.driver;v.mesh.position.set(pos.x,0,pos.z);v.mesh.rotation.y=yaw+Math.PI;if(vel.length()>6)for(const e of en){if(e.dead)continue;if(Math.hypot(e.g.position.x-pos.x,e.g.position.z-pos.z)<2.8){e.hp-=e.boss?90:250;if(e.hp<=0){e.dead=.001;score+=100;kills++;cash+=dsReward(10);hud();}}}}
-  if(gp.onRoof){const c=gp.center;if(Math.abs(pos.x-c.x)>6.8||Math.abs(pos.z-c.z)>5.8){gp.onRoof=false;jy=0;jv=0;pos.y=1.7;kf('RETOUR AU SOL');}else{jy=3.15;jv=0;pos.y=4.85;}}
-  if(gp.convoy&&gp.mission==='convoy'){const cv=gp.convoy,goal=cv.route[cv.index];if(goal){const dx=goal.x-cv.mesh.position.x,dz=goal.z-cv.mesh.position.z,d=Math.hypot(dx,dz)||1;cv.mesh.position.x+=dx/d*dt*3.2;cv.mesh.position.z+=dz/d*dt*3.2;cv.mesh.rotation.y=Math.atan2(dx,dz);if(d<2.4)cv.index++;}
-   cv.spawn-=dt;if(cv.spawn<=0&&cv.index<cv.route.length){cv.spawn=14;for(let i=0;i<2;i++)mkEn(cv.mesh.position.x+(R()-.5)*12,cv.mesh.position.z+(R()-.5)*12,false);}
-   const near=en.filter(e=>!e.dead&&Math.hypot(e.g.position.x-cv.mesh.position.x,e.g.position.z-cv.mesh.position.z)<9).length;cv.hp=Math.max(0,cv.hp-dt*near*2.4);
-   if(cv.hp<=0){finish(false,'Le convoi a été détruit.');return;}if(cv.index>=cv.route.length){finish(true,'Le convoi est arrivé au point de contrôle.');return;}
-  }
-  if(gp.mission==='boss'&&gp.boss&&gp.boss.dead)finish(true,'Le boss urbain a été neutralisé.');
-  objective();const it=nearest();if(gp.action){gp.action.style.display=playing&&mapI===3&&it?'block':'none';if(it)gp.action.textContent=it.label||'INTERAGIR';}
-  if(gp.crouchBtn)gp.crouchBtn.style.display=playing?'block':'none';if(gp.allyBtn)gp.allyBtn.style.display=playing&&ally?'block':'none';
- }
- const baseUpdate=update;update=function(dt){baseUpdate(dt);if(playing){if(gp.crouch)pos.y=1.18+jy;tick(dt);}};
- const baseShoot=shoot;shoot=function(){baseShoot.apply(this,arguments);if(mapI!==3||!playing)return;try{
-  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(0,0),cam);ray.far=110;
-  const hit=ray.intersectObjects(gp.breakables.filter(x=>x.hp>0).map(x=>x.mesh),false)[0];
-  if(hit){const d=gp.breakables.find(x=>x.mesh===hit.object);if(d){d.hp-=Math.max(1,W[wi].bd/45);if(d.hp<=0){scene.remove(d.mesh);const oi=om.indexOf(d.mesh);if(oi>=0)om.splice(oi,1);const ci=obs.indexOf(d.collision);if(ci>=0)obs.splice(ci,1);d.mesh.visible=false;burst(d.mesh.position,12,0xffbd66,4);cash+=dsReward(5);score+=40;hud();kf('BARRICADE DÉTRUITE');}}}
- }catch(e){console.warn('Destructibles urbains:',e);}};
- const baseJeepToggle=jeepToggle;jeepToggle=function(){if(playing&&mapI===3&&drv&&gp.driver){useVehicle(gp.driver);return;}if(playing&&mapI===3&&!drv){const v=gp.vehicles.find(v=>Math.hypot(pos.x-v.mesh.position.x,pos.z-v.mesh.position.z)<4.5);if(v){useVehicle(v);return;}}baseJeepToggle.apply(this,arguments);};
- const baseVehUp=vehUp;vehUp=function(dt){if(gp.driver){gp.driver.mesh.position.set(pos.x,0,pos.z);gp.driver.mesh.rotation.y=yaw+Math.PI;}else baseVehUp(dt);};
- const baseEnShoot=enShoot;enShoot=function(e){if(gp.crouch&&R()<.45)return;baseEnShoot.apply(this,arguments);};
- const baseAllyUp=allyUp;allyUp=function(dt){baseAllyUp(dt);if(gp.allyHold&&ally&&playing&&gp.allySpot){ally.g.position.x=gp.allySpot.x;ally.g.position.z=gp.allySpot.z;}};
- addEventListener('keydown',e=>{if(e.code==='KeyT')interact();if(e.code==='ControlLeft'||e.code==='ControlRight'){gp.crouch=!gp.crouch;kf(gp.crouch?'MODE FURTIF':'DEBOUT');}if(e.code==='KeyC'&&ally){gp.allyHold=!gp.allyHold;if(gp.allyHold)gp.allySpot={x:ally.g.position.x,z:ally.g.position.z};else gp.allySpot=null;kf(gp.allyHold?'ALLIÉ : POSITION TENUE':'ALLIÉ : SUIVI');}});
- function gpButton(id,label,bottom,right,fn){const b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.style.cssText='display:none;position:fixed;z-index:100005;right:'+right+';bottom:calc('+bottom+' + env(safe-area-inset-bottom,0px));min-height:44px;padding:9px 12px;border:1px solid #68cce5;border-radius:10px;background:#0b1b28ef;color:#eafaff;font:800 12px Arial;box-shadow:0 4px 16px #0008;touch-action:manipulation;';b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();fn();});document.body.appendChild(b);return b;}
- gp.action=gpButton('wwGPInteract','INTERAGIR','185px','12px',interact);
- gp.crouchBtn=gpButton('wwGPCrouch','S’ACCROUPIR','132px','12px',()=>{gp.crouch=!gp.crouch;kf(gp.crouch?'MODE FURTIF':'DEBOUT');});
- gp.allyBtn=gpButton('wwGPAlly','ALLIÉ : SUIVRE','79px','12px',()=>{if(!ally)return;gp.allyHold=!gp.allyHold;if(gp.allyHold)gp.allySpot={x:ally.g.position.x,z:ally.g.position.z};else gp.allySpot=null;gp.allyBtn.textContent=gp.allyHold?'ALLIÉ : TENIR':'ALLIÉ : SUIVRE';});
- let pending='';
- function addMode(key,icon,label,desc){const holder=$('modes');if(!holder||holder.querySelector('[data-ww-gp-mode="'+key+'"]'))return;const b=document.createElement('button');b.type='button';b.className='mc ww-playable-mode';b.dataset.wwGpMode=key;b.innerHTML='<span class="mi">'+icon+'</span><span>'+label+'<small>'+desc+'</small></span>';b.addEventListener('click',()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return;}pending=key;mode='survie';wave=0;over=false;setMap(3);ac=ac||new(window.AudioContext||window.webkitAudioContext)();$('go').click();});holder.appendChild(b);}
- const baseGo=$('go').onclick;$('go').onclick=function(e){const r=baseGo.call(this,e);const k=pending;pending='';startMission(k||'urban');return r;};
- addMode('urban','🏙️','OPÉRATIONS URBAINES','Explore la ville, entre dans les bâtiments et ravitaille-toi');
- addMode('convoy','🚚','ESCORTE DE CONVOI','Protège un véhicule jusqu’au point de contrôle');
- addMode('rescue','🧑‍🚒','SAUVETAGE CIVIL','Évacue les trois civils du quartier');
- addMode('boss','☠️','BOSS URBAIN','Affronte une cible lourde dans la ville');
- const baseStop=stopGame;stopGame=function(){gp.mission='';gp.inside=false;gp.onRoof=false;gp.crouch=false;gp.driver=null;gp.convoy=null;baseStop.apply(this,arguments);objective();};
- window.__wwUrbanGameplay15={version:'29.0',features:['bâtiment accessible','portes interactives','échelle de toit','ascenseur','caisses de ravitaillement','civils mobiles','sauvetage civil','camion pilotable','bus pilotable','station de soin','barricades destructibles','alarme et renforts','escorte de convoi','boss urbain','mode furtif','ordres à l’allié']};
-}
 
-})();
-window.__wwMainReady=true;
-</script>
 
 <script>
 /* WARWORLD V8 — stabilité mobile, état réseau et récupération WebGL */
