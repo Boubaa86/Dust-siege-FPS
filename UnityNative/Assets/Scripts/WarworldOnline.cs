@@ -97,14 +97,17 @@ public class WarworldOnline : MonoBehaviour
                 try
                 {
                     CloudEnvelope envelope = JsonUtility.FromJson<CloudEnvelope>(request.downloadHandler.text);
-                    if (envelope != null && envelope.data != null)
+                    bool hasNativeProgress =
+                        request.downloadHandler.text.Contains("\\"bank\\":") ||
+                        request.downloadHandler.text.Contains("\\"xp\\":") ||
+                        request.downloadHandler.text.Contains("\\"kills\\":") ||
+                        request.downloadHandler.text.Contains("\\"bestWave\\":");
+                    if (envelope != null && envelope.data != null && hasNativeProgress)
                     {
-                        int bank = envelope.data.bank;
-                        int xp = envelope.data.xp;
-                        WarworldProfile.MergeCloud(bank,xp,envelope.data.kills,envelope.data.bestWave);
-                        LastStatus = "sauvegarde cloud chargée";
+                        WarworldProfile.MergeCloud(envelope.data.bank,envelope.data.xp,envelope.data.kills,envelope.data.bestWave);
+                        LastStatus = "sauvegarde Unity cloud chargée";
                     }
-                    else LastStatus = "compte connecté · nouvelle sauvegarde";
+                    else LastStatus = "nouveau profil Unity · progression locale conservée";
                 }
                 catch (Exception) { LastStatus = "compte connecté · sauvegarde locale conservée"; }
             }
