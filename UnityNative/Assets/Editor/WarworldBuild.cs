@@ -18,9 +18,11 @@ public static class WarworldBuild
         PlayerSettings.applicationIdentifier="com.warworld.game";
         PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android,"com.warworld.game");
         PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.Android.forceInternetPermission=true;
         PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
+        PlayerSettings.SetManagedStrippingLevel(BuildTargetGroup.Android,ManagedStrippingLevel.Low);
         Directory.CreateDirectory("Build");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
             scenes=new[]{scenePath}, locationPathName="Build/WARWORLD.apk",
