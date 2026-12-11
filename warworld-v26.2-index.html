@@ -1047,8 +1047,29 @@ const h3=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssTex
 h3('💵 MONNAIE DU JEU (en euros)');for(const [id,n,p] of PK)row(fr(n)+' $',[PAY[id]?lk(PAY[id],p+' €'):sp(p+' €')]);
 h3('💎 ARTICLES PREMIUM');for(const [id,n,p] of PI){if(has(id)){const b=document.createElement('b');b.textContent='✔ Débloqué';b.style.color='#8fe07a';row(n,[b]);continue}
 row(n,[bt(fr(PMD[id])+' $',()=>{if(getW()>=PMD[id]){addW(-PMD[id]);unlock(id)}else document.getElementById('pmm').textContent='Solde insuffisant : '+fr(getW())+' $.'}),PAY[id]?lk(PAY[id],p+' €'):sp(p+' €')])}}
-document.getElementById('pmv').onclick=()=>{const i=document.getElementById('pmi'),hv=hs(i.value),id=CH[hv],m=document.getElementById('pmm');if(!id){m.textContent='Code invalide.';return}
-if(id[0]=='p'){saveD.used=saveD.used||[];if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}saveD.used.push(hv);const n=PK.find(p=>p[0]==id)[1];addW(n);drawPM();document.getElementById('pmm').textContent='+'+fr(n)+' $ ajoutés à ton solde !'}else{unlock(id);document.getElementById('pmm').textContent='Code validé : '+id+' débloqué !'}i.value=''};
+document.getElementById('pmv').onclick=async()=>{
+ const i=document.getElementById('pmi'),code=i.value.trim(),hv=hs(code),id=CH[hv],m=document.getElementById('pmm');
+ if(!code){m.textContent='Entre un code.';return}
+ if(cloudSession?.access_token){
+  try{
+   const reward=await window.WWRewardCodes.redeem({fetchImpl:fetch.bind(window),apiBase:GAME_API,accessToken:cloudSession.access_token,code});
+   if(reward.rewardType==='bank')saveD.bank=reward.newBalance;else saveD.xp=reward.newBalance;
+   saveAcct();i.value='';drawPM();
+   m.textContent=reward.rewardType==='bank'?'+'+fr(reward.rewardAmount)+' $ ajoutés à ton solde !':'+'+fr(reward.rewardAmount)+' XP ajoutés à ton compte !';
+   return;
+  }catch(error){
+   const message=String(error?.message||'Impossible de vérifier ce code.');
+   if(!id||message!=='Code invalide.'){m.textContent=message;return}
+  }
+ }
+ if(!id){m.textContent=cloudSession?'Code invalide.':'Connecte-toi pour utiliser les codes créés dans la console admin.';return}
+ if(id[0]=='p'){
+  saveD.used=saveD.used||[];
+  if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}
+  saveD.used.push(hv);const n=PK.find(p=>p[0]==id)[1];addW(n);drawPM();document.getElementById('pmm').textContent='+'+fr(n)+' $ ajoutés à ton solde !';
+ }else{unlock(id);m.textContent='Code validé : '+id+' débloqué !'}
+ i.value='';
+};
 // ===== ADMOB (fonctionne seulement dans l’appli mobile Capacitor, pas dans le navigateur). IDs de TEST Google : remplace-les par les tiens avant de publier. =====
 const ADU={android:{r:'ca-app-pub-3940256099942544/5224354917',i:'ca-app-pub-3940256099942544/1033173712',b:'ca-app-pub-3940256099942544/6300978111'},ios:{r:'ca-app-pub-3940256099942544/1712485313',i:'ca-app-pub-3940256099942544/4411468910',b:'ca-app-pub-3940256099942544/2934735716'},test:true};
 const Ads={ok:false,pl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob},ready(){return !!this.pl()},
@@ -3103,6 +3124,30 @@ $gp('go').onclick=function(e){
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&playing)hintNode.textContent='La mission est en pause tant que le jeu est masqué.';});
 updateHud();
 })();
+</script>
+
+<script id="warworld-player-reward-codes">
+(function(root){
+ async function redeem({fetchImpl,apiBase,accessToken,code}){
+  if(!accessToken)throw new Error('Connecte-toi pour utiliser les codes créés dans la console admin.');
+  const normalized=String(code??'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,40);
+  if(normalized.length<6)throw new Error('Saisis un code valide.');
+  const base=String(apiBase||'').replace(/\\/$/,'');
+  if(!base)throw new Error('Le serveur WARWORLD est indisponible.');
+  const response=await fetchImpl(base+'/api/player/codes/redeem',{
+   method:'POST',
+   headers:{'content-type':'application/json','authorization':'Bearer '+accessToken},
+   body:JSON.stringify({code:normalized})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data?.ok)throw new Error(data?.error||'Impossible d’activer ce code.');
+  const rewardType=String(data.rewardType||''),rewardAmount=Number(data.rewardAmount),newBalance=Number(data.newBalance);
+  if(!['bank','xp'].includes(rewardType)||!Number.isSafeInteger(rewardAmount)||rewardAmount<=0||!Number.isFinite(newBalance)||newBalance<0)
+   throw new Error('Réponse de récompense invalide. Contacte le support WARWORLD.');
+  return {rewardType,rewardAmount,newBalance};
+ }
+ root.WWRewardCodes={redeem};
+})(window);
 </script>
 </body></html>";
 let mapLoaded=false;
