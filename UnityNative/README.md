@@ -37,13 +37,22 @@ Output path: `UnityNative/Build/WARWORLD.apk`.
 ## GitHub Actions APK build
 Workflow: `.github/workflows/warworld-unity-android.yml`.
 
-A valid Unity license is required. Add these repository Actions secrets in GitHub Settings → Secrets and variables → Actions:
-- `UNITY_LICENSE`
-- `UNITY_EMAIL`
-- `UNITY_PASSWORD`
+A valid Unity Personal (free) or Professional license is required. The workflow checks for `UNITY_LICENSE` and displays setup instructions in the run summary when the secret is missing.
 
-Never send or commit license files, account passwords, API secrets, or payment credentials in chat or source control. The Unity build workflow can then compile and upload `WARWORLD-Unity-Native-APK` as a GitHub Actions artifact.
+To configure the free Personal license:
+1. On a PC, open Unity Hub and sign in to a Unity account managed by a parent/guardian.
+2. Open **Preferences → Licenses → Add → Get a free Personal license**.
+3. Locate the generated license file:
+   - Windows: `C:\\ProgramData\\Unity\\Unity_lic.ulf`
+   - macOS: `/Library/Application Support/Unity/Unity_lic.ulf`
+   - Linux: `~/.local/share/unity3d/Unity/Unity_lic.ulf`
+4. In GitHub repository **Settings → Secrets and variables → Actions**, add:
+   - `UNITY_LICENSE`: the complete contents of the `.ulf` file
+   - `UNITY_EMAIL`: the Unity account email
+   - `UNITY_PASSWORD`: the Unity account password
+5. Re-run **WARWORLD — Unity Native Android APK** on `unity-native-prototype`.
 
+Follow the current [GameCI activation guide](https://game.ci/docs/github/activation/). A parent or guardian should handle the Unity account and GitHub secrets. Never send or commit license files, passwords, API keys or other secrets in chat or source control.
 ## Not yet ported / not claimed complete
 This is a native playable foundation, not a feature-for-feature conversion of the whole browser game. The following still need separate implementation and device tests: all browser modes and their maps, complete 15-operation campaign, clans/friends/chat, voice chat, notifications, all cosmetics and inventory, marketplace/mod management, admin tools, anti-cheat, PayPal and other real-money purchase flows, Google/Cesium imagery and full cross-platform progression. Real-money purchases are deliberately not included in this native prototype. The 4x4, touch controls, OSM city, multiplayer and cloud login still need on-device verification on a physical Android phone.
 
