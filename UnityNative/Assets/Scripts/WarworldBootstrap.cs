@@ -436,7 +436,7 @@ public class WarworldBootstrap : MonoBehaviour
         for(int side=-1;side<=1;side+=2)
         for(int axle=-1;axle<=1;axle+=2)
         {
-            GameObject wheel=Primitive(PrimitiveType.Cylinder,"4x4 tyre",new Vector3(side*1.04f,.36f,axle*1.28f),new Vector3(.35f,.34f,.34f),rubber,vehicle.transform);
+            GameObject wheel=Primitive(PrimitiveType.Cylinder,"4x4 tyre",new Vector3(side*1.04f,.36f,axle*1.28f),new Vector3(.72f,.35f,.72f),rubber,vehicle.transform);
             wheel.transform.localRotation=Quaternion.Euler(0,0,90);
             Collider wc=wheel.GetComponent<Collider>(); if(wc!=null) wc.enabled=false;
         }
@@ -541,6 +541,7 @@ public class WarworldBootstrap : MonoBehaviour
         health = Mathf.Max(0,health-Mathf.Max(1,amount));
         if (health == 0)
         {
+            if (drivingVehicle) ExitVehicle();
             health = 100;
             player.position = spawnPoint;
             medkits = Mathf.Max(0,medkits-1);
