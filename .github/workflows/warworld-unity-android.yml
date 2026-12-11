@@ -2,10 +2,6 @@ name: WARWORLD — Unity Native Android APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - "UnityNative/**"
-      - ".github/workflows/warworld-unity-android.yml"
 
 permissions:
   contents: read
