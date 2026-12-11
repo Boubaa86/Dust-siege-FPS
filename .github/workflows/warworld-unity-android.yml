@@ -30,25 +30,33 @@ jobs:
             echo "Unity license secret is configured."
           else
             echo "license-set=false" >> "$GITHUB_OUTPUT"
-            echo "No Unity license secret. A manual activation file will be generated."
+            echo "Unity license required before native APK build."
           fi
 
-  request-license:
-    name: Generate manual Unity activation file
+  license-setup:
+    name: Show Unity license setup steps
     needs: check-license
     if: needs.check-license.outputs.license-set == 'false'
     runs-on: ubuntu-latest
     steps:
-      - name: Request Unity activation file
-        id: activation
-        uses: game-ci/unity-request-activation-file@v2
-      - name: Upload Unity activation request
-        uses: actions/upload-artifact@v4
-        with:
-          name: WARWORLD-Unity-Activation-Request
-          path: ${{ steps.activation.outputs.filePath }}
-          if-no-files-found: error
-          retention-days: 7
+      - name: Show setup instructions
+        shell: bash
+        run: |
+          {
+            echo "## Unity license required"
+            echo ""
+            echo "The Android APK build is paused until a valid Unity license is configured."
+            echo ""
+            echo "1. On a PC, open Unity Hub and sign in to the Unity account managed by a parent/guardian."
+            echo "2. Open Preferences > Licenses > Add > Get a free Personal license."
+            echo "3. Locate the generated Unity_lic.ulf file."
+            echo "4. In GitHub repository Settings > Secrets and variables > Actions, add UNITY_LICENSE with the full .ulf contents, UNITY_EMAIL and UNITY_PASSWORD."
+            echo "5. Re-run this workflow on unity-native-prototype."
+            echo ""
+            echo "Never paste license or account credentials into a chat or commit them to the repository."
+            echo ""
+            echo "Official GameCI instructions: https://game.ci/docs/github/activation/"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   build-unity-android:
     name: Build native Unity APK
