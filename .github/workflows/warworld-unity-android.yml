@@ -29,7 +29,7 @@ jobs:
         with:
           projectPath: UnityNative
           targetPlatform: Android
-          unityVersion: 6000.0.36f1
+          unityVersion: 6000.7.0f1
           buildMethod: WarworldBuild.BuildAndroid
           allowDirtyBuild: true
       - name: Upload native APK
