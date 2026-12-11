@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using System.IO;
 
@@ -20,6 +21,7 @@ public static class WarworldBuild
         PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;
         PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android,ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;
+        Directory.CreateDirectory("Build");
         var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{
             scenes=new[]{scenePath}, locationPathName="Build/WARWORLD.apk",
             target=BuildTarget.Android, options=BuildOptions.None
