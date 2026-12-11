@@ -159,7 +159,11 @@ public class WarworldBootstrap : MonoBehaviour
         cam.tag = "MainCamera";
 
         viewWeapon = Primitive(PrimitiveType.Cube, "View weapon", new Vector3(.32f,-.27f,.62f), new Vector3(.16f,.16f,.72f), playerWeaponMat, cam.transform);
-        Primitive(PrimitiveType.Cube, "Weapon barrel", new Vector3(.32f,-.22f,1.0f), new Vector3(.055f,.055f,.42f), trimMat, cam.transform);
+        GameObject barrel = Primitive(PrimitiveType.Cube, "Weapon barrel", new Vector3(.32f,-.22f,1.0f), new Vector3(.055f,.055f,.42f), trimMat, cam.transform);
+        Collider weaponCollider = viewWeapon.GetComponent<Collider>();
+        if (weaponCollider != null) weaponCollider.enabled = false;
+        Collider barrelCollider = barrel.GetComponent<Collider>();
+        if (barrelCollider != null) barrelCollider.enabled = false;
         ApplyWeaponSkin();
     }
 
@@ -180,7 +184,7 @@ public class WarworldBootstrap : MonoBehaviour
         objectiveText = AddText(canvas.transform,"Mission : sécurise la zone",24,new Vector2(.5f,.825f),new Vector2(900,54),TextAnchor.MiddleCenter);
         healthText = AddText(canvas.transform,"PV 100",24,new Vector2(.10f,.08f),new Vector2(270,60),TextAnchor.MiddleLeft);
         ammoText = AddText(canvas.transform,"30 / 150",24,new Vector2(.90f,.08f),new Vector2(300,60),TextAnchor.MiddleRight);
-        creditsText = AddText(canvas.transform,"500 crédits",20,new Vector2(.88f,.96f),new Vector2(360,48),TextAnchor.MiddleRight);
+        creditsText = AddText(canvas.transform,"500 crédits",20,new Vector2(.50f,.08f),new Vector2(300,54),TextAnchor.MiddleCenter);
         hintText = AddText(canvas.transform,"Joystick gauche · glisse à droite pour viser",18,new Vector2(.5f,.03f),new Vector2(780,42),TextAnchor.MiddleCenter);
         AddText(canvas.transform,"© OpenStreetMap contributors",15,new Vector2(.015f,.015f),new Vector2(360,34),TextAnchor.MiddleLeft);
 
@@ -489,6 +493,12 @@ public class WarworldBootstrap : MonoBehaviour
         if (network != null && network.IsConnected) network.Disconnect();
         mode = next;
         arenaAlive = true;
+        if (next != Mode.Parkour)
+        {
+            foreach (GameObject item in courseObjects) if (item != null) Destroy(item);
+            courseObjects.Clear();
+            checkpoints.Clear();
+        }
         ClearEnemies();
         player.position = spawnPoint;
         verticalSpeed = 0;
