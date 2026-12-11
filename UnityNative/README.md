@@ -3,7 +3,7 @@
 This is a **separate native Unity project**. It does not replace or edit the existing HTML game or Capacitor/WebView APK.
 
 ## Unity project
-- Unity Editor: **6000.0.36f1**
+- Unity Editor: **6000.7.0f1**
 - Package: UGUI + NativeWebSocket (UPM 2.x)
 - Android: APK, ARM64, minimum API 26, landscape, Internet permission enabled
 - Application ID: `com.warworld.game`
