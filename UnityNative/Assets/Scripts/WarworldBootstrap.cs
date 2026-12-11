@@ -6,7 +6,7 @@ using UnityEngine.EventSystems;
 
 public class WarworldBootstrap : MonoBehaviour
 {
-    enum Mode { RealWorld, Creative, Parkour }
+    enum Mode { RealWorld, Creative, Parkour, Arena }
 
     [Header("Runtime")]
     Material groundMat, roadMat, buildingMat, trimMat, enemyMat, bossMat, playerWeaponMat, checkpointMat, buildMat;
@@ -39,6 +39,8 @@ public class WarworldBootstrap : MonoBehaviour
     Vector3 spawnPoint = new Vector3(0, 1, 0);
 
     const int ClipSize = 30;
+    public float CameraPitch => pitch;
+    public int ServerWeaponIndex => weaponIndex == 1 ? 2 : 0;
 
     void Start()
     {
@@ -202,6 +204,7 @@ public class WarworldBootstrap : MonoBehaviour
         AddButton(canvas.transform,"POSER",new Vector2(.11f,.12f),new Vector2(125,58),PlaceBuild);
         AddButton(canvas.transform,"RETIRER",new Vector2(.23f,.12f),new Vector2(130,58),RemoveBuild);
         AddButton(canvas.transform,"COOP",new Vector2(.40f,.12f),new Vector2(145,58),ToggleCoop);
+        AddButton(canvas.transform,"ARÈNE",new Vector2(.53f,.12f),new Vector2(145,58),StartArena);
     }
 
     Text AddText(Transform root, string value, int size, Vector2 anchor, Vector2 dimensions, TextAnchor alignment)
@@ -308,6 +311,7 @@ public class WarworldBootstrap : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Alpha1)) SetMode(Mode.RealWorld);
         if (Input.GetKeyDown(KeyCode.Alpha2)) SetMode(Mode.Creative);
         if (Input.GetKeyDown(KeyCode.Alpha3)) SetMode(Mode.Parkour);
+        if (Input.GetKeyDown(KeyCode.Alpha4)) StartArena();
     }
 
     void MovePlayer()
@@ -363,7 +367,12 @@ public class WarworldBootstrap : MonoBehaviour
         if (ammo <= 0) { hintText.text = "Chargeur vide · recharge"; return; }
         nextShot = Time.time + interval;
         ammo--;
-        if (Physics.Raycast(cam.transform.position,cam.transform.forward,out RaycastHit hit,120f))
+        if (mode == Mode.Arena)
+        {
+            Vector3 direction = cam.transform.forward;
+            network.SendArenaShot(ServerWeaponIndex,direction.x,direction.y,direction.z);
+        }
+        else if (Physics.Raycast(cam.transform.position,cam.transform.forward,out RaycastHit hit,120f))
         {
             WarworldEnemy enemy = hit.collider.GetComponent<WarworldEnemy>();
             if (enemy != null) enemy.ApplyDamage(weaponIndex == 1 ? 130 : 34);
@@ -400,7 +409,7 @@ public class WarworldBootstrap : MonoBehaviour
 
     public void PlayerTakeDamage(int amount)
     {
-        if (paused) return;
+        if (paused || mode == Mode.Arena) return;
         health = Mathf.Max(0,health-Mathf.Max(1,amount));
         if (health == 0)
         {
@@ -476,6 +485,7 @@ public class WarworldBootstrap : MonoBehaviour
         CloseModal();
         Time.timeScale = 1;
         paused = false;
+        if (network != null && network.IsConnected) network.Disconnect();
         mode = next;
         ClearEnemies();
         player.position = spawnPoint;
@@ -500,7 +510,7 @@ public class WarworldBootstrap : MonoBehaviour
             objectiveText.text = "CRÉATIF · place et sauvegarde tes constructions";
             hintText.text = "Utilise POSER et RETIRER pour construire";
         }
-        else
+        else if (mode == Mode.Parkour)
         {
             missionTitle = "Parcours chronométré";
             BuildParkourCourse();
@@ -510,6 +520,15 @@ public class WarworldBootstrap : MonoBehaviour
             objectiveText.text = "PARCOURS · checkpoint 1/" + checkpoints.Count;
             hintText.text = "Atteins les balises dans l'ordre";
         }
+        else
+        {
+            missionTitle = "Survis aux vagues de l'arène";
+            objectiveText.text = "ARÈNE SERVEUR · connexion en cours";
+            hintText.text = online != null && online.IsSignedIn
+                ? "Arène sécurisée · statistiques sur ton compte"
+                : "Mode invité : partie en ligne temporaire";
+            network.ConnectArena("salon",online != null && online.IsSignedIn ? online.AccessToken : "");
+        }
         statusText.text = "WARWORLD · " + ModeLabel(mode);
         RefreshHUD();
     }
@@ -518,6 +537,7 @@ public class WarworldBootstrap : MonoBehaviour
     {
         if (value == Mode.Creative) return "CRÉATIF";
         if (value == Mode.Parkour) return "PARCOURS";
+        if (value == Mode.Arena) return "ARÈNE SERVEUR";
         return "REAL WORLD";
     }
 
@@ -644,6 +664,8 @@ public class WarworldBootstrap : MonoBehaviour
             objectiveText.text = "CRÉATIF · " + buildObjects.Count + "/100 objets · sauvegarde locale";
         else if (mode == Mode.Parkour && !parkourFinished)
             objectiveText.text = "PARCOURS · " + Mathf.Min(checkpointIndex+1,checkpoints.Count) + "/" + checkpoints.Count + " · " + parkourTimer.ToString("0.0") + " s";
+        else if (mode == Mode.Arena && network != null)
+            objectiveText.text = network.Status;
     }
 
     void CreateModal(string title, string body)
@@ -797,6 +819,60 @@ public class WarworldBootstrap : MonoBehaviour
             AddModalButton(label,anchor,()=>BuyOrEquipSkin(id,prices[id]));
         }
         AddModalButton("FERMER",new Vector2(.5f,.07f),CloseModal);
+    }
+
+    void StartArena()
+    {
+        SetMode(Mode.Arena);
+    }
+
+    public void SetArenaWave(int serverWave)
+    {
+        wave = Mathf.Max(1,serverWave);
+        if (mode == Mode.Arena && objectiveText != null)
+            objectiveText.text = "ARÈNE SERVEUR · VAGUE " + wave + " · " + (network != null ? network.Status : "");
+    }
+
+    public void ApplyArenaState(float x,float z,float yawRadians,float serverHealth,bool alive)
+    {
+        if (mode != Mode.Arena || player == null) return;
+        Vector3 serverPosition = new Vector3(x,player.position.y,z);
+        float correction = Vector2.Distance(new Vector2(player.position.x,player.position.z),new Vector2(x,z));
+        if (correction > 2.0f)
+            player.position = serverPosition;
+        else
+            player.position = Vector3.Lerp(player.position,serverPosition,0.22f);
+        yaw = yawRadians * Mathf.Rad2Deg;
+        health = Mathf.Clamp(Mathf.RoundToInt(serverHealth),0,100);
+        if (!alive) hintText.text = "ÉLIMINÉ · réapparition automatique par le serveur";
+        RefreshHUD();
+    }
+
+    public void OnArenaKill(bool boss)
+    {
+        WarworldProfile.AddKill();
+        WarworldProfile.AddXP(boss ? 125 : 25);
+        WarworldProfile.AddCredits(boss ? 100 : 15);
+        if (online != null && online.IsSignedIn)
+            online.RequestSync(WarworldProfile.Credits,WarworldProfile.XP,WarworldProfile.Kills,WarworldProfile.BestWave);
+        hintText.text = boss ? "BOSS ÉLIMINÉ · bonus de progression" : "CIBLE ÉLIMINÉE · +15 crédits";
+        RefreshHUD();
+    }
+
+    public void OnArenaDeath()
+    {
+        health = 0;
+        hintText.text = "ÉLIMINÉ · attends la réapparition du serveur";
+        RefreshHUD();
+    }
+
+    public void OnArenaRespawn(float x,float z)
+    {
+        if (player == null) return;
+        player.position = new Vector3(x,1f,z);
+        health = 100;
+        hintText.text = "RÉAPPARITION · retourne au combat";
+        RefreshHUD();
     }
 
     void BuyOrEquipSkin(int id,int price)
