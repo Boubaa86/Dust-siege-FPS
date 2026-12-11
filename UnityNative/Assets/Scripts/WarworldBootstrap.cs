@@ -33,7 +33,7 @@ public class WarworldBootstrap : MonoBehaviour
     int health = 100, ammo = 30, reserveAmmo = 150, medkits = 2;
     int killsThisWave, wave = 1, missionKills, checkpointIndex;
     int weaponIndex;
-    bool sprint, crouched, paused, parkourFinished;
+    bool sprint, crouched, paused, parkourFinished, arenaAlive = true;
     float lookSensitivity = .12f;
     string missionTitle = "Sécurise la zone";
     Vector3 spawnPoint = new Vector3(0, 1, 0);
@@ -316,6 +316,7 @@ public class WarworldBootstrap : MonoBehaviour
 
     void MovePlayer()
     {
+        if (mode == Mode.Arena && !arenaAlive) return;
         player.rotation = Quaternion.Euler(0,yaw,0);
         cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
         Vector2 input = moveInput;
@@ -362,7 +363,7 @@ public class WarworldBootstrap : MonoBehaviour
     void Fire()
     {
         if (paused || mode == Mode.Creative) return;
-        float interval = weaponIndex == 1 ? .75f : .16f;
+        float interval = mode == Mode.Arena && weaponIndex == 1 ? .95f : (weaponIndex == 1 ? .75f : .16f);
         if (Time.time < nextShot) return;
         if (ammo <= 0) { hintText.text = "Chargeur vide · recharge"; return; }
         nextShot = Time.time + interval;
@@ -487,6 +488,7 @@ public class WarworldBootstrap : MonoBehaviour
         paused = false;
         if (network != null && network.IsConnected) network.Disconnect();
         mode = next;
+        arenaAlive = true;
         ClearEnemies();
         player.position = spawnPoint;
         verticalSpeed = 0;
@@ -840,10 +842,11 @@ public class WarworldBootstrap : MonoBehaviour
         float correction = Vector2.Distance(new Vector2(player.position.x,player.position.z),new Vector2(x,z));
         if (correction > 2.0f)
             player.position = serverPosition;
-        else
+        else if (alive)
             player.position = Vector3.Lerp(player.position,serverPosition,0.22f);
         yaw = yawRadians * Mathf.Rad2Deg;
         health = Mathf.Clamp(Mathf.RoundToInt(serverHealth),0,100);
+        arenaAlive = alive;
         if (!alive) hintText.text = "ÉLIMINÉ · réapparition automatique par le serveur";
         RefreshHUD();
     }
@@ -862,6 +865,7 @@ public class WarworldBootstrap : MonoBehaviour
     public void OnArenaDeath()
     {
         health = 0;
+        arenaAlive = false;
         hintText.text = "ÉLIMINÉ · attends la réapparition du serveur";
         RefreshHUD();
     }
@@ -871,6 +875,7 @@ public class WarworldBootstrap : MonoBehaviour
         if (player == null) return;
         player.position = new Vector3(x,1f,z);
         health = 100;
+        arenaAlive = true;
         hintText.text = "RÉAPPARITION · retourne au combat";
         RefreshHUD();
     }
