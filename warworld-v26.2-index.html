@@ -794,8 +794,8 @@ mkRow('Moment',sel(['Crépuscule','Nuit'],i=>setNight(i)));
 $('stx').onclick=()=>$('st').style.display='none';$('stb').onclick=()=>$('st').style.display='flex';
 const dsAccountPanel=document.createElement('div');dsAccountPanel.style.cssText='width:min(340px,90vw);margin:16px auto 8px;padding:12px;border:1px solid #d9a44166;border-radius:12px;background:#111c;text-align:center';const dsAccountStatus=document.createElement('p');dsAccountStatus.style.cssText='font:14px Arial,sans-serif;line-height:1.45;color:#ddd;margin:4px 0 10px';dsAccountStatus.textContent='Mode invité : ta progression est gardée sur ce téléphone.';const dsAccountOpen=document.createElement('button');dsAccountOpen.type='button';dsAccountOpen.textContent='SE CONNECTER / CRÉER UN COMPTE';dsAccountOpen.style.cssText='width:100%;font-size:15px;margin:4px 0';dsAccountPanel.append(dsAccountStatus,dsAccountOpen);$('stc').appendChild(dsAccountPanel);
 const MD={survie:['🪖','Vagues sans fin, boutique entre les manches'],zombie:['🧟','Des hordes de zombies au corps à corps'],camp:['🎖','5 missions avec récompenses'],zone:['📍','Tiens la zone pour gagner des bonus'],blitz:['⚡','Vagues géantes, ennemis rapides, sans pause'],boss:['💀','Un boss ou plus à chaque vague'],arena:['⚖️','Le serveur arbitre : ennemis, dégâts et score vérifiés'],coopS:['🛰','Coop sur serveur : les mêmes ennemis pour tous'],coop:['🤝','Joue avec des amis en ligne'],pvp:['⚔️','Duel contre d’autres joueurs']};for(const [l,k] of [['SURVIE','survie'],['BLITZ','blitz'],['ZONE','zone'],['INFECTION','zombie'],['CAMPAGNE','camp'],['BOSS RUSH','boss'],['COOP EN LIGNE','coop'],['COOP SERVEUR','coopS'],['ARÈNE SERVEUR','arena'],['DUEL EN LIGNE','pvp']]){const b=document.createElement('button');b.className='mc';b.innerHTML='<span class="mi">'+MD[k][0]+'</span><span>'+l+'<small>'+MD[k][1]+'</small></span>';b.onclick=async()=>{if(LOGIN&&!uid&&!guest){lg.style.display='flex';return}mode=k;ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(k=='coop'||k=='pvp')await mpInit();if((k=='coopS'||k=='arena')&&!(await netJoin())){mode='survie';say('Serveur indisponible, partie solo.')}else if(k=='arena'&&!(await hasArbiter())){try{net.ws.close()}catch(e){}net=null;mode='survie';say('Serveur pas à jour : partie solo. Mets à jour server.js sur GitHub.')}$('go').onclick()};$('modes').appendChild(b)}
-// ===== PREMIUM (€) : colle ici tes liens de paiement (Stripe Payment Link, PayPal.me, Ko-fi...) =====
-const PAY={starter:'https://www.paypal.me/Eban2317/1.99EUR',elite:'https://www.paypal.me/Eban2317/4.99EUR',skin1:'https://www.paypal.me/Eban2317/0.99EUR',skin2:'https://www.paypal.me/Eban2317/1.19EUR',skin3:'https://www.paypal.me/Eban2317/1.49EUR',gold:'https://www.paypal.me/Eban2317/1.79EUR'},DON='https://www.paypal.me/Eban2317';
+// ===== PREMIUM (€) : colle ici tes liens de paiement (Stripe Payment Link, PayPal Checkout, Ko-fi...) =====
+const PAY={starter:null,elite:null,skin1:null,skin2:null,skin3:null,gold:null},DON='';
 const PI=[['starter','Pack Starter : 500 $ au départ de chaque partie','1,99 €'],['elite','Pack Élite : 1500 $ + 2 grenades au départ','4,99 €'],['skin1','Skin soldat Désert','0,99 €'],['skin2','Skin soldat Noir tactique','1,19 €'],['skin3','Skin soldat Or','1,49 €'],['gold','Arme dorée','1,79 €'],['pass','Pass de saison Premium : récompenses ×2','3,49 €']];
 const CH={178616933:'starter',10971755:'elite',914882282:'skin1',191267967:'skin2',4153698045:'skin3',1097203737:'gold'};
 const hs=s=>{let h=5381;for(const c of s.toUpperCase().trim())h=(h*33+c.charCodeAt(0))>>>0;return h};
@@ -1033,7 +1033,7 @@ const evp=document.createElement('p');evp.style.cssText='color:#d9a441;font-size
 function evShow(){const a=active(),nx=nextEv(),hh=d=>String(d.getHours()).padStart(2,'0')+':00';evp.innerHTML=(a.length?'🔥 EN COURS : '+a.map(e=>e.n).join(' · ')+'<br>':'')+(nx?'⏰ Prochain : '+nx.e.n+' à '+hh(nx.d)+(nx.d.getDate()!=new Date().getDate()?' (demain)':''):'')}
 evShow();setInterval(evShow,30000);
 let inRun=false,lives=0;
-Object.assign(PAY,{p1:'https://www.paypal.me/Eban2317/2.49EUR',p2:'https://www.paypal.me/Eban2317/3.99EUR',p3:'https://www.paypal.me/Eban2317/7.99EUR',p4:'https://www.paypal.me/Eban2317/14.99EUR',p5:'https://www.paypal.me/Eban2317/24.99EUR'});
+
 Object.assign(CH,{720807093:'p1',1268088350:'p1',1067160261:'p1',978164913:'p1',988857695:'p1',39566710:'p1',1135374093:'p1',1469030743:'p1',1014445611:'p1',748875922:'p1',4268500943:'p2',1230676642:'p2',1268318855:'p2',1453842415:'p2',192523536:'p2',1310240219:'p2',1068918997:'p2',1446552418:'p2',12369177:'p2',1266361429:'p2',561750803:'p3',4266883817:'p3',4268515609:'p3',1154171257:'p3',60752026:'p3',505078319:'p3',748616735:'p3',1293208257:'p3',793635861:'p3',1077429756:'p3',1068242558:'p4',1065849015:'p4',1036782600:'p4',1028499569:'p4',1091959919:'p4',193110234:'p4',168019930:'p4',4186984406:'p4',752786083:'p4',1427756407:'p4',4273455335:'p5',1017306799:'p5',860778521:'p5',1332560055:'p5',1351207387:'p5',1486176722:'p5',1103150833:'p5',174163790:'p5',4192920593:'p5',1223730294:'p5'});
 const PK=[['p1',1500,'2,49'],['p2',3000,'3,99'],['p3',7000,'7,99'],['p4',15000,'14,99'],['p5',30000,'24,99']],PMD={starter:4000,elite:10000,skin1:2500,skin2:3000,skin3:4500,gold:5000,pass:12000};
 const getW=()=>Math.floor(saveD.bank||0),fr=n=>n.toLocaleString('fr-FR');
@@ -1044,11 +1044,32 @@ const lk=(h,t)=>{const a=document.createElement('a');a.href=h;a.target='_blank';
 const sp=t=>{const s=document.createElement('span');s.textContent=t;s.style.opacity=.5;return s};
 const bt=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font-size:14px;padding:8px 12px;margin:0;transform:none';b.onclick=f;return b};
 const h3=t=>{const h=document.createElement('h3');h.textContent=t;h.style.cssText='margin:14px 0 0;color:#8fe07a';l.appendChild(h)};
-h3('💵 MONNAIE DU JEU (en euros)');for(const [id,n,p] of PK)row(fr(n)+' $',[PAY[id]?lk(PAY[id],p+' €'):sp(p+' €')]);
+h3('💵 CRÉDITS EN EUROS');row('Packs de crédits avec paiement sécurisé',[lk('https://dust-siege-hub.onrender.com/','OUVRIR LA BOUTIQUE WARWORLD')]);const adultNote=document.createElement('p');adultNote.textContent='Les paiements réels doivent être effectués avec l’accord et l’aide d’un adulte responsable, sur le même compte WARWORLD.';adultNote.style.cssText='font:12px Arial;color:#e5c98d;line-height:1.45;margin:8px 0';l.appendChild(adultNote);
 h3('💎 ARTICLES PREMIUM');for(const [id,n,p] of PI){if(has(id)){const b=document.createElement('b');b.textContent='✔ Débloqué';b.style.color='#8fe07a';row(n,[b]);continue}
-row(n,[bt(fr(PMD[id])+' $',()=>{if(getW()>=PMD[id]){addW(-PMD[id]);unlock(id)}else document.getElementById('pmm').textContent='Solde insuffisant : '+fr(getW())+' $.'}),PAY[id]?lk(PAY[id],p+' €'):sp(p+' €')])}}
-document.getElementById('pmv').onclick=()=>{const i=document.getElementById('pmi'),hv=hs(i.value),id=CH[hv],m=document.getElementById('pmm');if(!id){m.textContent='Code invalide.';return}
-if(id[0]=='p'){saveD.used=saveD.used||[];if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}saveD.used.push(hv);const n=PK.find(p=>p[0]==id)[1];addW(n);drawPM();document.getElementById('pmm').textContent='+'+fr(n)+' $ ajoutés à ton solde !'}else{unlock(id);document.getElementById('pmm').textContent='Code validé : '+id+' débloqué !'}i.value=''};
+row(n,[bt(fr(PMD[id])+' $',()=>{if(getW()>=PMD[id]){addW(-PMD[id]);unlock(id)}else document.getElementById('pmm').textContent='Solde insuffisant : '+fr(getW())+' $.'}),sp('Achat en euros indisponible ici')])}}
+document.getElementById('pmv').onclick=async()=>{
+ const i=document.getElementById('pmi'),code=i.value.trim(),hv=hs(code),legacyId=CH[hv],m=document.getElementById('pmm');
+ if(!code){m.textContent='Entre un code.';return}
+ try{
+  const result=await api('/api/player/codes/redeem',{method:'POST',body:JSON.stringify({code})});
+  if(result.balance!==undefined)updateBalance(result.balance);
+  m.textContent=result.message||'Code administrateur validé ! Récompense appliquée.';
+  i.value='';
+  try{const save=await api('/api/sauvegarde');if(save?.data){Object.assign(saveD,save.data);updateBalance(saveD.bank||0)}}catch(syncError){m.textContent+=' Solde à actualiser.'}
+  return;
+ }catch(error){
+  if(!legacyId){m.textContent=error.message||'Code invalide.';return}
+  if(legacyId[0]==='p'){
+   saveD.used=saveD.used||[];
+   if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}
+   saveD.used.push(hv);
+   const amount=PK.find(pack=>pack[0]===legacyId)?.[1]||0;
+   if(!amount){m.textContent='Ancien code invalide.';return}
+   addW(amount);drawPM();m.textContent='+'+fr(amount)+' $ ajoutés à ton solde !';
+  }else{unlock(legacyId);m.textContent='Code historique validé : '+legacyId+' débloqué !'}
+  i.value='';
+ }
+};
 // ===== ADMOB (fonctionne seulement dans l’appli mobile Capacitor, pas dans le navigateur). IDs de TEST Google : remplace-les par les tiens avant de publier. =====
 const ADU={android:{r:'ca-app-pub-3940256099942544/5224354917',i:'ca-app-pub-3940256099942544/1033173712',b:'ca-app-pub-3940256099942544/6300978111'},ios:{r:'ca-app-pub-3940256099942544/1712485313',i:'ca-app-pub-3940256099942544/4411468910',b:'ca-app-pub-3940256099942544/2934735716'},test:true};
 const Ads={ok:false,pl(){return window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.AdMob},ready(){return !!this.pl()},
@@ -1242,7 +1263,7 @@ if(m[1]()){cash+=dsReward(1000);seasonAdd(500);say('Mission accomplie : '+m[0]);
 objEl.textContent='🎖 Mission '+(cmI+1)+'/'+MIS.length+' : '+m[0]+' — '+m[2]()}
 function useDrone(){if(drn<=0||!playing)return;drn--;scanT=15;dro=12;dpos.set(pos.x,14,pos.z);pitch=-.7;say('Drone de repérage en vol !');hud()}
 function scanUp(dt){if(scanT>0)scanT-=dt;for(const e of en){if(e.dead||scanT<=0){if(e.sc){e.g.remove(e.sc);e.sc=null}continue}if(!e.sc){const m=new T.Mesh(new T.SphereGeometry(.2,8,6),new T.MeshBasicMaterial({color:0xff2222,depthTest:false,transparent:true}));m.renderOrder=999;m.position.set(0,2.7,0);e.g.add(m);e.sc=m}}}
-PAY.pass='https://www.paypal.me/Eban2317/3.49EUR';
+
 Object.assign(CH,{1170410525:'pass',4238419859:'pass',854834168:'pass',998313795:'q1',857186980:'q1',1183366323:'q1',96331959:'q1',531217224:'q1',682748831:'q2',841770948:'q2',598796707:'q2',1188022921:'q2',828172051:'q2'});
 const QP={q1:500,q2:1500},oldV=document.getElementById('pmv').onclick;
 document.getElementById('pmv').onclick=()=>{const i=document.getElementById('pmi'),hv=hs(i.value),id=CH[hv],m=document.getElementById('pmm');if(id&&id[0]=='q'){saveD.used=saveD.used||[];if(saveD.used.includes(hv)){m.textContent='Code déjà utilisé sur ce compte.';return}saveD.used.push(hv);addW(QP[id]);drawPM();document.getElementById('pmm').textContent='+'+fr(QP[id])+' $ de code promo ajoutés !';i.value=''}else oldV()};
