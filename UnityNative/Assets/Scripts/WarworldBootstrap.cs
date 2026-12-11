@@ -15,6 +15,7 @@ public class WarworldBootstrap : MonoBehaviour
     Camera cam;
     GameObject viewWeapon;
     Canvas canvas;
+    GameObject worldRoot;
     Text statusText, objectiveText, healthText, ammoText, creditsText, hintText;
     GameObject modal;
     readonly List<WarworldEnemy> enemies = new List<WarworldEnemy>();
@@ -53,6 +54,8 @@ public class WarworldBootstrap : MonoBehaviour
         BuildEnvironment();
         BuildPlayer();
         BuildUI();
+        WarworldOsmLoader osmLoader = gameObject.AddComponent<WarworldOsmLoader>();
+        osmLoader.Init(this);
         SetMode(Mode.RealWorld);
         RefreshHUD();
     }
@@ -88,9 +91,10 @@ public class WarworldBootstrap : MonoBehaviour
 
     void BuildEnvironment()
     {
-        Primitive(PrimitiveType.Plane, "WARWORLD terrain", Vector3.zero, new Vector3(18,1,18), groundMat);
-        Primitive(PrimitiveType.Cube, "Main avenue", new Vector3(0,.025f,0), new Vector3(13,.05f,190), roadMat);
-        Primitive(PrimitiveType.Cube, "Cross street", new Vector3(0,.03f,0), new Vector3(190,.06f,13), roadMat);
+        worldRoot = new GameObject("WARWORLD fallback world");
+        Primitive(PrimitiveType.Plane, "WARWORLD terrain", Vector3.zero, new Vector3(60,1,60), groundMat, worldRoot.transform);
+        Primitive(PrimitiveType.Cube, "Main avenue", new Vector3(0,.025f,0), new Vector3(13,.05f,600), roadMat, worldRoot.transform);
+        Primitive(PrimitiveType.Cube, "Cross street", new Vector3(0,.03f,0), new Vector3(600,.06f,13), roadMat, worldRoot.transform);
 
         System.Random random = new System.Random(1406);
         for (int x=-4; x<=4; x++)
@@ -103,19 +107,19 @@ public class WarworldBootstrap : MonoBehaviour
             float h = 5f + (float)random.NextDouble() * 10f;
             float w = 5f + (float)random.NextDouble() * 3f;
             float d = 5f + (float)random.NextDouble() * 3f;
-            Primitive(PrimitiveType.Cube, "City block", new Vector3(px,h*.5f,pz), new Vector3(w,h,d), buildingMat);
-            Primitive(PrimitiveType.Cube, "Flat roof", new Vector3(px,h+.10f,pz), new Vector3(w+.2f,.2f,d+.2f), trimMat);
+            Primitive(PrimitiveType.Cube, "City block", new Vector3(px,h*.5f,pz), new Vector3(w,h,d), buildingMat, worldRoot.transform);
+            Primitive(PrimitiveType.Cube, "Flat roof", new Vector3(px,h+.10f,pz), new Vector3(w+.2f,.2f,d+.2f), trimMat, worldRoot.transform);
             for (int side=-1; side<=1; side+=2)
             {
-                Primitive(PrimitiveType.Cube, "Facade window", new Vector3(px+side*(w*.5f+.012f),h*.63f,pz), new Vector3(.03f,1.1f,1.25f), checkpointMat);
+                Primitive(PrimitiveType.Cube, "Facade window", new Vector3(px+side*(w*.5f+.012f),h*.63f,pz), new Vector3(.03f,1.1f,1.25f), checkpointMat, worldRoot.transform);
             }
         }
 
         for (int i=0; i<10; i++)
         {
             float z = -75 + i*16;
-            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(8,.0f,z), new Vector3(.12f,4.7f,.12f), trimMat);
-            Primitive(PrimitiveType.Sphere, "Street lamp", new Vector3(8,2.4f,z), new Vector3(.45f,.22f,.45f), checkpointMat);
+            Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(8,.0f,z), new Vector3(.12f,4.7f,.12f), trimMat, worldRoot.transform);
+            Primitive(PrimitiveType.Sphere, "Street lamp", new Vector3(8,2.4f,z), new Vector3(.45f,.22f,.45f), checkpointMat, worldRoot.transform);
             Primitive(PrimitiveType.Cylinder, "Street lamp post", new Vector3(-8,.0f,z+8), new Vector3(.12f,4.7f,.12f), trimMat);
         }
 
@@ -168,6 +172,7 @@ public class WarworldBootstrap : MonoBehaviour
         ammoText = AddText(canvas.transform,"30 / 150",24,new Vector2(.90f,.08f),new Vector2(300,60),TextAnchor.MiddleRight);
         creditsText = AddText(canvas.transform,"500 crédits",20,new Vector2(.88f,.96f),new Vector2(360,48),TextAnchor.MiddleRight);
         hintText = AddText(canvas.transform,"Joystick gauche · glisse à droite pour viser",18,new Vector2(.5f,.03f),new Vector2(780,42),TextAnchor.MiddleCenter);
+        AddText(canvas.transform,"© OpenStreetMap contributors",15,new Vector2(.015f,.015f),new Vector2(360,34),TextAnchor.MiddleLeft);
 
         AddButton(canvas.transform,"REAL WORLD",new Vector2(.12f,.965f),new Vector2(190,66),()=>SetMode(Mode.RealWorld));
         AddButton(canvas.transform,"CRÉATIF",new Vector2(.25f,.965f),new Vector2(160,66),()=>SetMode(Mode.Creative));
@@ -253,6 +258,19 @@ public class WarworldBootstrap : MonoBehaviour
     }
 
     public void SetMove(Vector2 value) { moveInput = Vector2.ClampMagnitude(value,1); }
+
+    public void ReplaceWorldRoot(GameObject replacement)
+    {
+        if (replacement == null) return;
+        GameObject old = worldRoot;
+        worldRoot = replacement;
+        if (old != null) Destroy(old);
+    }
+
+    public void SetWorldMessage(string message)
+    {
+        if (hintText != null) hintText.text = message;
+    }
     public void Look(Vector2 delta)
     {
         if (paused) return;
