@@ -13,8 +13,47 @@ permissions:
   contents: read
 
 jobs:
+  check-license:
+    name: Check Unity license secret
+    runs-on: ubuntu-latest
+    outputs:
+      license-set: ${{ steps.check.outputs.license-set }}
+    steps:
+      - id: check
+        name: Check UNITY_LICENSE
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        shell: bash
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then
+            echo "license-set=true" >> "$GITHUB_OUTPUT"
+            echo "Unity license secret is configured."
+          else
+            echo "license-set=false" >> "$GITHUB_OUTPUT"
+            echo "No Unity license secret. A manual activation file will be generated."
+          fi
+
+  request-license:
+    name: Generate manual Unity activation file
+    needs: check-license
+    if: needs.check-license.outputs.license-set == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request Unity activation file
+        id: activation
+        uses: game-ci/unity-request-activation-file@v2
+      - name: Upload Unity activation request
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Unity-Activation-Request
+          path: ${{ steps.activation.outputs.filePath }}
+          if-no-files-found: error
+          retention-days: 7
+
   build-unity-android:
     name: Build native Unity APK
+    needs: check-license
+    if: needs.check-license.outputs.license-set == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
