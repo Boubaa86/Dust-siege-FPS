@@ -1,0 +1,38 @@
+name: WARWORLD — Unity Native Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "UnityNative/**"
+      - ".github/workflows/warworld-unity-android.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-unity-android:
+    name: Build native Unity APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build Android APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: UnityNative
+          targetPlatform: Android
+          unityVersion: 6000.0.36f1
+          buildMethod: WarworldBuild.BuildAndroid
+          allowDirtyBuild: true
+      - name: Upload native APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WARWORLD-Unity-Native-APK
+          path: UnityNative/Build/WARWORLD.apk
+          if-no-files-found: error
+          retention-days: 14
