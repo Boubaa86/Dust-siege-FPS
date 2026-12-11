@@ -2514,7 +2514,7 @@ if(!window.__wwUrbanGameplay15){
   mesh(new T.BoxGeometry(1.9,2.55,.16),doorMat,.95,1.28,0,hinge);mesh(new T.BoxGeometry(.06,.08,.09),gold,1.68,1.25,.1,hinge);
   gp.door={hinge,x:cx,z:cz+5.1};gp.doorSolid={a:cx-.96,b:cz+4.92,c:cx+.96,d:cz+5.24,h:2.6};gp.collisions.push(gp.doorSolid);
   for(const [x,z,w,d] of [[cx,cz-5,12,.18],[cx,cz+5,12,.18],[cx-6,cz,.18,10],[cx+6,cz,.18,10]]){
-   const rail=mesh(new T.BoxGeometry(w,.75,d),trim,x,3.82,z),col={a:x-w/2,b:z-d/2,c:x+w/2,d:z+d/2,h:4.2};gp.collisions.push(col);rail.userData.wwGPCollision=col;
+   const rail=mesh(new T.BoxGeometry(w,.75,d),trim,x,3.82,z);
   }
   const ladderX=cx+6.35,ladderZ=cz+1.6;
   for(const x of [ladderX-.42,ladderX+.42])mesh(new T.CylinderGeometry(.055,.055,3.5,7),trim,x,1.75,ladderZ);
@@ -2564,7 +2564,7 @@ if(!window.__wwUrbanGameplay15){
  }
  const baseSetMap=setMap;setMap=function(i){baseSetMap(i);if(i===3){buildCity();setCityVisible(true);}else setCityVisible(false);};
  function nearest(){
-  if(!playing||mapI!==3||drv)return null;let best=null,bd=3.6;
+  if(!playing||mapI!==3)return null;if(drv&&gp.driver)return{type:'exit',label:'DESCENDRE DU VÉHICULE',x:pos.x,z:pos.z};let best=null,bd=3.6;
   for(const it of gp.items){if(it.type==='civilian'&&it.civilian.rescued)continue;if(it.type==='loot'&&it.used)continue;const d=dist(it.x,it.z);if(d<bd){bd=d;best=it;}}
   if(gp.door){const d=dist(gp.door.x,gp.door.z);if(d<bd)best={type:'door',label:gp.doorOpen?(gp.inside?'SORTIR DU BÂTIMENT':'ENTRER DANS LE BÂTIMENT'):'OUVRIR LA PORTE',x:gp.door.x,z:gp.door.z};}
   if(best&&best.type==='vehicle')best.label=best.vehicle.type==='bus'?'CONDUIRE LE BUS':'CONDUIRE LE CAMION';
