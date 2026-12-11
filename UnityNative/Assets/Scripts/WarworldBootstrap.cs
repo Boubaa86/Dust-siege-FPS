@@ -14,6 +14,9 @@ public class WarworldBootstrap : MonoBehaviour
     CharacterController controller;
     Camera cam;
     GameObject viewWeapon;
+    GameObject vehicle;
+    Rigidbody vehicleBody;
+    bool drivingVehicle;
     Canvas canvas;
     GameObject worldRoot;
     WarworldOnline online;
@@ -209,6 +212,7 @@ public class WarworldBootstrap : MonoBehaviour
         AddButton(canvas.transform,"RETIRER",new Vector2(.23f,.12f),new Vector2(130,58),RemoveBuild);
         AddButton(canvas.transform,"COOP",new Vector2(.40f,.12f),new Vector2(145,58),ToggleCoop);
         AddButton(canvas.transform,"ARÈNE",new Vector2(.53f,.12f),new Vector2(145,58),StartArena);
+        AddButton(canvas.transform,"VOITURE",new Vector2(.67f,.12f),new Vector2(145,58),ToggleVehicle);
     }
 
     Text AddText(Transform root, string value, int size, Vector2 anchor, Vector2 dimensions, TextAnchor alignment)
@@ -291,6 +295,13 @@ public class WarworldBootstrap : MonoBehaviour
     public void Look(Vector2 delta)
     {
         if (paused) return;
+        if (drivingVehicle && vehicle != null)
+        {
+            vehicle.transform.Rotate(0,delta.x*lookSensitivity,0,Space.World);
+            yaw = vehicle.transform.eulerAngles.y;
+            pitch = Mathf.Clamp(pitch-delta.y*lookSensitivity*.6f,5,38);
+            return;
+        }
         yaw += delta.x * lookSensitivity;
         pitch = Mathf.Clamp(pitch - delta.y * lookSensitivity * .8f,-65,70);
     }
@@ -320,6 +331,11 @@ public class WarworldBootstrap : MonoBehaviour
 
     void MovePlayer()
     {
+        if (drivingVehicle)
+        {
+            if (vehicle != null) cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
+            return;
+        }
         if (mode == Mode.Arena && !arenaAlive) return;
         player.rotation = Quaternion.Euler(0,yaw,0);
         cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
@@ -343,13 +359,14 @@ public class WarworldBootstrap : MonoBehaviour
 
     void Jump()
     {
-        if (paused) return;
+        if (paused || drivingVehicle) return;
         if (controller != null && controller.isGrounded) verticalSpeed = 8f;
     }
 
     void ToggleSprint() { sprint = !sprint; hintText.text = sprint ? "Sprint activé" : "Sprint désactivé"; }
     void ToggleCrouch()
     {
+        if (drivingVehicle) return;
         crouched = !crouched;
         controller.height = crouched ? 1.15f : 1.8f;
         controller.center = new Vector3(0,controller.height*.5f,0);
@@ -364,9 +381,115 @@ public class WarworldBootstrap : MonoBehaviour
         else network.Connect("salon");
     }
 
+
+    void ToggleVehicle()
+    {
+        if (paused || mode == Mode.Arena) return;
+        if (drivingVehicle) { ExitVehicle(); return; }
+        if (vehicle == null) CreateVehicle();
+        if (vehicle == null) return;
+        controller.enabled = false;
+        player.SetParent(vehicle.transform,false);
+        player.localPosition = new Vector3(0,.72f,-.25f);
+        player.localRotation = Quaternion.identity;
+        cam.transform.SetParent(vehicle.transform,false);
+        cam.transform.localPosition = new Vector3(0,3.0f,-6.5f);
+        yaw = vehicle.transform.eulerAngles.y;
+        pitch = 17f;
+        cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
+        viewWeapon.SetActive(false);
+        drivingVehicle = true;
+        hintText.text = "Conduite · joystick pour avancer et tourner · VOITURE pour sortir";
+    }
+
+    void CreateVehicle()
+    {
+        Vector3 position = player.position + player.forward * 3f;
+        position.y = .05f;
+        vehicle = new GameObject("WARWORLD 4x4");
+        vehicle.transform.position = position;
+        vehicle.transform.rotation = Quaternion.Euler(0,yaw,0);
+
+        vehicleBody = vehicle.AddComponent<Rigidbody>();
+        vehicleBody.mass = 1250f;
+        vehicleBody.drag = 1.4f;
+        vehicleBody.angularDrag = 3.2f;
+        vehicleBody.interpolation = RigidbodyInterpolation.Interpolate;
+        vehicleBody.collisionDetectionMode = CollisionDetectionMode.Continuous;
+        vehicleBody.centerOfMass = new Vector3(0,-.28f,0);
+
+        BoxCollider chassisCollider = vehicle.AddComponent<BoxCollider>();
+        chassisCollider.center = new Vector3(0,.65f,0);
+        chassisCollider.size = new Vector3(2.1f,1.25f,4.0f);
+
+        Material carPaint = MakeMat(new Color(.12f,.20f,.28f));
+        Material glass = MakeMat(new Color(.12f,.30f,.39f));
+        Material rubber = MakeMat(new Color(.035f,.04f,.045f));
+        Material lights = MakeMat(new Color(.9f,.76f,.40f));
+
+        GameObject chassis = Primitive(PrimitiveType.Cube,"4x4 body",new Vector3(0,.65f,0),new Vector3(2.1f,.72f,4.0f),carPaint,vehicle.transform);
+        Collider cc=chassis.GetComponent<Collider>(); if(cc!=null) cc.enabled=false;
+        GameObject cabin = Primitive(PrimitiveType.Cube,"4x4 cabin",new Vector3(0,1.28f,-.15f),new Vector3(1.65f,.82f,1.9f),glass,vehicle.transform);
+        Collider cb=cabin.GetComponent<Collider>(); if(cb!=null) cb.enabled=false;
+        Primitive(PrimitiveType.Cube,"Front bumper",new Vector3(0,.38f,2.06f),new Vector3(2.18f,.22f,.18f),trimMat,vehicle.transform);
+        Primitive(PrimitiveType.Cube,"Rear bumper",new Vector3(0,.38f,-2.06f),new Vector3(2.18f,.22f,.18f),trimMat,vehicle.transform);
+        for(int side=-1;side<=1;side+=2)
+        for(int axle=-1;axle<=1;axle+=2)
+        {
+            GameObject wheel=Primitive(PrimitiveType.Cylinder,"4x4 tyre",new Vector3(side*1.04f,.36f,axle*1.28f),new Vector3(.35f,.34f,.34f),rubber,vehicle.transform);
+            wheel.transform.localRotation=Quaternion.Euler(0,0,90);
+            Collider wc=wheel.GetComponent<Collider>(); if(wc!=null) wc.enabled=false;
+        }
+        Primitive(PrimitiveType.Cube,"Left headlight",new Vector3(-.72f,.80f,2.02f),new Vector3(.36f,.20f,.06f),lights,vehicle.transform);
+        Primitive(PrimitiveType.Cube,"Right headlight",new Vector3(.72f,.80f,2.02f),new Vector3(.36f,.20f,.06f),lights,vehicle.transform);
+    }
+
+    void ExitVehicle()
+    {
+        if (!drivingVehicle) return;
+        Vector3 exitPosition = vehicle != null
+            ? vehicle.transform.position + vehicle.transform.right*2.4f + Vector3.up*.25f
+            : spawnPoint;
+        Quaternion exitRotation = vehicle != null ? vehicle.transform.rotation : Quaternion.identity;
+        player.SetParent(null,true);
+        controller.enabled = false;
+        player.position = new Vector3(exitPosition.x,Mathf.Max(1f,exitPosition.y),exitPosition.z);
+        player.rotation = exitRotation;
+        controller.enabled = true;
+        cam.transform.SetParent(player,false);
+        cam.transform.localPosition = new Vector3(0,1.55f,0);
+        pitch = 8f;
+        yaw = player.eulerAngles.y;
+        cam.transform.localRotation = Quaternion.Euler(pitch,0,0);
+        viewWeapon.SetActive(true);
+        drivingVehicle = false;
+        hintText.text = "Tu es sorti du véhicule.";
+    }
+
+    void FixedUpdate()
+    {
+        if (!drivingVehicle || vehicleBody == null || paused) return;
+        Vector2 input = moveInput;
+        if (Input.GetKey(KeyCode.W)) input.y = 1;
+        if (Input.GetKey(KeyCode.S)) input.y = -1;
+        if (Input.GetKey(KeyCode.A)) input.x = -1;
+        if (Input.GetKey(KeyCode.D)) input.x = 1;
+        input = Vector2.ClampMagnitude(input,1);
+        float speed = input.y >= 0 ? 13f : 6f;
+        Vector3 desiredVelocity = vehicle.transform.forward * (input.y*speed);
+        Vector3 current = vehicleBody.velocity;
+        vehicleBody.velocity = new Vector3(
+            Mathf.Lerp(current.x,desiredVelocity.x,.12f),
+            current.y,
+            Mathf.Lerp(current.z,desiredVelocity.z,.12f)
+        );
+        float steering = input.x * Mathf.Clamp01(Mathf.Abs(input.y)+.25f) * 62f;
+        vehicleBody.MoveRotation(vehicleBody.rotation*Quaternion.Euler(0,steering*Time.fixedDeltaTime,0));
+    }
+
     void Fire()
     {
-        if (paused || mode == Mode.Creative) return;
+        if (paused || drivingVehicle || mode == Mode.Creative) return;
         float interval = mode == Mode.Arena && weaponIndex == 1 ? .95f : (weaponIndex == 1 ? .75f : .16f);
         if (Time.time < nextShot) return;
         if (ammo <= 0) { hintText.text = "Chargeur vide · recharge"; return; }
@@ -487,6 +610,7 @@ public class WarworldBootstrap : MonoBehaviour
     void SetMode(Mode next)
     {
         if (player == null) return;
+        if (drivingVehicle) ExitVehicle();
         CloseModal();
         Time.timeScale = 1;
         paused = false;
