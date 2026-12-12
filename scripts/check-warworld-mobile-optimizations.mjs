@@ -68,6 +68,7 @@ const checks = [
   ['instanced grass and flowers follow the selected biome and low-quality setting', html.includes('function syncVegetationVisibility(){const currentMap=MAPS[mapI];const visible=!!(currentMap&&currentMap.gr)&&!lowQ;for(const mesh of grassPatches)mesh.visible=visible;flowerStem.visible=visible;flowerPetals.visible=visible}')],
   ['quality and map changes refresh instanced vegetation', html.includes('lowQ=low;syncVegetationVisibility()') && html.includes('scene.fog.color.set(night?0x0a1020:m.fog);syncVegetationVisibility()')],
   ['city map hides instanced grass and flowers', html.includes('mapI=3;gr.material=cityMat;scene.fog.color.set(night?0x0a1020:0x777b7e);syncVegetationVisibility();layers.forEach')],
+  ['urban city is generated lazily only when city map is selected', /setMap=function\(i\)\{\s*if\(i===3&&!cityOn\)buildCity\(\);/.test(html) && !html.includes('// Build the city once at startup so every native game mode shares the same urban district.\\nif(!cityOn)buildCity();')],
   ['ground cone-shaped decorative props are removed while tree and mountain cones remain', !html.includes('new T.ConeGeometry(.42,1.15,5)') && !html.includes('new T.ConeGeometry(.32,1.3,6)') && !html.includes('new T.ConeGeometry(.4,1.3,5)') && !html.includes('new T.ConeGeometry(.12,.8,4)') && !html.includes('new T.ConeGeometry(.28,1.2,5)') && html.includes('new T.ConeGeometry((2.2-i*.38)*s,h*.35,9)') && html.includes('new T.ConeGeometry(30+R()*30,45+R()*50,6)')],
   ['vegetation is refreshed after all map slots are registered', html.lastIndexOf('syncVegetationVisibility();') > html.indexOf('MAPS.push({g:dsCreativeMat')],
   ['avatar preview keeps the mobile DPR cap', /avRenderer\.setPixelRatio\(Math\.min\(devicePixelRatio\|\|1,\('ontouchstart' in window\)\?1\.1:1\.5\)\)/.test(html)],
@@ -110,6 +111,30 @@ for (const [name, passed] of checks) {
   if (!passed) failed++;
 }
 assert.equal(failed, 0, `${failed} Warworld mobile optimization check(s) failed`);
+
+// Exercise the real authenticated API helper with a fake transport. This catches
+// malformed RequestInit serialization and missing Supabase Bearer tokens.
+{
+  const apiHelper = html.match(/async function api\(p,options\)\{[\s\S]*?\n\}/);
+  assert.ok(apiHelper, "authenticated game API helper must exist");
+  const calls = [];
+  const fakeFetch = async (url, init) => {
+    calls.push({url, init});
+    return {ok:true,status:200,json:async()=>({ok:true})};
+  };
+  const runApi = new Function("apiBase","cloudSession","did","fetch",
+    "return (async()=>{" + apiHelper[0] +
+    "; await api('/api/player/codes/redeem',{method:'POST',body:JSON.stringify({code:'TEST123'})});" +
+    " await api('/api/sauvegarde'); })()");
+  await runApi(() => "https://api.example", {access_token:"test-access-token"}, "device-1", fakeFetch);
+  assert.equal(calls.length, 2, "both authenticated API calls must be sent");
+  assert.equal(calls[0].init.method, "POST", "redeem must remain POST");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer test-access-token", "POST must carry the signed-in token");
+  assert.deepEqual(JSON.parse(calls[0].init.body), {code:"TEST123"}, "request JSON must not be wrapped in a RequestInit object");
+  assert.equal(calls[1].init.headers.Authorization, "Bearer test-access-token", "GET must carry the signed-in token");
+  assert.equal(calls[1].init.cache, "no-store", "authenticated game data must not be cached");
+}
+
 
 
 // Execute the actual mobile joystick handlers against the actual player movement
