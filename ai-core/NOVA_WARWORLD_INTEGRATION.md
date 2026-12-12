@@ -58,14 +58,25 @@ Diagnostic :
 window.WarworldNova.status();
 ```
 
-## Étapes d'intégration restantes
+## Connexion aux personnages (branche de développement)
 
-1. Vérifier le chargement du bouton et l'authentification sur une prévisualisation.
-2. Relier `decideTactical` aux décisions des PNJ du mode de jeu principal, en gardant les mouvements, collisions, tirs, dégâts et animations existants.
-3. Relier les PNJ du mode Real World séparément ; ne pas supposer que leur boucle de jeu est la même.
-4. Ajouter NOVA Director pour les missions et événements après validation des deux boucles PNJ.
+Le pont expose désormais `window.WarworldNova.tickTactical(actorId, state)`. Il renvoie immédiatement une décision en cache, puis actualise celle-ci en arrière-plan. Les appels distants sont espacés par acteur et limités globalement à environ un appel toutes les 1,6 seconde ; ils ne bloquent donc pas la boucle de rendu.
+
+Trois points d'intégration sont ajoutés dans `public/index.html` :
+- Ennemis des vagues : NOVA peut choisir de se mettre à couvert/reculer ou de contourner ; les types spéciaux, zombies et boss gardent leur logique existante.
+- Allié compagnon : NOVA peut lui faire prendre de la distance ou contourner une menace ; le suivi du joueur et les tirs existants restent le comportement par défaut.
+- Ennemis du mode Real World : NOVA peut modifier leur direction d'approche, de repli ou de contournement ; collisions, dégâts, respawn et animations restent gérés par le moteur actuel.
+
+Le modèle ne commande jamais directement les positions, tirs, dégâts ou achats. Il ne renvoie qu'une action parmi la liste blanche ; le moteur existant exécute un ajustement limité.
+
+## Étapes restantes avant publication
+
+1. Vérifier la connexion de la fonction `nova-chat` sur une prévisualisation avec un compte WARWORLD connecté.
+2. Vérifier que les secrets `NOVA_API_URL` et `NOVA_API_KEY` pointent vers une API NOVA disponible. La fonction Supabase existe et exige un JWT ; les secrets ne sont pas lisibles depuis le dépôt.
+3. Tester les trois comportements sur navigateur et Android, notamment lorsque NOVA est hors ligne.
+4. Ajouter NOVA Director pour les missions et événements après validation des boucles PNJ.
 5. Garder NOVA Guard en mode observation uniquement ; aucune sanction automatique ne doit être appliquée par le modèle.
-6. Tester sur Android et ordinateur, puis publier seulement après validation.
+6. Fusionner et déployer seulement après validation.
 
 ## Limites et sécurité
 
