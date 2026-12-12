@@ -7,6 +7,9 @@
   const NOVA_FUNCTION_URL = SUPABASE_URL + '/functions/v1/nova-chat';
   const VALID_ACTIONS = new Set(['attack', 'take_cover', 'retreat', 'flank', 'support', 'reload']);
   const tacticalCooldown = new Map();
+  const tacticalCache = new Map();
+  const tacticalPending = new Set();
+  let lastGlobalTacticalRequest = 0;
   let supabaseClient = null;
   let conversationId = 'warworld-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
   let panel, log, input, sendButton, statusNode;
@@ -108,6 +111,29 @@
     } catch (error) {
       return Object.assign({}, fallback, { source: 'safe-fallback-nova-offline', error: error.message });
     }
+  }
+
+  // Called by NPC loops: returns a cached decision immediately and refreshes it
+  // asynchronously. A global queue prevents one remote request per NPC per frame.
+  function tickTactical(actorId, state) {
+    const id = String(actorId || 'npc-default').slice(0, 80);
+    let cached = tacticalCache.get(id);
+    if (!cached) {
+      cached = localDecision(state);
+      tacticalCache.set(id, cached);
+    }
+    const now = Date.now();
+    const last = tacticalCooldown.get(id) || 0;
+    if (!tacticalPending.has(id) && now - last >= 18000 && now - lastGlobalTacticalRequest >= 1600) {
+      tacticalCooldown.set(id, now);
+      lastGlobalTacticalRequest = now;
+      tacticalPending.add(id);
+      decideTactical(id, state, { force: true })
+        .then(function (decision) { tacticalCache.set(id, decision); })
+        .catch(function () { tacticalCache.set(id, localDecision(state)); })
+        .finally(function () { tacticalPending.delete(id); });
+    }
+    return cached;
   }
 
   function addMessage(role, text) {
@@ -234,6 +260,7 @@
     version: '0.1.0',
     assistant: function (message) { return askNOVA(String(message || '').slice(0, 4000), 'ASSISTANT WARWORLD'); },
     decideTactical: decideTactical,
+    tickTactical: tickTactical,
     localDecision: localDecision,
     status: function () { return { assistant: 'nova-chat-edge-function', tacticalFallback: true, tacticalActions: Array.from(VALID_ACTIONS) }; }
   });
