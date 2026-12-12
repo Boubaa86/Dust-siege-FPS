@@ -13,11 +13,13 @@ This folder adds an isolated first step toward tactical NPC intelligence. It doe
 
 ## Train on Kaggle
 
-1. Open https://www.kaggle.com/code and create a notebook.
-2. Select a CPU or GPU accelerator. This small decision-tree prototype does not need a GPU; save GPU quota for larger experiments.
-3. Paste the contents of `train_kaggle.py` into a code cell and run it.
+1. Open the ready-to-import notebook `WARWORLD_AI_CORE_KAGGLE.ipynb` in this folder, or create a notebook at https://www.kaggle.com/code.
+2. Select a CPU accelerator; this small decision-tree prototype does not need a GPU.
+3. Run the notebook cells.
 4. Download `warworld-tactical-model.json` from the notebook output.
 5. Review the report and model before any live integration.
+
+The equivalent standalone script is `train_kaggle.py`.
 
 The initial dataset is synthetic and encodes transparent example rules. A high validation score only means the model learned those generated rules; it does not prove better gameplay. A later phase should use reviewed, anonymized gameplay telemetry and human-reviewed labels.
 
