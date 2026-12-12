@@ -1505,14 +1505,13 @@ buildCity=function(){
  try{cityBuildV29();}finally{dsCityCaptureBuildings=false;}
  buildCityV29Details();
 };
+// Build the urban dressing lazily so initial menu startup remains responsive.
 const setMapV29=setMap;
 setMap=function(i){
- if(!cityOn)buildCity();
+ if(i===3&&!cityOn)buildCity();
  setMapV29(i);
- if(cityV29Group)cityV29Group.visible=true;
+ if(cityV29Group)cityV29Group.visible=i===3;
 };
-// Build the city once at startup so every native game mode shares the same urban district.
-if(!cityOn)buildCity();
 
 ENP.push(['Ville','City'],['🚙 Tu descends','🚙 You get out'],['🚙 Jeep : écrase les ennemis !','🚙 Jeep: run them over!'],['🚙 Un blindé t’attend à l’est : touche Y','🚙 An APC waits to the east: press Y']);ENP.sort((a,b)=>b[0].length-a[0].length);if(trObs)trNode(document.body);
 // ===== SERVEUR (voir le dossier dust-siege-server) : colle ici l’adresse de ton serveur, ex. 'wss://mon-serveur.onrender.com' =====
