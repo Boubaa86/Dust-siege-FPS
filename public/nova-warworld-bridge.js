@@ -55,7 +55,10 @@
         'Authorization': 'Bearer ' + token
       },
       body: JSON.stringify({
-        message: '[WARWORLD / ' + mode + '] ' + message,
+        message: (mode === 'TACTICAL'
+          ? '[WARWORLD TACTICAL] Réponds uniquement au format JSON demandé dans le message suivant. '
+          : '[WARWORLD ASSISTANT] Tu es NOVA AI, l’assistant intégré à WARWORLD. Réponds en français, aide sur les modes Real World, Créatif et Parcours, les missions et les règles du jeu. Ne prétends jamais avoir modifié le jeu, les comptes ou les achats. '
+        ) + message,
         conversation_id: conversationId
       }),
       signal: AbortSignal.timeout(90000)
