@@ -3104,6 +3104,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active&&pl
 updateHud();
 })();
 </script>
+<script src="/ai-core/tactical-ai.js" defer></script>
+<script src="/nova-warworld-bridge.js" defer></script>
 </body></html>";
 let mapLoaded=false;
 function openRealWorld(){if(!mapLoaded){frame.srcdoc=mapDocument;mapLoaded=true;}overlay.style.display="block";close.focus({preventScroll:true});}
