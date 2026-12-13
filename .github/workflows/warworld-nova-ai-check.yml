@@ -1,0 +1,75 @@
+name: WARWORLD NOVA AI checks
+
+on:
+  push:
+    branches:
+      - repair/warworld-startup-2026-12-12
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check JavaScript syntax
+        run: |
+          node --check ai-core/tactical-ai.js
+          node --check public/ai-core/tactical-ai.js
+          node --check public/nova-warworld-bridge.js
+      - name: Check main combat script
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.current = []
+                  self.found = []
+              def handle_starttag(self, tag, attrs):
+                  if tag == 'script':
+                      self.active = True
+                      self.current = []
+              def handle_data(self, data):
+                  if self.active:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag == 'script' and self.active:
+                      source = ''.join(self.current)
+                      if 'function allyUp(dt)' in source:
+                          self.found.append(source)
+                      self.active = False
+          parser = Scripts()
+          parser.feed(Path('public/index.html').read_text(encoding='utf-8'))
+          assert len(parser.found) == 1, f'Expected 1 main combat script, found {len(parser.found)}'
+          with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8') as f:
+              f.write(parser.found[0])
+              f.flush()
+              subprocess.run(['node', '--check', f.name], check=True)
+          print('Main combat script: syntax OK')
+          PY
+      - name: Run tactical AI tests
+        run: node --test ai-core/tactical-ai.test.cjs
+      - name: Check Kaggle training script and notebook
+        run: |
+          python -m py_compile ai-core/train_kaggle.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          notebook = json.loads(Path('ai-core/WARWORLD_AI_CORE_KAGGLE.ipynb').read_text(encoding='utf-8'))
+          assert notebook.get('nbformat') == 4
+          for cell in notebook.get('cells', []):
+              if cell.get('cell_type') == 'code':
+                  compile(''.join(cell.get('source', [])), '<kaggle-cell>', 'exec')
+          print('Kaggle notebook JSON and Python cells: OK')
+          PY
